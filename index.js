@@ -1,4 +1,4 @@
-// 古法总结 v3.1.1 - Flat Single-File Bundle for SillyTavern (iOS 3-File Edition)
+// 古法总结 v3.1.2 - Flat Single-File Bundle for SillyTavern (iOS 3-File Edition)
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
@@ -4486,6 +4486,7 @@ function renderSettingsTab() {
     `;
 }
 
+let _lastRenderedTab = '';
 function renderDrawer({ resetScroll = false } = {}) {
     let drawer = document.getElementById('cn-drawer');
     if (!drawer) {
@@ -4516,7 +4517,7 @@ function renderDrawer({ resetScroll = false } = {}) {
       <div class="cn-drawer-hd">
         <div class="cn-drawer-title">
           <span class="cn-brand">古法总结</span>
-          <span class="cn-brand-sub">v3.1.1</span>
+          <span class="cn-brand-sub">v3.1.2</span>
         </div>
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="close-drawer">✕</button>
       </div>
