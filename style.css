@@ -5,10 +5,8 @@
 
 :root {
   --cn-fg: var(--SmartThemeBodyColor, currentColor);
-  /* 优先继承酒馆主题原生多色体系：下划线强调色 -> 引号色 -> 斜体色 -> 同色系渐变过渡 */
-  --cn-acc: var(--SmartThemeUnderlineColor, var(--SmartThemeQuoteColor, var(--SmartThemeEmColor, currentColor)));
-  --cn-acc2: var(--SmartThemeQuoteColor, color-mix(in srgb, var(--cn-acc) 72%, var(--cn-fg)));
-  --cn-acc3: var(--SmartThemeEmColor, color-mix(in srgb, var(--cn-acc) 45%, var(--cn-fg)));
+  /* 保留最初版清晰易读的主强调色（引用文本），多色场景直接调用主题原生 4 色体系 */
+  --cn-acc: var(--SmartThemeQuoteColor, var(--SmartThemeEmColor, currentColor));
   --cn-bg: var(--SmartThemeBlurTintColor, rgba(20, 20, 24, 0.94));
   --cn-border: var(--SmartThemeBorderColor, color-mix(in srgb, var(--cn-fg) 13%, transparent));
   --cn-line: color-mix(in srgb, var(--cn-fg) 10%, transparent);
@@ -18,11 +16,11 @@
   --cn-tint-hover: color-mix(in srgb, var(--cn-fg) 5.5%, transparent);
   --cn-acc-soft: color-mix(in srgb, var(--cn-acc) 11%, transparent);
   --cn-acc-line: color-mix(in srgb, var(--cn-acc) 30%, transparent);
-  /* 4阶主题同色系渐变色库（台词多角色 / 约定 / 日历标注 / 图表统一派生，零外来杂色） */
+  /* 主题多色库：1=引用文本 / 2=斜体文本 / 3=下划线文本 / 4=引用与斜体自然过渡 */
   --cn-tone-1: var(--cn-acc);
-  --cn-tone-2: color-mix(in srgb, var(--cn-acc) 58%, var(--cn-acc3));
-  --cn-tone-3: color-mix(in srgb, var(--cn-acc2) 62%, var(--cn-acc));
-  --cn-tone-4: color-mix(in srgb, var(--cn-acc3) 74%, var(--cn-bg));
+  --cn-tone-2: var(--SmartThemeEmColor, color-mix(in srgb, var(--cn-acc) 60%, var(--cn-fg)));
+  --cn-tone-3: var(--SmartThemeUnderlineColor, color-mix(in srgb, var(--cn-acc) 42%, var(--cn-fg)));
+  --cn-tone-4: color-mix(in srgb, var(--cn-tone-1) 50%, var(--cn-tone-2));
   --cn-dot-ev: var(--cn-tone-1);
   --cn-dot-pl: var(--cn-tone-2);
 }
@@ -1762,11 +1760,3 @@
   align-items: end;
 }
 .cn-grid3 .cn-field span { white-space: nowrap; font-size: 11px; }
-
-/* v3.1.7: 主题原生多色体系下，事件(实心主强调) vs 约定(同色系柔环) 清晰区分 */
-.cn-dot.pl,
-.cn-tl-it.fut .cn-tl-dot {
-  background: color-mix(in srgb, var(--cn-tone-2) 28%, transparent);
-  border: 1.5px solid var(--cn-tone-2);
-  box-sizing: border-box;
-}

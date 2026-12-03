@@ -268,11 +268,11 @@ const DEFAULT_SETTINGS = {
 };
 
 const NOTE_COLORS = [
-    { id: 'acc',   name: '主强调', hex: 'var(--cn-tone-1)' },
-    { id: 'soft',  name: '柔过渡', hex: 'var(--cn-tone-2)' },
-    { id: 'quote', name: '引号色', hex: 'var(--cn-tone-3)' },
-    { id: 'mist',  name: '浅雾色', hex: 'var(--cn-tone-4)' },
-    { id: 'ink',   name: '正文色', hex: 'var(--cn-fg)' },
+    { id: 'quote', name: '引用色', hex: 'var(--cn-tone-1)' },
+    { id: 'em',    name: '斜体色', hex: 'var(--cn-tone-2)' },
+    { id: 'ul',    name: '下划线', hex: 'var(--cn-tone-3)' },
+    { id: 'mix',   name: '过渡色', hex: 'var(--cn-tone-4)' },
+    { id: 'body',  name: '正文色', hex: 'var(--cn-fg)' },
 ];
 
 // ===== src/storage.js =====
