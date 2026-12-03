@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.5.0';
+const VERSION = '3.5.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -830,11 +830,14 @@ function stripLedgerFields(text) {
         .trim();
 }
 
-function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fusedWithTimeline = false, fusedCounts = '' } = {}) {
+function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fusedWithTimeline = false } = {}) {
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
-    const serial = fields.serial || fields.range || '摘要';
+    const serial = fields.serial || fields.range || '';
     const time = cleanDisplayTime(fields.time || '');
     const scene = fields.scene || '';
+    const clockMatch = time ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(time) : null;
+    const clockOnly = clockMatch ? clockMatch[0].replace(/\s+/g, '') : '';
+    const fusedLead = [clockOnly, scene].filter(Boolean).join(' · ') || '本楼摘要';
 
     const echoHtml = isEmpty(fields.echo) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>`;
     const outerKey = detKey ? `fm_${detKey}` : '';
@@ -844,7 +847,7 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
   <details class="cn-fm-det"${outerKey ? ` data-cn-det="${outerKey}"` : ''}${outerOpen}>
     <summary class="cn-fm-sum${fusedWithTimeline ? ' fused' : ''}">
       ${fusedWithTimeline
-        ? `<div class="cn-fm-fused-row"><span class="cn-fm-fused-meta">${esc(fusedCounts || scene || '本楼记录')}</span><span class="cn-fm-fused-hint">展开摘要 ▾</span></div>`
+        ? `<div class="cn-fm-fused-row"><span class="cn-fm-fused-l">${serial ? `<span class="cn-fm-pill cn-tl-ser">${esc(serial)}</span>` : ''}<span class="cn-fm-loc">${esc(fusedLead)}</span></span><span class="cn-fm-fused-hint">摘要 ▾</span></div>`
         : `<div class="cn-fm-top">
         <span class="cn-fm-pill">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>
         ${time ? `<span class="cn-fm-time">${esc(time)}</span>` : ''}
@@ -3399,15 +3402,10 @@ function renderInlineTimelineCard(st, fusedFields = null) {
 
     const dateMain = st.today ? md(st.today) : esc(st.todayRaw || '时间线');
     const showWk = (s.calendarStyle || 'modern') === 'modern';
-    const clockMatch = fusedFields?.time ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(String(fusedFields.time)) : null;
-    const fusedClock = clockMatch ? clockMatch[0].replace(/\s+/g, '') : '';
-    const fusedScene = fusedFields?.scene ? String(fusedFields.scene).trim() : '';
-    const timeSuffix = fusedClock || (st.note ? esc(st.note) : '');
-    const fusedSerial = fusedFields?.serial ? `<span class="cn-fm-pill cn-tl-ser">${esc(fusedFields.serial)}</span>` : '';
-    const dateSubSimple = st.today ? `${st.today.y}${showWk ? ` · 周${weekday(st.today)}` : ''}` : '';
+    const slotSuffix = st.note ? esc(st.note) : '';
     const dateSub = st.today
-        ? `${st.today.y}${showWk ? ` · 周${weekday(st.today)}` : ''}${timeSuffix ? ` · ${timeSuffix}` : ''}`
-        : timeSuffix;
+        ? `${st.today.y}${showWk ? ` · 周${weekday(st.today)}` : ''}${slotSuffix ? ` · ${slotSuffix}` : ''}`
+        : slotSuffix;
 
     let festTag = '';
     if (st.today) {
@@ -3424,29 +3422,16 @@ function renderInlineTimelineCard(st, fusedFields = null) {
         }
     }
 
-    const midParts = [timeSuffix, fusedScene].filter(Boolean);
-    const head = fusedFields
-        ? `<button type="button" class="cn-tl-head cn-tl-editorial" data-cn-act="tl-toggle" aria-expanded="${open}">
-            <span class="cn-tl-ed-r1">
-              <span class="cn-tl-day-inline">
-                <span class="cn-tl-d1">${dateMain}</span>
-                ${dateSubSimple ? `<span class="cn-tl-d2">${dateSubSimple}</span>` : ''}
-                ${festTag ? `<span class="cn-tl-fest-pill">${esc(festTag)}</span>` : ''}
-              </span>
-              ${fusedSerial}
-            </span>
-            ${midParts.length ? `<span class="cn-tl-ed-r2">${esc(midParts.join(' · '))}</span>` : ''}
-          </button>`
-        : `<button type="button" class="cn-tl-head" data-cn-act="tl-toggle" aria-expanded="${open}">
-            <span class="cn-tl-day-inline">
-              <span class="cn-tl-d1">${dateMain}</span>
-              ${dateSub ? `<span class="cn-tl-d2">${dateSub}</span>` : ''}
-              ${festTag ? `<span class="cn-tl-fest-pill">${esc(festTag)}</span>` : ''}
-            </span>
-            <span class="cn-tl-meta-r">
-              <span class="cn-tl-counts">事件 ${st.events.length} · 约定 ${st.plans.length}</span>
-            </span>
-          </button>`;
+    const head = `<button type="button" class="cn-tl-head" data-cn-act="tl-toggle" aria-expanded="${open}">
+      <span class="cn-tl-day-inline">
+        <span class="cn-tl-d1">${dateMain}</span>
+        ${dateSub ? `<span class="cn-tl-d2">${dateSub}</span>` : ''}
+        ${festTag ? `<span class="cn-tl-fest-pill">${esc(festTag)}</span>` : ''}
+      </span>
+      <span class="cn-tl-meta-r">
+        <span class="cn-tl-counts">事件 ${st.events.length} · 约定 ${st.plans.length}</span>
+      </span>
+    </button>`;
 
     if (!open) return `<div class="cn-tl">${head}</div>`;
     if (inlineEditing) {
@@ -3495,11 +3480,11 @@ function renderInlineTimelineCard(st, fusedFields = null) {
       <div class="cn-tl-mb">
         <div class="cn-tl-scroll">
           ${before.length ? `<details class="cn-tl-past-fold"><summary>已注入过往（${before.length} 条）</summary><ol class="cn-tl-list cn-tl-past-list">${before.map(evRow).join('')}</ol></details>` : ''}
-          <ol class="cn-tl-list">${nowRow}${onToday.map(evRow).join('')}${futRows || none}</ol>${maybeBlock}
+          <ol class="cn-tl-list">${onToday.map(evRow).join('')}${futRows || none}</ol>${maybeBlock}
         </div>
         <div class="cn-tl-foot">
           <span class="cn-tl-fbtns">
-            <button type="button" class="cn-btn cn-btn-xs" data-cn-act="tl-edit">编辑</button>
+            <button type="button" class="cn-tl-ghost-edit" data-cn-act="tl-edit">编辑</button>
           </span>
         </div>
       </div>
@@ -3669,14 +3654,18 @@ function renderChatDecorations() {
 
         let html = '';
         const hasTlHere = Boolean(s.enableTimeline && st.at === idx);
-        const hasSumHere = Boolean(summaryFields && !mesText.querySelector('.meow-fm-ghost'));
+        const hasSumBody = Boolean(summaryFields && (
+            (summaryFields.plot && summaryFields.plot.trim() && summaryFields.plot.trim() !== '无') ||
+            (summaryFields.echo && summaryFields.echo.trim() && summaryFields.echo.trim() !== '无')
+        ));
+        const hasSumHere = Boolean(hasSumBody && !mesText.querySelector('.meow-fm-ghost'));
         const isFused = hasTlHere && hasSumHere;
         if (isFused) wrap.classList.add('fused');
         if (hasTlHere) {
-            html += renderInlineTimelineCard(st, isFused ? summaryFields : null);
+            html += renderInlineTimelineCard(st, null);
         }
         if (hasSumHere) {
-            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, fusedWithTimeline: isFused, fusedCounts: isFused ? `事件 ${st.events.length} · 约定 ${st.plans.length}` : '' });
+            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, fusedWithTimeline: isFused });
         }
         if (html) {
             wrap.innerHTML = html;
@@ -3807,6 +3796,102 @@ function renderTimelineArchiveCard(st) {
       </div>
       ${addFormHtml}
       <div class="cn-arc-scroll">${bodyHtml}</div>
+    </section>`;
+}
+
+function renderAdaptiveHeatmap(info, d) {
+    const s = getSettings();
+    const aiFloors = info.floors.filter(f => f.role === 'assistant');
+    const total = aiFloors.length;
+    if (!total) return { html: '<span class="cn-muted">暂无楼层</span>', bucketSize: 1, fullCount: 0, bodyOnlyCount: 0, sumOnlyCount: 0, hidCount: 0, visMissCount: 0, hidMissCount: 0 };
+
+    const visAi = aiFloors.filter(f => !f.isHidden);
+    const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 4));
+    const keepBodyCount = Math.max(0, Number(s.trimToSummaryDepth ?? 4));
+    const extraSumCount = Math.max(0, Number(s.extraSummaryFloors ?? 0));
+    const maxSendCount = extraSumCount > 0 ? (keepBodyCount + extraSumCount) : 0;
+    const hasHigherMemory = (d?.l2?.length || 0) + (d?.l3?.length || 0) + (d?.l4?.length || 0) + (d?.l5?.length || 0) > 0;
+    const protectedSet = new Set(visAi.slice(-keepRecentCount).map(f => f.index));
+    const maxSendSet = maxSendCount > 0 ? new Set(visAi.slice(-maxSendCount).map(f => f.index)) : null;
+    const keepBodySet = keepBodyCount > 0 ? new Set(visAi.slice(-keepBodyCount).map(f => f.index)) : new Set();
+
+    const classify = (f) => {
+        if (f.isHidden) {
+            return (!f.hasSummary && !f.absorbedTier) ? 'hid-miss' : 'hid';
+        }
+        if (maxSendSet && !maxSendSet.has(f.index)) return 'hid';
+        if (s.skipSummarizedFloors && f.absorbedTier && !protectedSet.has(f.index) && hasHigherMemory) {
+            return 'hid';
+        }
+        if (!f.hasSummary && !f.absorbedTier) return 'miss';
+        if (keepBodySet.has(f.index)) return 'body';
+        return 'sumonly';
+    };
+
+    const kinds = aiFloors.map(f => ({ f, kind: classify(f) }));
+    const fullCount = kinds.filter(x => x.kind === 'body').length;
+    const bodyOnlyCount = kinds.filter(x => x.kind === 'bodyonly').length;
+    const sumOnlyCount = kinds.filter(x => x.kind === 'sumonly').length;
+    const hidCount = kinds.filter(x => x.kind === 'hid').length;
+    const visMissCount = kinds.filter(x => x.kind === 'miss').length;
+    const hidMissCount = kinds.filter(x => x.kind === 'hid-miss').length;
+
+    let bucketSize = 1;
+    if (total > 1200) bucketSize = 20;
+    else if (total > 500) bucketSize = 10;
+    else if (total > 120) bucketSize = 5;
+
+    const lblMap = {
+        body: '发整楼（正文+摘要）',
+        bodyonly: '仅发正文（摘要已裁）',
+        sumonly: '仅发摘要（正文已裁）',
+        hid: '已隐藏/跳过',
+        miss: '无摘要',
+        'hid-miss': '隐藏未摘',
+    };
+
+    const cells = [];
+    for (let i = 0; i < total; i += bucketSize) {
+        const group = kinds.slice(i, i + bucketSize);
+        const first = group[0].f;
+        const last = group[group.length - 1].f;
+        const cFull = group.filter(x => x.kind === 'body').length;
+        const cBodyOnly = group.filter(x => x.kind === 'bodyonly').length;
+        const cSum = group.filter(x => x.kind === 'sumonly').length;
+        const cHid = group.filter(x => x.kind === 'hid').length;
+        const cMiss = group.filter(x => x.kind === 'miss').length;
+        const cHidMiss = group.filter(x => x.kind === 'hid-miss').length;
+
+        let cls = 'hid';
+        if (cHidMiss > 0) cls = 'hid-miss';
+        else if (cFull > 0) cls = 'body';
+        else if (cBodyOnly > 0) cls = 'bodyonly';
+        else if (cSum > 0) cls = 'sumonly';
+        else if (cMiss > 0) cls = 'miss';
+        else cls = 'hid';
+
+        const title = bucketSize === 1
+            ? `第 ${first.index} 楼 · ${lblMap[group[0].kind]}`
+            : `第 ${first.index}–${last.index} 楼 · 整楼 ${cFull}${cBodyOnly ? ` / 仅正文 ${cBodyOnly}` : ''} / 仅摘要 ${cSum} / 隐藏 ${cHid}`;
+        cells.push(`<span class="cn-bar-cell ${cls}" title="${esc(title)}" data-cn-act="jump-floor:${first.index}"></span>`);
+    }
+    return { html: cells.join(''), bucketSize, fullCount, bodyOnlyCount, sumOnlyCount, hidCount, visMissCount, hidMissCount };
+}
+
+function renderLatestMemoryPeek(d) {
+    const pick = (arr, label) => (arr?.length ? { item: arr[arr.length - 1], label } : null);
+    const latest = pick(d.l5, 'L5 总纲') || pick(d.l4, 'L4 分卷') || pick(d.l3, 'L3 章节') || pick(d.l2, 'L2 小结');
+    if (!latest) return '';
+    return `<section class="cn-card cn-peek">
+      <div class="cn-sec-hd">
+        <span>最近高层总结</span>
+        <button type="button" class="cn-link-floor" data-cn-act="tab:summaries">前往记忆 ›</button>
+      </div>
+      <div class="cn-peek-row">
+        <span class="cn-tier-pill">${latest.label}</span>
+        <strong class="cn-peek-title">${esc(latest.item.time ? cleanDisplayTime(latest.item.time) : (latest.item.range || latest.item.title || ""))}</strong>
+        <span class="cn-muted">${esc(latest.item.range)}</span>
+      </div>
     </section>`;
 }
 
