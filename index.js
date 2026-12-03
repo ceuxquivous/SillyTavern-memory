@@ -1,4 +1,4 @@
-// 古法总结 v3.1.2 - Flat Single-File Bundle for SillyTavern (iOS 3-File Edition)
+// 古法总结 v3.1.4 - Flat Single-File Bundle for SillyTavern (iOS 3-File Edition)
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
@@ -1364,7 +1364,7 @@ async function buildOrUpdateVectorIndex({ onProgress } = {}) {
     }
 
     const toEmbed = [];
-    for (let i = 1; i < chat.length; i++) {
+    for (let i = 0; i < chat.length; i++) {
         const m = chat[i];
         if (!m || m.is_user) continue;
         const fm = extractMeowFM(m.mes);
@@ -1904,7 +1904,7 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
         const l3Text = l3Items.length ? `## 章节（L3）\n${l3Items.map(x => x.content).join('\n\n')}` : '';
         const l2Text = l2Items.length ? `## 小结（L2）\n${l2Items.map(x => x.content).join('\n\n')}` : '';
         const hasCarryOver = [...l5Items, ...l4Items, ...l3Items, ...l2Items].some(x => x?.isCarryOver);
-        const aiTurnCount = chat.slice(0, until ?? chat.length).filter((m, idx) => idx > 0 && m && !m.is_user).length;
+        const aiTurnCount = chat.slice(0, until ?? chat.length).filter((m, idx) => m && !m.is_user && (idx > 0 || extractMeowFM(m.mes) || d.storedSummaries?.[0]?.text)).length;
         const carryHint = hasCarryOver && aiTurnCount <= 3
             ? '【新档续写衔接】以下档案继承自前序存档的既定历史，故事已无缝承接至前档末尾：请直接沿用既有的人物关系、时间线与未解线索自然续写，勿重置关系或重演已发生桥段；摘要序号请顺接前档末尾递增。'
             : '';
@@ -2109,7 +2109,7 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
             const skippedAbsorbed = s.skipSummarizedFloors && absorbedL1Floors.has(origIdx) && !protectedPos.has(i) && hasHigherMemory;
             if (outOfSendWindow || skippedAbsorbed) {
                 toRemove.add(i);
-                if (i > 0 && chat[i - 1]?.is_user) toRemove.add(i - 1);
+                for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) toRemove.add(u);
                 continue;
             }
             visibleOriginalFloors.add(origIdx);
@@ -2453,7 +2453,7 @@ async function applyHideSummarizedFloors({ mode, count } = {}) {
     const exactN = Math.max(1, Number(count ?? s.hideExactCount ?? 10));
 
     const aiIndices = [];
-    for (let i = 1; i < chat.length; i++) {
+    for (let i = 0; i < chat.length; i++) {
         if (chat[i] && !chat[i].is_user) aiIndices.push(i);
     }
     const protectedSet = new Set(hideMode === 'keep_recent'
@@ -2472,9 +2472,11 @@ async function applyHideSummarizedFloors({ mode, count } = {}) {
             hiddenCount++;
             hiddenAi++;
         }
-        if (idx > 0 && chat[idx - 1]?.is_user && !chat[idx - 1].is_system) {
-            chat[idx - 1].is_system = true;
-            hiddenCount++;
+        for (let u = idx - 1; u >= 0 && chat[u]?.is_user; u--) {
+            if (!chat[u].is_system) {
+                chat[u].is_system = true;
+                hiddenCount++;
+            }
         }
     }
     if (hiddenCount > 0) {
@@ -2493,7 +2495,7 @@ async function unhideRecentHiddenFloors(count = 4) {
     const need = Math.max(1, Number(count || 4));
     let restoredAi = 0;
     let restoredTotal = 0;
-    for (let i = chat.length - 1; i >= 1; i--) {
+    for (let i = chat.length - 1; i >= 0; i--) {
         const m = chat[i];
         if (!m || !m.is_system) continue;
         if (!m.is_user) {
@@ -2501,9 +2503,11 @@ async function unhideRecentHiddenFloors(count = 4) {
             m.is_system = false;
             restoredAi++;
             restoredTotal++;
-            if (i > 0 && chat[i - 1]?.is_user && chat[i - 1].is_system) {
-                chat[i - 1].is_system = false;
-                restoredTotal++;
+            for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
+                if (chat[u].is_system) {
+                    chat[u].is_system = false;
+                    restoredTotal++;
+                }
             }
         }
     }
@@ -2520,7 +2524,7 @@ async function unhideAllHiddenFloors() {
     const ctx = getCtx();
     const chat = ctx?.chat || [];
     let restored = 0;
-    for (let i = 1; i < chat.length; i++) {
+    for (let i = 0; i < chat.length; i++) {
         if (chat[i]?.is_system) {
             chat[i].is_system = false;
             restored++;
@@ -3766,8 +3770,8 @@ function renderOverviewTab() {
 
       <section class="cn-card">
         <div class="cn-sec-hd">
-          <span>楼层分布</span>
-          <span class="cn-muted">共 ${info.aiCount} 楼 · 隐藏 ${info.hiddenCount} 楼${heatmap.bucketSize > 1 ? ` · 每格 ${heatmap.bucketSize} 楼` : ''}</span>
+          <span>AI 楼层分布</span>
+          <span class="cn-muted">共 ${info.aiCount} 层 · 隐藏 ${heatmap.hidCount} 层${heatmap.bucketSize > 1 ? ` · 每格 ${heatmap.bucketSize} 层` : ''}</span>
         </div>
         <div class="cn-bar">${heatmap.html}</div>
         <div class="cn-legend">
@@ -4318,25 +4322,25 @@ function renderSettingsTab() {
       <section class="cn-card">
         <div class="cn-sec-hd"><span>上下文发送控制</span></div>
         <div class="cn-grid2">
-          <label class="cn-field"><span>发送整楼数（正文+摘要）</span><input type="number" min="0" max="50" data-cn-bind="trimToSummaryDepth" value="${s.trimToSummaryDepth ?? 4}"></label>
-          <label class="cn-field"><span>最大发送楼层（0=随L2自动）</span><input type="number" min="0" max="100" data-cn-bind="maxSendFloors" value="${s.maxSendFloors ?? 0}"></label>
-          <label class="cn-field"><span>保留伏笔/信息差轮数</span><input type="number" min="0" max="20" data-cn-bind="stripMetaDepth" value="${s.stripMetaDepth ?? 2}"></label>
+          <label class="cn-field"><span>完整发送 AI 楼（正文+摘要）</span><input type="number" min="0" max="50" data-cn-bind="trimToSummaryDepth" value="${s.trimToSummaryDepth ?? 4}"></label>
+          <label class="cn-field"><span>最多发送 AI 楼（0=随L2自动）</span><input type="number" min="0" max="100" data-cn-bind="maxSendFloors" value="${s.maxSendFloors ?? 0}"></label>
+          <label class="cn-field"><span>保留伏笔/信息差 AI 楼</span><input type="number" min="0" max="20" data-cn-bind="stripMetaDepth" value="${s.stripMetaDepth ?? 2}"></label>
         </div>
         <div class="cn-chk-grid2" style="padding-top:2px;">
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="skipSummarizedFloors" ${s.skipSummarizedFloors ? 'checked' : ''}> 跳过已总结旧楼</label>
+          <label class="cn-chk"><input type="checkbox" data-cn-bind="skipSummarizedFloors" ${s.skipSummarizedFloors ? 'checked' : ''}> 跳过已总结 AI 楼</label>
           <label class="cn-chk"><input type="checkbox" data-cn-bind="autoHideSummarized" ${s.autoHideSummarized ? 'checked' : ''}> 总结后自动隐藏</label>
         </div>
         ${s.autoHideSummarized ? `
           <div class="cn-grid2">
             <label class="cn-field"><span>隐藏方式</span>
               <select data-cn-bind="hideMode">
-                <option value="keep_recent" ${hideMode === 'keep_recent' ? 'selected' : ''}>保留最新 N 楼</option>
-                <option value="hide_exact" ${hideMode === 'hide_exact' ? 'selected' : ''}>每次隐藏 N 楼</option>
+                <option value="keep_recent" ${hideMode === 'keep_recent' ? 'selected' : ''}>保留最新 N 层 AI 楼</option>
+                <option value="hide_exact" ${hideMode === 'hide_exact' ? 'selected' : ''}>每次隐藏 N 层 AI 楼</option>
               </select>
             </label>
             ${hideMode === 'keep_recent'
-                ? `<label class="cn-field"><span>保留最新可见楼层</span><input type="number" min="0" max="30" data-cn-bind="hideKeepRecentFloors" value="${s.hideKeepRecentFloors ?? 4}"></label>`
-                : `<label class="cn-field"><span>每次隐藏楼层数</span><input type="number" min="1" max="50" data-cn-bind="hideExactCount" value="${s.hideExactCount ?? 10}"></label>`}
+                ? `<label class="cn-field"><span>保留最新可见 AI 楼</span><input type="number" min="0" max="30" data-cn-bind="hideKeepRecentFloors" value="${s.hideKeepRecentFloors ?? 4}"></label>`
+                : `<label class="cn-field"><span>每次隐藏 AI 楼数</span><input type="number" min="1" max="50" data-cn-bind="hideExactCount" value="${s.hideExactCount ?? 10}"></label>`}
           </div>` : ''}
       </section>
 
@@ -4351,7 +4355,7 @@ function renderSettingsTab() {
           <label class="cn-field"><span>L3 章节阈值</span><input type="number" min="2" max="20" data-cn-bind="l3Threshold" value="${s.l3Threshold}"></label>
           <label class="cn-field"><span>L4 分卷阈值</span><input type="number" min="2" max="20" data-cn-bind="l4Threshold" value="${s.l4Threshold ?? 3}"></label>
           <label class="cn-field"><span>L5 总纲阈值</span><input type="number" min="2" max="20" data-cn-bind="l5Threshold" value="${s.l5Threshold ?? 3}"></label>
-          <label class="cn-field"><span>自动总结跳过最新楼</span><input type="number" min="0" max="20" data-cn-bind="l2SkipNewest" value="${s.l2SkipNewest}"></label>
+          <label class="cn-field"><span>自动总结跳过最新 AI 楼</span><input type="number" min="0" max="20" data-cn-bind="l2SkipNewest" value="${s.l2SkipNewest}"></label>
         </div>
       </section>
 
@@ -4517,7 +4521,7 @@ function renderDrawer({ resetScroll = false } = {}) {
       <div class="cn-drawer-hd">
         <div class="cn-drawer-title">
           <span class="cn-brand">古法总结</span>
-          <span class="cn-brand-sub">v3.1.2</span>
+          <span class="cn-brand-sub">v3.1.4</span>
         </div>
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="close-drawer">✕</button>
       </div>
