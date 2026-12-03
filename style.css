@@ -2378,3 +2378,77 @@
 .cn-arc-mhd::-webkit-details-marker { display: none; }
 .cn-arc-mhd small { font-size: 10.5px; font-weight: 400; opacity: 0.65; }
 .cn-arc-mfold[open] > .cn-arc-mhd { opacity: 0.95; color: var(--cn-acc); margin-bottom: 4px; }
+
+
+/* v3.5.3: 全局温润圆润统一体系 + 无框加号 + 设置网格齐平 + 楼底不截断 */
+.cn-drawer, .cn-inline-wrap {
+  --cn-r-card: 18px;
+  --cn-r-ctrl: 14px;
+  --cn-r-in: 999px;
+  --cn-r-tag: 999px;
+}
+.cn-card { border-radius: var(--cn-r-card) !important; }
+.cn-ldg-seg, .cn-seg { border-radius: 999px !important; padding: 3px !important; }
+.cn-ldg-seg button, .cn-seg button, .cn-btn, .cn-btn-xs { border-radius: 999px !important; }
+.cn-field input, .cn-field select, .cn-field textarea, .cn-preset-sel, .cn-calib-pop, .cn-calib-box, .cn-ctx-kpi, .cn-ctx-cell, .cn-kpi, .cn-tok-grid > *, .cn-tok-cell {
+  border-radius: var(--cn-r-ctrl) !important;
+}
+.cn-calib-pop button { border-radius: 9px !important; }
+.cn-flow-tag, .cn-fm-pill, .cn-slot-pill, .cn-tl-fest-pill, .cn-jn-lbl, .cn-pill-soft, .cn-arc-slot {
+  border-radius: 999px !important;
+  padding: 1px 8px !important;
+  line-height: 1.65 !important;
+}
+.cn-bar span { border-radius: 5px !important; }
+
+/* Borderless whisper-quiet + button matching ··· */
+.cn-arc-add {
+  border: 0 !important;
+  background: transparent !important;
+  opacity: 0.46;
+  font-size: 16px !important;
+  width: 24px;
+  height: 24px;
+}
+.cn-arc-add:hover, .cn-arc-add:active {
+  opacity: 1;
+  color: var(--cn-acc);
+}
+
+/* Pixel-aligned 2-column settings grid (select & input identical height/baseline) */
+.cn-grid2 {
+  align-items: end !important;
+}
+.cn-grid2 .cn-field {
+  margin: 0 !important;
+}
+.cn-grid2 .cn-field input,
+.cn-grid2 .cn-field select {
+  height: 36px !important;
+  min-height: 36px !important;
+  line-height: 1.2 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}
+
+/* In-chat fused footer: natural wrap on location (zero truncation!) + airy pill */
+.cn-inline-wrap.fused .cn-fm-fused-row {
+  align-items: flex-start !important;
+  gap: 8px;
+}
+.cn-inline-wrap.fused .cn-fm-fused-l {
+  align-items: baseline;
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.cn-inline-wrap.fused .cn-fm-loc {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.5 !important;
+}
+.cn-inline-wrap.fused .cn-fm-fused-hint {
+  margin-top: 2px;
+}

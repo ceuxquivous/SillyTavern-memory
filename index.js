@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.5.2';
+const VERSION = '3.5.3';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -835,9 +835,7 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
     const serial = fields.serial || fields.range || fallbackSerial || '';
     const time = cleanDisplayTime(fields.time || '');
     const scene = fields.scene || '';
-    const clockMatch = time ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(time) : null;
-    const clockOnly = clockMatch ? clockMatch[0].replace(/\s+/g, '') : '';
-    const fusedLead = [clockOnly, scene].filter(Boolean).join(' · ') || '本楼摘要';
+    const fusedLead = scene || '本楼摘要';
 
     const echoHtml = isEmpty(fields.echo) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>`;
     const outerKey = detKey ? `fm_${detKey}` : '';
@@ -3402,7 +3400,9 @@ function renderInlineTimelineCard(st, fusedFields = null) {
 
     const dateMain = st.today ? md(st.today) : esc(st.todayRaw || '时间线');
     const showWk = (s.calendarStyle || 'modern') === 'modern';
-    const slotSuffix = st.note ? esc(st.note) : '';
+    const clockMatch = fusedFields?.time ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(String(fusedFields.time)) : null;
+    const exactClock = clockMatch ? clockMatch[0].replace(/\s+/g, '') : '';
+    const slotSuffix = exactClock || (st.note ? esc(st.note) : '');
     const dateSub = st.today
         ? `${st.today.y}${showWk ? ` · 周${weekday(st.today)}` : ''}${slotSuffix ? ` · ${slotSuffix}` : ''}`
         : slotSuffix;
@@ -3665,7 +3665,7 @@ function renderChatDecorations() {
         const fallbackSerial = `No.${String(Math.max(1, aiSeq)).padStart(3, '0')}`;
         if (isFused) wrap.classList.add('fused');
         if (hasTlHere) {
-            html += renderInlineTimelineCard(st, hasSumHere ? null : { serial: summaryFields?.serial || fallbackSerial });
+            html += renderInlineTimelineCard(st, hasSumHere ? { time: summaryFields?.time || '' } : { serial: summaryFields?.serial || fallbackSerial, time: summaryFields?.time || '' });
         }
         if (hasSumHere) {
             html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, fusedWithTimeline: isFused, fallbackSerial });
@@ -3994,14 +3994,23 @@ function renderOverviewTab() {
             const activeL1Text = activeL1Floors.length
                 ? activeL1Floors.map(f => `【第 ${f.index} 楼 ${f.fields?.serial || ''}】\n${f.summaryRaw}`).join('\n\n')
                 : '当前上下文中暂无未收纳的 L1 摘要。';
+            const sumAllTok = l1Tok + l2Tok + l3Tok + l4Tok + l5Tok;
             const inspectMap = {
-                l1: { lbl: 'L1 摘要', meta: `上下文活跃 ${activeL1Floors.length} 条 · ${l1Tok.toLocaleString()} Tokens`, txt: activeL1Text },
-                l2: { lbl: 'L2 小结', meta: `本轮注入 ${hier.activeL2.length} 条 · ${l2Tok.toLocaleString()} Tokens`, txt: headerSnap.l2Text || '本轮未注入 L2 小结。' },
-                l3: { lbl: 'L3 章节', meta: `本轮注入 ${hier.activeL3.length} 条 · ${l3Tok.toLocaleString()} Tokens`, txt: headerSnap.l3Text || '本轮未注入 L3 章节。' },
-                l4: { lbl: 'L4 分卷', meta: `本轮注入 ${hier.activeL4.length} 条 · ${l4Tok.toLocaleString()} Tokens`, txt: headerSnap.l4Text || '本轮未注入 L4 分卷。' },
-                l5: { lbl: 'L5 总纲', meta: `本轮注入 ${hier.activeL5.length} 条 · ${l5Tok.toLocaleString()} Tokens`, txt: headerSnap.l5Text || '本轮未注入 L5 总纲。' },
+                sum: {
+                    lbl: '分级摘要',
+                    meta: `共 ${sumAllTok.toLocaleString()} Tokens`,
+                    isBreakdown: true,
+                    rows: [
+                        { name: `L1 摘要 (${activeL1Floors.length}条)`, tok: l1Tok },
+                        { name: `L2 小结 (${hier.activeL2.length}条)`, tok: l2Tok },
+                        { name: `L3 章节 (${hier.activeL3.length}条)`, tok: l3Tok },
+                        { name: `L4 分卷 (${hier.activeL4.length}条)`, tok: l4Tok },
+                        { name: `L5 总纲 (${hier.activeL5.length}条)`, tok: l5Tok },
+                    ],
+                    total: Math.max(1, sumAllTok),
+                },
                 tl: { lbl: '时间线', meta: `${st.events.length} 事件 / ${st.plans.length} 约定 · ${tlTok.toLocaleString()} Tokens`, txt: headerSnap.timelineText || '本轮未注入时间线。' },
-                ldg: { lbl: '当前脉络', meta: `人物 ${ledger.casts.length} · 伏笔 ${ledger.seeds.length} · 锚点 ${ledger.anchors.length} · ${ledgerTok.toLocaleString()} Tokens`, txt: headerSnap.ledgerText || '本轮暂无活跃脉络条目。' },
+                ldg: { lbl: '当前脉络', meta: `人物 ${ledger.casts.length} · 伏笔 ${ledger.seeds.length} · 秘密 ${ledger.secrets.length} · 锚点 ${ledger.anchors.length} · ${ledgerTok.toLocaleString()} Tokens`, txt: headerSnap.ledgerText || '本轮暂无活跃脉络条目。' },
                 vec: {
                     lbl: '向量召回',
                     meta: `正文 ${recBodyCount} 条 (${recBodyTok.toLocaleString()}) · 摘要 ${recSumCount} 条 (${recSumTok.toLocaleString()})`,
@@ -4038,19 +4047,16 @@ function renderOverviewTab() {
                 })(),
             };
             const cur = activeInjKey ? inspectMap[activeInjKey] : null;
-            const cellBtn = (key, label, val) => `<button type="button" class="cn-tok-cell${activeInjKey === key ? ' on' : ''}" data-cn-act="inj-sel:${key}"><span>${label}</span><b>${val.toLocaleString()}</b></button>`;
+            const cellBtn = (key, label, val, full = false) => `<button type="button" class="cn-tok-cell${activeInjKey === key ? ' on' : ''}"${full ? ' style="grid-column:1/-1;"' : ''} data-cn-act="inj-sel:${key}"><span>${label}</span><b>${val.toLocaleString()}</b></button>`;
             return `
         <div class="cn-tok-grid">
           <div><span>对话正文</span><b>${ctxTok.toLocaleString()}</b></div>
-          ${cellBtn('l1', 'L1 摘要', l1Tok)}
-          ${cellBtn('l2', 'L2 小结', l2Tok)}
-          ${cellBtn('l3', 'L3 章节', l3Tok)}
-          ${cellBtn('l4', 'L4 分卷', l4Tok)}
-          ${cellBtn('l5', 'L5 总纲', l5Tok)}
+          ${cellBtn('sum', '分级摘要', sumAllTok)}
+          ${cellBtn('ldg', '当前脉络', ledgerTok)}
           ${cellBtn('tl', '时间线', tlTok)}
           ${cellBtn('vec', '向量召回', recTok)}
           ${cellBtn('out', '规则提示词', outTok)}
-          ${hasRealInput ? cellBtn('base', '系统提示词', otherPromptTok) : ''}
+          ${hasRealInput ? cellBtn('base', '系统提示词', otherPromptTok, true) : ''}
         </div>
         ${cur ? `
           <div class="cn-tok-inspect">
@@ -4087,6 +4093,7 @@ function renderOverviewTab() {
         <div class="cn-kpi"><b>${(d.l3 || []).length}</b><span>L3 章节</span></div>
         <div class="cn-kpi"><b>${(d.l4 || []).length}</b><span>L4 分卷</span></div>
         <div class="cn-kpi"><b>${hier.activeL5.length}</b><span>L5 总纲</span></div>
+        <div class="cn-kpi"><b>${ledger.casts.length + ledger.seeds.length + ledger.secrets.length + ledger.anchors.length}</b><span>当前脉络</span></div>
       </section>
     `;
 }
