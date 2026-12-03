@@ -3419,3 +3419,92 @@
   margin-top: 2px !important;
   padding-top: 2px !important;
 }
+
+/* v3.9.2: + 按钮与周月年严格水平居中 + 余声风格分色左竖条（仅事件/约定）+ 紧凑无膨胀世界分岔 + 展开防抖 */
+.cn-arc-hd-r {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.cn-arc-tabs {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+}
+.cn-arc-tabs button {
+  height: 24px !important;
+  line-height: 24px !important;
+  padding: 0 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.cn-arc-tabs button.on::after {
+  bottom: 1px !important;
+}
+.cn-arc-add {
+  height: 24px !important;
+  width: 24px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transform: translateY(-0.5px);
+}
+
+.cn-inline-wrap {
+  overflow-anchor: none;
+}
+.cn-inline-wrap .cn-tl-mb {
+  margin: 4px 0 4px 0 !important;
+  padding: 2px 0 0 0 !important;
+  border-left: 0 !important;
+}
+.cn-inline-wrap .cn-tl-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.cn-inline-wrap .cn-tl-b.today,
+.cn-inline-wrap .cn-tl-b.past,
+.cn-inline-wrap .cn-tl-b.fut {
+  border-left: 2px solid var(--cn-tone-1) !important;
+  padding: 1px 0 1px 10px !important;
+  margin: 0 !important;
+}
+.cn-inline-wrap .cn-tl-b.today { border-left-color: var(--cn-acc) !important; }
+.cn-inline-wrap .cn-tl-b.past  { border-left-color: var(--cn-tone-3) !important; }
+.cn-inline-wrap .cn-tl-b.fut   { border-left-color: var(--cn-tone-2) !important; }
+
+.cn-inline-wrap .cn-tl-maybe {
+  gap: 4px !important;
+}
+.cn-inline-wrap .cn-tl-b.maybe {
+  border-left: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  padding: 5px 8px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  transition: border-color 0.14s ease, background 0.14s ease !important;
+}
+.cn-inline-wrap .cn-tl-b.maybe.picked {
+  border: 1px solid var(--cn-acc) !important;
+  background: color-mix(in srgb, var(--cn-acc) 6%, transparent) !important;
+  padding: 5px 8px !important;
+  margin: 0 !important;
+}
+.cn-inline-wrap .cn-tl-b.maybe .cn-tl-mbtn {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  cursor: pointer;
+}

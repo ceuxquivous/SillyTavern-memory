@@ -1,8 +1,6 @@
-
-
-// ── src/constants.js ──
+// ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.9.1';
+const VERSION = '3.9.2';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -238,8 +236,7 @@ const NOTE_COLORS = [
     { id: 'body',  name: '正文色', hex: 'var(--cn-fg)' },
 ];
 
-// ── src/storage.js ──
-
+// ══════ src/storage.js ══════
 function getCtx() {
     return globalThis.SillyTavern?.getContext?.() || null;
 }
@@ -433,7 +430,7 @@ async function clearVectorIndex(chatId = getChatId()) {
     }
 }
 
-// ── src/parser.js ──
+// ══════ src/parser.js ══════
 const TL_RE = /<时间线>([\s\S]*?)<\/时间线>/g;
 const FM_RE = /<meow_FM>([\s\S]*?)<\/meow_FM\s*>/i;
 const L2_RE = /<chronos_L2>([\s\S]*?)<\/chronos_L2\s*>/i;
@@ -750,6 +747,35 @@ function extractBodyWithoutTags(text) {
     return s.trim();
 }
 
+
+function extractFloorDatePrefix(rawMes, storedSummary = null) {
+    const src = `${String(rawMes || '')}\n${String(storedSummary?.timelineText || '')}`;
+    if (!src.includes('今天|')) return '';
+    let m, lastBody = '';
+    TL_RE.lastIndex = 0;
+    while ((m = TL_RE.exec(src))) lastBody = m[1] || '';
+    const scan = lastBody || src;
+    for (const rawLine of scan.split(/\r?\n/)) {
+        const ln = rawLine.trim();
+        if (!ln.startsWith('今天|')) continue;
+        const parts = ln.split('|').map(x => x.trim());
+        if (!parts[1]) continue;
+        const d = parseDate(parts[1]);
+        if (d) return `${d.y}.${pad(d.m)}.${pad(d.d)} 星期${weekday(d)}`;
+        return parts[1];
+    }
+    return '';
+}
+
+function stitchDateIntoMeowFM(fmRaw, datePrefix) {
+    if (!fmRaw || !datePrefix) return fmRaw;
+    return String(fmRaw).replace(/(^|\n)([ \t]*Time\s*[:：]\s*)([^\r\n]*)/i, (full, lead, key, val) => {
+        const t = String(val || '').trim();
+        if (/\d{4}[.\-/年]\d{1,2}/.test(t)) return full;
+        return `${lead}${key}${datePrefix}${t ? ` ${t}` : ''}`;
+    });
+}
+
 function stripSummaryMetaFields(fmBlock) {
     return String(fmBlock || '').replace(
         /^(?=[ \t]*(?:seeds|secrets)[:：])[ \t]*(?:seeds|secrets)[:：][\s\S]*?(?=^[ \t]*(?:seeds|enigma|koan|arc|cast|anchor|echo|bond|canon|plot|scene|time|title|serial)[:：]|<\/meow_FM)/gim,
@@ -974,8 +1000,7 @@ function renderPipeCardsHtml(text) {
     return items ? `<div class="cn-mom-list">${items}</div>` : '';
 }
 
-// ── src/api.js ──
-
+// ══════ src/api.js ══════
 function getRequestHeaders() {
     const ctx = getCtx();
     if (typeof ctx?.getRequestHeaders === 'function') return ctx.getRequestHeaders();
@@ -1259,8 +1284,7 @@ function normalizeVec(v) {
     return v.map(x => x / norm);
 }
 
-// ── src/vector.js ──
-
+// ══════ src/vector.js ══════
 // ── Local lightweight lexical/bigram fallback scorer (works with zero API cost) ──
 function tokenize(text) {
     const clean = String(text || '').toLowerCase().replace(/[^\u4e00-\u9fa5a-z0-9]+/g, ' ').trim();
@@ -1336,8 +1360,19 @@ async function buildOrUpdateVectorIndex({ onProgress } = {}) {
     for (let i = 0; i < chat.length; i++) {
         const m = chat[i];
         if (!m || m.is_user) continue;
+        let floorDatePrefix = extractFloorDatePrefix(m.mes, d.storedSummaries?.[i]);
+        if (!floorDatePrefix && i > 0) {
+            for (let k = i - 1; k >= 0; k--) {
+                const pm = chat[k];
+                if (pm && !pm.is_user) {
+                    const fp = extractFloorDatePrefix(pm.mes, d.storedSummaries?.[k]);
+                    if (fp) { floorDatePrefix = fp; break; }
+                }
+            }
+        }
         const fm = extractMeowFM(m.mes);
-        const summaryText = fm ? fm.raw : (d.storedSummaries[i]?.text || '');
+        const rawSumText = fm ? fm.raw : (d.storedSummaries[i]?.text || '');
+        const summaryText = floorDatePrefix ? stitchDateIntoMeowFM(rawSumText, floorDatePrefix) : rawSumText;
         const bodyText = extractBodyWithoutTags(m.mes);
         if (!summaryText && !bodyText) continue;
 
@@ -1521,8 +1556,7 @@ async function recallRelevantMemories({ chat, excludeFloors = new Set(), hiddenO
     };
 }
 
-// ── src/engine.js ──
-
+// ══════ src/engine.js ══════
 // ── Accurate Token Estimation & Native ST Token Counter ──
 function estimateTokens(text) {
     const s = String(text || '');
@@ -1594,17 +1628,22 @@ function computeContextTokenStats() {
     const keepBodySet = keepBodyCount > 0 ? new Set(visAiIdx.slice(-keepBodyCount)) : new Set();
     const keepMetaSet = stripMetaDepth > 0 ? new Set(visAiIdx.slice(-stripMetaDepth)) : new Set();
 
+    let lastDatePrefix = '';
     for (let i = 0; i < chat.length; i++) {
         const m = chat[i];
         if (!m || m.is_system) continue;
         if (!m.is_user) {
+            const fp = extractFloorDatePrefix(m.mes, d.storedSummaries?.[i]);
+            if (fp) lastDatePrefix = fp;
             if (maxSendSet && !maxSendSet.has(i)) continue;
             if (s.skipSummarizedFloors && absorbedL1Floors.has(i) && !protectedSet.has(i) && hasHigher) continue;
             let sentMes = String(m.mes || '').replace(/\s*<时间线>[\s\S]*?<\/时间线>/gi, '');
             const fm = extractMeowFM(sentMes);
-            const rawSum = fm ? fm.raw : (d.storedSummaries?.[i]?.text || '');
+            const rawSum = stitchDateIntoMeowFM(fm ? fm.raw : (d.storedSummaries?.[i]?.text || ''), lastDatePrefix);
             if (!keepBodySet.has(i) && rawSum) {
                 sentMes = rawSum;
+            } else if (/<meow_FM>/i.test(sentMes)) {
+                sentMes = stitchDateIntoMeowFM(sentMes, lastDatePrefix);
             }
             if (!keepMetaSet.has(i) && /<meow_FM>/i.test(sentMes)) {
                 sentMes = stripSummaryMetaFields(sentMes);
@@ -2312,11 +2351,25 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
             }
             visibleOriginalFloors.add(origIdx);
 
+            // Resolve full date prefix from this floor's <时间线> (or nearest earlier floor) BEFORE stripping <时间线>
+            let floorDatePrefix = extractFloorDatePrefix(msg.mes, d.storedSummaries?.[origIdx]);
+            if (!floorDatePrefix && origIdx > 0) {
+                for (let k = origIdx - 1; k >= 0; k--) {
+                    const prevM = fullChat[k];
+                    if (prevM && !prevM.is_user) {
+                        const fp = extractFloorDatePrefix(prevM.mes, d.storedSummaries?.[k]);
+                        if (fp) { floorDatePrefix = fp; break; }
+                    }
+                }
+            }
             let mes = String(msg.mes || '').replace(/\s*<时间线>[\s\S]*?<\/时间线>/gi, '');
             const fm = extractMeowFM(mes);
             const fallbackStored = d.storedSummaries?.[origIdx]?.text || '';
             if (!keepBodyPos.has(i) && (fm || fallbackStored)) {
                 mes = fm ? fm.raw : fallbackStored;
+            }
+            if (floorDatePrefix && /<meow_FM>/i.test(mes)) {
+                mes = stitchDateIntoMeowFM(mes, floorDatePrefix);
             }
             if (!keepMetaPos.has(i) && /<meow_FM>/i.test(mes)) {
                 mes = stripSummaryMetaFields(mes);
@@ -2377,8 +2430,19 @@ async function generateLayer2({ floorIndices, directFromBody = false, signal = n
             const body = extractBodyWithoutTags(m.mes);
             materials.push(`### 第 ${idx} 楼\n${prevUser ? `[{{user}}]: ${prevUser.slice(0, 400)}\n` : ''}[剧情正文]:\n${body}`);
         } else {
+            let floorDatePrefix = extractFloorDatePrefix(m.mes, d.storedSummaries?.[idx]);
+            if (!floorDatePrefix && idx > 0) {
+                for (let k = idx - 1; k >= 0; k--) {
+                    const pm = chat[k];
+                    if (pm && !pm.is_user) {
+                        const fp = extractFloorDatePrefix(pm.mes, d.storedSummaries?.[k]);
+                        if (fp) { floorDatePrefix = fp; break; }
+                    }
+                }
+            }
             const fm = extractMeowFM(m.mes);
-            const sum = fm ? fm.raw : (d.storedSummaries?.[idx]?.text || '');
+            const rawSum = fm ? fm.raw : (d.storedSummaries?.[idx]?.text || '');
+            const sum = floorDatePrefix ? stitchDateIntoMeowFM(rawSum, floorDatePrefix) : rawSum;
             if (sum) materials.push(`### 第 ${idx} 楼\n${sum}`);
             else materials.push(`### 第 ${idx} 楼（无摘要，取正文）\n${extractBodyWithoutTags(m.mes).slice(0, 1200)}`);
         }
@@ -3146,8 +3210,7 @@ async function deleteCustomCalendarNote(id) {
     await syncExtensionPrompts();
 }
 
-// ── src/ui.js ──
-
+// ══════ src/ui.js ══════
 let activeTab = 'overview';     // 'overview' | 'summaries' | 'settings'
 let calMode = 'week';           // 'week' | 'month'
 let calendarYM = null;
@@ -3487,7 +3550,7 @@ function renderInlineTimelineCard(st, fusedFields = null) {
         const d = diffOf(st, it);
         const kParts = [d != null ? shortRel(d) : '可能', it.date ? dateSmall(it) : ''].filter(Boolean);
         return `<li class="cn-tl-it cn-tl-b maybe${it.picked ? ' picked' : ''}">
-          <button type="button" class="cn-tl-fb cn-tl-mb cn-tl-b-btn" data-cn-act="tl-maybe:${k}">
+          <button type="button" class="cn-tl-fb cn-tl-mbtn cn-tl-b-btn" data-cn-act="tl-maybe:${k}">
             <div class="cn-tl-bk plan">${esc(kParts.join(' · '))}</div>
             <div class="cn-tl-bt">${esc(it.text)}</div>
           </button>
@@ -5344,14 +5407,22 @@ function bindUIEvents() {
                 const mesIdx = mesEl ? Number(mesEl.getAttribute('mesid')) : -1;
                 if (tlBox && Number.isFinite(mesIdx) && mesIdx >= 0) {
                     const ctx = getCtx();
-                    const st = replayTimeline(ctx?.chat || [], { manual: d.timelineManual, picks: d.timelinePicks || [] });
+                    const chatEl = document.getElementById('chat');
+                    const prevScrollTop = chatEl ? chatEl.scrollTop : 0;
+                    const st = getCachedTimeline(ctx?.chat || [], d);
                     const raw = String(ctx?.chat?.[mesIdx]?.mes || '');
                     const fm = extractMeowFM(raw);
                     const stored = d.storedSummaries?.[mesIdx];
                     const sf = fm ? fm.fields : (stored?.text ? parseStructuredBlock(stored.text.replace(/<\/?meow_FM\s*>/gi, '')) : null);
                     const tmp = document.createElement('div');
                     tmp.innerHTML = renderInlineTimelineCard(st, sf ? { time: sf.time || '' } : null);
-                    if (tmp.firstElementChild) tlBox.replaceWith(tmp.firstElementChild);
+                    if (tmp.firstElementChild) {
+                        tlBox.replaceWith(tmp.firstElementChild);
+                        if (chatEl) {
+                            chatEl.scrollTop = prevScrollTop;
+                            requestAnimationFrame(() => { chatEl.scrollTop = prevScrollTop; });
+                        }
+                    }
                     return;
                 }
                 renderChatDecorations(); return;
@@ -5812,8 +5883,7 @@ function mountWandMenuEntry() {
     menu.appendChild(item);
 }
 
-// ── index.js ──
-
+// ══════ index.js ══════
 globalThis.chronosNoteInterceptor = async function (chat, contextSize, abort, type) {
     try {
         await runGenerateInterceptor(chat, contextSize, abort, type);
