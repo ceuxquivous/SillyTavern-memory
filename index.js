@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.9.0';
+const VERSION = '3.9.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -5343,6 +5343,7 @@ function bindUIEvents() {
                 const mesEl = btn.closest('.mes');
                 const mesIdx = mesEl ? Number(mesEl.getAttribute('mesid')) : -1;
                 if (tlBox && Number.isFinite(mesIdx) && mesIdx >= 0) {
+                    const ctx = getCtx();
                     const st = replayTimeline(ctx?.chat || [], { manual: d.timelineManual, picks: d.timelinePicks || [] });
                     const raw = String(ctx?.chat?.[mesIdx]?.mes || '');
                     const fm = extractMeowFM(raw);

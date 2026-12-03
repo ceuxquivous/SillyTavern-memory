@@ -3368,3 +3368,54 @@
   opacity: 0.68 !important;
   line-height: 1.5 !important;
 }
+
+
+/* v3.9.1: 修复热力图标题与副标层级 + 正文时间线紧凑左竖线向时间轴/摘要靠拢 + 去除编辑顶线 */
+/* 1. Top heatmap card heading (13px bold) vs muted metadata (11px soft) — identical to every other card! */
+.cn-top-hm-hd {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+}
+.cn-top-hm-hd > span:first-child {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.94 !important;
+}
+.cn-top-hm-hd > .cn-muted,
+.cn-dos-metrics,
+.cn-legend,
+.cn-sec-hd > .cn-muted {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  opacity: 0.54 !important;
+}
+
+/* 2. Cozy, structured in-chat expanded timeline matching Overview 时间轴 & Echo rhythm */
+.cn-inline-wrap .cn-tl-mb {
+  margin: 4px 0 6px 2px !important;
+  padding: 2px 0 2px 11px !important;
+  border-left: 1.5px solid var(--cn-line-strong) !important;
+}
+.cn-inline-wrap .cn-tl-b {
+  padding: 4px 0 !important;
+  gap: 1px !important;
+}
+.cn-inline-wrap .cn-tl-b.maybe.picked {
+  padding: 7px 10px !important;
+  margin: 3px 0 !important;
+}
+.cn-inline-wrap .cn-tl-mhead {
+  margin: 8px 0 2px !important;
+  padding: 0 !important;
+  font-style: italic !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  opacity: 0.55 !important;
+}
+.cn-inline-wrap .cn-tl-foot {
+  border-top: 0 !important;
+  margin-top: 2px !important;
+  padding-top: 2px !important;
+}
