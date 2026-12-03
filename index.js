@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.4.0';
+const VERSION = '3.4.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -45,9 +45,9 @@ Echo:
 Cast:
 姓名｜一句话客观交代身份、截至阶段末的最新状态与{{user}}关系及新确立设定（不含{{user}}与路人；用自然句；无则写“无”）
 Seeds:
-活跃｜简短名目｜一句话客观写清截至本阶段仍未解决的伏笔与剧情张力（已兑现或失效者移除；不用数字编号；无则写“无”）
+活跃｜2至5字名目｜一句话客观写清截至本阶段仍未解决的伏笔与剧情张力（已兑现或失效者移除；不用数字编号；无则写“无”）
 Secrets:
-未解｜简短名目｜一句话客观写清仍未揭晓的秘密、谁知情与谁不知情（已公开者移除；用自然句；无则写“无”）
+未解｜2至5字名目｜一句话客观写清仍未揭晓的秘密、谁知情与谁不知情（已公开者移除；用自然句；无则写“无”）
 Anchor:
 分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </chronos_L2>`,
@@ -70,9 +70,9 @@ Echo:
 Cast:
 姓名｜一句话客观交代截至本章末的最新状态、关系与核心新设定（不含{{user}}与路人；无则写“无”）
 Seeds:
-活跃｜简短名目｜一句话客观写清截至本章仍未了结的关键伏笔（已完结者移除；无则写“无”）
+活跃｜2至5字名目｜一句话客观写清截至本章仍未了结的关键伏笔（已完结者移除；无则写“无”）
 Secrets:
-未解｜简短名目｜一句话客观写清仍未揭晓的关键秘密及知情与不知情方（已公开者移除；无则写“无”）
+未解｜2至5字名目｜一句话客观写清仍未揭晓的关键秘密及知情与不知情方（已公开者移除；无则写“无”）
 Anchor:
 分类｜一句话客观写清事实与现状（分类固定从“关系/物品/约定/地点/事实”五选一；已失效约定与久远次要项可淘汰；无则写“无”）
 </chronos_L3>`,
@@ -93,9 +93,9 @@ Bond:
 Cast:
 姓名｜一句话客观交代截至本卷末的最新状态、关系与核心设定（不含{{user}}与路人；无则写“无”）
 Seeds:
-活跃｜简短名目｜一句话客观写清截至本卷仍悬而未决的核心伏笔（已完结者移除；无则写“无”）
+活跃｜2至5字名目｜一句话客观写清截至本卷仍悬而未决的核心伏笔（已完结者移除；无则写“无”）
 Secrets:
-未解｜简短名目｜一句话客观写清仍未揭晓的核心秘密及知情范围（已公开者移除；无则写“无”）
+未解｜2至5字名目｜一句话客观写清仍未揭晓的核心秘密及知情范围（已公开者移除；无则写“无”）
 Anchor:
 分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/约定/地点/事实”五选一；无则写“无”）
 </chronos_L4>`,
@@ -118,9 +118,9 @@ Bond:
 Cast:
 姓名｜一句话客观交代最新状态、关系与核心设定（不含{{user}}与路人；无则写“无”）
 Seeds:
-活跃｜简短名目｜一句话客观写清至今未解的核心伏笔（无则写“无”）
+活跃｜2至5字名目｜一句话客观写清至今未解的核心伏笔（无则写“无”）
 Secrets:
-未解｜简短名目｜一句话客观写清至今未揭晓的长期秘密及知情范围（无则写“无”）
+未解｜2至5字名目｜一句话客观写清至今未揭晓的长期秘密及知情范围（无则写“无”）
 Anchor:
 分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/约定/地点/事实”五选一；无则写“无”）
 </chronos_L5>`,
@@ -136,9 +136,9 @@ Echo:
 Cast:
 姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复写；用自然句，不用符号拆栏；无变化写“无”）
 Seeds:
-新增/推进/兑现｜简短名目｜一句话客观写清未解伏笔或剧情张力及现状（对照头部“当前脉络”仅写增量，已解决写“兑现｜原名目｜结果”；不用数字编号，用自然句；无变化写“无”）
+新增/推进/兑现｜2至5字名目｜一句话客观写清未解伏笔或剧情张力及现状（对照头部“当前脉络”仅写增量，已解决写“兑现｜原名目｜结果”；不用数字编号，用自然句；无变化写“无”）
 Secrets:
-新增/推进/揭晓｜简短名目｜一句话客观写清秘密内容、谁知情与谁不知情（对照头部“当前脉络”仅写增量，已公开或看穿写“揭晓｜原名目｜结果”；用自然句，不用括号圆点拼接；无变化写“无”）
+新增/推进/揭晓｜2至5字名目｜一句话客观写清秘密内容、谁知情与谁不知情（对照头部“当前脉络”仅写增量，已公开或看穿写“揭晓｜原名目｜结果”；用自然句，不用括号圆点拼接；无变化写“无”）
 Anchor:
 分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`,
@@ -153,6 +153,7 @@ const DEFAULT_SETTINGS = {
     enableTimeline: true,
     enableTimelineBranches: true,
     enableSeeds: true,
+    enableSecrets: true,
     outputDepth: 1,
     headerDepth: 999, // injected before chatHistory when >= 999, or at specified depth
 
@@ -259,9 +260,9 @@ function getSettings() {
             if (s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         // Seamless v3.3.1 migration: upgrade legacy prompts to Cast/Seeds/Anchor structure & strip Title/Koan/极/—/「」
-        if ((s.promptSchemaVersion || 0) < 340) {
+        if ((s.promptSchemaVersion || 0) < 341) {
             for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) s.prompts[pk] = pv;
-            s.promptSchemaVersion = 340;
+            s.promptSchemaVersion = 341;
         }
         for (const pk of Object.keys(s.prompts)) {
             if (typeof s.prompts[pk] !== 'string') continue;
@@ -445,8 +446,8 @@ const MAX_PLANS = 100;
 const MAX_MAYBE = 4;
 const WEEK = '日一二三四五六';
 
-const SLOT_ORDER = ['凌晨', '拂晓', '清晨', '早上', '上午', '中午', '午后', '下午', '傍晚', '黄昏', '晚上', '夜晚', '深夜', '午夜'];
-const SLOT_RE = /^(?:凌晨|拂晓|清晨|早上|上午|中午|午后|下午|傍晚|黄昏|晚上|夜晚|深夜|午夜)$/;
+const SLOT_ORDER = ['凌晨', '拂晓', '清晨', '早间', '早上', '上午', '中午', '午间', '午后', '下午', '傍晚', '黄昏', '晚间', '晚上', '夜晚', '夜间', '深夜', '午夜'];
+const SLOT_RE = /^(?:凌晨|拂晓|清晨|早间|早上|上午|中午|午间|午后|下午|傍晚|黄昏|晚间|晚上|夜晚|夜间|深夜|午夜)$/;
 function slotRank(slot) {
     const idx = SLOT_ORDER.indexOf(String(slot || '').trim());
     return idx >= 0 ? idx : 99;
@@ -1782,11 +1783,11 @@ Echo:
 说话人｜“本轮最关键、有潜台词或牵动后续的1至3句原句台词”（每句一行，用竖线分隔说话人与双引号原句，严禁使用破折号；无则写“无”）
 Cast:
 姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复写；用自然句，不用符号拆栏；无变化写“无”）
-Seeds:
-新增/推进/兑现｜简短名目｜一句话客观写清未解伏笔或剧情张力及现状（对照头部“当前脉络”仅写增量，已解决写“兑现｜原名目｜结果”；不用数字编号，用自然句；无变化写“无”）
-Secrets:
-新增/推进/揭晓｜简短名目｜一句话客观写清秘密内容、谁知情与谁不知情（对照头部“当前脉络”仅写增量，已公开或看穿写“揭晓｜原名目｜结果”；用自然句，不用括号圆点拼接；无变化写“无”）
-Anchor:
+${s.enableSeeds !== false ? `Seeds:
+新增/推进/兑现｜2至5字名目｜一句话客观写清未解伏笔或剧情张力及现状（对照头部“当前脉络”仅写增量，已解决写“兑现｜原名目｜结果”；不用数字编号，用自然句；无变化写“无”）
+` : ''}${s.enableSecrets !== false ? `Secrets:
+新增/推进/揭晓｜2至5字名目｜一句话客观写清秘密内容、谁知情与谁不知情（对照头部“当前脉络”仅写增量，已公开或看穿写“揭晓｜原名目｜结果”；用自然句，不用括号圆点拼接；无变化写“无”）
+` : ''}Anchor:
 分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`;
 
@@ -3287,7 +3288,6 @@ function renderActiveLedgerCard(ledger) {
     const sCnt = ledger.seeds.length;
     const xCnt = ledger.secrets.length;
     const aCnt = ledger.anchors.length;
-    // Smart default tab: pick first non-empty tab in order 人物 -> 伏笔 -> 秘密 -> 锚点
     if (!ledgerTab) {
         if (cCnt > 0) ledgerTab = 'casts';
         else if (sCnt > 0 || (ledger.resolvedSeeds?.length || 0) > 0) ledgerTab = 'seeds';
@@ -3301,28 +3301,25 @@ function renderActiveLedgerCard(ledger) {
         { k: 'secrets', lbl: '秘密', n: xCnt },
         { k: 'anchors', lbl: '锚点', n: aCnt },
     ];
-    const renderPlainRow = (it, { soft = false, struck = false } = {}) => `<div class="cn-flow-row cn-flow-plain${struck ? ' struck' : ''}">
-        <span class="cn-flow-dot${soft ? ' soft' : ''}"></span>
-        <span class="cn-flow-body">${it.title ? `<strong class="cn-flow-hd">${esc(it.title)}</strong>` : ''}<span class="cn-flow-txt">${esc(it.text)}</span></span>
+    const renderTagRow = (tag, body, { struck = false } = {}) => `<div class="cn-flow-row${struck ? ' struck' : ''}">
+        <span class="cn-flow-tag">${esc(tag)}</span>
+        <span class="cn-flow-txt">${esc(body)}</span>
       </div>`;
 
     let rowsHtml = '';
     if (ledgerTab === 'casts') {
         rowsHtml = cCnt
-            ? ledger.casts.map(it => `<div class="cn-flow-row">
-                <span class="cn-flow-tag">${esc(it.name)}</span>
-                <span class="cn-flow-txt">${esc(it.text)}</span>
-              </div>`).join('')
+            ? ledger.casts.map(it => renderTagRow(it.name, it.text)).join('')
             : `<div class="cn-ldg-empty">暂无人物记录</div>`;
     } else if (ledgerTab === 'seeds') {
-        const activeRows = ledger.seeds.map(it => renderPlainRow(it));
-        const struckRows = (ledger.resolvedSeeds || []).map(it => renderPlainRow(it, { struck: true }));
+        const activeRows = ledger.seeds.map(it => renderTagRow(it.title || '伏笔', it.text));
+        const struckRows = (ledger.resolvedSeeds || []).map(it => renderTagRow(it.title || '已结', it.text, { struck: true }));
         rowsHtml = (activeRows.length || struckRows.length)
             ? [...activeRows, ...struckRows].join('')
             : `<div class="cn-ldg-empty">暂无未结伏笔</div>`;
     } else if (ledgerTab === 'secrets') {
-        const activeRows = ledger.secrets.map(it => renderPlainRow(it, { soft: true }));
-        const struckRows = (ledger.resolvedSecrets || []).map(it => renderPlainRow(it, { soft: true, struck: true }));
+        const activeRows = ledger.secrets.map(it => renderTagRow(it.title || '秘密', it.text));
+        const struckRows = (ledger.resolvedSecrets || []).map(it => renderTagRow(it.title || '已揭', it.text, { struck: true }));
         rowsHtml = (activeRows.length || struckRows.length)
             ? [...activeRows, ...struckRows].join('')
             : `<div class="cn-ldg-empty">暂无未解秘密</div>`;
@@ -3330,21 +3327,18 @@ function renderActiveLedgerCard(ledger) {
         const catOrder = { '关系': 1, '物品': 2, '约定': 3, '地点': 4, '事实': 5 };
         const sortedAnchors = [...ledger.anchors].sort((a, b) => (catOrder[a.name] || 9) - (catOrder[b.name] || 9));
         rowsHtml = sortedAnchors.length
-            ? sortedAnchors.map(it => `<div class="cn-flow-row">
-                <span class="cn-flow-tag">${esc(it.name)}</span>
-                <span class="cn-flow-txt">${esc(it.text)}</span>
-              </div>`).join('')
+            ? sortedAnchors.map(it => renderTagRow(it.name, it.text)).join('')
             : `<div class="cn-ldg-empty">暂无记忆锚点</div>`;
     }
 
-    const menuBox = ledgerMenuOpen ? `<div class="cn-calib-menu">
-      <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-open-edit">手动修改</button>
-      <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-calib-ai">AI 整理去重</button>
-      ${ledger.hasOverride ? `<button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-calib-reset">恢复自动</button>` : ''}
+    const menuPop = ledgerMenuOpen ? `<div class="cn-calib-pop">
+      <button type="button" data-cn-act="ledger-open-edit">手动修改</button>
+      <button type="button" data-cn-act="ledger-calib-ai">AI 整理去重</button>
+      ${ledger.hasOverride ? `<button type="button" data-cn-act="ledger-calib-reset">恢复自动</button>` : ''}
     </div>` : '';
 
     const editBox = ledgerEditOpen ? `<div class="cn-calib-box">
-      <textarea class="cn-calib-ta" rows="8" spellcheck="false" placeholder="Cast:\n姓名｜一句话状态...\n\nSeeds:\n简短名目｜一句话伏笔...\n\nSecrets:\n简短名目｜一句话秘密与知情范围...\n\nAnchor:\n关系｜一句话事实...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
+      <textarea class="cn-calib-ta" rows="8" spellcheck="false" placeholder="Cast:\n姓名｜一句话状态...\n\nSeeds:\n2至5字名目｜一句话伏笔...\n\nSecrets:\n2至5字名目｜一句话秘密与知情范围...\n\nAnchor:\n关系｜一句话事实...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
       <div class="cn-calib-acts">
         <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="ledger-calib-save">保存并注入</button>
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-edit-cancel">取消</button>
@@ -3354,12 +3348,14 @@ function renderActiveLedgerCard(ledger) {
     return `<section class="cn-card cn-ldg-card">
       <div class="cn-sec-hd cn-ldg-top">
         <span class="cn-ldg-title">当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已校准">·</i>' : ''}</span>
-        <button type="button" class="cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" title="手动修改或 AI 校准">···</button>
+        <div class="cn-ldg-more-wrap">
+          <button type="button" class="cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" title="手动修改或 AI 校准">···</button>
+          ${menuPop}
+        </div>
       </div>
       <div class="cn-ldg-seg">
         ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}"><span>${t.lbl}</span>${t.n ? `<i>${t.n}</i>` : ''}</button>`).join('')}
       </div>
-      ${menuBox}
       ${editBox}
       <div class="cn-flow-list">${rowsHtml}</div>
     </section>`;
@@ -3948,9 +3944,9 @@ function renderOverviewTab() {
 
       ${renderTopMilestoneHeatmapCard(info, st, d, heatmap)}
 
-      ${renderCalendarWidget(st)}
-
       ${renderActiveLedgerCard(ledger)}
+
+      ${renderCalendarWidget(st)}
 
       <section class="cn-card">
         <div class="cn-sec-hd">
@@ -4597,8 +4593,9 @@ function renderSettingsTab() {
           <label class="cn-chk"><input type="checkbox" data-cn-bind="injectOutputRules" ${s.injectOutputRules ? 'checked' : ''}> 自动注入规则</label>
           <label class="cn-chk"><input type="checkbox" data-cn-bind="enableTimeline" ${s.enableTimeline ? 'checked' : ''}> 时间线</label>
           <label class="cn-chk"><input type="checkbox" data-cn-bind="enableTimelineBranches" ${s.enableTimelineBranches ? 'checked' : ''}> 世界分岔</label>
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="enableSeeds" ${s.enableSeeds ? 'checked' : ''}> 伏笔 (Seeds)</label>
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="showTopBarButton" ${s.showTopBarButton ? 'checked' : ''}> 顶栏快捷入口</label>
+          <label class="cn-chk"><input type="checkbox" data-cn-bind="enableSeeds" ${s.enableSeeds !== false ? 'checked' : ''}> 注入伏笔</label>
+          <label class="cn-chk"><input type="checkbox" data-cn-bind="enableSecrets" ${s.enableSecrets !== false ? 'checked' : ''}> 注入秘密</label>
+          <label class="cn-chk" style="grid-column:1/-1;"><input type="checkbox" data-cn-bind="showTopBarButton" ${s.showTopBarButton ? 'checked' : ''}> 顶栏快捷入口</label>
         </div>
         <label class="cn-field"><span>字体方案</span>
           <select data-cn-bind="fontMode">
@@ -4610,7 +4607,7 @@ function renderSettingsTab() {
 
       <section class="cn-card">
         <div class="cn-sec-hd"><span>上下文发送控制</span><span class="cn-muted">按 AI 楼计数</span></div>
-        <div class="cn-grid3">
+        <div class="cn-grid2">
           <label class="cn-field"><span>最新发整楼</span><input type="number" min="0" max="50" data-cn-bind="trimToSummaryDepth" value="${s.trimToSummaryDepth ?? 4}"></label>
           <label class="cn-field"><span>再往前仅摘要</span><input type="number" min="0" max="100" data-cn-bind="extraSummaryFloors" value="${s.extraSummaryFloors ?? 0}"></label>
         </div>
@@ -4646,7 +4643,7 @@ function renderSettingsTab() {
           <label class="cn-field"><span>L3 章节阈值</span><input type="number" min="2" max="20" data-cn-bind="l3Threshold" value="${s.l3Threshold}"></label>
           <label class="cn-field"><span>L4 分卷阈值</span><input type="number" min="2" max="20" data-cn-bind="l4Threshold" value="${s.l4Threshold ?? 3}"></label>
           <label class="cn-field"><span>L5 总纲阈值</span><input type="number" min="2" max="20" data-cn-bind="l5Threshold" value="${s.l5Threshold ?? 3}"></label>
-          <label class="cn-field"><span>自动总结跳过最新 AI 楼</span><input type="number" min="0" max="20" data-cn-bind="l2SkipNewest" value="${s.l2SkipNewest}"></label>
+          <label class="cn-field" style="grid-column:1/-1;"><span>自动总结跳过最新 AI 楼</span><input type="number" min="0" max="20" data-cn-bind="l2SkipNewest" value="${s.l2SkipNewest}"></label>
         </div>
       </section>
 
