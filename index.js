@@ -1833,7 +1833,7 @@ function buildOutputRulesPrompt() {
 <meow_FM>
 Serial:No.序号（从001起递增）
 Time:yyyy.MM.dd 星期X HH:mm-HH:mm（沿用世界观历法，日期与时间线「今天」保持一致）
-Title:1～12字文学性标题，天然贴合正文所处的时代、世界观与文体气质（参照对应题材经典文艺作品的命名笔法），以克制的叙事切面或情绪留白入题；严禁「A的B」「A与B」「A之B」、意象生硬拼接及直白流水账。
+Title:2～8字文学性短题，像文艺电影分幕或小说目录；只用以下手法之一入题：①截断动作/短句（如「把灯关掉」「雾散以前」「别回头」）②单个有重量的具体意象/时间/空间词（如「不应期」「七楼」「第三支烟」「十一点半」）③正文中极有余味的半句短语。全题严禁出现「的」「与」「之」「和」四字，严禁概括剧情，严禁「博弈/边界/失控/试探/拉扯/沦陷/底色/救赎」等套话。
 Scene:一句话交代当前地点（若为亲密场景，则在地点后空一格写「亲密进度n/10」，不要加逗号）${koanLine}
 Plot:3至4句话平实梳理本轮经过，保留事件因果与关键转折，不抒情、不拔高。
 Anchor:
@@ -3221,10 +3221,17 @@ function renderChatDecorations() {
                 return /^(?:serial|time|title|scene|koan|canon|plot|bond|anchor|cast|echo|seeds|enigma|arc):/i.test(tn)
                     || /^(?:今天[|:]|[+＋>＞?？-]\d{3,4}[-./年])/.test(tn);
             };
-            const matchesPool = (str) => {
+            const matchesPool = (str, el = null) => {
                 if (isStartMarker(str)) return true;
-                const tn = normForMatch(str);
-                if (!tn) return false;
+                const rawTrim = String(str || '').trim();
+                const tn = normForMatch(rawTrim);
+                // Inside hidden metadata zone, lone separators/quotes (e.g. "｜" or "“”") also belong to the stripped block
+                if (!tn) return /^[｜|:：\-—–·.,，。！？!?“”"'`「」『』《》()（）\[\]\s]+$/.test(rawTrim);
+                // Allow 1-char dialogue quotes like <q>“好”</q> / <q>“嗯”</q> inside Echo once inHiddenZone is active
+                if (tn.length === 1) {
+                    const isQuoteNode = el?.tagName === 'Q' || /[“”"'「」『』]/.test(rawTrim);
+                    return isQuoteNode && hiddenRawPool.includes(tn);
+                }
                 if (tn.length >= 2 && hiddenRawPool.includes(tn)) return true;
                 if (tn.length >= 16 && hiddenRawPool.includes(tn.slice(0, 20))) return true;
                 return false;
@@ -3265,13 +3272,13 @@ function renderChatDecorations() {
                     continue;
                 }
                 // Inside trailing hidden metadata zone: strip lines belonging to <时间线> / <meow_FM>
-                if (matchesPool(orig)) {
+                if (matchesPool(orig, tn.parentElement)) {
                     tn.nodeValue = '';
                     if (tn.parentElement) touchedElems.add(tn.parentElement);
                     continue;
                 }
                 if (orig.includes('\n')) {
-                    const kept = orig.split('\n').filter(line => !matchesPool(line));
+                    const kept = orig.split('\n').filter(line => !matchesPool(line, tn.parentElement));
                     if (kept.length !== orig.split('\n').length) {
                         tn.nodeValue = kept.join('\n');
                         if (tn.parentElement) touchedElems.add(tn.parentElement);
@@ -3290,6 +3297,13 @@ function renderChatDecorations() {
                             cur.remove();
                             cur = parent;
                         } else {
+                            // Strip trailing <br> / empty inline nodes left at the tail of a surviving paragraph
+                            while (cur.lastChild) {
+                                const lc = cur.lastChild;
+                                if (lc.nodeName === 'BR' || (lc.nodeType === 3 && !lc.nodeValue.trim())) { lc.remove(); continue; }
+                                if (lc.nodeType === 1 && !lc.querySelector?.('img, video, audio, svg, canvas, hr') && !(lc.textContent || '').trim()) { lc.remove(); continue; }
+                                break;
+                            }
                             break;
                         }
                     }
