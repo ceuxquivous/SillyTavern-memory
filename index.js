@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.5.4';
+const VERSION = '3.5.5';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -845,7 +845,7 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
   <details class="cn-fm-det"${outerKey ? ` data-cn-det="${outerKey}"` : ''}${outerOpen}>
     <summary class="cn-fm-sum${fusedWithTimeline ? ' fused' : ''}">
       ${fusedWithTimeline
-        ? `<div class="cn-fm-fused-row"><span class="cn-fm-fused-l"><span class="cn-fm-loc">${esc(fusedLead)}</span></span><span class="cn-fm-fused-hint">摘要 ▾</span></div>`
+        ? `<div class="cn-fm-fused-row"><span class="cn-fm-fused-l"><span class="cn-fm-loc">${esc(fusedLead)}</span></span></div>`
         : `<div class="cn-fm-top">
         <span class="cn-fm-pill">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>
         ${time ? `<span class="cn-fm-time">${esc(time)}</span>` : ''}
@@ -3403,10 +3403,11 @@ function renderInlineTimelineCard(st, fusedFields = null) {
     const showWk = (s.calendarStyle || 'modern') === 'modern';
     const clockMatch = fusedFields?.time ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(String(fusedFields.time)) : null;
     const exactClock = clockMatch ? clockMatch[0].replace(/\s+/g, '') : '';
-    const slotSuffix = exactClock || (st.note ? esc(st.note) : '');
-    const dateSub = st.today
-        ? `${showWk ? `周${weekday(st.today)}` : st.today.y}${slotSuffix ? ` · ${slotSuffix}` : ''}`
-        : slotSuffix;
+    const slotNote = st.note ? esc(st.note) : '';
+    const wkAndSlot = st.today
+        ? `${showWk ? `周${weekday(st.today)}` : st.today.y}${slotNote}`
+        : slotNote;
+    const dateSub = [wkAndSlot, exactClock].filter(Boolean).join(' · ');
 
     let festTag = '';
     if (st.today) {
@@ -3425,7 +3426,7 @@ function renderInlineTimelineCard(st, fusedFields = null) {
 
     const head = `<button type="button" class="cn-tl-head" data-cn-act="tl-toggle" aria-expanded="${open}">
       <span class="cn-tl-day-inline">
-        ${fusedFields?.serial ? `<span class="cn-fm-pill cn-tl-ser">${esc(fusedFields.serial)}</span>` : ''}<span class="cn-tl-d1">${dateMain}</span>
+        ${fusedFields?.serial ? `<span class="cn-tl-ser-plain">${esc(fusedFields.serial)}</span>` : ''}<span class="cn-tl-d1">${dateMain}</span>
         ${dateSub ? `<span class="cn-tl-d2">${dateSub}</span>` : ''}
         ${festTag ? `<span class="cn-tl-fest-pill">${esc(festTag)}</span>` : ''}
       </span>
