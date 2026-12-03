@@ -2150,3 +2150,120 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+
+/* v3.3.2: 无缝二合一楼底尾注（去中间线、对称留白、统一字号）+ 无截断精简脉络列表 + 隐形···二级菜单 */
+.cn-inline-wrap.fused {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cn-line);
+}
+.cn-inline-wrap.fused .cn-tl {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-top: 0 !important;
+}
+.cn-inline-wrap.fused .cn-tl-head {
+  padding: 2px 0 3px !important;
+}
+.cn-inline-wrap.fused .cn-tl-d1 {
+  font-size: 13px !important;
+}
+.cn-inline-wrap.fused .cn-tl-d2,
+.cn-inline-wrap.fused .cn-tl-counts {
+  font-size: 11px !important;
+}
+.cn-inline-wrap.fused .cn-fm {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-top: 0 !important;
+}
+.cn-inline-wrap.fused .cn-fm-sum.fused {
+  padding: 2px 0 6px !important;
+}
+.cn-inline-wrap.fused .cn-fm-loc {
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  opacity: 0.72 !important;
+}
+.cn-inline-wrap.fused .cn-fm-fused-hint {
+  font-size: 10.5px !important;
+  opacity: 0.42 !important;
+}
+.cn-ldg-more {
+  border: 0;
+  background: transparent;
+  color: var(--cn-fg);
+  opacity: 0.42;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+.cn-ldg-more:hover,
+.cn-ldg-more.on {
+  opacity: 1;
+  color: var(--cn-acc);
+}
+.cn-calib-menu {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 4px 0 2px;
+}
+.cn-flow-list {
+  display: flex;
+  flex-direction: column;
+}
+.cn-flow-row {
+  padding: 7px 2px;
+  border-top: 1px solid var(--cn-line-soft);
+  font-size: 12px;
+  line-height: 1.56;
+  overflow-wrap: anywhere;
+}
+.cn-flow-row:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+.cn-flow-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--cn-acc-soft);
+  color: var(--cn-acc);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.65;
+  vertical-align: 1px;
+}
+.cn-flow-lbl {
+  display: inline;
+  margin-right: 6px;
+  font-size: 11.8px;
+  font-weight: 600;
+  color: var(--cn-acc);
+}
+.cn-flow-lbl::after {
+  content: " ·";
+  opacity: 0.5;
+  font-weight: 400;
+}
+.cn-flow-txt {
+  color: var(--cn-fg);
+  opacity: 0.86;
+}
+.cn-flow-row.struck {
+  opacity: 0.44;
+}
+.cn-flow-row.struck .cn-flow-tag,
+.cn-flow-row.struck .cn-flow-txt {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  color: var(--cn-fg);
+  background: transparent;
+}

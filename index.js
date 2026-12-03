@@ -1,6 +1,6 @@
 // ===== src/constants.js =====
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.3.1';
+const VERSION = '3.3.2';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -1828,7 +1828,7 @@ function computeActiveLedger({ until } = {}) {
         for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
             const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
             let status = '', code = '', body = ln;
-            if (parts.length >= 3 && /^(?:新增|推进|兑现|完结|解决|回收|失效|结束|揭晓|活跃)$/.test(parts[0])) {
+            if (parts.length >= 3 && /^(?:新增|推进|保留|延续|维持|兑现|完结|解决|回收|失效|结束|揭晓|活跃)$/.test(parts[0])) {
                 status = parts[0];
                 code = parts[1];
                 body = parts.slice(2).join(' · ');
@@ -1836,7 +1836,7 @@ function computeActiveLedger({ until } = {}) {
                 code = parts[0];
                 body = parts.slice(1).join(' · ');
             } else if (parts.length === 2) {
-                if (/^(?:新增|推进|兑现|完结|解决|回收|失效|结束|揭晓)$/.test(parts[0])) { status = parts[0]; body = parts[1]; }
+                if (/^(?:新增|推进|保留|延续|维持|兑现|完结|解决|回收|失效|结束|揭晓)$/.test(parts[0])) { status = parts[0]; body = parts[1]; }
                 else { code = parts[0]; body = parts[1]; }
             }
             const normCode = code ? code.replace(/From\d+$/i, '').trim() : '';
@@ -3226,8 +3226,9 @@ function formatIntervalLabel(diff) {
     return diff < 0 ? `${Math.abs(diff)} 天前` : `${diff} 天后`;
 }
 
-let ledgerTab = 'casts';
-let ledgerCalibOpen = false;
+let ledgerTab = '';
+let ledgerMenuOpen = false;
+let ledgerEditOpen = false;
 function computeStoryMetrics(info, st) {
     const chat = getCtx()?.chat || [];
     let aiCount = 0;
@@ -3263,86 +3264,99 @@ function computeStoryMetrics(info, st) {
 function renderTopMilestoneHeatmapCard(info, st, d, heatmap) {
     const metrics = computeStoryMetrics(info, st);
     const legItems = [
-        heatmap.fullCount > 0 ? `<span><i class="body"></i>整楼 ${heatmap.fullCount}</span>` : '',
-        heatmap.bodyOnlyCount > 0 ? `<span><i class="bodyonly"></i>仅正文 ${heatmap.bodyOnlyCount}</span>` : '',
-        heatmap.sumOnlyCount > 0 ? `<span><i class="sumonly"></i>仅摘要 ${heatmap.sumOnlyCount}</span>` : '',
-        heatmap.hidCount > 0 ? `<span><i class="hid"></i>隐藏 ${heatmap.hidCount}</span>` : '',
-        heatmap.visMissCount > 0 ? `<span><i class="miss"></i>无摘要 ${heatmap.visMissCount}</span>` : '',
-        heatmap.hidMissCount > 0 ? `<span><i class="hid-miss"></i>隐藏未摘 ${heatmap.hidMissCount}</span>` : '',
+        heatmap.fullCount > 0 ? `<span><i class="body"></i>发整楼（${heatmap.fullCount}）</span>` : '',
+        heatmap.bodyOnlyCount > 0 ? `<span><i class="bodyonly"></i>仅发正文（${heatmap.bodyOnlyCount}）</span>` : '',
+        heatmap.sumOnlyCount > 0 ? `<span><i class="sumonly"></i>仅发摘要（${heatmap.sumOnlyCount}）</span>` : '',
+        heatmap.hidCount > 0 ? `<span><i class="hid"></i>已隐藏（${heatmap.hidCount}）</span>` : '',
+        heatmap.visMissCount > 0 ? `<span><i class="miss"></i>无摘要（${heatmap.visMissCount}）</span>` : '',
+        heatmap.hidMissCount > 0 ? `<span><i class="hid-miss"></i>隐藏未摘（${heatmap.hidMissCount}）</span>` : '',
     ].filter(Boolean).join('');
-    const note = heatmap.bucketSize > 1 ? `每格 ${heatmap.bucketSize} 楼` : '';
+    const note = `共 ${info.aiCount} 层 · 隐藏 ${heatmap.hidCount} 层${heatmap.bucketSize > 1 ? ` · 每格 ${heatmap.bucketSize} 层` : ''}`;
     return `<section class="cn-hero cn-top-board">
       <div class="cn-dos-metrics">${metrics.map(m => `<span>${esc(m)}</span>`).join('<i class="cn-dos-sep" aria-hidden="true">·</i>')}</div>
       <div class="cn-top-hm">
         <div class="cn-top-hm-hd">
           <span>AI 楼层分布</span>
-          ${note ? `<span class="cn-muted">${esc(note)}</span>` : ''}
+          <span class="cn-muted">${esc(note)}</span>
         </div>
-        <div class="cn-bar-map">${heatmap.html}</div>
+        <div class="cn-bar">${heatmap.html}</div>
         ${legItems ? `<div class="cn-legend">${legItems}</div>` : ''}
       </div>
     </section>`;
 }
 
 function renderActiveLedgerCard(ledger) {
-    const cCnt = ledger.casts.length;
     const sCnt = ledger.seeds.length;
+    const cCnt = ledger.casts.length;
     const aCnt = ledger.anchors.length;
+    // Smart default tab: pick first non-empty tab in order 伏笔 -> 人物 -> 锚点
+    if (!ledgerTab) {
+        if (sCnt > 0 || (ledger.resolvedThisTurn?.length || 0) > 0) ledgerTab = 'seeds';
+        else if (cCnt > 0) ledgerTab = 'casts';
+        else if (aCnt > 0) ledgerTab = 'anchors';
+        else ledgerTab = 'seeds';
+    }
     const tabs = [
-        { k: 'casts', lbl: '人物', n: cCnt },
         { k: 'seeds', lbl: '伏笔', n: sCnt },
+        { k: 'casts', lbl: '人物', n: cCnt },
         { k: 'anchors', lbl: '锚点', n: aCnt },
     ];
     let rowsHtml = '';
-    if (ledgerTab === 'casts') {
-        rowsHtml = cCnt
-            ? ledger.casts.map(it => `<div class="cn-tbl-row">
-                <span class="cn-tbl-k">${esc(it.name)}</span>
-                <span class="cn-tbl-v">${esc(it.text)}</span>
-              </div>`).join('')
-            : `<div class="cn-ldg-empty">暂无动态人物记录</div>`;
-    } else if (ledgerTab === 'seeds') {
-        const activeRows = ledger.seeds.map(it => `<div class="cn-tbl-row">
-            <span class="cn-tbl-k">${esc(it.code || '线索')}</span>
-            <span class="cn-tbl-v">${esc(it.text)}</span>
+    if (ledgerTab === 'seeds') {
+        const activeRows = ledger.seeds.map(it => `<div class="cn-flow-row">
+            <span class="cn-flow-tag">${esc(it.code || '线索')}</span>
+            <span class="cn-flow-txt">${esc(it.text)}</span>
           </div>`);
-        const struckRows = (ledger.resolvedThisTurn || []).map(it => `<div class="cn-tbl-row struck">
-            <span class="cn-tbl-k">${esc(it.code || it.status || '已结')}</span>
-            <span class="cn-tbl-v">${esc(it.text)}</span>
+        const struckRows = (ledger.resolvedThisTurn || []).map(it => `<div class="cn-flow-row struck">
+            <span class="cn-flow-tag">${esc(it.code || it.status || '已结')}</span>
+            <span class="cn-flow-txt">${esc(it.text)}</span>
           </div>`);
         rowsHtml = (activeRows.length || struckRows.length)
             ? [...activeRows, ...struckRows].join('')
             : `<div class="cn-ldg-empty">暂无未结伏笔与秘密</div>`;
+    } else if (ledgerTab === 'casts') {
+        rowsHtml = cCnt
+            ? ledger.casts.map(it => `<div class="cn-flow-row">
+                <span class="cn-flow-lbl">${esc(it.name)}</span>
+                <span class="cn-flow-txt">${esc(it.text)}</span>
+              </div>`).join('')
+            : `<div class="cn-ldg-empty">暂无动态人物记录（新楼层生成 Cast 后自动归档）</div>`;
     } else {
         rowsHtml = aCnt
-            ? ledger.anchors.map(it => `<div class="cn-tbl-row">
-                <span class="cn-tbl-k">${esc(it.name)}</span>
-                <span class="cn-tbl-v">${esc(it.text)}</span>
+            ? ledger.anchors.map(it => `<div class="cn-flow-row">
+                <span class="cn-flow-lbl">${esc(it.name)}</span>
+                <span class="cn-flow-txt">${esc(it.text)}</span>
               </div>`).join('')
             : `<div class="cn-ldg-empty">暂无长期记忆锚点</div>`;
     }
 
-    const calibBox = ledgerCalibOpen ? `<div class="cn-calib-box">
+    const menuBox = ledgerMenuOpen ? `<div class="cn-calib-menu">
+      <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-open-edit">手动修改</button>
+      <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-calib-ai">AI 整理去重</button>
+      ${ledger.hasOverride ? `<button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-calib-reset">恢复自动</button>` : ''}
+    </div>` : '';
+
+    const editBox = ledgerEditOpen ? `<div class="cn-calib-box">
       <textarea class="cn-calib-ta" rows="7" spellcheck="false" placeholder="Cast:\n姓名｜状态...\n\nSeeds:\n#001｜内容...\n\nAnchor:\n日期｜锚点...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
       <div class="cn-calib-acts">
-        <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="ledger-calib-save">保存手改</button>
-        <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-calib-ai">AI 整理去重</button>
-        ${ledger.hasOverride ? `<button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-calib-reset">恢复自动</button>` : ''}
+        <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="ledger-calib-save">保存并注入</button>
+        <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-edit-cancel">取消</button>
       </div>
     </div>` : '';
 
     return `<section class="cn-card cn-ldg-card">
       <div class="cn-sec-hd">
-        <span class="cn-ldg-title">当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已手动/AI校准">·</i>' : ''}</span>
+        <span class="cn-ldg-title">当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已手动或AI校准">·</i>' : ''}</span>
         <div class="cn-ldg-hd-r">
           <div class="cn-ldg-tabs">
             ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}">${t.lbl}${t.n ? ` <i>${t.n}</i>` : ''}</button>`).join('')}
           </div>
-          <button type="button" class="cn-del-link" data-cn-act="ledger-calib-toggle">${ledgerCalibOpen ? '收起' : '校准'}</button>
+          <button type="button" class="cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" title="手动修改或 AI 校准">···</button>
         </div>
       </div>
-      ${calibBox}
-      <div class="cn-tbl">${rowsHtml}</div>
+      ${menuBox}
+      ${editBox}
+      <div class="cn-flow-list">${rowsHtml}</div>
     </section>`;
 }
 
@@ -3613,6 +3627,7 @@ function renderChatDecorations() {
         const hasTlHere = Boolean(s.enableTimeline && st.at === idx);
         const hasSumHere = Boolean(summaryFields && !mesText.querySelector('.meow-fm-ghost'));
         const isFused = hasTlHere && hasSumHere;
+        if (isFused) wrap.classList.add('fused');
         if (hasTlHere) {
             html += renderInlineTimelineCard(st, isFused ? summaryFields : null);
         }
@@ -4042,22 +4057,6 @@ function renderOverviewTab() {
         <div class="cn-kpi"><b>${(d.l3 || []).length}</b><span>L3 章节</span></div>
         <div class="cn-kpi"><b>${(d.l4 || []).length}</b><span>L4 分卷</span></div>
         <div class="cn-kpi"><b>${hier.activeL5.length}</b><span>L5 总纲</span></div>
-      </section>
-
-      <section class="cn-card">
-        <div class="cn-sec-hd">
-          <span>AI 楼层分布</span>
-          <span class="cn-muted">共 ${info.aiCount} 层 · 隐藏 ${heatmap.hidCount} 层${heatmap.bucketSize > 1 ? ` · 每格 ${heatmap.bucketSize} 层` : ''}</span>
-        </div>
-        <div class="cn-bar">${heatmap.html}</div>
-        <div class="cn-legend">
-          ${heatmap.fullCount > 0 ? `<span><i class="body"></i>发整楼（${heatmap.fullCount}）</span>` : ''}
-          ${heatmap.bodyOnlyCount > 0 ? `<span><i class="bodyonly"></i>仅发正文（${heatmap.bodyOnlyCount}）</span>` : ''}
-          ${heatmap.sumOnlyCount > 0 ? `<span><i class="sumonly"></i>仅发摘要（${heatmap.sumOnlyCount}）</span>` : ''}
-          ${heatmap.hidCount > 0 ? `<span><i class="hid"></i>已隐藏（${heatmap.hidCount}）</span>` : ''}
-          ${heatmap.visMissCount > 0 ? `<span><i class="miss"></i>无摘要（${heatmap.visMissCount}）</span>` : ''}
-          ${heatmap.hidMissCount > 0 ? `<span><i class="hid-miss"></i>隐藏未摘（${heatmap.hidMissCount}）</span>` : ''}
-        </div>
       </section>
     `;
 }
@@ -4965,8 +4964,20 @@ function bindUIEvents() {
                 renderDrawer();
                 return;
             }
-            if (act === 'ledger-calib-toggle') {
-                ledgerCalibOpen = !ledgerCalibOpen;
+            if (act === 'ledger-menu-toggle') {
+                ledgerMenuOpen = !ledgerMenuOpen;
+                if (!ledgerMenuOpen) ledgerEditOpen = false;
+                renderDrawer();
+                return;
+            }
+            if (act === 'ledger-open-edit') {
+                ledgerMenuOpen = false;
+                ledgerEditOpen = true;
+                renderDrawer();
+                return;
+            }
+            if (act === 'ledger-edit-cancel') {
+                ledgerEditOpen = false;
                 renderDrawer();
                 return;
             }
@@ -4978,17 +4989,19 @@ function bindUIEvents() {
                 d.ledgerOverride = txt ? { text: txt, atFloor: cur.lastSummaryIdx, updatedAt: Date.now() } : null;
                 saveChatData();
                 await syncExtensionPrompts();
-                ledgerCalibOpen = false;
-                toast('✓ 已保存校准后的当前脉络', 'success');
+                ledgerEditOpen = false;
+                ledgerMenuOpen = false;
+                toast('✓ 已保存并同步注入当前脉络', 'success');
                 renderDrawer();
                 return;
             }
             if (act === 'ledger-calib-ai') {
                 try {
+                    ledgerMenuOpen = false;
                     toast('正在用副 API 整理去重当前脉络…', 'info');
                     await runLedgerCalibration();
-                    ledgerCalibOpen = false;
-                    toast('✓ AI 脉络校准完成', 'success');
+                    ledgerEditOpen = false;
+                    toast('✓ AI 脉络校准完成并已注入', 'success');
                     renderDrawer();
                 } catch (err) {
                     toast(`校准失败：${err?.message || err}`, 'error');
@@ -5000,7 +5013,8 @@ function bindUIEvents() {
                 d.ledgerOverride = null;
                 saveChatData();
                 await syncExtensionPrompts();
-                ledgerCalibOpen = false;
+                ledgerMenuOpen = false;
+                ledgerEditOpen = false;
                 toast('已恢复自动逐层追踪', 'info');
                 renderDrawer();
                 return;
