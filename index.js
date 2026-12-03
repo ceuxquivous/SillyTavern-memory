@@ -44,7 +44,6 @@ const DEFAULT_PROMPTS = {
 
 【严格按以下格式输出（只输出 <chronos_L2> 块，不写其他闲话）】
 <chronos_L2>
-Title:切回长篇小说定章回名或电影定分幕名的眼光，为本阶段拟一个具有文学质感、余味悠长且有叙事格局的章题（不限字数与题材，严格贴合故事的时代与世界观语境）。跳出剧情概括，从古今中外文学、文史哲、艺术、人文社科、自然物候、成语典故或诗词词牌乐府的集体审美记忆中，化用或自拟一个自带氛围与联想空间的词句收束本阶段的情绪质地与叙事余味，且不与近几期重词。底线：严禁“的”“与”“之”“和”四字拼贴，严禁抽象网文套话。
 Range:涵盖的楼层与序号范围（如 No.001–No.010）
 Time:剧中时间起止（yyyy.MM.dd – yyyy.MM.dd）
 Plot:
@@ -72,7 +71,6 @@ Koan:一句话陈述本阶段结束后的远景终局校准（陈述句）
 
 【严格按以下格式输出（只输出 <chronos_L3> 块，不写其他闲话）】
 <chronos_L3>
-Title:切回长篇小说定章回名或电影定分幕名的眼光，为本阶段拟一个具有文学质感、余味悠长且有叙事格局的章题（不限字数与题材，严格贴合故事的时代与世界观语境）。跳出剧情概括，从古今中外文学、文史哲、艺术、人文社科、自然物候、成语典故或诗词词牌乐府的集体审美记忆中，化用或自拟一个自带氛围与联想空间的词句收束本阶段的情绪质地与叙事余味，且不与近几期重词。底线：严禁“的”“与”“之”“和”四字拼贴，严禁抽象网文套话。
 Range:涵盖的楼层与阶段范围
 Time:剧中时间起止（yyyy.MM.dd – yyyy.MM.dd）
 Plot:
@@ -102,7 +100,6 @@ Koan:一句话陈述跨越本章后的长期远景校准（陈述句）
 
 【严格按以下格式输出（只输出 <chronos_L4> 块，不写其他闲话）】
 <chronos_L4>
-Title:切回长篇小说定章回名或电影定分幕名的眼光，为本阶段拟一个具有文学质感、余味悠长且有叙事格局的章题（不限字数与题材，严格贴合故事的时代与世界观语境）。跳出剧情概括，从古今中外文学、文史哲、艺术、人文社科、自然物候、成语典故或诗词词牌乐府的集体审美记忆中，化用或自拟一个自带氛围与联想空间的词句收束本阶段的情绪质地与叙事余味，且不与近几期重词。底线：严禁“的”“与”“之”“和”四字拼贴，严禁抽象网文套话。
 Range:涵盖的楼层与卷册范围
 Time:剧中时间起止（yyyy.MM.dd – yyyy.MM.dd）
 Plot:
@@ -131,7 +128,6 @@ Koan:一句话陈述跨越本卷后的长期远景校准
 
 【严格按以下格式输出（只输出 <chronos_L5> 块，不写其他闲话）】
 <chronos_L5>
-Title:切回长篇小说定章回名或电影定分幕名的眼光，为本阶段拟一个具有文学质感、余味悠长且有叙事格局的章题（不限字数与题材，严格贴合故事的时代与世界观语境）。跳出剧情概括，从古今中外文学、文史哲、艺术、人文社科、自然物候、成语典故或诗词词牌乐府的集体审美记忆中，化用或自拟一个自带氛围与联想空间的词句收束本阶段的情绪质地与叙事余味，且不与近几期重词。底线：严禁“的”“与”“之”“和”四字拼贴，严禁抽象网文套话。
 Range:涵盖的总楼层与纪年范围
 Time:剧中时间起止（yyyy.MM.dd – yyyy.MM.dd）
 Canon:
@@ -164,7 +160,6 @@ Koan:一句话陈述当前全局因果的全局远景校准
 <meow_FM>
 Serial:No.{{serial}}
 Time:yyyy.MM.dd 星期X HH:mm-HH:mm
-Title:切回文学创作者的定名眼光，为本楼拟一个具有文学质感、余味悠长的题名（不限字数与题材，严格贴合正文所处的时代与世界观语境）。不要总结剧情，也不要直白搬运正文里的具体物件或台词；而是从古今中外文学、文史哲、艺术、人文社科、自然物候、成语典故或诗词词牌乐府的集体审美记忆中，化用或自拟一个自带画面、温度与联想空间的词句，让读者一看标题本身，便能凭借文化与感官联想瞬间触到这一幕当下的情绪质地、叙事基调与潜台词。底线：严禁“的”“与”“之”“和”四字拼贴，严禁抽象网文套话。
 Scene:一句话交代当前地点（若为亲密场景，则在地点后空一格写“亲密进度n/10”，不要加逗号）
 Plot:3至4句话平实梳理本轮经过，保留事件因果与关键转折。
 Anchor:
@@ -292,34 +287,14 @@ function getSettings() {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const OLD_TITLE_LINES = [
-            "Title:极精简、余味悠长的题名，不限题材，贴合正文所处的时代与世界观语境。跳出剧情复述与正文具体物件，从古今中外文学、文史哲、艺术、人文社科、自然物候或经典作品的集体审美记忆中，提炼一个自带氛围、情绪温度与联想张力的凝练词或短语（一看便能唤起这一幕的质地与潜台词，而不点破剧情）；严禁「的」「与」「之」「和」四字及网文套话。",
-            "Title:极精简、余味悠长且有叙事格局的章题，不限题材，贴合故事的时代与世界观语境。跳出剧情概括，从古今中外文学、文史哲、艺术、人文社科、自然物候或经典作品的集体审美记忆中，提炼一个自带氛围与命运张力的凝练词或短语收束本阶段余味，且不与近几期重词；严禁「的」「与」「之」「和」四字及网文套话。",
-            "Title:以「以象喻情、隔一层说」的文学笔法为本楼拟题，不限字数，天然贴合正文所处的时代与世界观语境（现代题材可借气象物候、心理/生理现象或影视文艺意象，古风可借节气典故与古典词韵，西幻/中世纪可借神话星象与宗教隐喻，科幻可借天体物理与数理概念）。核心：跳出白描剧情本身，绝不直白复述正文里的具体物件或句子，而是用一个浑然一体的独立概念、现象或意象词折射这一幕的暗流、错位与余味；禁止出现「的」「与」「之」「和」四字，禁止网文抽象套话。",
-            "Title:以「以象喻情、隔一层说」的文学笔法为本阶段拟一个有叙事格局的章题，不限字数，天然贴合故事的时代与世界观语境（随题材自然调用气象物候、节气典故、心理/物理现象、神话星象或文艺意象）。跳出剧情概括与物件罗列，用一个浑然一体的独立概念、现象或意象词收束这一阶段的情感暗流与命运转折，且不与近几期重词；禁止出现「的」「与」「之」「和」四字，禁止网文抽象套话。",
-            "Title:用「同人文词牌名 / 文艺电影片名」的笔法为本楼起一个凝练的隐喻题名（如气象/心理/物理概念、文学/电影/词牌式意象词，气质类似《回南天》《倒春寒》《暗涌》《弃猫效应》《过敏源》《苦夏》《清醒梦》《窄门》《词不达意》——仅供感受气韵，绝不照抄，须紧扣本楼情感暗流与关系张力另行自拟或贴切化用）。核心：跳出白描细节本身，绝不直白复述正文句子或物件，用带审美距离的意象词点破这一幕的酸涩、张力或宿命感；禁止出现「的」「与」「之」「和」四字，禁止网文套话。",
-            "Title:用「同人文词牌名 / 文艺电影分幕名」的笔法为本阶段起一个有格局的隐喻章题（如气象/心理/物理概念、文学/电影/词牌式意象词，气质类似《不冻港》《洛希极限》《春光乍泄》《太阳雨》《安全词》《不逢春》《热岛效应》《影子爱人》——仅供感受气韵，绝不照抄，须紧扣本阶段核心暗流与命运转折另行自拟或化用）。跳出直白剧情复述，用带审美距离的意象词收束这一章的余味，且不与近几期重词；禁止出现「的」「与」「之」「和」四字，禁止网文套话。",
-            "Title:为本楼拟一个真正有文学性与电影分幕质感的标题，不限字数与题材，贴合正文当下的时代语境与文字质地；以具体物象、截断动作、时间空间切片或一句有余味的潜台词入题。硬性底线：标题中禁止出现「的」「与」「之」「和」四字，禁止概括剧情，禁止抽象网文情绪词。",
-            "Title:为本阶段拟一个有文学分量的小说章题，不限字数与题材，贴合故事的时代语境与情感暗流；以具体物象、动作切面、时间切片或留白反讽入题，且不与近几期重词。硬性底线：标题中禁止出现「的」「与」「之」「和」四字，禁止概括剧情，禁止抽象网文情绪词。",
-            "Title:为本楼拟一个真正有文学性、电影感或小说目录质感的标题，不限字数与题材，完全贴合正文当下的时代语境与文字质地。好标题不是概括剧情，而是抓住这一幕里最有后劲的一个切面、一件具体物象、一句未尽的潜台词或一种微妙反差；摒弃偷懒的「形容词+的+名词」「A与B」拼贴与抽象情绪套话（如博弈/边界/失控/试探/拉扯/沦陷/救赎），宁可克制留白，也不流于平庸。",
-            "Title:为本阶段拟一个真正有文学分量与叙事格局的章题，不限字数与题材，像一部认真写作的长篇小说章节名或电影分幕名，天然贴合故事所处的时代语境与情感暗流。拒绝直白概括剧情，摒弃偷懒的「A的B」「A与B」概念拼贴与抽象套话（如博弈/边界/失控/试探/拉扯/沦陷/救赎）；以具体物象、动作切面、时间切片、反讽或留白入题，让读者合上这章后仍能回味，且避免与近几期重词。",
-            "Title:1～12字文学性标题，天然贴合正文所处的时代、世界观与文体气质（参照对应题材经典文艺作品的命名笔法），以克制的叙事切面或情绪留白入题；严禁「A的B」「A与B」「A之B」、意象生硬拼接及直白流水账。",
-            "Title:2～8字文学性短题，像文艺电影分幕或小说目录；只用以下手法之一入题：①截断动作/短句（如「把灯关掉」「雾散以前」「别回头」）②单个有重量的具体意象/时间/空间词（如「不应期」「七楼」「第三支烟」「十一点半」）③正文中极有余味的半句短语。全题严禁出现「的」「与」「之」「和」四字，严禁概括剧情，严禁「博弈/边界/失控/试探/拉扯/沦陷/底色/救赎」等套话。",
-            "Title:2～10字文学性章题，像独立短篇小说或电影分幕名，贴合本阶段时代气质与暗流；只用截断短句、单一核心意象、时间空间切片或余味短语入题（如「天快亮了」「未寄」「雨停在周二」「旧毛衣」）。全题严禁出现「的」「与」「之」「和」四字，严禁概括剧情，严禁「博弈/边界/失控/试探/拉扯/沦陷/底色/救赎」等套话，且避免与近几期重词。",
-        ];
-        const NEW_TITLE_L1 = "Title:切回文学创作者的定名眼光，为本楼拟一个具有文学质感、余味悠长的题名（不限字数与题材，严格贴合正文所处的时代与世界观语境）。不要总结剧情，也不要直白搬运正文里的具体物件或台词；而是从古今中外文学、文史哲、艺术、人文社科、自然物候、成语典故或诗词词牌乐府的集体审美记忆中，化用或自拟一个自带画面、温度与联想空间的词句，让读者一看标题本身，便能凭借文化与感官联想瞬间触到这一幕当下的情绪质地、叙事基调与潜台词。底线：严禁“的”“与”“之”“和”四字拼贴，严禁抽象网文套话。";
-        const NEW_TITLE_HI = "Title:切回长篇小说定章回名或电影定分幕名的眼光，为本阶段拟一个具有文学质感、余味悠长且有叙事格局的章题（不限字数与题材，严格贴合故事的时代与世界观语境）。跳出剧情概括，从古今中外文学、文史哲、艺术、人文社科、自然物候、成语典故或诗词词牌乐府的集体审美记忆中，化用或自拟一个自带氛围与联想空间的词句收束本阶段的情绪质地与叙事余味，且不与近几期重词。底线：严禁“的”“与”“之”“和”四字拼贴，严禁抽象网文套话。";
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
+        // Seamless v3.2.0 migration: strip legacy Title: lines and normalize quotes/dashes/极
         for (const pk of Object.keys(s.prompts)) {
             if (typeof s.prompts[pk] !== 'string') continue;
-            for (const oldLine of OLD_TITLE_LINES) {
-                if (s.prompts[pk].includes(oldLine)) {
-                    s.prompts[pk] = s.prompts[pk].replaceAll(oldLine, /l1|backfill/i.test(pk) ? NEW_TITLE_L1 : NEW_TITLE_HI);
-                }
-            }
             s.prompts[pk] = s.prompts[pk]
+                .replace(/^Title:[^\n]*\n?/gm, '')
                 .replaceAll('终极关系定调', '最终关系定调')
                 .replaceAll('终极远景校准', '全局远景校准')
                 .replaceAll('——', '，')
@@ -876,7 +851,6 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
     const serial = fields.serial || fields.range || '摘要';
     const time = cleanDisplayTime(fields.time || '');
-    const storyTitle = fields.title || '';
     const scene = fields.scene || '';
 
     const echoHtml = isEmpty(fields.echo) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>`;
@@ -900,9 +874,8 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
     <summary class="cn-fm-sum">
       <div class="cn-fm-top">
         <span class="cn-fm-pill">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>
-        ${storyTitle ? `<span class="cn-fm-stitle">${esc(storyTitle)}</span>` : (time ? `<span class="cn-fm-time">${esc(time)}</span>` : '')}
+        ${time ? `<span class="cn-fm-time">${esc(time)}</span>` : ''}
       </div>
-      ${storyTitle && time ? `<div class="cn-fm-time-row"><span class="cn-fm-time">${esc(time)}</span></div>` : ''}
       ${scene ? `<div class="cn-fm-title-row"><span class="cn-fm-loc">${esc(scene)}</span></div>` : ''}
     </summary>
     <div class="cn-fm-body">
@@ -1547,7 +1520,6 @@ async function recallRelevantMemories({ chat, excludeFloors = new Set(), hiddenO
             const f = parseStructuredBlock(innerSum);
             const cleanLines = [];
             if (f.serial) cleanLines.push(`Serial:${f.serial}`);
-            if (f.title) cleanLines.push(`Title:${f.title}`);
             if (f.time) cleanLines.push(`Time:${f.time}`);
             if (f.scene) cleanLines.push(`Scene:${f.scene}`);
             if (f.plot) cleanLines.push(`Plot:${f.plot}`);
@@ -1856,7 +1828,6 @@ function buildOutputRulesPrompt() {
 <meow_FM>
 Serial:No.序号（从001起递增）
 Time:yyyy.MM.dd 星期X HH:mm-HH:mm（沿用世界观历法，日期与时间线“今天”保持一致）
-Title:切回文学创作者的定名眼光，为本楼拟一个具有文学质感、余味悠长的题名（不限字数与题材，严格贴合正文所处的时代与世界观语境）。不要总结剧情，也不要直白搬运正文里的具体物件或台词；而是从古今中外文学、文史哲、艺术、人文社科、自然物候、成语典故或诗词词牌乐府的集体审美记忆中，化用或自拟一个自带画面、温度与联想空间的词句，让读者一看标题本身，便能凭借文化与感官联想瞬间触到这一幕当下的情绪质地、叙事基调与潜台词。底线：严禁“的”“与”“之”“和”四字拼贴，严禁抽象网文套话。
 Scene:一句话交代当前地点（若为亲密场景，则在地点后空一格写“亲密进度n/10”，不要加逗号）${koanLine}
 Plot:3至4句话平实梳理本轮经过，保留事件因果与关键转折，不抒情、不拔高。
 Anchor:
@@ -3600,7 +3571,7 @@ function renderLatestMemoryPeek(d) {
       </div>
       <div class="cn-peek-row">
         <span class="cn-tier-pill">${latest.label}</span>
-        <strong class="cn-peek-title">${esc(latest.item.title)}</strong>
+        <strong class="cn-peek-title">${esc(latest.item.time ? cleanDisplayTime(latest.item.time) : (latest.item.range || latest.item.title || ""))}</strong>
         <span class="cn-muted">${esc(latest.item.range)}</span>
       </div>
     </section>`;
@@ -3656,12 +3627,11 @@ function renderOverviewTab() {
     const latestFields = info.latestSummaryFloor?.fields;
     const fallbackTierItem = (!latestFields && (hier.activeL2.at(-1) || hier.activeL3.at(-1) || hier.activeL4.at(-1) || hier.activeL5.at(-1))) || null;
     const fallbackFields = fallbackTierItem ? parseStructuredBlock(String(fallbackTierItem.content || '').replace(/<\/?chronos_L\d\s*>/gi, '')) : null;
-    const latestTitle = (latestFields?.title || fallbackTierItem?.title || fallbackFields?.title || '').trim();
     const heroDateFallback = st.today
         ? `${st.today.y}.${String(st.today.m).padStart(2, '0')}.${String(st.today.d).padStart(2, '0')}${(getSettings().calendarStyle || 'modern') === 'modern' ? ` 星期${weekday(st.today)}` : ''}${st.note ? ` ${st.note}` : ''}`
         : (st.todayRaw || '尚无日期时间');
     const latestTime = cleanDisplayTime(latestFields?.time || fallbackTierItem?.time || fallbackFields?.time || '') || heroDateFallback;
-    const latestScene = String(latestFields?.scene || (fallbackTierItem ? `承接自 ${fallbackTierItem.range || fallbackTierItem.title}` : '等待本轮记录'))
+    const latestScene = String(latestFields?.scene || (fallbackTierItem ? `承接自 ${fallbackTierItem.range || fallbackTierItem.id}` : '等待本轮记录'))
         .replace(/[，,、；;|\s·]*亲密进度[^，,、；;|\n]*/g, '')
         .replace(/[，,、；;|\s·]+$/g, '')
         .trim() || '等待本轮记录';
@@ -3672,17 +3642,13 @@ function renderOverviewTab() {
     return `
       ${conflicts.length ? `<div class="cn-warn">当前预设启用了旧版条目（${esc(conflicts.join('、'))}），建议关闭以免重复输出。</div>` : ''}
 
-      <section class="cn-hero cn-hero-chap">
-        <h2 class="cn-hero-chap-hd">
-          <span class="cn-hero-ser-txt">${esc(latestSerial)}</span>
-          <span class="cn-hero-ser-sep" aria-hidden="true">·</span>
-          <span class="cn-hero-chap-title">${esc(latestTitle || (st.today ? md(st.today) : '未题'))}</span>
-        </h2>
-        ${koanText ? `<p class="cn-hero-epigraph">${esc(koanText)}</p>` : ''}
-        <div class="cn-hero-colophon">
-          <div class="cn-hero-chap-time">${esc(latestTime)}</div>
-          <div class="cn-hero-chap-loc">${esc(latestScene)}</div>
+      <section class="cn-hero cn-hero-chap cn-hero-chron">
+        <div class="cn-hero-chron-top">
+          <span class="cn-hero-ser-pill">${esc(latestSerial)}</span>
+          <span class="cn-hero-chron-time">${esc(latestTime)}</span>
         </div>
+        <div class="cn-hero-chron-loc">${esc(latestScene)}</div>
+        ${koanText ? `<p class="cn-hero-epigraph">${esc(koanText)}</p>` : ''}
       </section>
 
       ${renderCalendarWidget(st)}
@@ -3837,19 +3803,17 @@ function renderOverviewTab() {
 function renderJournalL1Row(f, isFolded = false) {
     const serial = f.fields?.serial || `#${f.index}`;
     const time = cleanDisplayTime(f.fields?.time || '');
-    const storyTitle = f.fields?.title || '';
     const scene = f.fields?.scene || '';
     const isAbsorbed = Boolean(isFolded || f.absorbedTier);
     return `<details class="cn-jn-row${isAbsorbed ? ' folded' : ''}${f.isHidden ? ' is-hidden' : ''}" data-cn-det="l1_${f.index}" ${openDetailsSet.has(`l1_${f.index}`) ? 'open' : ''}>
       <summary>
         <div class="cn-jn-line1">
           <span class="cn-tier-pill l1">${esc(serial)}</span>
-          ${storyTitle ? `<span class="cn-jn-stitle">${esc(storyTitle)}</span>` : `<span class="cn-jn-time-main">${esc(time || `第 ${f.index} 楼`)}</span>`}
+          <span class="cn-jn-time-main">${esc(time || `第 ${f.index} 楼`)}</span>
           <span class="cn-jn-floor">${f.index}楼</span>
           ${isAbsorbed ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}
           ${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}
         </div>
-        ${storyTitle && time ? `<div class="cn-jn-time-line">${esc(time)}</div>` : ''}
         ${scene ? `<div class="cn-jn-line2-sub"><span class="cn-jn-loc">${esc(scene)}</span></div>` : ''}
       </summary>
       <div class="cn-jn-expand">
@@ -3901,11 +3865,9 @@ function renderTierEntry(level, item, { childItems = [], childLabel = '', render
             <span class="cn-tier-pill ${level.toLowerCase()}">${esc(pillText)}</span>
             ${item.time ? `<span class="cn-jn-time-main">${esc(cleanDisplayTime(item.time))}</span>` : ''}
             <span class="cn-jn-floor">${tok} tok</span>
-          </div>
-          <div class="cn-entry-r2">
-            <span class="cn-jn-stitle">${esc(item.title)}</span>
             ${statusBadge}
           </div>
+          ${(fields.plot || fields.scene) ? `<div class="cn-jn-preview">${esc(String(fields.plot || fields.scene).replace(/\s+/g, ' ').trim())}</div>` : ''}
         </summary>
         <div class="cn-jn-expand">${renderJournalSummaryBody(fields, item.content)}</div>
       </details>

@@ -1760,3 +1760,64 @@
   align-items: end;
 }
 .cn-grid3 .cn-field span { white-space: nowrap; font-size: 11px; }
+
+/* v3.2.0: 无标题纪年档案风 UI 排版（当前坐标 / 楼底摘要 / L2-L5 两行剧情预览） */
+.cn-hero-chron {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 15px !important;
+}
+.cn-hero-chron-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cn-hero-ser-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cn-acc-soft);
+  border: 1px solid var(--cn-acc-line);
+  color: var(--cn-acc);
+  font-size: 11.2px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+.cn-hero-chron-time {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cn-fg);
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+.cn-hero-chron-loc {
+  font-size: 12.2px;
+  line-height: 1.5;
+  color: var(--cn-fg);
+  opacity: 0.68;
+  padding-left: 2px;
+}
+.cn-hero-chron .cn-hero-epigraph {
+  margin: 2px 0 0 !important;
+}
+.cn-fm-top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.cn-jn-preview {
+  margin-top: 5px;
+  font-size: 11.8px;
+  line-height: 1.55;
+  color: var(--cn-fg);
+  opacity: 0.66;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
