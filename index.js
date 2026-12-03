@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.8.1';
+const VERSION = '3.9.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -5339,6 +5339,20 @@ function bindUIEvents() {
             if (act === 'tl-toggle') {
                 if (inlineEditing) inlineEditing = false;
                 else setInlineOpen(!isInlineOpen());
+                const tlBox = btn.closest('.cn-tl');
+                const mesEl = btn.closest('.mes');
+                const mesIdx = mesEl ? Number(mesEl.getAttribute('mesid')) : -1;
+                if (tlBox && Number.isFinite(mesIdx) && mesIdx >= 0) {
+                    const st = replayTimeline(ctx?.chat || [], { manual: d.timelineManual, picks: d.timelinePicks || [] });
+                    const raw = String(ctx?.chat?.[mesIdx]?.mes || '');
+                    const fm = extractMeowFM(raw);
+                    const stored = d.storedSummaries?.[mesIdx];
+                    const sf = fm ? fm.fields : (stored?.text ? parseStructuredBlock(stored.text.replace(/<\/?meow_FM\s*>/gi, '')) : null);
+                    const tmp = document.createElement('div');
+                    tmp.innerHTML = renderInlineTimelineCard(st, sf ? { time: sf.time || '' } : null);
+                    if (tmp.firstElementChild) tlBox.replaceWith(tmp.firstElementChild);
+                    return;
+                }
                 renderChatDecorations(); return;
             }
             if (act === 'tl-edit') { inlineEditing = true; renderChatDecorations(); return; }

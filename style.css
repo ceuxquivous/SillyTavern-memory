@@ -3203,3 +3203,168 @@
   font-size: 11.6px !important;
   letter-spacing: 0.05em !important;
 }
+
+
+/* v3.9.0: 产品级全局设计规范统一（零轮廓线、零分割线、统一表面色阶、4档字号体系、楼底严格左对齐、平滑防卡顿） */
+/* 1. Strict 2-Step Borderless Tonal Surface Ladder (ALL cards identical color, ALL inset tiles identical) */
+.cn-drawer {
+  --cn-surf-1: color-mix(in srgb, var(--cn-fg) 4%, var(--cn-bg));
+  --cn-surf-2: color-mix(in srgb, var(--cn-fg) 4.8%, transparent);
+  --cn-surf-ctrl: color-mix(in srgb, var(--cn-fg) 6.5%, transparent);
+}
+.cn-hero,
+.cn-card,
+.cn-cal,
+.cn-fold-card {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: var(--cn-surf-1) !important;
+  border-radius: 16px !important;
+}
+.cn-tok-box,
+.cn-kpi,
+.cn-tok-cell,
+.cn-tok-grid > *,
+.cn-calib-box,
+.cn-cal-add-box,
+.cn-ctx-kpi,
+.cn-ctx-cell,
+.cn-inj-pre {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: var(--cn-surf-2) !important;
+  border-radius: 12px !important;
+}
+/* Zero borders on ALL header/nav/buttons/inputs (EP.01 tonal fill style) */
+.cn-hd,
+.cn-tabs,
+.cn-hero > *,
+.cn-ms-top,
+.cn-ms-row,
+.cn-hd *,
+.cn-tabs button,
+.cn-close,
+.cn-btn,
+.cn-btn-xs,
+.cn-ldg-seg,
+.cn-seg,
+.cn-pill-soft,
+.cn-field input,
+.cn-field select,
+.cn-field textarea,
+.cn-preset-sel,
+.cn-calib-ta,
+.cn-draft-ta,
+.cn-prompt,
+.cn-calib-pop {
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}
+.cn-close,
+.cn-btn,
+.cn-btn-xs,
+.cn-field input,
+.cn-field select,
+.cn-field textarea,
+.cn-preset-sel,
+.cn-calib-ta,
+.cn-draft-ta,
+.cn-prompt {
+  background: var(--cn-surf-ctrl) !important;
+}
+.cn-btn.primary {
+  background: var(--cn-acc) !important;
+  color: var(--cn-bg) !important;
+}
+.cn-tabs button.on {
+  background: var(--cn-acc-soft) !important;
+  color: var(--cn-acc) !important;
+}
+.cn-calib-pop {
+  background: var(--cn-bg) !important;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--cn-fg) 16%, transparent) !important;
+}
+
+/* 2. Strict 4-Step Typography Scale Across Entire Plugin (15 / 13 / 12 / 11px) */
+.cn-title { font-size: 15px !important; font-weight: 700 !important; }
+.cn-sec-hd,
+.cn-sec-hd > span,
+.cn-fold-hd > span:first-child,
+.cn-tabs button {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+.cn-flow-txt,
+.cn-kicker-row .cn-flow-txt,
+.cn-arc-node .cn-flow-txt,
+.cn-tl-bt,
+.cn-jn-plot,
+.cn-jn-txt,
+.cn-field,
+.cn-field span,
+.cn-field input,
+.cn-field select,
+.cn-field textarea,
+.cn-chk,
+.cn-tok-grid > *,
+.cn-tok-cell,
+.cn-bd-top,
+.cn-muted {
+  font-size: 12px !important;
+}
+.cn-flow-kicker,
+.cn-arc-node .cn-flow-kicker,
+.cn-tl-bk,
+.cn-jn-lbl,
+.cn-tok-box span,
+.cn-kpi span,
+.cn-pill-soft,
+.cn-arc-title small,
+.cn-arc-mhd,
+.cn-ver {
+  font-size: 11px !important;
+}
+
+/* 3. In-Chat Footer: Exact Left Alignment (x = 0) + Uniform 12px Secondary Text + Smooth Scroll Containment */
+.cn-inline-wrap {
+  contain: layout style;
+  gap: 2px !important;
+  padding-top: 6px !important;
+}
+.cn-inline-wrap .cn-tl-head {
+  padding: 2px 0 !important;
+}
+.cn-inline-wrap .cn-tl-d1 {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--cn-acc) !important;
+}
+.cn-inline-wrap .cn-tl-d2,
+.cn-inline-wrap .cn-tl-counts {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  opacity: 0.62 !important;
+}
+.cn-inline-wrap .cn-fm-sum {
+  padding: 2px 0 !important;
+}
+/* Flush-left plain No.001 aligned dead-on with 5月14日 above! */
+.cn-inline-wrap .cn-fm-ed-inline {
+  gap: 7px !important;
+  align-items: baseline !important;
+}
+.cn-inline-wrap .cn-fm-ed-inline .cn-tier-pill {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--cn-acc) !important;
+  line-height: 1.5 !important;
+}
+.cn-inline-wrap .cn-fm-ed-scene-inline {
+  font-size: 12px !important;
+  opacity: 0.68 !important;
+  line-height: 1.5 !important;
+}
