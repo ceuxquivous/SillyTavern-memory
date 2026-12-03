@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.4.1';
+const VERSION = '3.5.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -45,9 +45,9 @@ Echo:
 Cast:
 姓名｜一句话客观交代身份、截至阶段末的最新状态与{{user}}关系及新确立设定（不含{{user}}与路人；用自然句；无则写“无”）
 Seeds:
-活跃｜2至5字名目｜一句话客观写清截至本阶段仍未解决的伏笔与剧情张力（已兑现或失效者移除；不用数字编号；无则写“无”）
+状态｜一句话客观写清截至本阶段仍未解决的伏笔与剧情张力（状态从“待解/推进”二选一；已兑现或失效者移除；无则写“无”）
 Secrets:
-未解｜2至5字名目｜一句话客观写清仍未揭晓的秘密、谁知情与谁不知情（已公开者移除；用自然句；无则写“无”）
+状态｜一句话客观写清仍未揭晓的秘密、谁知情与谁不知情（状态从“隐瞒/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
 分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </chronos_L2>`,
@@ -70,9 +70,9 @@ Echo:
 Cast:
 姓名｜一句话客观交代截至本章末的最新状态、关系与核心新设定（不含{{user}}与路人；无则写“无”）
 Seeds:
-活跃｜2至5字名目｜一句话客观写清截至本章仍未了结的关键伏笔（已完结者移除；无则写“无”）
+状态｜一句话客观写清截至本章仍未了结的关键伏笔（状态从“待解/推进”二选一；已完结者移除；无则写“无”）
 Secrets:
-未解｜2至5字名目｜一句话客观写清仍未揭晓的关键秘密及知情与不知情方（已公开者移除；无则写“无”）
+状态｜一句话客观写清仍未揭晓的关键秘密及知情与不知情方（状态从“隐瞒/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
 分类｜一句话客观写清事实与现状（分类固定从“关系/物品/约定/地点/事实”五选一；已失效约定与久远次要项可淘汰；无则写“无”）
 </chronos_L3>`,
@@ -93,9 +93,9 @@ Bond:
 Cast:
 姓名｜一句话客观交代截至本卷末的最新状态、关系与核心设定（不含{{user}}与路人；无则写“无”）
 Seeds:
-活跃｜2至5字名目｜一句话客观写清截至本卷仍悬而未决的核心伏笔（已完结者移除；无则写“无”）
+状态｜一句话客观写清截至本卷仍悬而未决的核心伏笔（状态从“待解/推进”二选一；已完结者移除；无则写“无”）
 Secrets:
-未解｜2至5字名目｜一句话客观写清仍未揭晓的核心秘密及知情范围（已公开者移除；无则写“无”）
+状态｜一句话客观写清仍未揭晓的核心秘密及知情范围（状态从“隐瞒/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
 分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/约定/地点/事实”五选一；无则写“无”）
 </chronos_L4>`,
@@ -118,9 +118,9 @@ Bond:
 Cast:
 姓名｜一句话客观交代最新状态、关系与核心设定（不含{{user}}与路人；无则写“无”）
 Seeds:
-活跃｜2至5字名目｜一句话客观写清至今未解的核心伏笔（无则写“无”）
+状态｜一句话客观写清至今未解的核心伏笔（状态从“待解/推进”二选一；无则写“无”）
 Secrets:
-未解｜2至5字名目｜一句话客观写清至今未揭晓的长期秘密及知情范围（无则写“无”）
+状态｜一句话客观写清至今未揭晓的长期秘密及知情范围（状态从“隐瞒/生疑”二选一；无则写“无”）
 Anchor:
 分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/约定/地点/事实”五选一；无则写“无”）
 </chronos_L5>`,
@@ -136,9 +136,9 @@ Echo:
 Cast:
 姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复写；用自然句，不用符号拆栏；无变化写“无”）
 Seeds:
-新增/推进/兑现｜2至5字名目｜一句话客观写清未解伏笔或剧情张力及现状（对照头部“当前脉络”仅写增量，已解决写“兑现｜原名目｜结果”；不用数字编号，用自然句；无变化写“无”）
+状态｜一句话客观写清未解伏笔或剧情张力及现状（状态固定从“待解/推进/兑现”三选一：待解=刚埋下或悬而未决，推进=正在发酵或临近引爆，兑现=本轮已解决或失效；对照头部“当前脉络”仅写本楼新增或变化项，不用编号或标题，用自然句；无变化写“无”）
 Secrets:
-新增/推进/揭晓｜2至5字名目｜一句话客观写清秘密内容、谁知情与谁不知情（对照头部“当前脉络”仅写增量，已公开或看穿写“揭晓｜原名目｜结果”；用自然句，不用括号圆点拼接；无变化写“无”）
+状态｜一句话客观写清秘密内容、谁知情与谁不知情（状态固定从“隐瞒/生疑/揭晓”三选一：隐瞒=不知情方完全蒙在鼓里，生疑=已察觉异常但未挑明，揭晓=本轮已公开或看穿；对照头部“当前脉络”仅写本楼新增或变化项，用自然句，不用括号圆点拼接；无变化写“无”）
 Anchor:
 分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`,
@@ -260,9 +260,9 @@ function getSettings() {
             if (s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         // Seamless v3.3.1 migration: upgrade legacy prompts to Cast/Seeds/Anchor structure & strip Title/Koan/极/—/「」
-        if ((s.promptSchemaVersion || 0) < 341) {
+        if ((s.promptSchemaVersion || 0) < 350) {
             for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) s.prompts[pk] = pv;
-            s.promptSchemaVersion = 341;
+            s.promptSchemaVersion = 350;
         }
         for (const pk of Object.keys(s.prompts)) {
             if (typeof s.prompts[pk] !== 'string') continue;
@@ -1784,9 +1784,9 @@ Echo:
 Cast:
 姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复写；用自然句，不用符号拆栏；无变化写“无”）
 ${s.enableSeeds !== false ? `Seeds:
-新增/推进/兑现｜2至5字名目｜一句话客观写清未解伏笔或剧情张力及现状（对照头部“当前脉络”仅写增量，已解决写“兑现｜原名目｜结果”；不用数字编号，用自然句；无变化写“无”）
+状态｜一句话客观写清未解伏笔或剧情张力及现状（状态固定从“待解/推进/兑现”三选一：待解=刚埋下或悬而未决，推进=正在发酵或临近引爆，兑现=本轮已解决或失效；对照头部“当前脉络”仅写本楼新增或变化项，不用编号或标题，用自然句；无变化写“无”）
 ` : ''}${s.enableSecrets !== false ? `Secrets:
-新增/推进/揭晓｜2至5字名目｜一句话客观写清秘密内容、谁知情与谁不知情（对照头部“当前脉络”仅写增量，已公开或看穿写“揭晓｜原名目｜结果”；用自然句，不用括号圆点拼接；无变化写“无”）
+状态｜一句话客观写清秘密内容、谁知情与谁不知情（状态固定从“隐瞒/生疑/揭晓”三选一：隐瞒=不知情方完全蒙在鼓里，生疑=已察觉异常但未挑明，揭晓=本轮已公开或看穿；对照头部“当前脉络”仅写本楼新增或变化项，用自然句，不用括号圆点拼接；无变化写“无”）
 ` : ''}Anchor:
 分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`;
@@ -1828,45 +1828,62 @@ function computeActiveLedger({ until } = {}) {
         }
     };
 
-    const applyTrackText = (map, resolvedArr, txt, srcLabel, isLatestFloor = false) => {
+    const bigrams = s => {
+        const clean = normKey(s);
+        const set = new Set();
+        for (let i = 0; i < clean.length - 1; i++) set.add(clean.slice(i, i + 2));
+        return set;
+    };
+    const findSimilarKey = (map, text) => {
+        const b1 = bigrams(text);
+        if (b1.size < 2) return null;
+        let bestKey = null, bestScore = 0;
+        for (const [k, v] of map.entries()) {
+            const b2 = bigrams(v.text);
+            if (!b2.size) continue;
+            let hit = 0;
+            for (const g of b1) if (b2.has(g)) hit++;
+            const score = hit / Math.min(b1.size, b2.size);
+            if (score >= 0.42 && score > bestScore) { bestScore = score; bestKey = k; }
+        }
+        return bestKey;
+    };
+
+    const applyTrackText = (map, resolvedArr, txt, srcLabel, isLatestFloor = false, kind = 'seed') => {
         if (!txt || txt.trim() === '无') return;
+        const defTag = kind === 'secret' ? '隐瞒' : '待解';
+        const doneTag = kind === 'secret' ? '揭晓' : '兑现';
         for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
             const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
             if (!parts.length) continue;
-            let status = '', title = '', body = '';
-            const isStat = /^(?:新增|推进|保留|延续|维持|活跃|未解|兑现|完结|解决|回收|失效|结束|揭晓|公开|解除)$/.test(parts[0]);
-            if (isStat && parts.length >= 3) {
-                status = parts[0];
-                title = parts[1];
-                body = parts.slice(2).join('，');
-            } else if (isStat && parts.length === 2) {
-                status = parts[0];
-                title = parts[1];
-                body = parts[1];
-            } else if (parts.length >= 2) {
-                title = parts[0];
+            let rawStat = '', body = '';
+            const isStat = /^(?:待解|推进|隐瞒|生疑|新增|保留|延续|维持|活跃|未解|兑现|完结|解决|回收|失效|结束|揭晓|公开|解除)$/.test(parts[0]);
+            if (isStat && parts.length >= 2) {
+                rawStat = parts[0];
                 body = parts.slice(1).join('，');
+            } else if (parts.length >= 2) {
+                rawStat = defTag;
+                body = parts.join('：');
             } else {
+                rawStat = defTag;
                 body = parts[0];
             }
-            // Strip any accidental #001 prefix if model emitted one
-            title = title.replace(/^#\d+\s*/, '').trim();
-            const key = normKey(title || body.slice(0, 12));
-            if (!key) continue;
-            if (/兑现|完结|解决|回收|失效|结束|揭晓|公开|解除/.test(status)) {
-                let matchedKey = map.has(key) ? key : [...map.keys()].find(k => k.includes(key) || key.includes(k));
+            if (!body) continue;
+            const isDone = /兑现|完结|解决|回收|失效|结束|揭晓|公开|解除/.test(rawStat);
+            const matchedKey = findSimilarKey(map, body);
+            if (isDone) {
                 const prev = matchedKey ? map.get(matchedKey) : null;
                 if (matchedKey) map.delete(matchedKey);
                 if (isLatestFloor) {
-                    resolvedArr.push({
-                        title: title || prev?.title || '',
-                        text: body || prev?.text || '',
-                        status,
-                    });
+                    resolvedArr.push({ tag: doneTag, text: body || prev?.text || '' });
                 }
                 continue;
             }
-            map.set(key, { key, title, text: body, src: srcLabel });
+            const tag = kind === 'secret'
+                ? (/生疑|察觉/.test(rawStat) ? '生疑' : '隐瞒')
+                : (/推进/.test(rawStat) ? '推进' : '待解');
+            const key = matchedKey || normKey(body.slice(0, 16));
+            map.set(key, { key, tag, text: body, src: srcLabel });
         }
     };
 
@@ -1905,7 +1922,7 @@ function computeActiveLedger({ until } = {}) {
         const f = parseStructuredBlock(ov.text);
         applyCastText(f.cast, '校准');
         applyTrackText(seeds, resolvedSeeds, f.seeds, '校准', false);
-        applyTrackText(secrets, resolvedSecrets, f.secrets, '校准', false);
+        applyTrackText(secrets, resolvedSecrets, f.secrets, '校准', false, 'secret');
         applyAnchorText(f.anchor, '校准');
         baseFloor = Number.isFinite(ov.atFloor) ? ov.atFloor : -1;
     } else {
@@ -1921,7 +1938,7 @@ function computeActiveLedger({ until } = {}) {
             const lbl = `${lvl}${item.range ? ` ${item.range}` : ''}`;
             applyCastText(f.cast, lbl);
             applyTrackText(seeds, resolvedSeeds, f.seeds, lbl, false);
-            applyTrackText(secrets, resolvedSecrets, f.secrets, lbl, false);
+            applyTrackText(secrets, resolvedSecrets, f.secrets, lbl, false, 'secret');
             applyAnchorText(f.anchor, lbl);
         }
     }
@@ -1947,7 +1964,7 @@ function computeActiveLedger({ until } = {}) {
         const isLast = i === lastSummaryIdx;
         applyCastText(fields.cast, lbl);
         applyTrackText(seeds, resolvedSeeds, fields.seeds, lbl, isLast);
-        applyTrackText(secrets, resolvedSecrets, fields.secrets, lbl, isLast);
+        applyTrackText(secrets, resolvedSecrets, fields.secrets, lbl, isLast, 'secret');
         applyAnchorText(fields.anchor, lbl);
     }
 
@@ -1970,10 +1987,10 @@ function formatActiveLedgerInjection(ledger, { rawEditable = false } = {}) {
         blocks.push(`Cast:\n${ledger.casts.map(c => `${c.name}｜${c.text}`).join('\n')}`);
     }
     if (ledger.seeds.length) {
-        blocks.push(`Seeds:\n${ledger.seeds.map(s => `${s.title ? `${s.title}｜` : ''}${s.text}`).join('\n')}`);
+        blocks.push(`Seeds:\n${ledger.seeds.map(s => `${s.tag || '待解'}｜${s.text}`).join('\n')}`);
     }
     if (ledger.secrets.length) {
-        blocks.push(`Secrets:\n${ledger.secrets.map(s => `${s.title ? `${s.title}｜` : ''}${s.text}`).join('\n')}`);
+        blocks.push(`Secrets:\n${ledger.secrets.map(s => `${s.tag || '隐瞒'}｜${s.text}`).join('\n')}`);
     }
     if (ledger.anchors.length) {
         blocks.push(`Anchor:\n${ledger.anchors.map(a => `${a.name}｜${a.text}`).join('\n')}`);
@@ -3225,6 +3242,7 @@ function formatIntervalLabel(diff) {
 }
 
 let ledgerTab = '';
+let tlArchiveSpan = 'week';
 let ledgerMenuOpen = false;
 let ledgerEditOpen = false;
 function computeStoryMetrics(info, st) {
@@ -3301,8 +3319,14 @@ function renderActiveLedgerCard(ledger) {
         { k: 'secrets', lbl: '秘密', n: xCnt },
         { k: 'anchors', lbl: '锚点', n: aCnt },
     ];
+    const toneClass = (tag) => {
+        if (tag === '待解' || tag === '隐瞒' || tag === '地点') return ' t2';
+        if (tag === '物品' || tag === '约定') return ' t3';
+        if (tag === '事实') return ' t4';
+        return '';
+    };
     const renderTagRow = (tag, body, { struck = false } = {}) => `<div class="cn-flow-row${struck ? ' struck' : ''}">
-        <span class="cn-flow-tag">${esc(tag)}</span>
+        <span class="cn-flow-tag${struck ? '' : toneClass(tag)}">${esc(tag)}</span>
         <span class="cn-flow-txt">${esc(body)}</span>
       </div>`;
 
@@ -3312,14 +3336,16 @@ function renderActiveLedgerCard(ledger) {
             ? ledger.casts.map(it => renderTagRow(it.name, it.text)).join('')
             : `<div class="cn-ldg-empty">暂无人物记录</div>`;
     } else if (ledgerTab === 'seeds') {
-        const activeRows = ledger.seeds.map(it => renderTagRow(it.title || '伏笔', it.text));
-        const struckRows = (ledger.resolvedSeeds || []).map(it => renderTagRow(it.title || '已结', it.text, { struck: true }));
+        const sortedSeeds = [...ledger.seeds].sort((a, b) => (a.tag === '推进' ? 0 : 1) - (b.tag === '推进' ? 0 : 1));
+        const activeRows = sortedSeeds.map(it => renderTagRow(it.tag || '待解', it.text));
+        const struckRows = (ledger.resolvedSeeds || []).map(it => renderTagRow(it.tag || '兑现', it.text, { struck: true }));
         rowsHtml = (activeRows.length || struckRows.length)
             ? [...activeRows, ...struckRows].join('')
             : `<div class="cn-ldg-empty">暂无未结伏笔</div>`;
     } else if (ledgerTab === 'secrets') {
-        const activeRows = ledger.secrets.map(it => renderTagRow(it.title || '秘密', it.text));
-        const struckRows = (ledger.resolvedSecrets || []).map(it => renderTagRow(it.title || '已揭', it.text, { struck: true }));
+        const sortedSecrets = [...ledger.secrets].sort((a, b) => (a.tag === '生疑' ? 0 : 1) - (b.tag === '生疑' ? 0 : 1));
+        const activeRows = sortedSecrets.map(it => renderTagRow(it.tag || '隐瞒', it.text));
+        const struckRows = (ledger.resolvedSecrets || []).map(it => renderTagRow(it.tag || '揭晓', it.text, { struck: true }));
         rowsHtml = (activeRows.length || struckRows.length)
             ? [...activeRows, ...struckRows].join('')
             : `<div class="cn-ldg-empty">暂无未解秘密</div>`;
@@ -3338,7 +3364,7 @@ function renderActiveLedgerCard(ledger) {
     </div>` : '';
 
     const editBox = ledgerEditOpen ? `<div class="cn-calib-box">
-      <textarea class="cn-calib-ta" rows="8" spellcheck="false" placeholder="Cast:\n姓名｜一句话状态...\n\nSeeds:\n2至5字名目｜一句话伏笔...\n\nSecrets:\n2至5字名目｜一句话秘密与知情范围...\n\nAnchor:\n关系｜一句话事实...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
+      <textarea class="cn-calib-ta" rows="8" spellcheck="false" placeholder="Cast:\n姓名｜一句话状态...\n\nSeeds:\n待解｜一句话伏笔...\n\nSecrets:\n隐瞒｜一句话秘密与知情范围...\n\nAnchor:\n关系｜一句话事实...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
       <div class="cn-calib-acts">
         <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="ledger-calib-save">保存并注入</button>
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-edit-cancel">取消</button>
@@ -3443,8 +3469,10 @@ function renderInlineTimelineCard(st, fusedFields = null) {
         const d = diffOf(st, it), today = d === 0;
         return `<li class="cn-tl-it ${today ? 'today' : 'past'}"><span class="cn-tl-rel">${d != null ? esc(shortRel(d)) : ''}</span><span class="cn-tl-dot"></span><span class="cn-tl-txt">${it.slot ? `<span class="cn-slot-pill">${esc(it.slot)}</span>` : ''}${esc(it.text)}${today ? '' : `<span class="cn-tl-date">${dateSmall(it)}</span>`}</span></li>`;
     };
-    const before = st.events.filter(it => { const df = diffOf(st, it); return df !== 0 && (df == null || df >= -7); });
-    const onToday = st.events.filter(it => diffOf(st, it) === 0);
+    const maxEv = Number(s.timelineInjectEvents ?? 15);
+    const injectedEvs = maxEv > 0 ? st.events.slice(-maxEv) : st.events;
+    const onToday = injectedEvs.filter(it => diffOf(st, it) === 0);
+    const before = injectedEvs.filter(it => diffOf(st, it) !== 0);
     const nowRow = `<li class="cn-tl-now"><span>今天${st.today ? ` · ${md(st.today)} 周${weekday(st.today)}` : ''}${st.note ? ` · ${esc(st.note)}` : ''}</span></li>`;
     const futRows = fut.map(({ it, k, diff }) => `<li class="cn-tl-it fut">
       <button type="button" class="cn-tl-fb" data-cn-act="tl-pick:${k}"><span class="cn-tl-rel">${diff != null ? esc(shortRel(diff)) : ''}</span><span class="cn-tl-dot"></span><span class="cn-tl-txt">${esc(it.text)}<span class="cn-tl-date">${dateSmall(it)}</span></span><span class="cn-tl-go">›</span></button>
@@ -3466,7 +3494,7 @@ function renderInlineTimelineCard(st, fusedFields = null) {
     return `<div class="cn-tl open">${head}
       <div class="cn-tl-mb">
         <div class="cn-tl-scroll">
-          ${before.length ? `<details class="cn-tl-past-fold"><summary>过往 7 天（${before.length} 条）</summary><ol class="cn-tl-list cn-tl-past-list">${before.map(evRow).join('')}</ol></details>` : ''}
+          ${before.length ? `<details class="cn-tl-past-fold"><summary>已注入过往（${before.length} 条）</summary><ol class="cn-tl-list cn-tl-past-list">${before.map(evRow).join('')}</ol></details>` : ''}
           <ol class="cn-tl-list">${nowRow}${onToday.map(evRow).join('')}${futRows || none}</ol>${maybeBlock}
         </div>
         <div class="cn-tl-foot">
@@ -3661,230 +3689,124 @@ function renderChatDecorations() {
 // ═══════════════════════════════════════════════════════════════════════
 // 2. Overview Tab — Koan Epigraph + Week/Month Calendar + Model Input Tokens
 // ═══════════════════════════════════════════════════════════════════════
-function renderCalendarWidget(st) {
-    const todayDate = st.today || (() => {
-        const now = new Date();
-        const n = Math.floor(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 86400000);
-        return dayNumToDate(n);
-    })();
-    const todayIso = st.today ? iso(st.today) : '';
-    if (!calendarYM) calendarYM = { y: todayDate.y, m: todayDate.m };
-    const { y, m } = calendarYM;
-    if (!calendarSelectedDay && todayIso && st.today?.y === y && st.today?.m === m) {
-        calendarSelectedDay = todayIso;
-    }
-
+function renderTimelineArchiveCard(st) {
     const d = getChatData();
-    const dayMap = new Map();
-    const pushDay = (k, item) => {
-        if (!dayMap.has(k)) dayMap.set(k, []);
-        dayMap.get(k).push(item);
-    };
-    for (const it of st.events) if (it.date) pushDay(iso(it.date), { type: 'event', slot: it.slot || '', text: it.text });
-    for (const it of st.plans) if (it.date) pushDay(iso(it.date), { type: 'plan', slot: '', text: it.text });
-    for (const n of (d.customNotes || [])) {
-        if (n.date) pushDay(n.date, { type: n.isPlan ? 'plan' : 'custom', id: n.id, slot: n.isPlan ? '' : (n.category || ''), color: n.color, text: n.text });
-    }
+    const todayDate = st.today || null;
+    const todayIso = todayDate ? iso(todayDate) : '';
+    const todayLabel = todayDate ? `${md(todayDate)} · 周${weekday(todayDate)}` : (st.todayRaw || '待记录');
 
-    const firstDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
-    const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    const cells = [];
-    for (let i = 0; i < firstDow; i++) cells.push('<span class="cn-cal-empty"></span>');
-    for (let day = 1; day <= daysInMonth; day++) {
-        const key = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const items = dayMap.get(key) || [];
-        const isT = key === todayIso;
-        const isSel = key === calendarSelectedDay;
-        const hasEv = items.some(x => x.type === 'event');
-        const hasPl = items.some(x => x.type === 'plan');
-        const customCols = [...new Set(items.filter(x => x.type === 'custom').map(x => x.color || 'var(--cn-tone-1)'))].slice(0, 2);
-        const heatLvl = items.length >= 3 ? 'heat-3' : (items.length === 2 ? 'heat-2' : (items.length === 1 ? 'heat-1' : ''));
-        const dots = `${hasEv ? '<i class="cn-dot ev"></i>' : ''}${hasPl ? '<i class="cn-dot pl"></i>' : ''}${customCols.map(c => `<i class="cn-dot" style="background:${esc(c)}"></i>`).join('')}`;
-        cells.push(`<button type="button" class="cn-cal-day ${heatLvl}${isT ? ' today' : ''}${isSel ? ' sel' : ''}" data-cn-act="cal-day:${key}">
-          <span class="cn-cal-num">${day}</span>
-          <span class="cn-cal-dots">${dots}</span>
-        </button>`);
-    }
-
-    const selItems = calendarSelectedDay ? (dayMap.get(calendarSelectedDay) || []) : [];
-    let intervalHtml = '';
-    if (calendarSelectedDay) {
-        const selN = parseIsoDayNum(calendarSelectedDay);
-        const diff = st.today && selN != null ? selN - st.today.n : null;
-        const halfPct = diff != null ? Math.min(50, Math.max(6, Math.abs(diff) * 3.8)) : 0;
-        const selDatePretty = (() => {
-            const pm = /^\d+-(\d+)-(\d+)$/.exec(calendarSelectedDay);
-            return pm ? `${Number(pm[1])}月${Number(pm[2])}日` : calendarSelectedDay;
-        })();
-        const trackInner = diff == null ? '' : (
-            diff === 0
-                ? `<span class="cn-int-now"></span>`
-                : (diff < 0
-                    ? `<i class="past" style="right:50%;width:${halfPct}%"></i>`
-                    : `<i class="fut" style="left:50%;width:${halfPct}%"></i>`)
-        );
-        const pillCls = diff != null && diff > 0 ? 'cn-interval-pill soft' : 'cn-interval-pill';
-        intervalHtml = `<div class="cn-interval-bar">
-          <span class="cn-cal-sel-date">${selDatePretty}</span>
-          ${diff != null ? `<span class="${pillCls}">${esc(formatIntervalLabel(diff))}</span>` : ''}
-          ${diff != null ? `<span class="cn-interval-track cn-int-bi"><em class="cn-int-mid"></em>${trackInner}</span>` : '<span style="flex:1;"></span>'}
-          <button type="button" class="cn-btn cn-btn-xs" data-cn-act="cal-add-toggle" title="添加事项">${calAddingNote ? '收起' : '+'}</button>
-        </div>`;
-    }
+    const spans = [
+        { k: 'week', lbl: '周' },
+        { k: 'month', lbl: '月' },
+        { k: 'year', lbl: '年' },
+        { k: 'plans', lbl: '约定' },
+    ];
 
     const addFormHtml = calAddingNote ? `<div class="cn-cal-add-box">
-      <div class="cn-inline-form">
-        <div class="cn-seg">
+      <div class="cn-cal-add-row">
+        <div class="cn-seg cn-seg-sm">
           <button type="button" class="${calNoteIsPlan ? 'on' : ''}" data-cn-act="cal-note-type:plan">约定</button>
-          <button type="button" class="${!calNoteIsPlan ? 'on' : ''}" data-cn-act="cal-note-type:custom">自定义分类</button>
+          <button type="button" class="${!calNoteIsPlan ? 'on' : ''}" data-cn-act="cal-note-type:custom">事件</button>
         </div>
-        <input type="text" class="cn-cal-note-date" style="width:98px;" value="${esc(calendarSelectedDay || todayIso || '')}" placeholder="YYYY-MM-DD">
+        <input type="text" class="cn-cal-note-date" style="width:104px;" value="${esc(todayIso || '')}" placeholder="YYYY-MM-DD">
       </div>
-      ${!calNoteIsPlan ? `<div class="cn-inline-form">
-        <input type="text" class="cn-cal-note-cat" style="width:92px;" placeholder="如 生日/纪念日">
-        <div class="cn-swatches">${NOTE_COLORS.map(sw => `<button type="button" class="cn-swatch${calNoteColor === sw.hex ? ' on' : ''}" style="background:${sw.hex}" title="${sw.name}" data-cn-act="cal-note-col:${sw.hex}"></button>`).join('')}</div>
+      ${!calNoteIsPlan ? `<div class="cn-cal-add-row">
+        <input type="text" class="cn-cal-note-cat" style="width:92px;" placeholder="时段或标签">
       </div>` : ''}
-      <div class="cn-inline-form">
-        <input type="text" class="cn-cal-note-txt" style="flex:1;" placeholder="输入内容（自动转为时间线注入给 AI）">
+      <div class="cn-cal-add-row">
+        <input type="text" class="cn-cal-note-txt" style="flex:1;" placeholder="输入内容（自动同步时间线）">
         <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="cal-note-save">添加</button>
       </div>
     </div>` : '';
 
-    const railHtml = selItems.length
-        ? `<ol class="cn-cal-rail">${selItems.map(x => {
-            const dotStyle = x.type === 'custom' && x.color ? ` style="background:${esc(x.color)}"` : '';
-            const pillStyle = x.type === 'custom' && x.color ? ` style="background:color-mix(in srgb, ${esc(x.color)} 16%, transparent);color:${esc(x.color)}"` : '';
-            return `<li class="cn-cal-rail-it ${x.type === 'plan' ? 'pl' : 'ev'}">
-              <span class="cn-cal-rail-dot"${dotStyle}></span>
-              <div class="cn-cal-rail-body">
-                ${x.slot ? `<span class="cn-slot-pill"${pillStyle}>${esc(x.slot)}</span>` : ''}
-                <span>${esc(x.text)}</span>
-                ${x.id ? `<button type="button" class="cn-del-link" data-cn-act="cal-note-del:${x.id}">删</button>` : ''}
-              </div>
-            </li>`;
-        }).join('')}</ol>`
-        : `<div class="cn-muted" style="padding:2px 0;">当日暂无记录</div>`;
-
-    return `<section id="cn-calendar-card" class="cn-card cn-cal">
-      <div class="cn-cal-top-3">
-        <div class="cn-cal-side-l">
-          <button type="button" class="cn-btn cn-btn-xs" data-cn-act="cal-prev">‹</button>
-        </div>
-        <span class="cn-cal-ym">${y} 年 ${m} 月</span>
-        <div class="cn-cal-side-r">
-          <button type="button" class="cn-btn cn-btn-xs" data-cn-act="cal-today">今天</button>
-          <button type="button" class="cn-btn cn-btn-xs" data-cn-act="cal-next">›</button>
-        </div>
-      </div>
-      <div class="cn-cal-grid">
-        <span class="cn-cal-wk">日</span><span class="cn-cal-wk">一</span><span class="cn-cal-wk">二</span><span class="cn-cal-wk">三</span><span class="cn-cal-wk">四</span><span class="cn-cal-wk">五</span><span class="cn-cal-wk">六</span>
-        ${cells.join('')}
-      </div>
-      <div class="cn-cal-legend cn-cal-legend-quiet">
-        <span><i class="cn-dot ev"></i>事件</span>
-        <span><i class="cn-dot pl"></i>约定</span>
-      </div>
-      <div class="cn-cal-detail">
-        ${intervalHtml}
-        ${addFormHtml}
-        ${calendarSelectedDay ? railHtml : `<div class="cn-muted">点选日期查看记录</div>`}
-      </div>
-    </section>`;
-}
-
-function renderAdaptiveHeatmap(info, d) {
-    const s = getSettings();
-    const aiFloors = info.floors.filter(f => f.role === 'assistant');
-    const total = aiFloors.length;
-    if (!total) return { html: '<span class="cn-muted">暂无楼层</span>', bucketSize: 1, fullCount: 0, bodyOnlyCount: 0, sumOnlyCount: 0, hidCount: 0, visMissCount: 0, hidMissCount: 0 };
-
-    const visAi = aiFloors.filter(f => !f.isHidden);
-    const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 4));
-    const keepBodyCount = Math.max(0, Number(s.trimToSummaryDepth ?? 4));
-    const extraSumCount = Math.max(0, Number(s.extraSummaryFloors ?? 0));
-    const maxSendCount = extraSumCount > 0 ? (keepBodyCount + extraSumCount) : 0;
-    const hasHigherMemory = (d?.l2?.length || 0) + (d?.l3?.length || 0) + (d?.l4?.length || 0) + (d?.l5?.length || 0) > 0;
-    const protectedSet = new Set(visAi.slice(-keepRecentCount).map(f => f.index));
-    const maxSendSet = maxSendCount > 0 ? new Set(visAi.slice(-maxSendCount).map(f => f.index)) : null;
-    const keepBodySet = keepBodyCount > 0 ? new Set(visAi.slice(-keepBodyCount).map(f => f.index)) : new Set();
-
-    const classify = (f) => {
-        if (f.isHidden) {
-            return (!f.hasSummary && !f.absorbedTier) ? 'hid-miss' : 'hid';
+    let bodyHtml = '';
+    if (tlArchiveSpan === 'plans') {
+        const allPlans = [];
+        for (const it of (st.plans || [])) {
+            allPlans.push({ date: it.date, raw: it.raw, text: it.text, id: '' });
         }
-        if (maxSendSet && !maxSendSet.has(f.index)) return 'hid';
-        if (s.skipSummarizedFloors && f.absorbedTier && !protectedSet.has(f.index) && hasHigherMemory) {
-            return 'hid';
+        for (const n of (d.customNotes || [])) {
+            if (!n.isPlan) continue;
+            const dn = parseIsoDayNum(n.date);
+            allPlans.push({ date: dn != null ? dayNumToDate(dn) : null, raw: n.date, text: n.text, id: n.id });
         }
-        if (!f.hasSummary && !f.absorbedTier) return 'miss';
-        if (keepBodySet.has(f.index)) return 'body';
-        return 'sumonly';
-    };
-
-    const kinds = aiFloors.map(f => ({ f, kind: classify(f) }));
-    const fullCount = kinds.filter(x => x.kind === 'body').length;
-    const bodyOnlyCount = kinds.filter(x => x.kind === 'bodyonly').length;
-    const sumOnlyCount = kinds.filter(x => x.kind === 'sumonly').length;
-    const hidCount = kinds.filter(x => x.kind === 'hid').length;
-    const visMissCount = kinds.filter(x => x.kind === 'miss').length;
-    const hidMissCount = kinds.filter(x => x.kind === 'hid-miss').length;
-
-    let bucketSize = 1;
-    if (total > 1200) bucketSize = 20;
-    else if (total > 500) bucketSize = 10;
-    else if (total > 120) bucketSize = 5;
-
-    const lblMap = {
-        body: '发整楼（正文+摘要）',
-        bodyonly: '仅发正文（摘要已裁）',
-        sumonly: '仅发摘要（正文已裁）',
-        hid: '已隐藏/跳过',
-        miss: '无摘要',
-        'hid-miss': '隐藏未摘',
-    };
-
-    const cells = [];
-    for (let i = 0; i < total; i += bucketSize) {
-        const group = kinds.slice(i, i + bucketSize);
-        const first = group[0].f;
-        const last = group[group.length - 1].f;
-        const cFull = group.filter(x => x.kind === 'body').length;
-        const cBodyOnly = group.filter(x => x.kind === 'bodyonly').length;
-        const cSum = group.filter(x => x.kind === 'sumonly').length;
-        const cHid = group.filter(x => x.kind === 'hid').length;
-        const cMiss = group.filter(x => x.kind === 'miss').length;
-        const cHidMiss = group.filter(x => x.kind === 'hid-miss').length;
-
-        let cls = 'hid';
-        if (cHidMiss > 0) cls = 'hid-miss';
-        else if (cFull > 0) cls = 'body';
-        else if (cBodyOnly > 0) cls = 'bodyonly';
-        else if (cSum > 0) cls = 'sumonly';
-        else if (cMiss > 0) cls = 'miss';
-        else cls = 'hid';
-
-        const title = bucketSize === 1
-            ? `第 ${first.index} 楼 · ${lblMap[group[0].kind]}`
-            : `第 ${first.index}–${last.index} 楼 · 整楼 ${cFull}${cBodyOnly ? ` / 仅正文 ${cBodyOnly}` : ''} / 仅摘要 ${cSum} / 隐藏 ${cHid}`;
-        cells.push(`<span class="cn-bar-cell ${cls}" title="${esc(title)}" data-cn-act="jump-floor:${first.index}"></span>`);
+        allPlans.sort((a, b) => (a.date ? a.date.n : 1e9) - (b.date ? b.date.n : 1e9));
+        bodyHtml = allPlans.length
+            ? `<ol class="cn-arc-rail">${allPlans.map(p => {
+                const df = p.date && todayDate ? p.date.n - todayDate.n : null;
+                const rel = df == null ? '' : (df === 0 ? '今天' : (df > 0 ? `${df}天后` : `${Math.abs(df)}天前`));
+                const dtStr = p.date ? md(p.date, todayDate && p.date.y !== todayDate.y) : esc(p.raw || '待定');
+                return `<li class="cn-arc-node plan">
+                  <div class="cn-arc-date-row">
+                    <span class="cn-arc-date">${dtStr}</span>
+                    ${rel ? `<span class="cn-arc-rel">${esc(rel)}</span>` : ''}
+                    ${p.id ? `<button type="button" class="cn-del-link" data-cn-act="cal-note-del:${p.id}">删</button>` : ''}
+                  </div>
+                  <div class="cn-arc-entry"><span class="cn-arc-txt">${esc(p.text)}</span></div>
+                </li>`;
+            }).join('')}</ol>`
+            : `<div class="cn-ldg-empty">暂无未来约定</div>`;
+    } else {
+        const maxDays = tlArchiveSpan === 'week' ? 7 : (tlArchiveSpan === 'month' ? 30 : 36500);
+        const allEvs = [];
+        for (const it of (st.events || [])) {
+            allEvs.push({ date: it.date, raw: it.raw, slot: it.slot || '', text: it.text, id: '' });
+        }
+        for (const n of (d.customNotes || [])) {
+            if (n.isPlan) continue;
+            const dn = parseIsoDayNum(n.date);
+            allEvs.push({ date: dn != null ? dayNumToDate(dn) : null, raw: n.date, slot: n.category || '', text: n.text, id: n.id });
+        }
+        const filtered = allEvs.filter(it => {
+            if (!todayDate || !it.date) return true;
+            const df = todayDate.n - it.date.n;
+            return df >= -1 && df <= maxDays;
+        });
+        const groups = new Map();
+        for (const it of filtered) {
+            const k = it.date ? String(it.date.n) : `raw:${it.raw || '未注明'}`;
+            if (!groups.has(k)) groups.set(k, { n: it.date ? it.date.n : -1, date: it.date, raw: it.raw, items: [] });
+            groups.get(k).items.push(it);
+        }
+        const sortedGroups = [...groups.values()].sort((a, b) => b.n - a.n);
+        let lastYM = '';
+        bodyHtml = sortedGroups.length
+            ? `<ol class="cn-arc-rail">${sortedGroups.map(g => {
+                const ym = g.date ? `${g.date.y} 年 ${g.date.m} 月` : '';
+                const showYM = ym && ym !== lastYM && (tlArchiveSpan === 'year' || sortedGroups.length > 4);
+                if (ym) lastYM = ym;
+                const df = g.date && todayDate ? g.date.n - todayDate.n : null;
+                const isToday = df === 0;
+                const rel = df == null ? '' : (isToday ? '今天' : (df < 0 ? `${Math.abs(df)}天前` : `${df}天后`));
+                const dtStr = g.date ? md(g.date, todayDate && g.date.y !== todayDate.y) : esc(g.raw || '未注明日期');
+                const itemsHtml = g.items.map(it => `<div class="cn-arc-entry">
+                  ${it.slot ? `<span class="cn-arc-slot">${esc(it.slot)}</span>` : ''}
+                  <span class="cn-arc-txt">${esc(it.text)}</span>
+                  ${it.id ? `<button type="button" class="cn-del-link" data-cn-act="cal-note-del:${it.id}">删</button>` : ''}
+                </div>`).join('');
+                return `${showYM ? `<li class="cn-arc-ym">${esc(ym)}</li>` : ''}<li class="cn-arc-node${isToday ? ' today' : ''}">
+                  <div class="cn-arc-date-row">
+                    <span class="cn-arc-date">${dtStr}</span>
+                    ${rel ? `<span class="cn-arc-rel">${esc(rel)}</span>` : ''}
+                  </div>
+                  ${itemsHtml}
+                </li>`;
+            }).join('')}</ol>`
+            : `<div class="cn-ldg-empty">${tlArchiveSpan === 'week' ? '近一周暂无记录' : (tlArchiveSpan === 'month' ? '近一月暂无记录' : '暂无历史记录')}</div>`;
     }
-    return { html: cells.join(''), bucketSize, fullCount, bodyOnlyCount, sumOnlyCount, hidCount, visMissCount, hidMissCount };
-}
 
-function renderLatestMemoryPeek(d) {
-    const pick = (arr, label) => (arr?.length ? { item: arr[arr.length - 1], label } : null);
-    const latest = pick(d.l5, 'L5 总纲') || pick(d.l4, 'L4 分卷') || pick(d.l3, 'L3 章节') || pick(d.l2, 'L2 小结');
-    if (!latest) return '';
-    return `<section class="cn-card cn-peek">
-      <div class="cn-sec-hd">
-        <span>最近高层总结</span>
-        <button type="button" class="cn-link-floor" data-cn-act="tab:summaries">前往记忆 ›</button>
+    return `<section class="cn-card cn-arc-card">
+      <div class="cn-sec-hd cn-arc-hd">
+        <span class="cn-arc-title">时间轴<small>${esc(todayLabel)}</small></span>
+        <div class="cn-arc-hd-r">
+          <div class="cn-arc-tabs">
+            ${spans.map(sp => `<button type="button" class="${tlArchiveSpan === sp.k ? 'on' : ''}" data-cn-act="tl-span:${sp.k}">${sp.lbl}</button>`).join('')}
+          </div>
+          <button type="button" class="cn-arc-add" data-cn-act="cal-add-toggle" title="手动添加记录">${calAddingNote ? '×' : '+'}</button>
+        </div>
       </div>
-      <div class="cn-peek-row">
-        <span class="cn-tier-pill">${latest.label}</span>
-        <strong class="cn-peek-title">${esc(latest.item.time ? cleanDisplayTime(latest.item.time) : (latest.item.range || latest.item.title || ""))}</strong>
-        <span class="cn-muted">${esc(latest.item.range)}</span>
-      </div>
+      ${addFormHtml}
+      <div class="cn-arc-scroll">${bodyHtml}</div>
     </section>`;
 }
 
@@ -3946,7 +3868,7 @@ function renderOverviewTab() {
 
       ${renderActiveLedgerCard(ledger)}
 
-      ${renderCalendarWidget(st)}
+      ${renderTimelineArchiveCard(st)}
 
       <section class="cn-card">
         <div class="cn-sec-hd">
