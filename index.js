@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.5.5';
+const VERSION = '3.5.6';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -830,12 +830,14 @@ function stripLedgerFields(text) {
         .trim();
 }
 
-function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fusedWithTimeline = false, fallbackSerial = '' } = {}) {
+function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, hasSiblingTimeline = false, fallbackSerial = '' } = {}) {
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
     const serial = fields.serial || fields.range || fallbackSerial || '';
-    const time = cleanDisplayTime(fields.time || '');
+    const rawTime = cleanDisplayTime(fields.time || '');
+    const clockMatch = rawTime ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(rawTime) : null;
+    const displayTime = hasSiblingTimeline ? (clockMatch ? clockMatch[0].replace(/\s+/g, '') : '') : rawTime;
     const scene = fields.scene || '';
-    const fusedLead = scene || '本楼摘要';
+    const leadText = [displayTime, scene].filter(Boolean).join(' · ') || '本楼摘要';
 
     const echoHtml = isEmpty(fields.echo) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>`;
     const outerKey = detKey ? `fm_${detKey}` : '';
@@ -843,14 +845,11 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
 
     return `<div class="cn-fm${compact ? ' compact' : ''}">
   <details class="cn-fm-det"${outerKey ? ` data-cn-det="${outerKey}"` : ''}${outerOpen}>
-    <summary class="cn-fm-sum${fusedWithTimeline ? ' fused' : ''}">
-      ${fusedWithTimeline
-        ? `<div class="cn-fm-fused-row"><span class="cn-fm-fused-l"><span class="cn-fm-loc">${esc(fusedLead)}</span></span></div>`
-        : `<div class="cn-fm-top">
-        <span class="cn-fm-pill">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>
-        ${time ? `<span class="cn-fm-time">${esc(time)}</span>` : ''}
+    <summary class="cn-fm-sum">
+      <div class="cn-fm-clean-row">
+        ${serial ? `<span class="cn-fm-ser-plain">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
+        <span class="cn-fm-loc">${esc(leadText)}</span>
       </div>
-      ${scene ? `<div class="cn-fm-title-row"><span class="cn-fm-loc">${esc(scene)}</span></div>` : ''}`}
     </summary>
     <div class="cn-fm-body">
       <div class="cn-jn">
@@ -3401,13 +3400,10 @@ function renderInlineTimelineCard(st, fusedFields = null) {
 
     const dateMain = st.today ? md(st.today) : esc(st.todayRaw || '时间线');
     const showWk = (s.calendarStyle || 'modern') === 'modern';
-    const clockMatch = fusedFields?.time ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(String(fusedFields.time)) : null;
-    const exactClock = clockMatch ? clockMatch[0].replace(/\s+/g, '') : '';
     const slotNote = st.note ? esc(st.note) : '';
-    const wkAndSlot = st.today
-        ? `${showWk ? `周${weekday(st.today)}` : st.today.y}${slotNote}`
+    const dateSub = st.today
+        ? `${st.today.y}${showWk ? ` · 周${weekday(st.today)}` : ''}${slotNote ? ` · ${slotNote}` : ''}`
         : slotNote;
-    const dateSub = [wkAndSlot, exactClock].filter(Boolean).join(' · ');
 
     let festTag = '';
     if (st.today) {
@@ -3454,7 +3450,7 @@ function renderInlineTimelineCard(st, fusedFields = null) {
     const dateSmall = it => (it.date ? md(it.date, otherYear(it)) : esc(it.raw));
     const evRow = it => {
         const d = diffOf(st, it), today = d === 0;
-        return `<li class="cn-tl-it ${today ? 'today' : 'past'}"><span class="cn-tl-rel">${d != null ? esc(shortRel(d)) : ''}</span><span class="cn-tl-dot"></span><span class="cn-tl-txt">${it.slot ? `<span class="cn-slot-pill">${esc(it.slot)}</span>` : ''}${esc(it.text)}${today ? '' : `<span class="cn-tl-date">${dateSmall(it)}</span>`}</span></li>`;
+        return `<li class="cn-tl-it ${today ? 'today' : 'past'}"><span class="cn-tl-rel">${d != null ? esc(shortRel(d)) : ''}</span><span class="cn-tl-dot"></span><span class="cn-tl-txt">${it.slot ? `<span class="cn-tl-slot-txt">${esc(it.slot)}</span>` : ''}${esc(it.text)}${today ? '' : `<span class="cn-tl-date">${dateSmall(it)}</span>`}</span></li>`;
     };
     const maxEv = Number(s.timelineInjectEvents ?? 15);
     const injectedEvs = maxEv > 0 ? st.events.slice(-maxEv) : st.events;
@@ -3661,16 +3657,14 @@ function renderChatDecorations() {
             (summaryFields.echo && summaryFields.echo.trim() && summaryFields.echo.trim() !== '无')
         ));
         const hasSumHere = Boolean(hasSumBody && !mesText.querySelector('.meow-fm-ghost'));
-        const isFused = hasTlHere && hasSumHere;
         let aiSeq = 0;
         for (let k = 0; k <= idx; k++) { if (chat[k] && !chat[k].is_user) aiSeq++; }
         const fallbackSerial = `No.${String(Math.max(1, aiSeq)).padStart(3, '0')}`;
-        if (isFused) wrap.classList.add('fused');
         if (hasTlHere) {
-            html += renderInlineTimelineCard(st, { serial: summaryFields?.serial || fallbackSerial, time: summaryFields?.time || '' });
+            html += renderInlineTimelineCard(st, null);
         }
         if (hasSumHere) {
-            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, fusedWithTimeline: isFused, fallbackSerial });
+            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, hasSiblingTimeline: hasTlHere, fallbackSerial });
         }
         if (html) {
             wrap.innerHTML = html;
