@@ -3648,3 +3648,55 @@
 .cn-inline-wrap .cn-tl-mhead {
   margin: 10px 0 4px 0 !important;
 }
+
+/* v3.9.5: 全插件统一玻璃感选中态（告别实色填充割裂感）+ 记忆页层级卡与单选行无框统一 */
+.cn-tabs button.on,
+.cn-ldg-seg button.on,
+.cn-seg button.on,
+.cn-btn.on,
+.cn-tier-grid6 button.on {
+  background: var(--cn-acc-soft) !important;
+  color: var(--cn-acc) !important;
+  font-weight: 600 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.cn-btn.primary {
+  background: color-mix(in srgb, var(--cn-acc) 18%, transparent) !important;
+  color: var(--cn-acc) !important;
+  font-weight: 600 !important;
+  border: 0 !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-acc) 32%, transparent) !important;
+}
+.cn-btn.primary:hover,
+.cn-btn.primary:active {
+  background: color-mix(in srgb, var(--cn-acc) 24%, transparent) !important;
+}
+
+/* 记忆页 6 格层级卡 & 手动总结单选行/数字框：同步 EP.01 无框浅底体系 */
+.cn-tier-grid6 button {
+  border: 0 !important;
+  background: var(--cn-surf-1) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+.cn-tier-grid6 button.on span,
+.cn-tier-grid6 button.on b {
+  color: var(--cn-acc) !important;
+  opacity: 1 !important;
+}
+.cn-opt-card {
+  border: 0 !important;
+  background: var(--cn-surf-2) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+.cn-opt-card.on {
+  background: var(--cn-acc-soft) !important;
+}
+.cn-mini-num {
+  border: 0 !important;
+  background: var(--cn-surf-ctrl) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}

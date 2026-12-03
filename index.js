@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.9.4';
+const VERSION = '3.9.5';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -4571,10 +4571,10 @@ function renderSummariesTab() {
     // Row 2: Symmetrical 4-button action bar
     const actionBar = `
       <div class="cn-act-grid4">
-        <button type="button" class="cn-btn ${deskPanel === 'manual' ? 'primary' : ''} cn-btn-xs" data-cn-act="desk-panel:manual">手动总结</button>
-        <button type="button" class="cn-btn ${deskPanel === 'import' ? 'primary' : ''} cn-btn-xs" data-cn-act="desk-panel:import">导入/继承</button>
-        <button type="button" class="cn-btn ${deskPanel === 'visibility' ? 'primary' : ''} cn-btn-xs" data-cn-act="desk-panel:visibility">隐藏/显示</button>
-        <button type="button" class="cn-btn ${showDrafts ? 'primary' : ''} cn-btn-xs" data-cn-act="mem-view:${showDrafts ? 'desk' : 'drafts'}">草稿${d.drafts.length ? ` (${d.drafts.length})` : ''}</button>
+        <button type="button" class="cn-btn ${!showDrafts && deskPanel === 'manual' ? 'on' : ''} cn-btn-xs" data-cn-act="desk-panel:manual">手动总结</button>
+        <button type="button" class="cn-btn ${!showDrafts && deskPanel === 'import' ? 'on' : ''} cn-btn-xs" data-cn-act="desk-panel:import">导入/继承</button>
+        <button type="button" class="cn-btn ${!showDrafts && deskPanel === 'visibility' ? 'on' : ''} cn-btn-xs" data-cn-act="desk-panel:visibility">隐藏/显示</button>
+        <button type="button" class="cn-btn ${showDrafts ? 'on' : ''} cn-btn-xs" data-cn-act="mem-view:${showDrafts ? 'desk' : 'drafts'}">草稿${d.drafts.length ? ` (${d.drafts.length})` : ''}</button>
       </div>
       ${bgBanner}
       ${deskPanel === 'manual' ? renderManualSummarizeSheet(info, hier, s) : ''}
@@ -5173,10 +5173,15 @@ function bindUIEvents() {
                 renderDrawer(); return;
             }
             if (act.startsWith('cal-day:')) { calendarSelectedDay = act.slice(8); renderDrawer(); return; }
-            if (act.startsWith('mem-view:')) { memoryView = act.slice(9); renderDrawer(); return; }
+            if (act.startsWith('mem-view:')) {
+                memoryView = act.slice(9);
+                if (memoryView === 'drafts') deskPanel = '';
+                renderDrawer(); return;
+            }
             if (act.startsWith('desk-panel:')) {
                 const target = act.slice(11);
                 deskPanel = target === 'close' || deskPanel === target ? '' : target;
+                if (deskPanel) memoryView = 'desk';
                 renderDrawer(); return;
             }
             if (act.startsWith('manual-tier:')) {
