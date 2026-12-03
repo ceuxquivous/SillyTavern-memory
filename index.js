@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.5.6';
+const VERSION = '3.6.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -24,7 +24,7 @@ const DEFAULT_PROMPTS = {
 ?年-月-日|可能发生的局势或变数（短句，如 ?2026-09-16|盛明栖提前来画室撞见两人）
 - 分岔须指向互斥且有实质差别的局势走向，承接前文因果，只写起因不剧透结果；日子未定可写“日期未详”。分岔仅是可能，正文不视作既定事实。`,
 
-    seedsRule: `- 伏笔与悬念（Seeds）实行编号增量管理：对照头部“当前脉络”已有编号，仅记录本轮新增、推进或兑现/失效/揭晓的条目（含秘密的知情与不知情方）；无变化写“无”。只作客观记录，后续剧情不必刻意回收。`,
+    seedsRule: `- 伏笔（Seeds）与秘密（Secrets）实行状态增量管理：对照头部“当前脉络”仅记录本轮新增、状态推进或兑现/揭晓的条目；无变化写“无”。只作客观记录，后续剧情不必刻意回收。`,
 
     summaryHeader: `正文结束后，附加客观纪实的阶段摘要（只记录正文已发生之事，绝不干扰正文文风；人设与角色卡档案里原本写死的设定不重复记录；说法注明来源，计划承诺与已发生结果分开写；亲密或敏感剧情概括写，不丢核心，重点写它给关系带来的质变）：`,
 
@@ -260,9 +260,9 @@ function getSettings() {
             if (s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         // Seamless v3.3.1 migration: upgrade legacy prompts to Cast/Seeds/Anchor structure & strip Title/Koan/极/—/「」
-        if ((s.promptSchemaVersion || 0) < 354) {
+        if ((s.promptSchemaVersion || 0) < 360) {
             for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) s.prompts[pk] = pv;
-            s.promptSchemaVersion = 354;
+            s.promptSchemaVersion = 360;
         }
         for (const pk of Object.keys(s.prompts)) {
             if (typeof s.prompts[pk] !== 'string') continue;
@@ -837,8 +837,6 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
     const clockMatch = rawTime ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(rawTime) : null;
     const displayTime = hasSiblingTimeline ? (clockMatch ? clockMatch[0].replace(/\s+/g, '') : '') : rawTime;
     const scene = fields.scene || '';
-    const leadText = [displayTime, scene].filter(Boolean).join(' · ') || '本楼摘要';
-
     const echoHtml = isEmpty(fields.echo) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>`;
     const outerKey = detKey ? `fm_${detKey}` : '';
     const outerOpen = outerKey && openSet?.has(outerKey) ? ' open' : '';
@@ -846,14 +844,15 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
     return `<div class="cn-fm${compact ? ' compact' : ''}">
   <details class="cn-fm-det"${outerKey ? ` data-cn-det="${outerKey}"` : ''}${outerOpen}>
     <summary class="cn-fm-sum">
-      <div class="cn-fm-clean-row">
-        ${serial ? `<span class="cn-fm-ser-plain">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
-        <span class="cn-fm-loc">${esc(leadText)}</span>
+      <div class="cn-fm-ed-top">
+        ${serial ? `<span class="cn-tier-pill l1">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
+        ${displayTime ? `<span class="cn-fm-ed-time">${esc(displayTime)}</span>` : ''}
       </div>
+      ${scene ? `<div class="cn-fm-ed-scene">${esc(scene)}</div>` : ''}
     </summary>
     <div class="cn-fm-body">
       <div class="cn-jn">
-        ${!isEmpty(fields.plot) ? `<div class="cn-jn-plot">${esc(fields.plot)}</div>` : ''}
+        ${!isEmpty(fields.plot) ? `<div class="cn-jn-sec"><div class="cn-jn-lbl">Plot</div><div class="cn-jn-plot">${esc(fields.plot)}</div></div>` : ''}
         ${echoHtml}
       </div>
     </div>
@@ -3326,9 +3325,9 @@ function renderActiveLedgerCard(ledger) {
         if (tag === '事实') return ' t4';
         return '';
     };
-    const renderTagRow = (tag, body, { struck = false } = {}) => `<div class="cn-flow-row${struck ? ' struck' : ''}">
-        <span class="cn-flow-tag${struck ? '' : toneClass(tag)}">${esc(tag)}</span>
-        <span class="cn-flow-txt">${esc(body)}</span>
+    const renderTagRow = (tag, body, { struck = false } = {}) => `<div class="cn-flow-row cn-kicker-row${struck ? ' struck' : ''}">
+        <div class="cn-flow-kicker${struck ? '' : toneClass(tag)}">${esc(tag)}</div>
+        <div class="cn-flow-txt">${esc(body)}</div>
       </div>`;
 
     let rowsHtml = '';
@@ -3450,7 +3449,7 @@ function renderInlineTimelineCard(st, fusedFields = null) {
     const dateSmall = it => (it.date ? md(it.date, otherYear(it)) : esc(it.raw));
     const evRow = it => {
         const d = diffOf(st, it), today = d === 0;
-        return `<li class="cn-tl-it ${today ? 'today' : 'past'}"><span class="cn-tl-rel">${d != null ? esc(shortRel(d)) : ''}</span><span class="cn-tl-dot"></span><span class="cn-tl-txt">${it.slot ? `<span class="cn-tl-slot-txt">${esc(it.slot)}</span>` : ''}${esc(it.text)}${today ? '' : `<span class="cn-tl-date">${dateSmall(it)}</span>`}</span></li>`;
+        return `<li class="cn-tl-it ${today ? 'today' : 'past'}"><span class="cn-tl-rel">${d != null ? esc(shortRel(d)) : ''}</span><span class="cn-tl-dot"></span><span class="cn-tl-txt">${esc(it.text)}${today ? '' : `<span class="cn-tl-date">${dateSmall(it)}</span>`}</span></li>`;
     };
     const maxEv = Number(s.timelineInjectEvents ?? 15);
     const injectedEvs = maxEv > 0 ? st.events.slice(-maxEv) : st.events;
@@ -3710,7 +3709,7 @@ function renderTimelineArchiveCard(st) {
     const maxDays = tlArchiveSpan === 'week' ? 7 : (tlArchiveSpan === 'month' ? 30 : 36500);
     const allItems = [];
     for (const it of (st.plans || [])) {
-        allItems.push({ kind: 'plan', date: it.date, raw: it.raw, slot: '约定', text: it.text, id: '' });
+        allItems.push({ kind: 'plan', date: it.date, raw: it.raw, slot: '', text: it.text, id: '' });
     }
     for (const it of (st.events || [])) {
         allItems.push({ kind: 'event', date: it.date, raw: it.raw, slot: it.slot || '', text: it.text, id: '' });
@@ -3721,46 +3720,54 @@ function renderTimelineArchiveCard(st) {
             kind: n.isPlan ? 'plan' : 'event',
             date: dn != null ? dayNumToDate(dn) : null,
             raw: n.date,
-            slot: n.isPlan ? '约定' : (n.category || ''),
+            slot: n.isPlan ? '' : (n.category || ''),
             text: n.text,
             id: n.id,
         });
     }
 
-    // Filter symmetrically around today: past within maxDays + future plans within maxDays
     const filtered = allItems.filter(it => {
         if (!todayDate || !it.date) return true;
-        const diff = it.date.n - todayDate.n; // >0 future, <0 past
+        const diff = it.date.n - todayDate.n;
         if (it.kind === 'plan') return diff >= -1 && diff <= maxDays;
         return diff <= 1 && diff >= -maxDays;
     });
 
-    // Group by calendar date descending (future plans at top -> today -> past)
+    // Group by calendar date descending: each date row has left (events) & right (plans) around a center spine!
     const groups = new Map();
     for (const it of filtered) {
         const k = it.date ? String(it.date.n) : `raw:${it.raw || '未注明'}`;
-        if (!groups.has(k)) groups.set(k, { n: it.date ? it.date.n : -1, date: it.date, raw: it.raw, items: [] });
-        groups.get(k).items.push(it);
+        if (!groups.has(k)) groups.set(k, { n: it.date ? it.date.n : -1, date: it.date, raw: it.raw, events: [], plans: [] });
+        const g = groups.get(k);
+        if (it.kind === 'plan') g.plans.push(it);
+        else g.events.push(it);
     }
     const sortedGroups = [...groups.values()].sort((a, b) => b.n - a.n);
 
-    const renderGroupNode = (g) => {
+    const renderSpineRow = (g) => {
         const df = g.date && todayDate ? g.date.n - todayDate.n : null;
         const isToday = df === 0;
         const isFuture = df != null && df > 0;
         const rel = df == null ? '' : (isToday ? '今天' : (isFuture ? `${df}天后` : `${Math.abs(df)}天前`));
-        const dtStr = g.date ? md(g.date, todayDate && g.date.y !== todayDate.y) : esc(g.raw || '未注明日期');
-        const itemsHtml = g.items.map(it => `<div class="cn-arc-entry">
-          ${it.slot ? `<span class="cn-arc-slot${it.kind === 'plan' ? ' plan' : ''}">${esc(it.slot)}</span>` : ''}
-          <span class="cn-arc-txt">${esc(it.text)}</span>
-          ${it.id ? `<button type="button" class="cn-del-link" data-cn-act="cal-note-del:${it.id}">删</button>` : ''}
-        </div>`).join('');
-        return `<li class="cn-arc-node${isToday ? ' today' : ''}${isFuture ? ' plan' : ''}">
-          <div class="cn-arc-date-row">
-            <span class="cn-arc-date">${dtStr}</span>
-            ${rel ? `<span class="cn-arc-rel">${esc(rel)}</span>` : ''}
-          </div>
-          ${itemsHtml}
+        const dtStr = g.date ? `${g.date.y}.${String(g.date.m).padStart(2, '0')}.${String(g.date.d).padStart(2, '0')}` : esc(g.raw || '未注明');
+        const hasEv = g.events.length > 0;
+        const hasPl = g.plans.length > 0;
+        const dotCls = hasEv && hasPl ? 'both' : (hasPl ? 'plan' : 'ev');
+
+        const leftHtml = hasEv ? g.events.map(it => `<div class="cn-sp-item">
+          <div class="cn-sp-kicker">${esc(dtStr)}${it.slot ? ` · ${esc(it.slot)}` : (rel ? ` · ${esc(rel)}` : '')}</div>
+          <div class="cn-sp-txt">${esc(it.text)}${it.id ? ` <button type="button" class="cn-del-link" data-cn-act="cal-note-del:${it.id}">删</button>` : ''}</div>
+        </div>`).join('') : '';
+
+        const rightHtml = hasPl ? g.plans.map(it => `<div class="cn-sp-item">
+          <div class="cn-sp-kicker plan">${esc(dtStr)}${rel ? ` · ${esc(rel)}` : ''}</div>
+          <div class="cn-sp-txt">${esc(it.text)}${it.id ? ` <button type="button" class="cn-del-link" data-cn-act="cal-note-del:${it.id}">删</button>` : ''}</div>
+        </div>`).join('') : '';
+
+        return `<li class="cn-sp-row${isToday ? ' today' : ''}">
+          <div class="cn-sp-col cn-sp-l">${leftHtml}</div>
+          <div class="cn-sp-mid"><span class="cn-sp-dot ${dotCls}"></span></div>
+          <div class="cn-sp-col cn-sp-r">${rightHtml}</div>
         </li>`;
     };
 
@@ -3768,7 +3775,6 @@ function renderTimelineArchiveCard(st) {
     if (!sortedGroups.length) {
         bodyHtml = `<div class="cn-ldg-empty">${tlArchiveSpan === 'week' ? '本周暂无记录' : (tlArchiveSpan === 'month' ? '本月暂无记录' : '暂无历史记录')}</div>`;
     } else if (tlArchiveSpan === 'year') {
-        // Group by Year-Month with collapsible <details> (latest month open by default) so 1000 floors stay light!
         const months = new Map();
         for (const g of sortedGroups) {
             const ymKey = g.date ? `${g.date.y}-${String(g.date.m).padStart(2, '0')}` : '未分月';
@@ -3776,15 +3782,15 @@ function renderTimelineArchiveCard(st) {
             if (!months.has(ymKey)) months.set(ymKey, { lbl: ymLbl, groups: [], count: 0 });
             const mObj = months.get(ymKey);
             mObj.groups.push(g);
-            mObj.count += g.items.length;
+            mObj.count += g.events.length + g.plans.length;
         }
         const mList = [...months.values()];
         bodyHtml = mList.map((mObj, idx) => `<details class="cn-arc-mfold"${idx === 0 ? ' open' : ''}>
           <summary class="cn-arc-mhd"><span>${esc(mObj.lbl)}</span><small>${mObj.count} 条 ▾</small></summary>
-          <ol class="cn-arc-rail">${mObj.groups.map(renderGroupNode).join('')}</ol>
+          <ol class="cn-sp-rail">${mObj.groups.map(renderSpineRow).join('')}</ol>
         </details>`).join('');
     } else {
-        bodyHtml = `<ol class="cn-arc-rail">${sortedGroups.map(renderGroupNode).join('')}</ol>`;
+        bodyHtml = `<ol class="cn-sp-rail">${sortedGroups.map(renderSpineRow).join('')}</ol>`;
     }
 
     return `<section class="cn-card cn-arc-card">
@@ -3799,6 +3805,11 @@ function renderTimelineArchiveCard(st) {
       </div>
       ${addFormHtml}
       <div class="cn-arc-scroll">${bodyHtml}</div>
+      <div class="cn-sp-legend">
+        <span><i class="cn-sp-dot ev"></i>事件</span>
+        <span><i class="cn-sp-dot plan"></i>约定</span>
+        <span><i class="cn-sp-dot both"></i>同日</span>
+      </div>
     </section>`;
 }
 

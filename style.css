@@ -2674,3 +2674,199 @@
   overflow: visible !important;
   opacity: 0.82 !important;
 }
+
+
+/* v3.6.0: 全站 EP.01 无描边色块质感 + Route B 眉标上置 + 中轴双侧时间轴 (IMG_9524) + 摘要内外统一 */
+/* 1. EP.01-style borderless soft-wash surfaces & slim vertically-centered fold headers */
+.cn-card {
+  border: 0 !important;
+  background: color-mix(in srgb, var(--cn-fg) 3.8%, var(--cn-bg)) !important;
+}
+.cn-fold-card {
+  padding: 9px 14px !important;
+}
+.cn-fold-hd {
+  min-height: 22px !important;
+}
+.cn-pill-soft {
+  border: 0 !important;
+  background: color-mix(in srgb, var(--cn-fg) 6.5%, transparent) !important;
+  padding: 2px 10px !important;
+}
+.cn-tier-pill,
+.cn-jn-lbl {
+  border: 0 !important;
+  background: var(--cn-acc-soft) !important;
+  color: var(--cn-acc) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.55 !important;
+  padding: 1px 8px !important;
+  border-radius: 999px !important;
+}
+
+/* 2. Route B: Kicker-Above-Prose for 当前脉络 (Zero inline pill/text size clash!) */
+.cn-kicker-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 2px !important;
+}
+.cn-kicker-row:first-child {
+  padding-top: 4px !important;
+}
+.cn-flow-kicker {
+  font-size: 10.8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  color: var(--cn-acc);
+}
+.cn-flow-kicker.t2 { color: var(--cn-tone-2); }
+.cn-flow-kicker.t3 { color: var(--cn-tone-3); }
+.cn-flow-kicker.t4 { color: var(--cn-tone-4); }
+.cn-kicker-row .cn-flow-txt {
+  font-size: 12.4px !important;
+  line-height: 1.64 !important;
+  color: var(--cn-fg);
+  opacity: 0.88;
+}
+.cn-kicker-row.struck .cn-flow-kicker,
+.cn-kicker-row.struck .cn-flow-txt {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  color: var(--cn-fg);
+}
+
+/* 3. IMG_9524-inspired Center-Spine Dual-Side Editorial Timeline */
+.cn-sp-rail {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cn-sp-rail::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-0.5px);
+  background: var(--cn-line-strong);
+  pointer-events: none;
+}
+.cn-sp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+  align-items: start;
+}
+.cn-sp-col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.cn-sp-l {
+  text-align: right;
+  padding-right: 4px;
+}
+.cn-sp-r {
+  text-align: left;
+  padding-left: 4px;
+}
+.cn-sp-mid {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+  position: relative;
+  z-index: 1;
+}
+.cn-sp-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--cn-acc);
+}
+.cn-sp-dot.plan {
+  background: var(--cn-bg);
+  border: 1.8px solid var(--cn-tone-2);
+}
+.cn-sp-dot.both {
+  background: linear-gradient(90deg, var(--cn-acc) 50%, var(--cn-tone-2) 50%);
+}
+.cn-sp-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cn-sp-kicker {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--cn-acc);
+  opacity: 0.85;
+}
+.cn-sp-kicker.plan {
+  color: var(--cn-tone-2);
+}
+.cn-sp-txt {
+  font-size: 11.8px;
+  line-height: 1.52;
+  color: var(--cn-fg);
+  opacity: 0.86;
+  overflow-wrap: anywhere;
+}
+.cn-sp-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 4px;
+  font-size: 10.4px;
+  color: var(--cn-fg);
+  opacity: 0.52;
+}
+.cn-sp-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cn-sp-legend .cn-sp-dot {
+  width: 6.5px;
+  height: 6.5px;
+}
+
+/* 4. Unified In-Chat Summary (IMG_9521 layout) & No-Wrap Dates in In-Chat Timeline */
+.cn-fm-ed-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cn-fm-ed-time {
+  font-size: 12.2px;
+  font-weight: 600;
+  color: var(--cn-acc);
+  letter-spacing: 0.02em;
+}
+.cn-fm-ed-scene {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--cn-fg);
+  opacity: 0.68;
+}
+.cn-tl-date {
+  white-space: nowrap !important;
+  display: inline-block;
+}
+.cn-tl-list {
+  gap: 7px !important;
+}
