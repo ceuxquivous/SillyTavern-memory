@@ -5,7 +5,10 @@
 
 :root {
   --cn-fg: var(--SmartThemeBodyColor, currentColor);
-  --cn-acc: var(--SmartThemeQuoteColor, var(--SmartThemeEmColor, currentColor));
+  /* 优先继承酒馆主题原生多色体系：下划线强调色 -> 引号色 -> 斜体色 -> 同色系渐变过渡 */
+  --cn-acc: var(--SmartThemeUnderlineColor, var(--SmartThemeQuoteColor, var(--SmartThemeEmColor, currentColor)));
+  --cn-acc2: var(--SmartThemeQuoteColor, color-mix(in srgb, var(--cn-acc) 72%, var(--cn-fg)));
+  --cn-acc3: var(--SmartThemeEmColor, color-mix(in srgb, var(--cn-acc) 45%, var(--cn-fg)));
   --cn-bg: var(--SmartThemeBlurTintColor, rgba(20, 20, 24, 0.94));
   --cn-border: var(--SmartThemeBorderColor, color-mix(in srgb, var(--cn-fg) 13%, transparent));
   --cn-line: color-mix(in srgb, var(--cn-fg) 10%, transparent);
@@ -15,8 +18,13 @@
   --cn-tint-hover: color-mix(in srgb, var(--cn-fg) 5.5%, transparent);
   --cn-acc-soft: color-mix(in srgb, var(--cn-acc) 11%, transparent);
   --cn-acc-line: color-mix(in srgb, var(--cn-acc) 30%, transparent);
-  --cn-dot-ev: var(--cn-acc);
-  --cn-dot-pl: #7b9e87;
+  /* 4阶主题同色系渐变色库（台词多角色 / 约定 / 日历标注 / 图表统一派生，零外来杂色） */
+  --cn-tone-1: var(--cn-acc);
+  --cn-tone-2: color-mix(in srgb, var(--cn-acc) 58%, var(--cn-acc3));
+  --cn-tone-3: color-mix(in srgb, var(--cn-acc2) 62%, var(--cn-acc));
+  --cn-tone-4: color-mix(in srgb, var(--cn-acc3) 74%, var(--cn-bg));
+  --cn-dot-ev: var(--cn-tone-1);
+  --cn-dot-pl: var(--cn-tone-2);
 }
 
 .cn-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; vertical-align: middle; }
@@ -558,13 +566,13 @@
 /* Smooth solid heatmap squares — zero ugly dashed borders! */
 .cn-bar-cell.miss,
 .cn-legend i.miss {
-  background: #d89b72 !important;
+  background: color-mix(in srgb, var(--cn-acc) 45%, var(--cn-fg)) !important;
   border: none !important;
   opacity: 0.85;
 }
 .cn-bar-cell.hid-miss,
 .cn-legend i.hid-miss {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--cn-fg) 22%, transparent) 55%, #d89b72 55%) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cn-fg) 20%, transparent) 55%, color-mix(in srgb, var(--cn-acc) 55%, transparent) 55%) !important;
   border: none !important;
 }
 
@@ -1214,7 +1222,7 @@
   padding: 11px 13px;
 }
 .cn-bg-task.error {
-  border-color: #c47a7a;
+  border-color: var(--cn-acc);
 }
 
 /* v3.0.2 Polish: Natural inline flow for title + location in chat summary */
@@ -1566,10 +1574,10 @@
   line-height: 1.65;
   opacity: 0.9;
 }
-.cn-echo-line.c0 { border-left-color: var(--cn-acc); }
-.cn-echo-line.c1 { border-left-color: #7b9e87; }
-.cn-echo-line.c2 { border-left-color: #7c8ea6; }
-.cn-echo-line.c3 { border-left-color: #a6808c; }
+.cn-echo-line.c0 { border-left-color: var(--cn-tone-1); }
+.cn-echo-line.c1 { border-left-color: var(--cn-tone-2); }
+.cn-echo-line.c2 { border-left-color: var(--cn-tone-3); }
+.cn-echo-line.c3 { border-left-color: var(--cn-tone-4); }
 .cn-echo-txt { font-style: italic; }
 .cn-echo-who {
   margin-left: 6px;
@@ -1661,8 +1669,8 @@
   opacity: 0.92;
 }
 .cn-bar-cell.sumonly, .cn-legend i.sumonly {
-  background: #6f9e82;
-  border-color: #6f9e82;
+  background: var(--cn-tone-2);
+  border-color: var(--cn-tone-2);
   opacity: 0.9;
 }
 .cn-bar-cell.hid, .cn-legend i.hid {
@@ -1754,3 +1762,11 @@
   align-items: end;
 }
 .cn-grid3 .cn-field span { white-space: nowrap; font-size: 11px; }
+
+/* v3.1.7: 主题原生多色体系下，事件(实心主强调) vs 约定(同色系柔环) 清晰区分 */
+.cn-dot.pl,
+.cn-tl-it.fut .cn-tl-dot {
+  background: color-mix(in srgb, var(--cn-tone-2) 28%, transparent);
+  border: 1.5px solid var(--cn-tone-2);
+  box-sizing: border-box;
+}

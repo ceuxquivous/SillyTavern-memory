@@ -1,6 +1,4 @@
-// 古法总结 v3.1.6 - Flat Single-File Bundle for SillyTavern (iOS 3-File Edition)
-
-// ── src/constants.js ──
+// ===== src/constants.js =====
 const EXT_NAME = 'chronos_note';
 const VERSION = '3.0.7';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
@@ -270,14 +268,14 @@ const DEFAULT_SETTINGS = {
 };
 
 const NOTE_COLORS = [
-    { id: 'amber', name: '琥珀', hex: '#a67c52' },
-    { id: 'sage',  name: '青苔', hex: '#7b9e87' },
-    { id: 'rose',  name: '豆沙', hex: '#c47a7a' },
-    { id: 'slate', name: '雾蓝', hex: '#6d8ca6' },
-    { id: 'plum',  name: '暮紫', hex: '#8e7ba6' },
+    { id: 'acc',   name: '主强调', hex: 'var(--cn-tone-1)' },
+    { id: 'soft',  name: '柔过渡', hex: 'var(--cn-tone-2)' },
+    { id: 'quote', name: '引号色', hex: 'var(--cn-tone-3)' },
+    { id: 'mist',  name: '浅雾色', hex: 'var(--cn-tone-4)' },
+    { id: 'ink',   name: '正文色', hex: 'var(--cn-fg)' },
 ];
 
-// ── src/storage.js ──
+// ===== src/storage.js =====
 function getCtx() {
     return globalThis.SillyTavern?.getContext?.() || null;
 }
@@ -456,7 +454,7 @@ async function clearVectorIndex(chatId = getChatId()) {
     }
 }
 
-// ── src/parser.js ──
+// ===== src/parser.js =====
 const TL_RE = /<时间线>([\s\S]*?)<\/时间线>/g;
 const FM_RE = /<meow_FM>([\s\S]*?)<\/meow_FM\s*>/i;
 const L2_RE = /<chronos_L2>([\s\S]*?)<\/chronos_L2\s*>/i;
@@ -1007,7 +1005,7 @@ function renderPipeCardsHtml(text) {
     return items ? `<div class="cn-mom-list">${items}</div>` : '';
 }
 
-// ── src/api.js ──
+// ===== src/api.js =====
 function getRequestHeaders() {
     const ctx = getCtx();
     if (typeof ctx?.getRequestHeaders === 'function') return ctx.getRequestHeaders();
@@ -1291,7 +1289,7 @@ function normalizeVec(v) {
     return v.map(x => x / norm);
 }
 
-// ── src/vector.js ──
+// ===== src/vector.js =====
 // ── Local lightweight lexical/bigram fallback scorer (works with zero API cost) ──
 function tokenize(text) {
     const clean = String(text || '').toLowerCase().replace(/[^\u4e00-\u9fa5a-z0-9]+/g, ' ').trim();
@@ -1553,7 +1551,7 @@ async function recallRelevantMemories({ chat, excludeFloors = new Set(), hiddenO
     };
 }
 
-// ── src/engine.js ──
+// ===== src/engine.js =====
 // ── Accurate Token Estimation & Native ST Token Counter ──
 function estimateTokens(text) {
     const s = String(text || '');
@@ -2950,7 +2948,7 @@ async function deleteCustomCalendarNote(id) {
     await syncExtensionPrompts();
 }
 
-// ── src/ui.js ──
+// ===== src/ui.js =====
 let activeTab = 'overview';     // 'overview' | 'summaries' | 'settings'
 let calMode = 'week';           // 'week' | 'month'
 let calendarYM = null;
@@ -2976,7 +2974,7 @@ let lastRenderedTimeline = null;
 let busyStatus = '';
 let calAddingNote = false;
 let calNoteIsPlan = true;
-let calNoteColor = '#c47a7a';
+let calNoteColor = 'var(--cn-tone-1)';
 let bgTask = null; // { label, status: 'running'|'error'|'aborted', errorMsg, retryPayload }
 let bgAbortCtrl = null;
 
@@ -3373,7 +3371,7 @@ function renderCalendarWidget(st) {
         const isSel = key === calendarSelectedDay;
         const hasEv = items.some(x => x.type === 'event');
         const hasPl = items.some(x => x.type === 'plan');
-        const customCols = [...new Set(items.filter(x => x.type === 'custom').map(x => x.color || '#c47a7a'))].slice(0, 2);
+        const customCols = [...new Set(items.filter(x => x.type === 'custom').map(x => x.color || 'var(--cn-tone-1)'))].slice(0, 2);
         const heatLvl = items.length >= 3 ? 'heat-3' : (items.length === 2 ? 'heat-2' : (items.length === 1 ? 'heat-1' : ''));
         const dots = `${hasEv ? '<i class="cn-dot ev"></i>' : ''}${hasPl ? '<i class="cn-dot pl"></i>' : ''}${customCols.map(c => `<i class="cn-dot" style="background:${esc(c)}"></i>`).join('')}`;
         cells.push(`<button type="button" class="cn-cal-day ${heatLvl}${isT ? ' today' : ''}${isSel ? ' sel' : ''}" data-cn-act="cal-day:${key}">
@@ -5400,7 +5398,7 @@ function mountWandMenuEntry() {
     menu.appendChild(item);
 }
 
-// ── index.js ──
+// ===== index.js =====
 globalThis.chronosNoteInterceptor = async function (chat, contextSize, abort, type) {
     try {
         await runGenerateInterceptor(chat, contextSize, abort, type);
