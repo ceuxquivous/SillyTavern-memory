@@ -1,4 +1,4 @@
-// 古法总结 v3.1.5 - Flat Single-File Bundle for SillyTavern (iOS 3-File Edition)
+// 古法总结 v3.1.6 - Flat Single-File Bundle for SillyTavern (iOS 3-File Edition)
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
@@ -1565,8 +1565,8 @@ function estimateTokens(text) {
         else if (cp < 128) ascii++;
         else other++;
     }
-    // Calibrated to Gemini / modern multilingual SentencePiece (~0.62 tok/CJK char, ~0.25 tok/ASCII)
-    return Math.ceil(cjk * 0.62 + ascii * 0.25 + other * 0.55);
+    // Empirically calibrated to Gemini SentencePiece (~0.69 tok/CJK, ~0.28 tok/ASCII, ~0.61 tok/other)
+    return Math.ceil(cjk * 0.69 + ascii * 0.28 + other * 0.61);
 }
 
 function isGeminiActiveModel(ctx) {
@@ -2617,7 +2617,7 @@ async function captureRealPromptTokens(promptMessages) {
         const c = typeof m.content === 'string' ? m.content : (Array.isArray(m.content) ? m.content.map(x => x?.text || '').join(' ') : '');
         if (c) joined += c + '\n';
     }
-    const realTok = await countTokens(joined);
+    const realTok = (await countTokens(joined)) + promptMessages.length * 4;
     const d = getChatData();
     d.lastRealInputTokens = realTok;
     d.lastRealInputAt = Date.now();
@@ -4527,7 +4527,7 @@ function renderDrawer({ resetScroll = false } = {}) {
       <div class="cn-drawer-hd">
         <div class="cn-drawer-title">
           <span class="cn-brand">古法总结</span>
-          <span class="cn-brand-sub">v3.1.5</span>
+          <span class="cn-brand-sub">v3.1.6</span>
         </div>
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="close-drawer">✕</button>
       </div>
