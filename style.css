@@ -1821,3 +1821,116 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* v3.2.1: 总览顶部统一「故事手帐扉页」(计量条 + 余音台词 + 近期约定与活跃伏笔) */
+.cn-dossier {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 12px 14px !important;
+}
+.cn-dos-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--cn-fg);
+  opacity: 0.56;
+  letter-spacing: 0.02em;
+}
+.cn-dos-sep {
+  font-style: normal;
+  opacity: 0.55;
+}
+.cn-dos-echo {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cn-line-soft);
+}
+.cn-dos-echo-bar {
+  padding-left: 10px;
+  border-left: 2px solid var(--cn-acc);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.cn-dos-echo-q {
+  font-size: 12.6px;
+  line-height: 1.68;
+  font-style: italic;
+  color: var(--cn-fg);
+  opacity: 0.92;
+}
+.cn-dos-echo-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.8px;
+  color: var(--cn-fg);
+  opacity: 0.56;
+}
+.cn-dos-shuf {
+  border: 0;
+  background: transparent;
+  color: var(--cn-fg);
+  font-size: 12.5px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+.cn-dos-shuf:hover,
+.cn-dos-shuf:active {
+  opacity: 1;
+  color: var(--cn-acc);
+}
+.cn-dos-brief {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--cn-line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cn-dos-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 11.6px;
+  line-height: 1.5;
+}
+.cn-dos-tag {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+.cn-dos-tag.pl {
+  background: color-mix(in srgb, var(--cn-tone-2) 15%, transparent);
+  color: var(--cn-tone-2);
+}
+.cn-dos-tag.sd {
+  background: var(--cn-acc-soft);
+  color: var(--cn-acc);
+}
+.cn-dos-val {
+  min-width: 0;
+  color: var(--cn-fg);
+  opacity: 0.8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cn-dos-val b {
+  font-weight: 600;
+  color: var(--cn-fg);
+  opacity: 0.96;
+}

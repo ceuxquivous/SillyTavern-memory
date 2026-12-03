@@ -27,8 +27,6 @@ const DEFAULT_PROMPTS = {
 
     enigmaRule: `- 我持续记录人物之间尚未对齐的重要信息差，只记真正牵动局势、判断或关系的部分。`,
 
-    koanRule: `- 我以一句凝练陈述句写下当前因果最可能抵达的远景终局，只作长线校准，绝不因此强行收束或包饺子。遵循无住，仅在开局、重大转折或设定变动时重写。`,
-
     summaryHeader: `- 每轮正文（及</时间线>）之后，我将本轮正文收束为简洁客观的记忆，严格包裹在<meow_FM>……</meow_FM>之中，只记正文已发生之事，不杜撰、不升华、不评判：`,
 
     // Layer 2: 小结（与 <meow_FM> 同构，近中期高保真凝缩）
@@ -56,7 +54,6 @@ Seeds:
 状态｜#编号｜尚未解决或本阶段推进的关键伏笔与约定（已完结者不再保留；无则写“无”）
 Enigma:
 事实或秘密｜知情者及来源｜不知情者｜误解或猜测（已揭穿者不再保留；无则写“无”）
-Koan:一句话陈述本阶段结束后的远景终局校准（陈述句）
 </chronos_L2>`,
 
     // Layer 3: 章节（合并多段 L2，新增 Bond 凝缩关系格局与情感底色）
@@ -85,7 +82,6 @@ Seeds:
 状态｜#编号｜截至本章仍未了结的关键伏笔、约定与悬念（只作记录，不催促回收）
 Enigma:
 事实或秘密｜知情者｜不知情者｜当前误解或认知差
-Koan:一句话陈述跨越本章后的长期远景校准（陈述句）
 </chronos_L3>`,
 
     // Layer 4: 分卷（合并多段 L3，跨卷高密度压缩）
@@ -114,7 +110,6 @@ Seeds:
 状态｜#编号｜截至本卷仍悬而未决的核心伏笔与长期约定
 Enigma:
 核心秘密｜知情者｜不知情者｜当前认知差
-Koan:一句话陈述跨越本卷后的长期远景校准
 </chronos_L4>`,
 
     // Layer 5: 总纲（合并多段 L4，新增 Canon 锚定全篇不可逆铁律与历史基石）
@@ -144,7 +139,6 @@ Seeds:
 状态｜#编号｜至今未解的最高优先级伏笔与长期约定
 Enigma:
 重大秘密｜知情者｜不知情者｜现状
-Koan:一句话陈述当前全局因果的全局远景校准
 </chronos_L5>`,
 
     // Backfill single floor <meow_FM>
@@ -170,7 +164,6 @@ Seeds:
 新增/推进/兑现｜#编号From{{serial}}｜关键线索或约定（无则写“无”）
 Enigma:
 事实/秘密｜知道的人及来源｜不知道的人｜误解或猜测（无则写“无”）
-Koan:一句话写理想终局（陈述句）
 </meow_FM>`,
 };
 
@@ -184,7 +177,6 @@ const DEFAULT_SETTINGS = {
     enableTimelineBranches: true,
     enableSeeds: true,
     enableEnigma: true,
-    enableKoan: true,
     outputDepth: 1,
     headerDepth: 999, // injected before chatHistory when >= 999, or at specified depth
 
@@ -294,7 +286,7 @@ function getSettings() {
         for (const pk of Object.keys(s.prompts)) {
             if (typeof s.prompts[pk] !== 'string') continue;
             s.prompts[pk] = s.prompts[pk]
-                .replace(/^Title:[^\n]*\n?/gm, '')
+                .replace(/^(?:Title|Koan):[^\n]*\n?/gm, '')
                 .replaceAll('终极关系定调', '最终关系定调')
                 .replaceAll('终极远景校准', '全局远景校准')
                 .replaceAll('——', '，')
@@ -854,7 +846,6 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
     const scene = fields.scene || '';
 
     const echoHtml = isEmpty(fields.echo) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>`;
-    const koanHtml = isEmpty(fields.koan) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Koan</div><div class="cn-fm-koan-line">${esc(fields.koan)}</div></div>`;
     const anchorHtml = isEmpty(fields.anchor) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Anchor</div>${fmTableHtml(fields.anchor, 'cast', null) || `<div class="cn-jn-txt">${esc(fields.anchor)}</div>`}</div>`;
     const seedsHtml = isEmpty(fields.seeds) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Seeds</div>${fmTableHtml(fields.seeds, 'seeds', null) || `<div class="cn-jn-txt">${esc(fields.seeds)}</div>`}</div>`;
     const enigmaHtml = isEmpty(fields.enigma) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Enigma</div>${fmTableHtml(fields.enigma, 'arc', ['事实 / 秘密', '知情者', '不知情者', '误解或猜测']) || `<div class="cn-jn-txt">${esc(fields.enigma)}</div>`}</div>`;
@@ -864,9 +855,9 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
     const outerOpen = outerKey && openSet?.has(outerKey) ? ' open' : '';
     const memoOpen = memoKey && openSet?.has(memoKey) ? ' open' : '';
 
-    const foldedLabels = [koanHtml ? 'Koan' : '', anchorHtml ? 'Anchor' : '', seedsHtml ? 'Seeds' : '', enigmaHtml ? 'Enigma' : ''].filter(Boolean).join(' · ');
+    const foldedLabels = [anchorHtml ? 'Anchor' : '', seedsHtml ? 'Seeds' : '', enigmaHtml ? 'Enigma' : ''].filter(Boolean).join(' · ');
     const foldedBlock = foldedLabels
-        ? `<details class="cn-fm-memo"${memoKey ? ` data-cn-det="${memoKey}"` : ''}${memoOpen}><summary>${foldedLabels}</summary><div class="cn-fm-memo-in">${koanHtml}${anchorHtml}${seedsHtml}${enigmaHtml}</div></details>`
+        ? `<details class="cn-fm-memo"${memoKey ? ` data-cn-det="${memoKey}"` : ''}${memoOpen}><summary>${foldedLabels}</summary><div class="cn-fm-memo-in">${anchorHtml}${seedsHtml}${enigmaHtml}</div></details>`
         : '';
 
     return `<div class="cn-fm${compact ? ' compact' : ''}">
@@ -897,7 +888,6 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
     if (!fields) return rawStr ? `<div class="cn-jn"><div class="cn-jn-plot">${esc(rawStr)}</div></div>` : '<div class="cn-muted">暂无内容</div>';
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
     const echoHtml = isEmpty(fields.echo) ? '' : renderEchoHtml(fields.echo);
-    const koanHtml = isEmpty(fields.koan) ? '' : `<div class="cn-fm-koan-line">${esc(fields.koan)}</div>`;
     const anchorHtml = isEmpty(fields.anchor)
         ? ''
         : (fmTableHtml(fields.anchor, 'cast', null) || `<div class="cn-jn-txt">${esc(fields.anchor)}</div>`);
@@ -917,7 +907,6 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
     if (!isEmpty(fields.plot)) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Plot</div><div class="cn-jn-plot">${esc(fields.plot)}</div></div>`);
     if (bondHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Bond</div>${bondHtml}</div>`);
     if (echoHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${echoHtml}</div>`);
-    if (koanHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Koan</div>${koanHtml}</div>`);
     if (anchorHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Anchor</div>${anchorHtml}</div>`);
     if (seedsHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Seeds</div>${seedsHtml}</div>`);
     if (enigmaHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Enigma</div>${enigmaHtml}</div>`);
@@ -1817,18 +1806,14 @@ function buildOutputRulesPrompt() {
         extraRules.push(s.prompts.enigmaRule);
         extraFields.push(`Enigma:\n事实/秘密｜知道的人及来源｜不知道的人｜误解或猜测`);
     }
-    let koanLine = '';
-    if (s.enableKoan) {
-        extraRules.push(s.prompts.koanRule);
-        koanLine = `\nKoan:一句话写理想终局（陈述句）`;
-    }
+
 
     const summaryBlock = `${extraRules.join('\n')}${extraRules.length ? '\n\n' : ''}${s.prompts.summaryHeader}
 
 <meow_FM>
 Serial:No.序号（从001起递增）
 Time:yyyy.MM.dd 星期X HH:mm-HH:mm（沿用世界观历法，日期与时间线“今天”保持一致）
-Scene:一句话交代当前地点（若为亲密场景，则在地点后空一格写“亲密进度n/10”，不要加逗号）${koanLine}
+Scene:一句话交代当前地点（若为亲密场景，则在地点后空一格写“亲密进度n/10”，不要加逗号）
 Plot:3至4句话平实梳理本轮经过，保留事件因果与关键转折，不抒情、不拔高。
 Anchor:
 变化名称｜1至2句话记下本轮新登场的人/物、人物关系进展、重要物件去向或状态变化；确无变化写“无”
@@ -3050,26 +3035,141 @@ function formatIntervalLabel(diff) {
     return diff < 0 ? `${Math.abs(diff)} 天前` : `${diff} 天后`;
 }
 
-function getLatestKoan(info, d) {
-    const clean = v => {
-        const s = String(v || '').trim();
-        return s && s !== '无' ? s : '';
-    };
-    // Prefer latest L1 koan, fallback to latest L2/L3/L4/L5
-    const aiFloors = info.floors.filter(f => f.role === 'assistant' && f.fields?.koan);
-    for (let i = aiFloors.length - 1; i >= 0; i--) {
-        const k = clean(aiFloors[i].fields.koan);
-        if (k) return k;
-    }
-    for (const arr of [d.l2, d.l3, d.l4, d.l5]) {
-        if (!arr?.length) continue;
-        for (let i = arr.length - 1; i >= 0; i--) {
-            const f = parseStructuredBlock(String(arr[i].content || '').replace(/<\/?chronos_L\d\s*>/gi, ''));
-            const k = clean(f.koan);
-            if (k) return k;
+let echoShuffleIdx = -1;
+function collectEchoPool(info) {
+    const out = [];
+    for (const f of (info.floors || [])) {
+        if (f.role !== 'assistant' || !f.fields?.echo) continue;
+        const serial = f.fields.serial || `#${f.index}`;
+        const raw = String(f.fields.echo || '').trim();
+        if (!raw || raw === '无') continue;
+        for (const ln of raw.split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
+            let who = '';
+            let quote = ln;
+            const pipeIdx = ln.search(/[｜|]/);
+            if (pipeIdx > 0) {
+                const left = ln.slice(0, pipeIdx).trim();
+                const right = ln.slice(pipeIdx + 1).trim();
+                if (/^[“"「『]/.test(left) && !/^[“"「『]/.test(right)) { quote = left; who = right; }
+                else { who = left; quote = right; }
+            } else {
+                const mColon = /^([^：“"「『\s]{1,12})[:：]\s*([“"「『][\s\S]+)$/.exec(ln);
+                if (mColon) { who = mColon[1].trim(); quote = mColon[2].trim(); }
+            }
+            who = who.replace(/^[-—–\s]+|[-—–\s]+$/g, '').trim();
+            quote = quote.replace(/^[“"「『]+|[”"」』]+$/g, '').trim();
+            if (quote) out.push({ who, quote, serial, floor: f.index });
         }
     }
-    return '';
+    return out;
+}
+
+function collectActiveSeeds(info, d) {
+    const seen = new Set();
+    const closed = new Set();
+    const items = [];
+    const scanText = (txt) => {
+        if (!txt || txt.trim() === '无') return;
+        for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
+            const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
+            let status = '', code = '', body = ln;
+            if (parts.length >= 3) { status = parts[0]; code = parts[1]; body = parts.slice(2).join(' · '); }
+            else if (parts.length === 2) { code = parts[0]; body = parts[1]; }
+            const key = (code.replace(/From\d+$/i, '') || body.slice(0, 14)).toLowerCase();
+            if (/兑现|完结|解决|回收|结束/.test(status)) { closed.add(key); continue; }
+            if (closed.has(key) || seen.has(key)) continue;
+            seen.add(key);
+            const shortCode = code ? code.replace(/From\d+$/i, '') : '';
+            items.push({ code: shortCode, text: body });
+        }
+    };
+    const floors = info.floors || [];
+    for (let i = floors.length - 1; i >= 0 && items.length < 2; i--) {
+        if (floors[i].role === 'assistant' && floors[i].fields?.seeds) scanText(floors[i].fields.seeds);
+    }
+    if (items.length < 2) {
+        for (const arr of [d.l2, d.l3, d.l4, d.l5]) {
+            if (!arr?.length) continue;
+            for (let i = arr.length - 1; i >= 0 && items.length < 2; i--) {
+                const f = parseStructuredBlock(String(arr[i].content || '').replace(/<\/?chronos_L\d\s*>/gi, ''));
+                if (f.seeds) scanText(f.seeds);
+            }
+        }
+    }
+    return items.slice(0, 2);
+}
+
+function computeStoryMetrics(info, st) {
+    const chat = getCtx()?.chat || [];
+    let aiCount = 0;
+    let bodyChars = 0;
+    for (const msg of chat) {
+        if (!msg) continue;
+        if (!msg.is_user && !msg.is_system) aiCount++;
+        const raw = String(msg.mes || '');
+        const clean = raw
+            .replace(/<时间线>[\s\S]*?<\/时间线>/gi, '')
+            .replace(/<meow_FM>[\s\S]*?<\/meow_FM>/gi, '')
+            .replace(/<(?:thinking|thought|completion_check)[^>]*>[\s\S]*?<\/(?:thinking|thought|completion_check)>/gi, '')
+            .replace(/<[^>]+>/g, '')
+            .replace(/\s+/g, '');
+        bodyChars += clean.length;
+    }
+    let dayText = '';
+    const dayNums = [];
+    if (st?.today?.n != null) dayNums.push(st.today.n);
+    for (const ev of (st?.events || [])) {
+        if (ev.date?.n != null) dayNums.push(ev.date.n);
+    }
+    if (dayNums.length) {
+        const span = Math.max(...dayNums) - Math.min(...dayNums) + 1;
+        dayText = span <= 1 ? '第 1 天' : `已行进 ${span} 天`;
+    }
+    const wordText = bodyChars >= 10000
+        ? `约 ${(bodyChars / 10000).toFixed(1)} 万字`
+        : `${bodyChars.toLocaleString()} 字`;
+    return [dayText, `共 ${aiCount} 楼`, wordText].filter(Boolean);
+}
+
+function renderStoryDossierCard(info, st, d) {
+    const metrics = computeStoryMetrics(info, st);
+    const echoes = collectEchoPool(info);
+    let activeEcho = null;
+    if (echoes.length) {
+        if (echoShuffleIdx < 0 || echoShuffleIdx >= echoes.length) echoShuffleIdx = echoes.length - 1;
+        activeEcho = echoes[echoShuffleIdx];
+    }
+    const fut = (st?.plans || [])
+        .map(it => ({ it, diff: diffOf(st, it) }))
+        .filter(x => !(x.it.picked && x.it.from === st.maybeAt) && (x.diff == null || x.diff >= 0))
+        .sort((a, b) => (a.diff ?? 9999) - (b.diff ?? 9999));
+    const nextPlan = fut[0] || null;
+    const activeSeeds = collectActiveSeeds(info, d);
+
+    const metricsHtml = `<div class="cn-dos-metrics">${metrics.map(m => `<span>${esc(m)}</span>`).join('<i class="cn-dos-sep" aria-hidden="true">·</i>')}</div>`;
+
+    const echoHtml = activeEcho ? `
+      <div class="cn-dos-echo">
+        <div class="cn-dos-echo-bar">
+          <div class="cn-dos-echo-q">“${esc(activeEcho.quote)}”</div>
+          <div class="cn-dos-echo-meta">
+            <span>${activeEcho.who ? `${esc(activeEcho.who)} · ` : ''}${esc(activeEcho.serial)}</span>
+            ${echoes.length > 1 ? `<button type="button" class="cn-dos-shuf" data-cn-act="echo-shuffle" title="随机翻一句旧台词">↻</button>` : ''}
+          </div>
+        </div>
+      </div>` : '';
+
+    const briefRows = [];
+    if (nextPlan) {
+        const rel = nextPlan.diff != null ? shortRel(nextPlan.diff) : '';
+        briefRows.push(`<div class="cn-dos-row"><span class="cn-dos-tag pl">约定</span><span class="cn-dos-val">${rel ? `<b>${esc(rel)}</b> · ` : ''}${esc(nextPlan.it.text)}</span></div>`);
+    }
+    for (const sd of activeSeeds) {
+        briefRows.push(`<div class="cn-dos-row"><span class="cn-dos-tag sd">伏笔</span><span class="cn-dos-val">${sd.code ? `<b>${esc(sd.code)}</b> ` : ''}${esc(sd.text)}</span></div>`);
+    }
+    const briefHtml = briefRows.length ? `<div class="cn-dos-brief">${briefRows.join('')}</div>` : '';
+
+    return `<section class="cn-hero cn-dossier">${metricsHtml}${echoHtml}${briefHtml}</section>`;
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -3624,32 +3724,12 @@ function renderOverviewTab() {
     const memSharePct = modelInputTok > 0 ? ((memAndPromptTok / modelInputTok) * 100).toFixed(1) : '0.0';
     const pctOfInput = n => (modelInputTok > 0 ? Math.min(100, Math.round((Number(n || 0) / modelInputTok) * 100)) : 0);
 
-    const latestFields = info.latestSummaryFloor?.fields;
-    const fallbackTierItem = (!latestFields && (hier.activeL2.at(-1) || hier.activeL3.at(-1) || hier.activeL4.at(-1) || hier.activeL5.at(-1))) || null;
-    const fallbackFields = fallbackTierItem ? parseStructuredBlock(String(fallbackTierItem.content || '').replace(/<\/?chronos_L\d\s*>/gi, '')) : null;
-    const heroDateFallback = st.today
-        ? `${st.today.y}.${String(st.today.m).padStart(2, '0')}.${String(st.today.d).padStart(2, '0')}${(getSettings().calendarStyle || 'modern') === 'modern' ? ` 星期${weekday(st.today)}` : ''}${st.note ? ` ${st.note}` : ''}`
-        : (st.todayRaw || '尚无日期时间');
-    const latestTime = cleanDisplayTime(latestFields?.time || fallbackTierItem?.time || fallbackFields?.time || '') || heroDateFallback;
-    const latestScene = String(latestFields?.scene || (fallbackTierItem ? `承接自 ${fallbackTierItem.range || fallbackTierItem.id}` : '等待本轮记录'))
-        .replace(/[，,、；;|\s·]*亲密进度[^，,、；;|\n]*/g, '')
-        .replace(/[，,、；;|\s·]+$/g, '')
-        .trim() || '等待本轮记录';
-    const latestSerial = latestFields?.serial || (info.latestSummaryFloor ? `#${info.latestSummaryFloor.index}` : (fallbackTierItem?.range || '承接'));
-    const koanText = getLatestKoan(info, d);
     const heatmap = renderAdaptiveHeatmap(info, d);
 
     return `
       ${conflicts.length ? `<div class="cn-warn">当前预设启用了旧版条目（${esc(conflicts.join('、'))}），建议关闭以免重复输出。</div>` : ''}
 
-      <section class="cn-hero cn-hero-chap cn-hero-chron">
-        <div class="cn-hero-chron-top">
-          <span class="cn-hero-ser-pill">${esc(latestSerial)}</span>
-          <span class="cn-hero-chron-time">${esc(latestTime)}</span>
-        </div>
-        <div class="cn-hero-chron-loc">${esc(latestScene)}</div>
-        ${koanText ? `<p class="cn-hero-epigraph">${esc(koanText)}</p>` : ''}
-      </section>
+      ${renderStoryDossierCard(info, st, d)}
 
       ${renderCalendarWidget(st)}
 
@@ -4315,7 +4395,6 @@ function renderSettingsTab() {
           <label class="cn-chk"><input type="checkbox" data-cn-bind="enableTimelineBranches" ${s.enableTimelineBranches ? 'checked' : ''}> 世界分岔</label>
           <label class="cn-chk"><input type="checkbox" data-cn-bind="enableSeeds" ${s.enableSeeds ? 'checked' : ''}> 伏笔 (Seeds)</label>
           <label class="cn-chk"><input type="checkbox" data-cn-bind="enableEnigma" ${s.enableEnigma ? 'checked' : ''}> 信息差 (Enigma)</label>
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="enableKoan" ${s.enableKoan ? 'checked' : ''}> 终局 (Koan)</label>
           <label class="cn-chk"><input type="checkbox" data-cn-bind="showTopBarButton" ${s.showTopBarButton ? 'checked' : ''}> 顶栏快捷入口</label>
         </div>
         <label class="cn-field"><span>字体方案</span>
@@ -4698,6 +4777,16 @@ function bindUIEvents() {
         const s = getSettings();
 
         try {
+            if (act === 'echo-shuffle') {
+                const pool = collectEchoPool(inspectChatFloors());
+                if (pool.length > 1) {
+                    let next = Math.floor(Math.random() * pool.length);
+                    if (next === echoShuffleIdx) next = (next + 1) % pool.length;
+                    echoShuffleIdx = next;
+                    renderDrawer();
+                }
+                return;
+            }
             if (act === 'close-drawer') { toggleDrawer(); return; }
             if (act.startsWith('tab:')) { activeTab = act.slice(4); renderDrawer(); return; }
             if (act === 'open-calendar') { openDrawer('overview', { scrollToId: 'cn-calendar-card' }); return; }
