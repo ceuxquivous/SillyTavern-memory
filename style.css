@@ -2351,3 +2351,30 @@
   opacity: 0.56 !important;
   color: var(--cn-fg) !important;
 }
+
+
+/* v3.5.2: 时间轴约定标签与按月折叠样式 */
+.cn-arc-slot.plan {
+  background: color-mix(in srgb, var(--cn-tone-2) 15%, transparent);
+  color: var(--cn-tone-2);
+}
+.cn-arc-mfold {
+  margin-bottom: 6px;
+}
+.cn-arc-mfold:last-child { margin-bottom: 0; }
+.cn-arc-mhd {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 4px;
+  font-size: 11.4px;
+  font-weight: 600;
+  color: var(--cn-fg);
+  opacity: 0.72;
+  user-select: none;
+}
+.cn-arc-mhd::-webkit-details-marker { display: none; }
+.cn-arc-mhd small { font-size: 10.5px; font-weight: 400; opacity: 0.65; }
+.cn-arc-mfold[open] > .cn-arc-mhd { opacity: 0.95; color: var(--cn-acc); margin-bottom: 4px; }

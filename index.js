@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.5.1';
+const VERSION = '3.5.2';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -830,9 +830,9 @@ function stripLedgerFields(text) {
         .trim();
 }
 
-function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fusedWithTimeline = false } = {}) {
+function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fusedWithTimeline = false, fallbackSerial = '' } = {}) {
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
-    const serial = fields.serial || fields.range || '';
+    const serial = fields.serial || fields.range || fallbackSerial || '';
     const time = cleanDisplayTime(fields.time || '');
     const scene = fields.scene || '';
     const clockMatch = time ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(time) : null;
@@ -3424,7 +3424,7 @@ function renderInlineTimelineCard(st, fusedFields = null) {
 
     const head = `<button type="button" class="cn-tl-head" data-cn-act="tl-toggle" aria-expanded="${open}">
       <span class="cn-tl-day-inline">
-        <span class="cn-tl-d1">${dateMain}</span>
+        ${fusedFields?.serial ? `<span class="cn-fm-pill cn-tl-ser">${esc(fusedFields.serial)}</span>` : ''}<span class="cn-tl-d1">${dateMain}</span>
         ${dateSub ? `<span class="cn-tl-d2">${dateSub}</span>` : ''}
         ${festTag ? `<span class="cn-tl-fest-pill">${esc(festTag)}</span>` : ''}
       </span>
@@ -3660,12 +3660,15 @@ function renderChatDecorations() {
         ));
         const hasSumHere = Boolean(hasSumBody && !mesText.querySelector('.meow-fm-ghost'));
         const isFused = hasTlHere && hasSumHere;
+        let aiSeq = 0;
+        for (let k = 0; k <= idx; k++) { if (chat[k] && !chat[k].is_user) aiSeq++; }
+        const fallbackSerial = `No.${String(Math.max(1, aiSeq)).padStart(3, '0')}`;
         if (isFused) wrap.classList.add('fused');
         if (hasTlHere) {
-            html += renderInlineTimelineCard(st, null);
+            html += renderInlineTimelineCard(st, hasSumHere ? null : { serial: summaryFields?.serial || fallbackSerial });
         }
         if (hasSumHere) {
-            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, fusedWithTimeline: isFused });
+            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, fusedWithTimeline: isFused, fallbackSerial });
         }
         if (html) {
             wrap.innerHTML = html;
@@ -3683,12 +3686,12 @@ function renderTimelineArchiveCard(st) {
     const todayDate = st.today || null;
     const todayIso = todayDate ? iso(todayDate) : '';
     const todayLabel = todayDate ? `${md(todayDate)} · 周${weekday(todayDate)}` : (st.todayRaw || '待记录');
+    if (!['week', 'month', 'year'].includes(tlArchiveSpan)) tlArchiveSpan = 'week';
 
     const spans = [
         { k: 'week', lbl: '周' },
         { k: 'month', lbl: '月' },
         { k: 'year', lbl: '年' },
-        { k: 'plans', lbl: '约定' },
     ];
 
     const addFormHtml = calAddingNote ? `<div class="cn-cal-add-box">
@@ -3708,80 +3711,84 @@ function renderTimelineArchiveCard(st) {
       </div>
     </div>` : '';
 
-    let bodyHtml = '';
-    if (tlArchiveSpan === 'plans') {
-        const allPlans = [];
-        for (const it of (st.plans || [])) {
-            allPlans.push({ date: it.date, raw: it.raw, text: it.text, id: '' });
-        }
-        for (const n of (d.customNotes || [])) {
-            if (!n.isPlan) continue;
-            const dn = parseIsoDayNum(n.date);
-            allPlans.push({ date: dn != null ? dayNumToDate(dn) : null, raw: n.date, text: n.text, id: n.id });
-        }
-        allPlans.sort((a, b) => (a.date ? a.date.n : 1e9) - (b.date ? b.date.n : 1e9));
-        bodyHtml = allPlans.length
-            ? `<ol class="cn-arc-rail">${allPlans.map(p => {
-                const df = p.date && todayDate ? p.date.n - todayDate.n : null;
-                const rel = df == null ? '' : (df === 0 ? '今天' : (df > 0 ? `${df}天后` : `${Math.abs(df)}天前`));
-                const dtStr = p.date ? md(p.date, todayDate && p.date.y !== todayDate.y) : esc(p.raw || '待定');
-                return `<li class="cn-arc-node plan">
-                  <div class="cn-arc-date-row">
-                    <span class="cn-arc-date">${dtStr}</span>
-                    ${rel ? `<span class="cn-arc-rel">${esc(rel)}</span>` : ''}
-                    ${p.id ? `<button type="button" class="cn-del-link" data-cn-act="cal-note-del:${p.id}">删</button>` : ''}
-                  </div>
-                  <div class="cn-arc-entry"><span class="cn-arc-txt">${esc(p.text)}</span></div>
-                </li>`;
-            }).join('')}</ol>`
-            : `<div class="cn-ldg-empty">暂无未来约定</div>`;
-    } else {
-        const maxDays = tlArchiveSpan === 'week' ? 7 : (tlArchiveSpan === 'month' ? 30 : 36500);
-        const allEvs = [];
-        for (const it of (st.events || [])) {
-            allEvs.push({ date: it.date, raw: it.raw, slot: it.slot || '', text: it.text, id: '' });
-        }
-        for (const n of (d.customNotes || [])) {
-            if (n.isPlan) continue;
-            const dn = parseIsoDayNum(n.date);
-            allEvs.push({ date: dn != null ? dayNumToDate(dn) : null, raw: n.date, slot: n.category || '', text: n.text, id: n.id });
-        }
-        const filtered = allEvs.filter(it => {
-            if (!todayDate || !it.date) return true;
-            const df = todayDate.n - it.date.n;
-            return df >= -1 && df <= maxDays;
+    const maxDays = tlArchiveSpan === 'week' ? 7 : (tlArchiveSpan === 'month' ? 30 : 36500);
+    const allItems = [];
+    for (const it of (st.plans || [])) {
+        allItems.push({ kind: 'plan', date: it.date, raw: it.raw, slot: '约定', text: it.text, id: '' });
+    }
+    for (const it of (st.events || [])) {
+        allItems.push({ kind: 'event', date: it.date, raw: it.raw, slot: it.slot || '', text: it.text, id: '' });
+    }
+    for (const n of (d.customNotes || [])) {
+        const dn = parseIsoDayNum(n.date);
+        allItems.push({
+            kind: n.isPlan ? 'plan' : 'event',
+            date: dn != null ? dayNumToDate(dn) : null,
+            raw: n.date,
+            slot: n.isPlan ? '约定' : (n.category || ''),
+            text: n.text,
+            id: n.id,
         });
-        const groups = new Map();
-        for (const it of filtered) {
-            const k = it.date ? String(it.date.n) : `raw:${it.raw || '未注明'}`;
-            if (!groups.has(k)) groups.set(k, { n: it.date ? it.date.n : -1, date: it.date, raw: it.raw, items: [] });
-            groups.get(k).items.push(it);
+    }
+
+    // Filter symmetrically around today: past within maxDays + future plans within maxDays
+    const filtered = allItems.filter(it => {
+        if (!todayDate || !it.date) return true;
+        const diff = it.date.n - todayDate.n; // >0 future, <0 past
+        if (it.kind === 'plan') return diff >= -1 && diff <= maxDays;
+        return diff <= 1 && diff >= -maxDays;
+    });
+
+    // Group by calendar date descending (future plans at top -> today -> past)
+    const groups = new Map();
+    for (const it of filtered) {
+        const k = it.date ? String(it.date.n) : `raw:${it.raw || '未注明'}`;
+        if (!groups.has(k)) groups.set(k, { n: it.date ? it.date.n : -1, date: it.date, raw: it.raw, items: [] });
+        groups.get(k).items.push(it);
+    }
+    const sortedGroups = [...groups.values()].sort((a, b) => b.n - a.n);
+
+    const renderGroupNode = (g) => {
+        const df = g.date && todayDate ? g.date.n - todayDate.n : null;
+        const isToday = df === 0;
+        const isFuture = df != null && df > 0;
+        const rel = df == null ? '' : (isToday ? '今天' : (isFuture ? `${df}天后` : `${Math.abs(df)}天前`));
+        const dtStr = g.date ? md(g.date, todayDate && g.date.y !== todayDate.y) : esc(g.raw || '未注明日期');
+        const itemsHtml = g.items.map(it => `<div class="cn-arc-entry">
+          ${it.slot ? `<span class="cn-arc-slot${it.kind === 'plan' ? ' plan' : ''}">${esc(it.slot)}</span>` : ''}
+          <span class="cn-arc-txt">${esc(it.text)}</span>
+          ${it.id ? `<button type="button" class="cn-del-link" data-cn-act="cal-note-del:${it.id}">删</button>` : ''}
+        </div>`).join('');
+        return `<li class="cn-arc-node${isToday ? ' today' : ''}${isFuture ? ' plan' : ''}">
+          <div class="cn-arc-date-row">
+            <span class="cn-arc-date">${dtStr}</span>
+            ${rel ? `<span class="cn-arc-rel">${esc(rel)}</span>` : ''}
+          </div>
+          ${itemsHtml}
+        </li>`;
+    };
+
+    let bodyHtml = '';
+    if (!sortedGroups.length) {
+        bodyHtml = `<div class="cn-ldg-empty">${tlArchiveSpan === 'week' ? '本周暂无记录' : (tlArchiveSpan === 'month' ? '本月暂无记录' : '暂无历史记录')}</div>`;
+    } else if (tlArchiveSpan === 'year') {
+        // Group by Year-Month with collapsible <details> (latest month open by default) so 1000 floors stay light!
+        const months = new Map();
+        for (const g of sortedGroups) {
+            const ymKey = g.date ? `${g.date.y}-${String(g.date.m).padStart(2, '0')}` : '未分月';
+            const ymLbl = g.date ? `${g.date.y} 年 ${g.date.m} 月` : '未注明日期';
+            if (!months.has(ymKey)) months.set(ymKey, { lbl: ymLbl, groups: [], count: 0 });
+            const mObj = months.get(ymKey);
+            mObj.groups.push(g);
+            mObj.count += g.items.length;
         }
-        const sortedGroups = [...groups.values()].sort((a, b) => b.n - a.n);
-        let lastYM = '';
-        bodyHtml = sortedGroups.length
-            ? `<ol class="cn-arc-rail">${sortedGroups.map(g => {
-                const ym = g.date ? `${g.date.y} 年 ${g.date.m} 月` : '';
-                const showYM = ym && ym !== lastYM && (tlArchiveSpan === 'year' || sortedGroups.length > 4);
-                if (ym) lastYM = ym;
-                const df = g.date && todayDate ? g.date.n - todayDate.n : null;
-                const isToday = df === 0;
-                const rel = df == null ? '' : (isToday ? '今天' : (df < 0 ? `${Math.abs(df)}天前` : `${df}天后`));
-                const dtStr = g.date ? md(g.date, todayDate && g.date.y !== todayDate.y) : esc(g.raw || '未注明日期');
-                const itemsHtml = g.items.map(it => `<div class="cn-arc-entry">
-                  ${it.slot ? `<span class="cn-arc-slot">${esc(it.slot)}</span>` : ''}
-                  <span class="cn-arc-txt">${esc(it.text)}</span>
-                  ${it.id ? `<button type="button" class="cn-del-link" data-cn-act="cal-note-del:${it.id}">删</button>` : ''}
-                </div>`).join('');
-                return `${showYM ? `<li class="cn-arc-ym">${esc(ym)}</li>` : ''}<li class="cn-arc-node${isToday ? ' today' : ''}">
-                  <div class="cn-arc-date-row">
-                    <span class="cn-arc-date">${dtStr}</span>
-                    ${rel ? `<span class="cn-arc-rel">${esc(rel)}</span>` : ''}
-                  </div>
-                  ${itemsHtml}
-                </li>`;
-            }).join('')}</ol>`
-            : `<div class="cn-ldg-empty">${tlArchiveSpan === 'week' ? '近一周暂无记录' : (tlArchiveSpan === 'month' ? '近一月暂无记录' : '暂无历史记录')}</div>`;
+        const mList = [...months.values()];
+        bodyHtml = mList.map((mObj, idx) => `<details class="cn-arc-mfold"${idx === 0 ? ' open' : ''}>
+          <summary class="cn-arc-mhd"><span>${esc(mObj.lbl)}</span><small>${mObj.count} 条 ▾</small></summary>
+          <ol class="cn-arc-rail">${mObj.groups.map(renderGroupNode).join('')}</ol>
+        </details>`).join('');
+    } else {
+        bodyHtml = `<ol class="cn-arc-rail">${sortedGroups.map(renderGroupNode).join('')}</ol>`;
     }
 
     return `<section class="cn-card cn-arc-card">
@@ -4985,6 +4992,11 @@ function bindUIEvents() {
         try {
             if (act.startsWith('ledger-tab:')) {
                 ledgerTab = act.slice(11);
+                renderDrawer();
+                return;
+            }
+            if (act.startsWith('tl-span:')) {
+                tlArchiveSpan = act.slice(8);
                 renderDrawer();
                 return;
             }
