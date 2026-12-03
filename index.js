@@ -51,7 +51,7 @@ Anchor:
 Echo:
 说话人｜“必须长期记住的关键承诺、誓言或高光原句台词”（每句一行，精选 1～4 句，用竖线分隔说话人与双引号原句，严禁使用破折号；无则写“无”）
 Seeds:
-状态｜#编号｜尚未解决或本阶段推进的关键伏笔与约定（已完结者不再保留；无则写“无”）
+状态｜#编号｜截至本阶段仍未解决的活跃伏笔（已兑现或失效者一律移除；无则写“无”）
 Enigma:
 事实或秘密｜知情者及来源｜不知情者｜误解或猜测（已揭穿者不再保留；无则写“无”）
 </chronos_L2>`,
@@ -839,6 +839,17 @@ function renderEchoHtml(text) {
     return `<div class="cn-echo-list">${rows.join('')}</div>`;
 }
 
+function stripLedgerFields(text) {
+    if (!text) return '';
+    return String(text)
+        .replace(
+            /^(?=[ \t]*(?:anchor|cast|seeds|enigma|arc|koan)[:：])[ \t]*(?:anchor|cast|seeds|enigma|arc|koan)[:：][\s\S]*?(?=^[ \t]*(?:anchor|cast|seeds|enigma|arc|koan|echo|bond|canon|plot|scene|time|title|serial|range)[:：]|^[ \t]*<\/(?:meow_FM|chronos_L\d)>|(?![\s\S]))/gim,
+            ''
+        )
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+}
+
 function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null } = {}) {
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
     const serial = fields.serial || fields.range || '摘要';
@@ -846,19 +857,8 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
     const scene = fields.scene || '';
 
     const echoHtml = isEmpty(fields.echo) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>`;
-    const anchorHtml = isEmpty(fields.anchor) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Anchor</div>${fmTableHtml(fields.anchor, 'cast', null) || `<div class="cn-jn-txt">${esc(fields.anchor)}</div>`}</div>`;
-    const seedsHtml = isEmpty(fields.seeds) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Seeds</div>${fmTableHtml(fields.seeds, 'seeds', null) || `<div class="cn-jn-txt">${esc(fields.seeds)}</div>`}</div>`;
-    const enigmaHtml = isEmpty(fields.enigma) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Enigma</div>${fmTableHtml(fields.enigma, 'arc', ['事实 / 秘密', '知情者', '不知情者', '误解或猜测']) || `<div class="cn-jn-txt">${esc(fields.enigma)}</div>`}</div>`;
-
     const outerKey = detKey ? `fm_${detKey}` : '';
-    const memoKey = detKey ? `memo_${detKey}` : '';
     const outerOpen = outerKey && openSet?.has(outerKey) ? ' open' : '';
-    const memoOpen = memoKey && openSet?.has(memoKey) ? ' open' : '';
-
-    const foldedLabels = [anchorHtml ? 'Anchor' : '', seedsHtml ? 'Seeds' : '', enigmaHtml ? 'Enigma' : ''].filter(Boolean).join(' · ');
-    const foldedBlock = foldedLabels
-        ? `<details class="cn-fm-memo"${memoKey ? ` data-cn-det="${memoKey}"` : ''}${memoOpen}><summary>${foldedLabels}</summary><div class="cn-fm-memo-in">${anchorHtml}${seedsHtml}${enigmaHtml}</div></details>`
-        : '';
 
     return `<div class="cn-fm${compact ? ' compact' : ''}">
   <details class="cn-fm-det"${outerKey ? ` data-cn-det="${outerKey}"` : ''}${outerOpen}>
@@ -873,7 +873,6 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
       <div class="cn-jn">
         ${!isEmpty(fields.plot) ? `<div class="cn-jn-plot">${esc(fields.plot)}</div>` : ''}
         ${echoHtml}
-        ${foldedBlock}
       </div>
     </div>
   </details>
@@ -1804,7 +1803,7 @@ function buildOutputRulesPrompt() {
     }
     if (s.enableEnigma) {
         extraRules.push(s.prompts.enigmaRule);
-        extraFields.push(`Enigma:\n事实/秘密｜知道的人及来源｜不知道的人｜误解或猜测`);
+        extraFields.push(`Enigma:\n只写本楼新产生或被揭晓的信息差（新增写“事实或秘密｜知情者｜不知情者｜误解或猜测”，已揭晓写“揭晓｜事实或秘密”；无变化写“无”）`);
     }
 
 
@@ -1816,7 +1815,7 @@ Time:yyyy.MM.dd 星期X HH:mm-HH:mm（沿用世界观历法，日期与时间线
 Scene:一句话交代当前地点（若为亲密场景，则在地点后空一格写“亲密进度n/10”，不要加逗号）
 Plot:3至4句话平实梳理本轮经过，保留事件因果与关键转折，不抒情、不拔高。
 Anchor:
-变化名称｜1至2句话记下本轮新登场的人/物、人物关系进展、重要物件去向或状态变化；确无变化写“无”
+只写本楼新登场或发生变动的人物状态、关系或关键物件去向（格式：名称｜变化内容；旧锚点失效可写“移除｜原名称”；无变化写“无”）
 Echo:
 说话人｜“本轮最关键、有潜台词或牵动后续的1至3句原句台词”（每句一行，用竖线分隔说话人与双引号原句，严禁使用破折号；无则写“无”）
 ${extraFields.join('\n')}
@@ -1824,6 +1823,146 @@ ${extraFields.join('\n')}
 
     blocks.push(summaryBlock);
     return `<chronos_output_protocol>\n（以下仅约束正文结束后的附加记忆块，绝不干扰原有文风、人设、世界书与叙事指令）\n${blocks.join('\n\n')}\n</chronos_output_protocol>`;
+}
+
+// ── Dynamic State Ledger: Active Hierarchy Snapshot + Unabsorbed L1 Incremental Replay ──
+function computeActiveLedger({ until } = {}) {
+    const ctx = getCtx();
+    const d = getChatData();
+    const chat = ctx?.chat || [];
+    const endIdx = until != null ? Math.min(until, chat.length) : chat.length;
+    const hier = getActiveMemoryHierarchy(d);
+    const dismissed = new Set(Array.isArray(d.ledgerDismissed) ? d.ledgerDismissed : []);
+
+    const anchors = new Map();
+    const seeds = new Map();
+    const enigmas = new Map();
+
+    const applyAnchorText = (txt, srcLabel) => {
+        if (!txt || txt.trim() === '无') return;
+        for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
+            const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
+            if (!parts.length) continue;
+            if (parts.length >= 2 && /^(?:移除|删除|失效|清除|结束)$/.test(parts[0])) {
+                anchors.delete(parts[1].toLowerCase());
+                continue;
+            }
+            let name = '', body = '';
+            if (parts.length >= 3 && /^(?:新增|更新|变化)$/.test(parts[0])) {
+                name = parts[1];
+                body = parts.slice(2).join(' · ');
+            } else if (parts.length >= 2) {
+                name = parts[0];
+                body = parts.slice(1).join(' · ');
+            } else {
+                name = parts[0].slice(0, 12);
+                body = parts[0];
+            }
+            const key = name.toLowerCase();
+            if (key) anchors.set(key, { key: `a:${key}`, name, text: body, src: srcLabel });
+        }
+    };
+
+    const applySeedsText = (txt, srcLabel) => {
+        if (!txt || txt.trim() === '无') return;
+        for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
+            const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
+            let status = '', code = '', body = ln;
+            if (parts.length >= 3) { status = parts[0]; code = parts[1]; body = parts.slice(2).join(' · '); }
+            else if (parts.length === 2) {
+                if (/^(?:新增|推进|兑现|完结|解决|回收|失效|结束)$/.test(parts[0])) { status = parts[0]; body = parts[1]; }
+                else { code = parts[0]; body = parts[1]; }
+            }
+            const normCode = code ? code.replace(/From\d+$/i, '').trim() : '';
+            const key = (normCode || body.slice(0, 14)).toLowerCase();
+            if (!key) continue;
+            if (/兑现|完结|解决|回收|失效|结束/.test(status)) {
+                seeds.delete(key);
+                continue;
+            }
+            seeds.set(key, { key: `s:${key}`, code: normCode, status: status || '活跃', text: body, src: srcLabel });
+        }
+    };
+
+    const applyEnigmaText = (txt, srcLabel) => {
+        if (!txt || txt.trim() === '无') return;
+        for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
+            const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
+            if (!parts.length) continue;
+            if (parts.length >= 2 && /^(?:揭晓|解除|公开|解决|失效)$/.test(parts[0])) {
+                const target = parts[1].toLowerCase();
+                for (const k of [...enigmas.keys()]) {
+                    if (k === target || k.includes(target) || target.includes(k)) enigmas.delete(k);
+                }
+                continue;
+            }
+            let fact = '', know = '', unknow = '', guess = '';
+            const offset = /^(?:新增|更新)$/.test(parts[0]) ? 1 : 0;
+            fact = parts[offset] || '';
+            know = parts[offset + 1] || '';
+            unknow = parts[offset + 2] || '';
+            guess = parts[offset + 3] || '';
+            const key = fact.toLowerCase();
+            if (!key) continue;
+            enigmas.set(key, { key: `e:${key}`, fact, know, unknow, guess, src: srcLabel });
+        }
+    };
+
+    let maxAbsorbedFloor = -1;
+    const tierStreams = [
+        ...hier.activeL5.map(x => ({ lvl: 'L5', item: x })),
+        ...hier.activeL4.map(x => ({ lvl: 'L4', item: x })),
+        ...hier.activeL3.map(x => ({ lvl: 'L3', item: x })),
+        ...hier.activeL2.map(x => ({ lvl: 'L2', item: x })),
+    ];
+    for (const { lvl, item } of tierStreams) {
+        if (Number.isFinite(item.floorEnd) && item.floorEnd > maxAbsorbedFloor) {
+            maxAbsorbedFloor = item.floorEnd;
+        }
+        const f = parseStructuredBlock(String(item.content || '').replace(/<\/?chronos_L\d\s*>/gi, ''));
+        const lbl = `${lvl}${item.range ? ` ${item.range}` : ''}`;
+        applyAnchorText(f.anchor, lbl);
+        applySeedsText(f.seeds, lbl);
+        applyEnigmaText(f.enigma, lbl);
+    }
+
+    for (let i = 0; i < endIdx; i++) {
+        if (i <= maxAbsorbedFloor) continue;
+        const msg = chat[i];
+        if (!msg || msg.is_user) continue;
+        const fm = extractMeowFM(msg.mes || '');
+        const stored = d.storedSummaries?.[i];
+        const fields = fm ? fm.fields : (stored?.text ? parseStructuredBlock(stored.text.replace(/<\/?meow_FM\s*>/gi, '')) : null);
+        if (!fields) continue;
+        const lbl = fields.serial || `#${i}`;
+        applyAnchorText(fields.anchor, lbl);
+        applySeedsText(fields.seeds, lbl);
+        applyEnigmaText(fields.enigma, lbl);
+    }
+
+    return {
+        anchors: [...anchors.values()].filter(x => !dismissed.has(x.key)),
+        seeds: [...seeds.values()].filter(x => !dismissed.has(x.key)),
+        enigmas: [...enigmas.values()].filter(x => !dismissed.has(x.key)),
+        dismissedCount: dismissed.size,
+        maxAbsorbedFloor,
+    };
+}
+
+function formatActiveLedgerInjection(ledger) {
+    if (!ledger) return '';
+    const blocks = [];
+    if (ledger.anchors.length) {
+        blocks.push(`Anchor:\n${ledger.anchors.map(a => `${a.name}｜${a.text}`).join('\n')}`);
+    }
+    if (ledger.seeds.length) {
+        blocks.push(`Seeds:\n${ledger.seeds.map(s => `${s.code ? `${s.code}｜` : ''}${s.text}`).join('\n')}`);
+    }
+    if (ledger.enigmas.length) {
+        blocks.push(`Enigma:\n${ledger.enigmas.map(e => [e.fact, e.know, e.unknow, e.guess].filter(Boolean).join('｜')).join('\n')}`);
+    }
+    if (!blocks.length) return '';
+    return `## 当前活跃账本（最新状态快照，各历史层已去重）\n${blocks.join('\n')}`;
 }
 
 // ── Build header memory injection: Strict Zero-Duplicate L5→L4→L3→L2 + Token Budget Guard ──
@@ -1884,19 +2023,22 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
     let l2Items = [...hier.activeL2];
     let curRecall = String(recallText || '');
 
+    const ledgerObj = computeActiveLedger({ until });
+    let ledgerText = formatActiveLedgerInjection(ledgerObj);
+
     const compose = () => {
-        const l5Text = l5Items.length ? `## 总纲（L5）\n${l5Items.map(x => x.content).join('\n\n')}` : '';
-        const l4Text = l4Items.length ? `## 分卷（L4）\n${l4Items.map(x => x.content).join('\n\n')}` : '';
-        const l3Text = l3Items.length ? `## 章节（L3）\n${l3Items.map(x => x.content).join('\n\n')}` : '';
-        const l2Text = l2Items.length ? `## 小结（L2）\n${l2Items.map(x => x.content).join('\n\n')}` : '';
+        const l5Text = l5Items.length ? `## 总纲（L5）\n${l5Items.map(x => stripLedgerFields(x.content)).join('\n\n')}` : '';
+        const l4Text = l4Items.length ? `## 分卷（L4）\n${l4Items.map(x => stripLedgerFields(x.content)).join('\n\n')}` : '';
+        const l3Text = l3Items.length ? `## 章节（L3）\n${l3Items.map(x => stripLedgerFields(x.content)).join('\n\n')}` : '';
+        const l2Text = l2Items.length ? `## 小结（L2）\n${l2Items.map(x => stripLedgerFields(x.content)).join('\n\n')}` : '';
         const hasCarryOver = [...l5Items, ...l4Items, ...l3Items, ...l2Items].some(x => x?.isCarryOver);
         const aiTurnCount = chat.slice(0, until ?? chat.length).filter((m, idx) => m && !m.is_user && (idx > 0 || extractMeowFM(m.mes) || d.storedSummaries?.[0]?.text)).length;
         const carryHint = hasCarryOver && aiTurnCount <= 3
             ? '【新档续写衔接】以下档案继承自前序存档的既定历史，故事已无缝承接至前档末尾：请直接沿用既有的人物关系、时间线与未解线索自然续写，勿重置关系或重演已发生桥段；摘要序号请顺接前档末尾递增。'
             : '';
-        const parts = [carryHint, timelineText, l5Text, l4Text, l3Text, l2Text, curRecall].filter(Boolean);
+        const parts = [carryHint, timelineText, l5Text, l4Text, l3Text, l2Text, ledgerText, curRecall].filter(Boolean);
         const fullText = parts.length ? `<chronos_memory_archive>\n${parts.join('\n\n')}\n</chronos_memory_archive>` : '';
-        return { fullText, l5Text, l4Text, l3Text, l2Text };
+        return { fullText, l5Text, l4Text, l3Text, l2Text, ledgerText };
     };
 
     // Graceful priority degradation (never truncates mid-record, never overflows context)
@@ -1935,6 +2077,7 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
         l4Text: built.l4Text,
         l3Text: built.l3Text,
         l2Text: built.l2Text,
+        ledgerText: built.ledgerText,
         recallText: curRecall,
         trimmed,
         budget: safeCeiling,
@@ -1945,6 +2088,7 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
             l4Tokens: estimateTokens(built.l4Text),
             l3Tokens: estimateTokens(built.l3Text),
             l2Tokens: estimateTokens(built.l2Text),
+            ledgerTokens: estimateTokens(built.ledgerText),
             recallTokens: estimateTokens(curRecall),
             totalTokens: estimateTokens(built.fullText),
         },
@@ -2006,12 +2150,13 @@ async function syncExtensionPrompts({ until, recallText = null } = {}) {
         .map(p => String(p.content))
         .join('\n');
 
-    const [tlTok, l5Tok, l4Tok, l3Tok, l2Tok, recTok, recBodyTok, recSumTok, outTok, presetTok, charTok, personaTok, otherExtTok] = await Promise.all([
+    const [tlTok, l5Tok, l4Tok, l3Tok, l2Tok, ledgerTok, recTok, recBodyTok, recSumTok, outTok, presetTok, charTok, personaTok, otherExtTok] = await Promise.all([
         countTokens(header.timelineText),
         countTokens(header.l5Text),
         countTokens(header.l4Text),
         countTokens(header.l3Text),
         countTokens(header.l2Text),
+        countTokens(header.ledgerText),
         countTokens(header.recallText),
         countTokens(recBodyText),
         countTokens(recSumText),
@@ -2037,6 +2182,7 @@ async function syncExtensionPrompts({ until, recallText = null } = {}) {
             l4Tokens: l4Tok,
             l3Tokens: l3Tok,
             l2Tokens: l2Tok,
+            ledgerTokens: ledgerTok,
             recallTokens: recTok,
             recallBodyTokens: recBodyTok,
             recallSummaryTokens: recSumTok,
@@ -2047,8 +2193,8 @@ async function syncExtensionPrompts({ until, recallText = null } = {}) {
             charCardTokens: charTok,
             personaTokens: personaTok,
             otherExtTokens: otherExtTok,
-            memoryTokens: tlTok + l5Tok + l4Tok + l3Tok + l2Tok + recTok + outTok,
-            totalTokens: ctxStats.contextTokens + tlTok + l5Tok + l4Tok + l3Tok + l2Tok + recTok + outTok,
+            memoryTokens: tlTok + l5Tok + l4Tok + l3Tok + l2Tok + ledgerTok + recTok + outTok,
+            totalTokens: ctxStats.contextTokens + tlTok + l5Tok + l4Tok + l3Tok + l2Tok + ledgerTok + recTok + outTok,
         },
     };
 }
@@ -3035,70 +3181,7 @@ function formatIntervalLabel(diff) {
     return diff < 0 ? `${Math.abs(diff)} 天前` : `${diff} 天后`;
 }
 
-let echoShuffleIdx = -1;
-function collectEchoPool(info) {
-    const out = [];
-    for (const f of (info.floors || [])) {
-        if (f.role !== 'assistant' || !f.fields?.echo) continue;
-        const serial = f.fields.serial || `#${f.index}`;
-        const raw = String(f.fields.echo || '').trim();
-        if (!raw || raw === '无') continue;
-        for (const ln of raw.split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
-            let who = '';
-            let quote = ln;
-            const pipeIdx = ln.search(/[｜|]/);
-            if (pipeIdx > 0) {
-                const left = ln.slice(0, pipeIdx).trim();
-                const right = ln.slice(pipeIdx + 1).trim();
-                if (/^[“"「『]/.test(left) && !/^[“"「『]/.test(right)) { quote = left; who = right; }
-                else { who = left; quote = right; }
-            } else {
-                const mColon = /^([^：“"「『\s]{1,12})[:：]\s*([“"「『][\s\S]+)$/.exec(ln);
-                if (mColon) { who = mColon[1].trim(); quote = mColon[2].trim(); }
-            }
-            who = who.replace(/^[-—–\s]+|[-—–\s]+$/g, '').trim();
-            quote = quote.replace(/^[“"「『]+|[”"」』]+$/g, '').trim();
-            if (quote) out.push({ who, quote, serial, floor: f.index });
-        }
-    }
-    return out;
-}
-
-function collectActiveSeeds(info, d) {
-    const seen = new Set();
-    const closed = new Set();
-    const items = [];
-    const scanText = (txt) => {
-        if (!txt || txt.trim() === '无') return;
-        for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
-            const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
-            let status = '', code = '', body = ln;
-            if (parts.length >= 3) { status = parts[0]; code = parts[1]; body = parts.slice(2).join(' · '); }
-            else if (parts.length === 2) { code = parts[0]; body = parts[1]; }
-            const key = (code.replace(/From\d+$/i, '') || body.slice(0, 14)).toLowerCase();
-            if (/兑现|完结|解决|回收|结束/.test(status)) { closed.add(key); continue; }
-            if (closed.has(key) || seen.has(key)) continue;
-            seen.add(key);
-            const shortCode = code ? code.replace(/From\d+$/i, '') : '';
-            items.push({ code: shortCode, text: body });
-        }
-    };
-    const floors = info.floors || [];
-    for (let i = floors.length - 1; i >= 0 && items.length < 2; i--) {
-        if (floors[i].role === 'assistant' && floors[i].fields?.seeds) scanText(floors[i].fields.seeds);
-    }
-    if (items.length < 2) {
-        for (const arr of [d.l2, d.l3, d.l4, d.l5]) {
-            if (!arr?.length) continue;
-            for (let i = arr.length - 1; i >= 0 && items.length < 2; i--) {
-                const f = parseStructuredBlock(String(arr[i].content || '').replace(/<\/?chronos_L\d\s*>/gi, ''));
-                if (f.seeds) scanText(f.seeds);
-            }
-        }
-    }
-    return items.slice(0, 2);
-}
-
+let ledgerTab = 'seeds';
 function computeStoryMetrics(info, st) {
     const chat = getCtx()?.chat || [];
     let aiCount = 0;
@@ -3123,7 +3206,7 @@ function computeStoryMetrics(info, st) {
     }
     if (dayNums.length) {
         const span = Math.max(...dayNums) - Math.min(...dayNums) + 1;
-        dayText = span <= 1 ? '第 1 天' : `已行进 ${span} 天`;
+        dayText = span <= 1 ? '剧情第 1 天' : `剧情第 ${span} 天`;
     }
     const wordText = bodyChars >= 10000
         ? `约 ${(bodyChars / 10000).toFixed(1)} 万字`
@@ -3131,45 +3214,75 @@ function computeStoryMetrics(info, st) {
     return [dayText, `共 ${aiCount} 楼`, wordText].filter(Boolean);
 }
 
-function renderStoryDossierCard(info, st, d) {
+function renderTopMilestoneHeatmapCard(info, st, d, heatmap) {
     const metrics = computeStoryMetrics(info, st);
-    const echoes = collectEchoPool(info);
-    let activeEcho = null;
-    if (echoes.length) {
-        if (echoShuffleIdx < 0 || echoShuffleIdx >= echoes.length) echoShuffleIdx = echoes.length - 1;
-        activeEcho = echoes[echoShuffleIdx];
-    }
-    const fut = (st?.plans || [])
-        .map(it => ({ it, diff: diffOf(st, it) }))
-        .filter(x => !(x.it.picked && x.it.from === st.maybeAt) && (x.diff == null || x.diff >= 0))
-        .sort((a, b) => (a.diff ?? 9999) - (b.diff ?? 9999));
-    const nextPlan = fut[0] || null;
-    const activeSeeds = collectActiveSeeds(info, d);
-
-    const metricsHtml = `<div class="cn-dos-metrics">${metrics.map(m => `<span>${esc(m)}</span>`).join('<i class="cn-dos-sep" aria-hidden="true">·</i>')}</div>`;
-
-    const echoHtml = activeEcho ? `
-      <div class="cn-dos-echo">
-        <div class="cn-dos-echo-bar">
-          <div class="cn-dos-echo-q">“${esc(activeEcho.quote)}”</div>
-          <div class="cn-dos-echo-meta">
-            <span>${activeEcho.who ? `${esc(activeEcho.who)} · ` : ''}${esc(activeEcho.serial)}</span>
-            ${echoes.length > 1 ? `<button type="button" class="cn-dos-shuf" data-cn-act="echo-shuffle" title="随机翻一句旧台词">↻</button>` : ''}
-          </div>
+    return `<section class="cn-hero cn-top-board">
+      <div class="cn-dos-metrics">${metrics.map(m => `<span>${esc(m)}</span>`).join('<i class="cn-dos-sep" aria-hidden="true">·</i>')}</div>
+      <div class="cn-top-hm">
+        <div class="cn-top-hm-hd">
+          <span>AI 楼层分布</span>
+          <span class="cn-muted">${esc(heatmap.note)}</span>
         </div>
-      </div>` : '';
+        <div class="cn-bar-map">${heatmap.cells}</div>
+        <div class="cn-legend">${heatmap.legend}</div>
+      </div>
+    </section>`;
+}
 
-    const briefRows = [];
-    if (nextPlan) {
-        const rel = nextPlan.diff != null ? shortRel(nextPlan.diff) : '';
-        briefRows.push(`<div class="cn-dos-row"><span class="cn-dos-tag pl">约定</span><span class="cn-dos-val">${rel ? `<b>${esc(rel)}</b> · ` : ''}${esc(nextPlan.it.text)}</span></div>`);
+function renderActiveLedgerCard(ledger) {
+    const sCnt = ledger.seeds.length;
+    const aCnt = ledger.anchors.length;
+    const eCnt = ledger.enigmas.length;
+    const tabs = [
+        { k: 'seeds', lbl: '伏笔', n: sCnt },
+        { k: 'anchors', lbl: '锚点', n: aCnt },
+        { k: 'enigmas', lbl: '信息差', n: eCnt },
+    ];
+    let bodyHtml = '';
+    if (ledgerTab === 'seeds') {
+        bodyHtml = sCnt
+            ? ledger.seeds.map(it => `<div class="cn-ldg-item">
+                <div class="cn-ldg-main">
+                  ${it.code ? `<span class="cn-ldg-code">${esc(it.code)}</span>` : ''}
+                  <span class="cn-ldg-txt">${esc(it.text)}</span>
+                </div>
+                <button type="button" class="cn-ldg-x" data-cn-act="ledger-dismiss:${esc(it.key)}" title="标记已完结并移出">✓</button>
+              </div>`).join('')
+            : `<div class="cn-ldg-empty">当前暂无未结伏笔</div>`;
+    } else if (ledgerTab === 'anchors') {
+        bodyHtml = aCnt
+            ? ledger.anchors.map(it => `<div class="cn-ldg-item">
+                <div class="cn-ldg-main">
+                  <span class="cn-ldg-name">${esc(it.name)}</span>
+                  <span class="cn-ldg-txt">${esc(it.text)}</span>
+                </div>
+                <button type="button" class="cn-ldg-x" data-cn-act="ledger-dismiss:${esc(it.key)}" title="移出当前账本">✓</button>
+              </div>`).join('')
+            : `<div class="cn-ldg-empty">当前暂无活跃状态锚点</div>`;
+    } else {
+        bodyHtml = eCnt
+            ? ledger.enigmas.map(it => `<div class="cn-ldg-item">
+                <div class="cn-ldg-main">
+                  <span class="cn-ldg-name">${esc(it.fact)}</span>
+                  <span class="cn-ldg-txt">${[it.know ? `知：${it.know}` : '', it.unknow ? `不知：${it.unknow}` : '', it.guess ? `误解：${it.guess}` : ''].filter(Boolean).join(' · ')}</span>
+                </div>
+                <button type="button" class="cn-ldg-x" data-cn-act="ledger-dismiss:${esc(it.key)}" title="标记已揭晓并移出">✓</button>
+              </div>`).join('')
+            : `<div class="cn-ldg-empty">当前暂无未解信息差</div>`;
     }
-    for (const sd of activeSeeds) {
-        briefRows.push(`<div class="cn-dos-row"><span class="cn-dos-tag sd">伏笔</span><span class="cn-dos-val">${sd.code ? `<b>${esc(sd.code)}</b> ` : ''}${esc(sd.text)}</span></div>`);
-    }
-    const briefHtml = briefRows.length ? `<div class="cn-dos-brief">${briefRows.join('')}</div>` : '';
-
-    return `<section class="cn-hero cn-dossier">${metricsHtml}${echoHtml}${briefHtml}</section>`;
+    const restoreBtn = ledger.dismissedCount > 0
+        ? `<button type="button" class="cn-del-link" data-cn-act="ledger-restore">恢复 ${ledger.dismissedCount} 条已划掉</button>`
+        : '';
+    return `<section class="cn-card cn-ldg-card">
+      <div class="cn-sec-hd">
+        <span>当前账本</span>
+        <div class="cn-ldg-tabs">
+          ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}">${t.lbl}${t.n ? ` <i>${t.n}</i>` : ''}</button>`).join('')}
+        </div>
+      </div>
+      <div class="cn-ldg-list">${bodyHtml}</div>
+      ${restoreBtn ? `<div class="cn-ldg-foot">${restoreBtn}</div>` : ''}
+    </section>`;
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -3693,6 +3806,7 @@ function renderOverviewTab() {
     const l4Tok = Number(saved.l4Tokens ?? headerSnap.stats.l4Tokens ?? 0);
     const l3Tok = Number(saved.l3Tokens ?? headerSnap.stats.l3Tokens ?? 0);
     const l2Tok = Number(saved.l2Tokens ?? headerSnap.stats.l2Tokens ?? 0);
+    const ledgerTok = Number(saved.ledgerTokens ?? headerSnap.stats.ledgerTokens ?? 0);
     const recRawFull = d.lastRecall?.text || '';
     const legacyBlocks = (!d.lastRecall?.bodyText && !d.lastRecall?.summaryText && recRawFull)
         ? recRawFull.split(/(?=【第\s*\d+\s*楼(?:历史)?(?:原文|摘要)回溯)/g).filter(b => /^【第\s*\d+\s*楼/.test(b.trim()))
@@ -3709,7 +3823,7 @@ function renderOverviewTab() {
     const l1Tok = Number(liveCtx.l1Tokens || 0);
 
     // Use real captured full prompt tokens (System + Preset + Char + WorldInfo + Chat + Memory) when available
-    const memAndPromptTok = tlTok + l5Tok + l4Tok + l3Tok + l2Tok + recTok + outTok;
+    const memAndPromptTok = tlTok + l5Tok + l4Tok + l3Tok + l2Tok + ledgerTok + recTok + outTok;
     const latestAiMsg = [...(ctx?.chat || [])].reverse().find(m => m && !m.is_user);
     const apiPromptTok = Number(
         latestAiMsg?.extra?.usage?.prompt_tokens
@@ -3725,13 +3839,16 @@ function renderOverviewTab() {
     const pctOfInput = n => (modelInputTok > 0 ? Math.min(100, Math.round((Number(n || 0) / modelInputTok) * 100)) : 0);
 
     const heatmap = renderAdaptiveHeatmap(info, d);
+    const ledger = computeActiveLedger();
 
     return `
       ${conflicts.length ? `<div class="cn-warn">当前预设启用了旧版条目（${esc(conflicts.join('、'))}），建议关闭以免重复输出。</div>` : ''}
 
-      ${renderStoryDossierCard(info, st, d)}
+      ${renderTopMilestoneHeatmapCard(info, st, d, heatmap)}
 
       ${renderCalendarWidget(st)}
+
+      ${renderActiveLedgerCard(ledger)}
 
       <section class="cn-card">
         <div class="cn-sec-hd">
@@ -3772,6 +3889,7 @@ function renderOverviewTab() {
                 l4: { lbl: 'L4 分卷', meta: `本轮注入 ${hier.activeL4.length} 条 · ${l4Tok.toLocaleString()} Tokens`, txt: headerSnap.l4Text || '本轮未注入 L4 分卷。' },
                 l5: { lbl: 'L5 总纲', meta: `本轮注入 ${hier.activeL5.length} 条 · ${l5Tok.toLocaleString()} Tokens`, txt: headerSnap.l5Text || '本轮未注入 L5 总纲。' },
                 tl: { lbl: '时间线', meta: `${st.events.length} 事件 / ${st.plans.length} 约定 · ${tlTok.toLocaleString()} Tokens`, txt: headerSnap.timelineText || '本轮未注入时间线。' },
+                ldg: { lbl: '当前账本', meta: `伏笔 ${ledger.seeds.length} · 锚点 ${ledger.anchors.length} · 信息差 ${ledger.enigmas.length} · ${ledgerTok.toLocaleString()} Tokens`, txt: headerSnap.ledgerText || '本轮暂无活跃账本条目。' },
                 vec: {
                     lbl: '向量召回',
                     meta: `正文 ${recBodyCount} 条 (${recBodyTok.toLocaleString()}) · 摘要 ${recSumCount} 条 (${recSumTok.toLocaleString()})`,
@@ -4777,14 +4895,27 @@ function bindUIEvents() {
         const s = getSettings();
 
         try {
-            if (act === 'echo-shuffle') {
-                const pool = collectEchoPool(inspectChatFloors());
-                if (pool.length > 1) {
-                    let next = Math.floor(Math.random() * pool.length);
-                    if (next === echoShuffleIdx) next = (next + 1) % pool.length;
-                    echoShuffleIdx = next;
-                    renderDrawer();
-                }
+            if (act.startsWith('ledger-tab:')) {
+                ledgerTab = act.slice(11);
+                renderDrawer();
+                return;
+            }
+            if (act.startsWith('ledger-dismiss:')) {
+                const k = act.slice(15);
+                const d = getChatData();
+                d.ledgerDismissed ||= [];
+                if (!d.ledgerDismissed.includes(k)) d.ledgerDismissed.push(k);
+                saveChatData();
+                await syncExtensionPrompts();
+                renderDrawer();
+                return;
+            }
+            if (act === 'ledger-restore') {
+                const d = getChatData();
+                d.ledgerDismissed = [];
+                saveChatData();
+                await syncExtensionPrompts();
+                renderDrawer();
                 return;
             }
             if (act === 'close-drawer') { toggleDrawer(); return; }

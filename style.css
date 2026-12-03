@@ -1934,3 +1934,122 @@
   color: var(--cn-fg);
   opacity: 0.96;
 }
+
+/* v3.3.0: 顶部里程碑+热力图联动看板 & 当前活跃账本卡片 */
+.cn-top-board {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px !important;
+}
+.cn-top-hm {
+  padding-top: 9px;
+  border-top: 1px solid var(--cn-line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cn-top-hm-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.4px;
+  font-weight: 600;
+  color: var(--cn-fg);
+  opacity: 0.85;
+}
+.cn-ldg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cn-ldg-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cn-ldg-tabs button {
+  border: 1px solid var(--cn-line);
+  background: transparent;
+  color: var(--cn-fg);
+  opacity: 0.65;
+  font-size: 10.8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.cn-ldg-tabs button i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+.cn-ldg-tabs button.on {
+  opacity: 1;
+  font-weight: 600;
+  color: var(--cn-acc);
+  background: var(--cn-acc-soft);
+  border-color: var(--cn-acc-line);
+}
+.cn-ldg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cn-ldg-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cn-fg) 2.5%, transparent);
+  border: 1px solid var(--cn-line-soft);
+}
+.cn-ldg-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.8px;
+  line-height: 1.5;
+}
+.cn-ldg-code,
+.cn-ldg-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cn-acc);
+}
+.cn-ldg-txt {
+  color: var(--cn-fg);
+  opacity: 0.86;
+  overflow-wrap: anywhere;
+}
+.cn-ldg-x {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cn-fg);
+  opacity: 0.36;
+  font-size: 12px;
+  padding: 2px 5px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+.cn-ldg-x:hover,
+.cn-ldg-x:active {
+  opacity: 1;
+  color: var(--cn-acc);
+}
+.cn-ldg-empty {
+  font-size: 11.6px;
+  opacity: 0.52;
+  padding: 6px 2px;
+}
+.cn-ldg-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
