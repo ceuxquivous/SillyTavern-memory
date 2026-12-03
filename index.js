@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.9.2';
+const VERSION = '3.9.3';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -839,7 +839,7 @@ function renderEchoHtml(text) {
     });
     const uniqueSpeakers = [...new Set(parsed.map(p => p.who).filter(Boolean))];
     const rows = parsed.map((p) => {
-        const ci = p.who ? (uniqueSpeakers.indexOf(p.who) % 4) : 0;
+        const ci = p.who ? (uniqueSpeakers.indexOf(p.who) % 8) : 0;
         return `<div class="cn-echo-line c${ci}"><span class="cn-echo-txt">${esc(p.quote)}</span>${p.who ? `<span class="cn-echo-who">—— ${esc(p.who)}</span>` : ''}</div>`;
     });
     return `<div class="cn-echo-list">${rows.join('')}</div>`;
@@ -3536,7 +3536,7 @@ function renderInlineTimelineCard(st, fusedFields = null) {
     const onToday = injectedEvs.filter(it => diffOf(st, it) === 0);
     const before = injectedEvs.filter(it => diffOf(st, it) !== 0);
     const futRows = fut.map(({ it, k, diff }) => {
-        const kParts = [diff != null ? shortRel(diff) : '', dateSmall(it), '约定'].filter(Boolean);
+        const kParts = [diff != null ? shortRel(diff) : '', dateSmall(it)].filter(Boolean);
         return `<li class="cn-tl-it cn-tl-b fut">
           <button type="button" class="cn-tl-fb cn-tl-b-btn" data-cn-act="tl-pick:${k}">
             <div class="cn-tl-bk plan">${esc(kParts.join(' · '))}</div>
@@ -3803,7 +3803,7 @@ function renderTimelineArchiveCard(st) {
     const maxDays = tlArchiveSpan === 'week' ? 7 : (tlArchiveSpan === 'month' ? 30 : 36500);
     const allItems = [];
     for (const it of (st.plans || [])) {
-        allItems.push({ kind: 'plan', date: it.date, raw: it.raw, slot: '约定', text: it.text, id: '' });
+        allItems.push({ kind: 'plan', date: it.date, raw: it.raw, slot: '', text: it.text, id: '' });
     }
     for (const it of (st.events || [])) {
         allItems.push({ kind: 'event', date: it.date, raw: it.raw, slot: it.slot || '', text: it.text, id: '' });
@@ -3814,7 +3814,7 @@ function renderTimelineArchiveCard(st) {
             kind: n.isPlan ? 'plan' : 'event',
             date: dn != null ? dayNumToDate(dn) : null,
             raw: n.date,
-            slot: n.isPlan ? '约定' : (n.category || ''),
+            slot: n.isPlan ? '' : (n.category || ''),
             text: n.text,
             id: n.id,
         });
