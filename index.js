@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.7.1';
+const VERSION = '3.8.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -830,7 +830,7 @@ function stripLedgerFields(text) {
         .trim();
 }
 
-function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fallbackDatePrefix = '', fallbackSerial = '' } = {}) {
+function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, hasSiblingTimeline = false, fallbackDatePrefix = '', fallbackSerial = '' } = {}) {
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
     const serial = fields.serial || fields.range || fallbackSerial || '';
     const rawTime = cleanDisplayTime(fields.time || '');
@@ -846,11 +846,16 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
     return `<div class="cn-fm${compact ? ' compact' : ''}">
   <details class="cn-fm-det"${outerKey ? ` data-cn-det="${outerKey}"` : ''}${outerOpen}>
     <summary class="cn-fm-sum">
-      <div class="cn-fm-ed-top">
-        ${serial ? `<span class="cn-tier-pill l1">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
-        ${displayTime ? `<span class="cn-fm-ed-time">${esc(displayTime)}</span>` : ''}
-      </div>
-      ${scene ? `<div class="cn-fm-ed-scene">${esc(scene)}</div>` : ''}
+      ${hasSiblingTimeline
+        ? `<div class="cn-fm-ed-top cn-fm-ed-inline">
+            ${serial ? `<span class="cn-tier-pill l1">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
+            <span class="cn-fm-ed-scene-inline">${esc(scene || '本楼摘要')}</span>
+          </div>`
+        : `<div class="cn-fm-ed-top">
+            ${serial ? `<span class="cn-tier-pill l1">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
+            ${displayTime ? `<span class="cn-fm-ed-time">${esc(displayTime)}</span>` : ''}
+          </div>
+          ${scene ? `<div class="cn-fm-ed-scene">${esc(scene)}</div>` : ''}`}
     </summary>
     <div class="cn-fm-body">
       <div class="cn-jn">
@@ -3401,10 +3406,16 @@ function renderInlineTimelineCard(st, fusedFields = null) {
 
     const dateMain = st.today ? md(st.today) : esc(st.todayRaw || '时间线');
     const showWk = (s.calendarStyle || 'modern') === 'modern';
+    const clockMatch = fusedFields?.time ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(String(fusedFields.time)) : null;
+    const exactClock = clockMatch ? clockMatch[0].replace(/\s+/g, '') : '';
     const slotNote = st.note ? esc(st.note) : '';
-    const dateSub = st.today
-        ? `${st.today.y}${showWk ? ` · 周${weekday(st.today)}` : ''}${slotNote ? ` · ${slotNote}` : ''}`
-        : slotNote;
+    const subParts = [
+        st.today ? String(st.today.y) : '',
+        st.today && showWk ? `周${weekday(st.today)}` : '',
+        slotNote,
+        exactClock,
+    ].filter(Boolean);
+    const dateSub = subParts.join(' · ');
 
     let festTag = '';
     if (st.today) {
@@ -3477,10 +3488,7 @@ function renderInlineTimelineCard(st, fusedFields = null) {
         const kParts = [d != null ? shortRel(d) : '可能', it.date ? dateSmall(it) : ''].filter(Boolean);
         return `<li class="cn-tl-it cn-tl-b maybe${it.picked ? ' picked' : ''}">
           <button type="button" class="cn-tl-fb cn-tl-mb cn-tl-b-btn" data-cn-act="tl-maybe:${k}">
-            <div class="cn-tl-b-hd">
-              <span class="cn-tl-bk plan">${esc(kParts.join(' · '))}</span>
-              <span class="cn-tl-tag">${it.picked ? '已选' : '选这条'}</span>
-            </div>
+            <div class="cn-tl-bk plan">${esc(kParts.join(' · '))}</div>
             <div class="cn-tl-bt">${esc(it.text)}</div>
           </button>
         </li>`;
@@ -3674,7 +3682,7 @@ function renderChatDecorations() {
         for (let k = 0; k <= idx; k++) { if (chat[k] && !chat[k].is_user) aiSeq++; }
         const fallbackSerial = `No.${String(Math.max(1, aiSeq)).padStart(3, '0')}`;
         if (hasTlHere) {
-            html += renderInlineTimelineCard(st, null);
+            html += renderInlineTimelineCard(st, hasSumHere ? { time: summaryFields?.time || '' } : null);
         }
         if (hasSumHere) {
             const tmFloor = /今天[｜|](\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2})/.exec(raw);
@@ -3686,7 +3694,7 @@ function renderChatDecorations() {
             } else if (st.today) {
                 fallbackDatePrefix = `${st.today.y}.${String(st.today.m).padStart(2, '0')}.${String(st.today.d).padStart(2, '0')} 星期${weekday(st.today)}`;
             }
-            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, fallbackDatePrefix, fallbackSerial });
+            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, hasSiblingTimeline: hasTlHere, fallbackDatePrefix, fallbackSerial });
         }
         if (html) {
             wrap.innerHTML = html;
@@ -3766,10 +3774,10 @@ function renderTimelineArchiveCard(st) {
         const rel = df == null ? '' : (isToday ? '今天' : (df > 0 ? `${df}天后` : `${Math.abs(df)}天前`));
         const dtStr = it.date ? md(it.date, todayDate && it.date.y !== todayDate.y) : esc(it.raw || '未注明');
         const kickerParts = [dtStr, rel, it.slot].filter(Boolean);
-        return `<div class="cn-flow-row cn-kicker-row">
+        return `<li class="cn-arc-node${isToday ? ' today' : ''}${isPlan ? ' plan' : ''}">
           <div class="cn-flow-kicker${isPlan ? ' t2' : ''}">${esc(kickerParts.join(' · '))}${it.id ? ` <button type="button" class="cn-del-link" style="margin-left:6px;" data-cn-act="cal-note-del:${it.id}">删</button>` : ''}</div>
           <div class="cn-flow-txt">${esc(it.text)}</div>
-        </div>`;
+        </li>`;
     };
 
     let bodyHtml = '';
@@ -3785,11 +3793,11 @@ function renderTimelineArchiveCard(st) {
         }
         const mList = [...months.values()];
         bodyHtml = mList.map((mObj, idx) => `<details class="cn-arc-mfold"${idx === 0 ? ' open' : ''}>
-          <summary class="cn-arc-mhd"><span>${esc(mObj.lbl)}</span><small>${mObj.items.length} 条 ▾</small></summary>
-          <div class="cn-flow-list">${mObj.items.map(renderArchiveRow).join('')}</div>
+          <summary class="cn-arc-mhd"><span>${esc(mObj.lbl)}</span><small>${mObj.items.length} 条</small></summary>
+          <ol class="cn-arc-rail">${mObj.items.map(renderArchiveRow).join('')}</ol>
         </details>`).join('');
     } else {
-        bodyHtml = `<div class="cn-flow-list">${filtered.map(renderArchiveRow).join('')}</div>`;
+        bodyHtml = `<ol class="cn-arc-rail">${filtered.map(renderArchiveRow).join('')}</ol>`;
     }
 
     return `<section class="cn-card cn-arc-card">
@@ -3979,13 +3987,9 @@ function renderOverviewTab() {
             <b>${memAndPromptTok.toLocaleString()}</b>
           </div>
         </div>
-        <div class="cn-tok-bar cn-tok-bar-single">
+        <button type="button" class="cn-tok-bar cn-tok-bar-single cn-tok-bar-btn" data-cn-act="inj-sel:ratio" title="点击查看各项占比">
           <span class="t-mem-all" style="width:${Math.min(100, Number(pctOfInput(memAndPromptTok)))}%"></span>
-        </div>
-        <div class="cn-tok-legend cn-tok-legend-split">
-          <span><i class="t-mem-all"></i>本插件记忆占比 <b>${memSharePct}%</b></span>
-          <span class="cn-muted">其余内容 ${Math.max(0, 100 - Number(memSharePct)).toFixed(1)}%</span>
-        </div>       ${(() => {
+        </button>       ${(() => {
             const outPrompt = buildOutputRulesPrompt();
             const activeL1Floors = info.floors.filter(f => f.role === 'assistant' && !f.isHidden && f.hasSummary && !f.absorbedTier);
             const activeL1Text = activeL1Floors.length
@@ -3993,6 +3997,17 @@ function renderOverviewTab() {
                 : '当前上下文中暂无未收纳的 L1 摘要。';
             const sumAllTok = l1Tok + l2Tok + l3Tok + l4Tok + l5Tok;
             const inspectMap = {
+                ratio: {
+                    lbl: '本轮占比明细',
+                    meta: `本插件记忆占 ${memSharePct}%`,
+                    isBreakdown: true,
+                    rows: [
+                        { name: '本插件记忆', tok: memAndPromptTok },
+                        { name: '对话正文', tok: ctxTok },
+                        ...(hasRealInput ? [{ name: '系统提示词', tok: otherPromptTok }] : []),
+                    ],
+                    total: Math.max(1, modelInputTok),
+                },
                 sum: {
                     lbl: '分级摘要',
                     meta: `共 ${sumAllTok.toLocaleString()} Tokens`,
@@ -4533,10 +4548,10 @@ function renderSummariesTab() {
             <div class="cn-sec-hd"><span>L1 摘要 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L1">全部 (${l1AllWithSum.length}) ›</button></div>
             <div class="cn-jn-rows">${latestL1.length ? latestL1.map(f => renderJournalL1Row(f, Boolean(f.absorbedTier))).join('') : '<div class="cn-muted">暂无摘要</div>'}</div>
           </section>
-          ${latestL2 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L2 小结 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L2">全部 (${d.l2.length}) ›</button></div>${buildL2(latestL2, Boolean(latestL2.mergedIntoL3))}</section>` : ''}
-          ${latestL3 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L3 章节 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L3">全部 (${d.l3.length}) ›</button></div>${buildL3(latestL3, Boolean(latestL3.mergedIntoL4))}</section>` : ''}
-          ${latestL4 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L4 分卷 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L4">全部 (${d.l4.length}) ›</button></div>${buildL4(latestL4, Boolean(latestL4.mergedIntoL5))}</section>` : ''}
-          ${latestL5 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L5 总纲 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L5">全部 (${d.l5.length}) ›</button></div>${buildL5(latestL5)}</section>` : ''}`;
+          ${latestL2 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L2 小结 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L2">全部 (${d.l2.length})</button></div>${buildL2(latestL2, Boolean(latestL2.mergedIntoL3))}</section>` : ''}
+          ${latestL3 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L3 章节 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L3">全部 (${d.l3.length})</button></div>${buildL3(latestL3, Boolean(latestL3.mergedIntoL4))}</section>` : ''}
+          ${latestL4 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L4 分卷 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L4">全部 (${d.l4.length})</button></div>${buildL4(latestL4, Boolean(latestL4.mergedIntoL5))}</section>` : ''}
+          ${latestL5 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L5 总纲 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L5">全部 (${d.l5.length})</button></div>${buildL5(latestL5)}</section>` : ''}`;
     }
 
     // L1 View: Active / Folded (已收纳) / Missing (未摘) cleanly separated with pagination!
@@ -4796,7 +4811,7 @@ function renderSettingsTab() {
           <div class="cn-grid2">
             <label class="cn-field"><span>时间线注入事件数</span><input type="number" min="0" max="100" data-cn-bind="timelineInjectEvents" value="${s.timelineInjectEvents ?? 15}"></label>
             <label class="cn-field"><span>时间线注入约定数</span><input type="number" min="0" max="50" data-cn-bind="timelineInjectPlans" value="${s.timelineInjectPlans ?? 6}"></label>
-            <label class="cn-field"><span>记忆注入上限</span><input type="number" min="1000" max="40000" step="500" data-cn-bind="maxMemoryTokens" value="${s.maxMemoryTokens ?? 6000}"></label>
+            <label class="cn-field" style="grid-column:1/-1;"><span>记忆注入上限</span><input type="number" min="1000" max="40000" step="500" data-cn-bind="maxMemoryTokens" value="${s.maxMemoryTokens ?? 6000}"></label>
           </div>
           <label class="cn-field"><span>L2 小结提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l2Prompt">${esc(s.prompts.l2Prompt)}</textarea></label>
           <label class="cn-field"><span>L3 章节提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l3Prompt">${esc(s.prompts.l3Prompt)}</textarea></label>

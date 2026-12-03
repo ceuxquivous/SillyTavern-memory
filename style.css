@@ -3061,3 +3061,87 @@
   align-items: center !important;
   justify-content: center !important;
 }
+
+
+/* v3.8.0: 全局零分割线 + 全局隐藏滚动条 + 世界分岔无字亮框 + IMG_9535 整合楼底 + 点击占比条 */
+.cn-flow-row,
+.cn-fm-det,
+.cn-inline-wrap,
+.cn-inline-wrap.fused,
+.cn-tl,
+.cn-fm,
+.cn-fold-lite,
+.cn-fold-body,
+.cn-sec-hd,
+.cn-mem-sec,
+.cn-jn-row,
+.cn-arc-card .cn-arc-mfold {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}
+.cn-drawer,
+.cn-drawer *,
+.cn-inline-wrap,
+.cn-inline-wrap * {
+  scrollbar-width: none !important;
+}
+.cn-drawer::-webkit-scrollbar,
+.cn-drawer *::-webkit-scrollbar,
+.cn-inline-wrap::-webkit-scrollbar,
+.cn-inline-wrap *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.cn-tok-bar-btn {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 2px 0 4px;
+  cursor: pointer;
+}
+.cn-tl-b.maybe {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 8px 11px !important;
+  margin: 4px 0 !important;
+  border-radius: 12px !important;
+  border: 1.5px solid transparent !important;
+  background: color-mix(in srgb, var(--cn-fg) 4%, transparent) !important;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.cn-tl-b.maybe.picked {
+  border-color: var(--cn-acc) !important;
+  background: color-mix(in srgb, var(--cn-acc) 9%, transparent) !important;
+}
+.cn-inline-wrap {
+  gap: 3px !important;
+  padding-top: 6px !important;
+}
+.cn-fm-ed-inline {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.cn-fm-ed-inline .cn-tier-pill {
+  flex-shrink: 0;
+}
+.cn-fm-ed-scene-inline {
+  font-size: 12.2px;
+  line-height: 1.5;
+  color: var(--cn-fg);
+  opacity: 0.72;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cn-arc-rail {
+  padding-left: 14px !important;
+  gap: 12px !important;
+}
+.cn-arc-node::before {
+  left: -18px !important;
+  top: 4px !important;
+}
