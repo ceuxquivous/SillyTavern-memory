@@ -3010,3 +3010,54 @@
   color: var(--cn-acc);
   margin-left: 2px;
 }
+
+
+/* v3.7.1: 去掉楼底时间线滑动条与分割线 + 选这条舒展对齐 + 设置折叠条严格垂直居中 */
+.cn-tl-scroll {
+  max-height: none !important;
+  overflow: visible !important;
+  padding-right: 0 !important;
+  scrollbar-width: none !important;
+}
+.cn-tl-scroll::-webkit-scrollbar {
+  display: none !important;
+}
+.cn-tl-b {
+  border-top: 0 !important;
+  padding: 6px 0 !important;
+  gap: 3px !important;
+}
+.cn-tl-b-hd {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 0 !important;
+}
+.cn-tl-b .cn-tl-tag {
+  padding: 2px 10px !important;
+  line-height: 1.4 !important;
+}
+/* Pixel-accurate vertical centering on Settings <details><summary class="cn-fold-hd"> */
+.cn-fold-card > summary.cn-fold-hd {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+.cn-fold-card > summary.cn-fold-hd > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+.cn-fold-card > summary.cn-fold-hd > .cn-pill-soft {
+  height: 24px !important;
+  padding: 0 10px !important;
+  line-height: 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}

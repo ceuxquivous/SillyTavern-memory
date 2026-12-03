@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.7.0';
+const VERSION = '3.7.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -830,12 +830,14 @@ function stripLedgerFields(text) {
         .trim();
 }
 
-function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, hasSiblingTimeline = false, fallbackSerial = '' } = {}) {
+function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fallbackDatePrefix = '', fallbackSerial = '' } = {}) {
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
     const serial = fields.serial || fields.range || fallbackSerial || '';
     const rawTime = cleanDisplayTime(fields.time || '');
-    const clockMatch = rawTime ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(rawTime) : null;
-    const displayTime = hasSiblingTimeline ? (clockMatch ? clockMatch[0].replace(/\s+/g, '') : '') : rawTime;
+    const hasFullDate = /\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}/.test(rawTime);
+    const displayTime = (!hasFullDate && fallbackDatePrefix)
+        ? `${fallbackDatePrefix}${rawTime ? ` ${rawTime}` : ''}`.trim()
+        : (rawTime || fallbackDatePrefix);
     const scene = fields.scene || '';
     const echoHtml = isEmpty(fields.echo) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>`;
     const outerKey = detKey ? `fm_${detKey}` : '';
@@ -3675,7 +3677,16 @@ function renderChatDecorations() {
             html += renderInlineTimelineCard(st, null);
         }
         if (hasSumHere) {
-            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, hasSiblingTimeline: hasTlHere, fallbackSerial });
+            const tmFloor = /今天[｜|](\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2})/.exec(raw);
+            let fallbackDatePrefix = '';
+            if (tmFloor) {
+                const dn = parseIsoDayNum(tmFloor[1].replace(/[.\/]/g, '-'));
+                const dObj = dn != null ? dayNumToDate(dn) : null;
+                fallbackDatePrefix = `${tmFloor[1]}${dObj ? ` 星期${weekday(dObj)}` : ''}`;
+            } else if (st.today) {
+                fallbackDatePrefix = `${st.today.y}.${String(st.today.m).padStart(2, '0')}.${String(st.today.d).padStart(2, '0')} 星期${weekday(st.today)}`;
+            }
+            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, fallbackDatePrefix, fallbackSerial });
         }
         if (html) {
             wrap.innerHTML = html;
@@ -3968,7 +3979,7 @@ function renderOverviewTab() {
             <b>${memAndPromptTok.toLocaleString()}</b>
           </div>
         </div>
-        <d<div class="cn-tok-bar cn-tok-bar-single">
+        <div class="cn-tok-bar cn-tok-bar-single">
           <span class="t-mem-all" style="width:${Math.min(100, Number(pctOfInput(memAndPromptTok)))}%"></span>
         </div>
         <div class="cn-tok-legend cn-tok-legend-split">
