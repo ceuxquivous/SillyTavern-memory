@@ -44,7 +44,7 @@ const DEFAULT_PROMPTS = {
 
 【严格按以下格式输出（只输出 <chronos_L2> 块，不写其他闲话）】
 <chronos_L2>
-Title:为本阶段拟一个真正有文学分量与叙事格局的章题，不限字数与题材，像一部认真写作的长篇小说章节名或电影分幕名，天然贴合故事所处的时代语境与情感暗流。拒绝直白概括剧情，摒弃偷懒的「A的B」「A与B」概念拼贴与抽象套话（如博弈/边界/失控/试探/拉扯/沦陷/救赎）；以具体物象、动作切面、时间切片、反讽或留白入题，让读者合上这章后仍能回味，且避免与近几期重词。
+Title:为本阶段拟一个有文学分量的小说章题，不限字数与题材，贴合故事的时代语境与情感暗流；以具体物象、动作切面、时间切片或留白反讽入题，且不与近几期重词。硬性底线：标题中禁止出现「的」「与」「之」「和」四字，禁止概括剧情，禁止抽象网文情绪词。
 Range:涵盖的楼层与序号范围（如 No.001–No.010）
 Time:剧中时间起止（yyyy.MM.dd – yyyy.MM.dd）
 Plot:
@@ -72,7 +72,7 @@ Koan:一句话陈述本阶段结束后的远景终局校准（陈述句）
 
 【严格按以下格式输出（只输出 <chronos_L3> 块，不写其他闲话）】
 <chronos_L3>
-Title:为本阶段拟一个真正有文学分量与叙事格局的章题，不限字数与题材，像一部认真写作的长篇小说章节名或电影分幕名，天然贴合故事所处的时代语境与情感暗流。拒绝直白概括剧情，摒弃偷懒的「A的B」「A与B」概念拼贴与抽象套话（如博弈/边界/失控/试探/拉扯/沦陷/救赎）；以具体物象、动作切面、时间切片、反讽或留白入题，让读者合上这章后仍能回味，且避免与近几期重词。
+Title:为本阶段拟一个有文学分量的小说章题，不限字数与题材，贴合故事的时代语境与情感暗流；以具体物象、动作切面、时间切片或留白反讽入题，且不与近几期重词。硬性底线：标题中禁止出现「的」「与」「之」「和」四字，禁止概括剧情，禁止抽象网文情绪词。
 Range:涵盖的楼层与阶段范围
 Time:剧中时间起止（yyyy.MM.dd – yyyy.MM.dd）
 Plot:
@@ -102,7 +102,7 @@ Koan:一句话陈述跨越本章后的长期远景校准（陈述句）
 
 【严格按以下格式输出（只输出 <chronos_L4> 块，不写其他闲话）】
 <chronos_L4>
-Title:为本阶段拟一个真正有文学分量与叙事格局的章题，不限字数与题材，像一部认真写作的长篇小说章节名或电影分幕名，天然贴合故事所处的时代语境与情感暗流。拒绝直白概括剧情，摒弃偷懒的「A的B」「A与B」概念拼贴与抽象套话（如博弈/边界/失控/试探/拉扯/沦陷/救赎）；以具体物象、动作切面、时间切片、反讽或留白入题，让读者合上这章后仍能回味，且避免与近几期重词。
+Title:为本阶段拟一个有文学分量的小说章题，不限字数与题材，贴合故事的时代语境与情感暗流；以具体物象、动作切面、时间切片或留白反讽入题，且不与近几期重词。硬性底线：标题中禁止出现「的」「与」「之」「和」四字，禁止概括剧情，禁止抽象网文情绪词。
 Range:涵盖的楼层与卷册范围
 Time:剧中时间起止（yyyy.MM.dd – yyyy.MM.dd）
 Plot:
@@ -131,7 +131,7 @@ Koan:一句话陈述跨越本卷后的长期远景校准
 
 【严格按以下格式输出（只输出 <chronos_L5> 块，不写其他闲话）】
 <chronos_L5>
-Title:为本阶段拟一个真正有文学分量与叙事格局的章题，不限字数与题材，像一部认真写作的长篇小说章节名或电影分幕名，天然贴合故事所处的时代语境与情感暗流。拒绝直白概括剧情，摒弃偷懒的「A的B」「A与B」概念拼贴与抽象套话（如博弈/边界/失控/试探/拉扯/沦陷/救赎）；以具体物象、动作切面、时间切片、反讽或留白入题，让读者合上这章后仍能回味，且避免与近几期重词。
+Title:为本阶段拟一个有文学分量的小说章题，不限字数与题材，贴合故事的时代语境与情感暗流；以具体物象、动作切面、时间切片或留白反讽入题，且不与近几期重词。硬性底线：标题中禁止出现「的」「与」「之」「和」四字，禁止概括剧情，禁止抽象网文情绪词。
 Range:涵盖的总楼层与纪年范围
 Time:剧中时间起止（yyyy.MM.dd – yyyy.MM.dd）
 Canon:
@@ -164,7 +164,7 @@ Koan:一句话陈述当前全局因果的终极远景校准
 <meow_FM>
 Serial:No.{{serial}}
 Time:yyyy.MM.dd 星期X HH:mm-HH:mm
-Title:为本楼拟一个真正有文学性、电影感或小说目录质感的标题，不限字数与题材，完全贴合正文当下的时代语境与文字质地。好标题不是概括剧情，而是抓住这一幕里最有后劲的一个切面、一件具体物象、一句未尽的潜台词或一种微妙反差；摒弃偷懒的「形容词+的+名词」「A与B」拼贴与抽象情绪套话（如博弈/边界/失控/试探/拉扯/沦陷/救赎），宁可克制留白，也不流于平庸。
+Title:为本楼拟一个真正有文学性与电影分幕质感的标题，不限字数与题材，贴合正文当下的时代语境与文字质地；以具体物象、截断动作、时间空间切片或一句有余味的潜台词入题。硬性底线：标题中禁止出现「的」「与」「之」「和」四字，禁止概括剧情，禁止抽象网文情绪词。
 Scene:一句话交代当前地点（若为亲密场景，则在地点后空一格写「亲密进度n/10」，不要加逗号）
 Plot:3至4句话平实梳理本轮经过，保留事件因果与关键转折。
 Anchor:
@@ -293,12 +293,14 @@ function getSettings() {
         }
         s.prompts ||= {};
         const OLD_TITLE_LINES = [
+            "Title:为本楼拟一个真正有文学性、电影感或小说目录质感的标题，不限字数与题材，完全贴合正文当下的时代语境与文字质地。好标题不是概括剧情，而是抓住这一幕里最有后劲的一个切面、一件具体物象、一句未尽的潜台词或一种微妙反差；摒弃偷懒的「形容词+的+名词」「A与B」拼贴与抽象情绪套话（如博弈/边界/失控/试探/拉扯/沦陷/救赎），宁可克制留白，也不流于平庸。",
+            "Title:为本阶段拟一个真正有文学分量与叙事格局的章题，不限字数与题材，像一部认真写作的长篇小说章节名或电影分幕名，天然贴合故事所处的时代语境与情感暗流。拒绝直白概括剧情，摒弃偷懒的「A的B」「A与B」概念拼贴与抽象套话（如博弈/边界/失控/试探/拉扯/沦陷/救赎）；以具体物象、动作切面、时间切片、反讽或留白入题，让读者合上这章后仍能回味，且避免与近几期重词。",
             "Title:1～12字文学性标题，天然贴合正文所处的时代、世界观与文体气质（参照对应题材经典文艺作品的命名笔法），以克制的叙事切面或情绪留白入题；严禁「A的B」「A与B」「A之B」、意象生硬拼接及直白流水账。",
             "Title:2～8字文学性短题，像文艺电影分幕或小说目录；只用以下手法之一入题：①截断动作/短句（如「把灯关掉」「雾散以前」「别回头」）②单个有重量的具体意象/时间/空间词（如「不应期」「七楼」「第三支烟」「十一点半」）③正文中极有余味的半句短语。全题严禁出现「的」「与」「之」「和」四字，严禁概括剧情，严禁「博弈/边界/失控/试探/拉扯/沦陷/底色/救赎」等套话。",
             "Title:2～10字文学性章题，像独立短篇小说或电影分幕名，贴合本阶段时代气质与暗流；只用截断短句、单一核心意象、时间空间切片或余味短语入题（如「天快亮了」「未寄」「雨停在周二」「旧毛衣」）。全题严禁出现「的」「与」「之」「和」四字，严禁概括剧情，严禁「博弈/边界/失控/试探/拉扯/沦陷/底色/救赎」等套话，且避免与近几期重词。",
         ];
-        const NEW_TITLE_L1 = "Title:为本楼拟一个真正有文学性、电影感或小说目录质感的标题，不限字数与题材，完全贴合正文当下的时代语境与文字质地。好标题不是概括剧情，而是抓住这一幕里最有后劲的一个切面、一件具体物象、一句未尽的潜台词或一种微妙反差；摒弃偷懒的「形容词+的+名词」「A与B」拼贴与抽象情绪套话（如博弈/边界/失控/试探/拉扯/沦陷/救赎），宁可克制留白，也不流于平庸。";
-        const NEW_TITLE_HI = "Title:为本阶段拟一个真正有文学分量与叙事格局的章题，不限字数与题材，像一部认真写作的长篇小说章节名或电影分幕名，天然贴合故事所处的时代语境与情感暗流。拒绝直白概括剧情，摒弃偷懒的「A的B」「A与B」概念拼贴与抽象套话（如博弈/边界/失控/试探/拉扯/沦陷/救赎）；以具体物象、动作切面、时间切片、反讽或留白入题，让读者合上这章后仍能回味，且避免与近几期重词。";
+        const NEW_TITLE_L1 = "Title:为本楼拟一个真正有文学性与电影分幕质感的标题，不限字数与题材，贴合正文当下的时代语境与文字质地；以具体物象、截断动作、时间空间切片或一句有余味的潜台词入题。硬性底线：标题中禁止出现「的」「与」「之」「和」四字，禁止概括剧情，禁止抽象网文情绪词。";
+        const NEW_TITLE_HI = "Title:为本阶段拟一个有文学分量的小说章题，不限字数与题材，贴合故事的时代语境与情感暗流；以具体物象、动作切面、时间切片或留白反讽入题，且不与近几期重词。硬性底线：标题中禁止出现「的」「与」「之」「和」四字，禁止概括剧情，禁止抽象网文情绪词。";
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
@@ -1840,7 +1842,7 @@ function buildOutputRulesPrompt() {
 <meow_FM>
 Serial:No.序号（从001起递增）
 Time:yyyy.MM.dd 星期X HH:mm-HH:mm（沿用世界观历法，日期与时间线「今天」保持一致）
-Title:为本楼拟一个真正有文学性、电影感或小说目录质感的标题，不限字数与题材，完全贴合正文当下的时代语境与文字质地。好标题不是概括剧情，而是抓住这一幕里最有后劲的一个切面、一件具体物象、一句未尽的潜台词或一种微妙反差；摒弃偷懒的「形容词+的+名词」「A与B」拼贴与抽象情绪套话（如博弈/边界/失控/试探/拉扯/沦陷/救赎），宁可克制留白，也不流于平庸。
+Title:为本楼拟一个真正有文学性与电影分幕质感的标题，不限字数与题材，贴合正文当下的时代语境与文字质地；以具体物象、截断动作、时间空间切片或一句有余味的潜台词入题。硬性底线：标题中禁止出现「的」「与」「之」「和」四字，禁止概括剧情，禁止抽象网文情绪词。
 Scene:一句话交代当前地点（若为亲密场景，则在地点后空一格写「亲密进度n/10」，不要加逗号）${koanLine}
 Plot:3至4句话平实梳理本轮经过，保留事件因果与关键转折，不抒情、不拔高。
 Anchor:
@@ -3214,124 +3216,123 @@ function renderChatDecorations() {
         }
         const fmForClean = extractMeowFM(raw);
         const tlBlocksForClean = [...raw.matchAll(/<时间线>([\s\S]*?)<\/时间线>/gi)].map(m => m[1]).join('\n');
-        const normForMatch = s => String(s || '')
-            .replace(/[｜|]/g, '|')
-            .replace(/[：:]/g, ':')
-            .replace(/[“”"'`「」『』《》\s]+/g, '');
-        const rawPoolText = (fmForClean ? fmForClean.inner : '') + '\n' + tlBlocksForClean;
-        const hiddenRawPool = normForMatch(rawPoolText);
-        if (hiddenRawPool.length > 6) {
+        const hasHiddenMeta = !!(fmForClean || tlBlocksForClean.trim());
+        if (hasHiddenMeta) {
+            const normLine = s => String(s || '')
+                .replace(/[｜|]/g, '|')
+                .replace(/[：:]/g, ':')
+                .replace(/[“”"'`「」『』《》\s]+/g, '');
             const isStartMarker = (str) => {
                 const t = String(str || '').trim();
+                if (!t) return false;
                 if (/^<\/?(?:时间线|meow_FM)\s*>$/i.test(t)) return true;
-                const tn = normForMatch(t);
+                const tn = normLine(t);
                 return /^(?:serial|time|title|scene|koan|canon|plot|bond|anchor|cast|echo|seeds|enigma|arc):/i.test(tn)
-                    || /^(?:今天[|:]|[+＋>＞?？-]\d{3,4}[-./年])/.test(tn);
+                    || /^(?:今天[|:]|[+＋>＞?？-]\d{3,4}[-./年]|[?？]日期未详)/.test(tn);
             };
-            const matchesPool = (str, el = null) => {
-                if (isStartMarker(str)) return true;
-                const rawTrim = String(str || '').trim();
-                const tn = normForMatch(rawTrim);
-                // Inside hidden metadata zone, lone separators/quotes (e.g. "｜" or "“”") also belong to the stripped block
-                if (!tn) return /^[｜|:：\-—–·.,，。！？!?“”"'`「」『』《》()（）\[\]\s]+$/.test(rawTrim);
-                // Allow 1-char dialogue quotes like <q>“好”</q> / <q>“嗯”</q> inside Echo once inHiddenZone is active
-                if (tn.length === 1) {
-                    const isQuoteNode = el?.tagName === 'Q' || /[“”"'「」『』]/.test(rawTrim);
-                    return isQuoteNode && hiddenRawPool.includes(tn);
-                }
-                if (tn.length >= 2 && hiddenRawPool.includes(tn)) return true;
-                if (tn.length >= 16 && hiddenRawPool.includes(tn.slice(0, 20))) return true;
+            const isProtectedWidget = (el) => {
+                if (!el || el.nodeType !== 1) return false;
+                if (el.matches?.('img, video, audio, svg, canvas, table, details, iframe, hr, style, script, .cn-inline-wrap, .meow-fm-ghost')) return true;
+                if (el.tagName === 'DIV' && el.className && !/^\s*$/.test(el.className)) return true;
                 return false;
             };
-            // Step 1: Strictly only clean AFTER encountering an explicit <时间线>/<meow_FM> start marker (NEVER touch story body or <q> dialogues!)
+            // Step 1: Locate the FIRST explicit metadata start marker in document order
             const walker = document.createTreeWalker(mesText, NodeFilter.SHOW_TEXT);
-            const textNodes = [];
+            let startTextNode = null;
+            let startCutLineIdx = -1;
             let curNode;
             while ((curNode = walker.nextNode())) {
                 if (curNode.parentElement?.closest?.('.cn-inline-wrap, .meow-fm-ghost')) continue;
-                textNodes.push(curNode);
-            }
-            let inHiddenZone = false;
-            const touchedElems = new Set();
-            for (const tn of textNodes) {
-                const orig = tn.nodeValue || '';
+                const orig = curNode.nodeValue || '';
                 if (!orig.trim()) continue;
-                if (!inHiddenZone) {
-                    if (isStartMarker(orig)) {
-                        inHiddenZone = true;
-                        tn.nodeValue = '';
-                        if (tn.parentElement) touchedElems.add(tn.parentElement);
-                        continue;
-                    }
-                    if (orig.includes('\n')) {
-                        const lines = orig.split('\n');
-                        const cutIdx = lines.findIndex(line => isStartMarker(line));
-                        if (cutIdx >= 0) {
-                            inHiddenZone = true;
-                            const kept = [
-                                ...lines.slice(0, cutIdx),
-                                ...lines.slice(cutIdx).filter(line => !matchesPool(line)),
-                            ];
-                            tn.nodeValue = kept.join('\n');
-                            if (tn.parentElement) touchedElems.add(tn.parentElement);
-                        }
-                    }
-                    continue;
-                }
-                // Inside trailing hidden metadata zone: strip lines belonging to <时间线> / <meow_FM>
-                if (matchesPool(orig, tn.parentElement)) {
-                    tn.nodeValue = '';
-                    if (tn.parentElement) touchedElems.add(tn.parentElement);
-                    continue;
+                if (isStartMarker(orig)) {
+                    startTextNode = curNode;
+                    startCutLineIdx = 0;
+                    break;
                 }
                 if (orig.includes('\n')) {
-                    const kept = orig.split('\n').filter(line => !matchesPool(line, tn.parentElement));
-                    if (kept.length !== orig.split('\n').length) {
-                        tn.nodeValue = kept.join('\n');
-                        if (tn.parentElement) touchedElems.add(tn.parentElement);
+                    const lines = orig.split('\n');
+                    const cutIdx = lines.findIndex(line => isStartMarker(line));
+                    if (cutIdx >= 0) {
+                        startTextNode = curNode;
+                        startCutLineIdx = cutIdx;
+                        break;
                     }
                 }
             }
-            // Step 2: Only remove elements that actually belonged to the cleaned tail zone and became empty
-            if (inHiddenZone) {
-                for (const el of touchedElems) {
-                    let cur = el;
-                    while (cur && cur !== mesText && cur.isConnected) {
-                        if (cur.closest?.('.cn-inline-wrap, .meow-fm-ghost')) break;
-                        if (cur.querySelector?.('img, video, audio, svg, canvas, hr, .cn-inline-wrap, .meow-fm-ghost')) break;
-                        if (!(cur.textContent || '').trim()) {
-                            const parent = cur.parentElement;
-                            cur.remove();
-                            cur = parent;
-                        } else {
-                            // Strip trailing <br> / empty inline nodes left at the tail of a surviving paragraph
-                            while (cur.lastChild) {
-                                const lc = cur.lastChild;
-                                if (lc.nodeName === 'BR' || (lc.nodeType === 3 && !lc.nodeValue.trim())) { lc.remove(); continue; }
-                                if (lc.nodeType === 1 && !lc.querySelector?.('img, video, audio, svg, canvas, hr') && !(lc.textContent || '').trim()) { lc.remove(); continue; }
-                                break;
-                            }
+            // Step 2: Unconditionally truncate EVERY text node, <br>, <q>, inline/paragraph node AFTER the start marker
+            // (stops immediately if a protected rich widget like <table>/<details>/custom <div class> appears after </meow_FM>)
+            if (startTextNode) {
+                const orig = startTextNode.nodeValue || '';
+                if (startCutLineIdx > 0) {
+                    startTextNode.nodeValue = orig.split('\n').slice(0, startCutLineIdx).join('\n').replace(/[\s\n]+$/, '');
+                } else {
+                    startTextNode.nodeValue = '';
+                }
+                // Walk all nodes in document order after startTextNode and remove them until end or protected widget
+                const toRemove = [];
+                const allWalker = document.createTreeWalker(mesText, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+                let seenStart = false;
+                let n;
+                while ((n = allWalker.nextNode())) {
+                    if (!seenStart) {
+                        if (n === startTextNode) seenStart = true;
+                        continue;
+                    }
+                    if (n.nodeType === 1 && isProtectedWidget(n)) break;
+                    if (n.nodeType === 3 && n.parentElement?.closest?.('.cn-inline-wrap, .meow-fm-ghost')) break;
+                    if (n.nodeType === 1 && n.querySelector?.('img, video, audio, svg, canvas, table, details, iframe, .cn-inline-wrap, .meow-fm-ghost')) {
+                        // Do not remove a wrapper containing a protected widget; let inner walk stop at the widget
+                        continue;
+                    }
+                    toRemove.push(n);
+                }
+                for (const rm of toRemove) {
+                    if (rm.isConnected) rm.remove();
+                }
+                // Remove now-empty ancestors of startTextNode (and trim trailing <br> if the paragraph still has story text)
+                let anc = startTextNode.parentElement;
+                if (!startTextNode.nodeValue && startTextNode.isConnected) startTextNode.remove();
+                while (anc && anc !== mesText && anc.isConnected) {
+                    if (isProtectedWidget(anc) || anc.querySelector?.('img, video, audio, svg, canvas, table, details, iframe, .cn-inline-wrap, .meow-fm-ghost')) break;
+                    if (!(anc.textContent || '').trim()) {
+                        const parent = anc.parentElement;
+                        anc.remove();
+                        anc = parent;
+                    } else {
+                        while (anc.lastChild) {
+                            const lc = anc.lastChild;
+                            if (lc.nodeName === 'BR' || (lc.nodeType === 3 && !lc.nodeValue.trim())) { lc.remove(); continue; }
+                            if (lc.nodeType === 1 && !isProtectedWidget(lc) && !lc.querySelector?.('img, video, audio, svg, canvas, hr') && !(lc.textContent || '').trim()) { lc.remove(); continue; }
                             break;
                         }
+                        break;
                     }
                 }
             }
         }
-        // Always collapse trailing empty blocks and trailing <br> gaps left after stripping <时间线>/<meow_FM>
+        // Always collapse ALL trailing empty blocks and trailing <br> gaps left at the tail of mesText
         const trimTrailingBlank = (root) => {
             while (root.lastChild) {
                 const lc = root.lastChild;
                 if (lc.nodeType === 3 && !lc.nodeValue.trim()) { lc.remove(); continue; }
                 if (lc.nodeName === 'BR') { lc.remove(); continue; }
                 if (lc.nodeType === 1 && !lc.closest?.('.cn-inline-wrap, .meow-fm-ghost')
-                    && !lc.querySelector?.('img, video, audio, svg, canvas, hr, .cn-inline-wrap, .meow-fm-ghost')
+                    && !lc.querySelector?.('img, video, audio, svg, canvas, hr, table, details, .cn-inline-wrap, .meow-fm-ghost')
                     && !(lc.textContent || '').trim()) {
                     lc.remove();
                     continue;
                 }
                 if (lc.nodeType === 1 && !lc.closest?.('.cn-inline-wrap, .meow-fm-ghost')) {
-                    while (lc.lastChild && (lc.lastChild.nodeName === 'BR' || (lc.lastChild.nodeType === 3 && !lc.lastChild.nodeValue.trim()))) {
-                        lc.lastChild.remove();
+                    while (lc.lastChild) {
+                        const inner = lc.lastChild;
+                        if (inner.nodeName === 'BR' || (inner.nodeType === 3 && !inner.nodeValue.trim())) { inner.remove(); continue; }
+                        if (inner.nodeType === 1 && !inner.querySelector?.('img, video, audio, svg, canvas, hr') && !(inner.textContent || '').trim()) { inner.remove(); continue; }
+                        break;
+                    }
+                    if (!(lc.textContent || '').trim() && !lc.querySelector?.('img, video, audio, svg, canvas, hr, table, details')) {
+                        lc.remove();
+                        continue;
                     }
                 }
                 break;
