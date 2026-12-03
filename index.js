@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.3.4';
+const VERSION = '3.4.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -26,8 +26,6 @@ const DEFAULT_PROMPTS = {
 
     seedsRule: `- 伏笔与悬念（Seeds）实行编号增量管理：对照头部“当前脉络”已有编号，仅记录本轮新增、推进或兑现/失效/揭晓的条目（含秘密的知情与不知情方）；无变化写“无”。只作客观记录，后续剧情不必刻意回收。`,
 
-    enigmaRule: ``,
-
     summaryHeader: `正文结束后，附加客观纪实的阶段摘要（只记录正文已发生之事，绝不干扰正文文风；人设与角色卡档案里原本写死的设定不重复记录；说法注明来源，计划承诺与已发生结果分开写；亲密或敏感剧情概括写，不丢核心，重点写它给关系带来的质变）：`,
 
     l2Prompt: `你是长篇叙事的记忆整理员。请将以下连续多楼的 L1 摘要凝缩为一份客观、纪实、无重复的“小结（L2）”。
@@ -45,11 +43,13 @@ Plot:按时间顺序客观梳理本阶段事件脉络与情感发展，保留因
 Echo:
 说话人｜“本阶段最关键的1至3句原句台词”（每句一行，严禁使用破折号；无则写“无”）
 Cast:
-姓名｜身份｜当前状态与{{user}}的关系｜剧情中已确立的新设定（无需记录{{user}}，只出现一次的路人不列；合并本阶段变化，保留截至阶段末的最新状态；无则写“无”）
+姓名｜一句话客观交代身份、截至阶段末的最新状态与{{user}}关系及新确立设定（不含{{user}}与路人；用自然句；无则写“无”）
 Seeds:
-状态｜#编号｜伏笔、悬念或秘密内容｜谁知道与谁不知道｜目前进展（仅保留截至本阶段仍未解决或未揭晓的条目，已兑现或失效者一律移除；无则写“无”）
+活跃｜简短名目｜一句话客观写清截至本阶段仍未解决的伏笔与剧情张力（已兑现或失效者移除；不用数字编号；无则写“无”）
+Secrets:
+未解｜简短名目｜一句话客观写清仍未揭晓的秘密、谁知情与谁不知情（已公开者移除；用自然句；无则写“无”）
 Anchor:
-分类｜内容（分类固定五选一：关系=不可逆关系转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
+分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </chronos_L2>`,
 
     l3Prompt: `你是长篇叙事的记忆整理员。请将以下多段“小结（L2）”合并压缩为高度凝练、客观纪实的“章节（L3）”。
@@ -68,11 +68,13 @@ Bond:
 Echo:
 说话人｜“贯穿本章最具分量的1至2句原句台词”（严禁使用破折号；无则写“无”）
 Cast:
-姓名｜身份｜截至本章末的最新状态与关系｜已确立设定（不含{{user}}与路人；无则写“无”）
+姓名｜一句话客观交代截至本章末的最新状态、关系与核心新设定（不含{{user}}与路人；无则写“无”）
 Seeds:
-状态｜#编号｜截至本章仍未了结的关键伏笔、悬念与秘密｜谁知与谁不知｜目前进展（已完结或已揭晓者一律移除；无则写“无”）
+活跃｜简短名目｜一句话客观写清截至本章仍未了结的关键伏笔（已完结者移除；无则写“无”）
+Secrets:
+未解｜简短名目｜一句话客观写清仍未揭晓的关键秘密及知情与不知情方（已公开者移除；无则写“无”）
 Anchor:
-分类｜内容（分类固定从“关系/物品/约定/地点/事实”五选一；已失效约定与久远次要项可合并淘汰；无则写“无”）
+分类｜一句话客观写清事实与现状（分类固定从“关系/物品/约定/地点/事实”五选一；已失效约定与久远次要项可淘汰；无则写“无”）
 </chronos_L3>`,
 
     l4Prompt: `你是长篇叙事的记忆整理员。请将以下多段“章节（L3）”合并压缩为高密度、客观纪实的“分卷（L4）”。
@@ -89,11 +91,13 @@ Plot:精炼梳理本卷核心主线推进、重大格局变动与关键转折（
 Bond:
 角色名｜跨越本卷后的核心关系定调、阵营或情感变化
 Cast:
-姓名｜身份｜截至本卷末的最新状态与关系｜核心新设定（不含{{user}}与路人；无则写“无”）
+姓名｜一句话客观交代截至本卷末的最新状态、关系与核心设定（不含{{user}}与路人；无则写“无”）
 Seeds:
-状态｜#编号｜截至本卷仍悬而未决的核心伏笔与秘密｜谁知与谁不知｜目前进展（已完结者一律移除；无则写“无”）
+活跃｜简短名目｜一句话客观写清截至本卷仍悬而未决的核心伏笔（已完结者移除；无则写“无”）
+Secrets:
+未解｜简短名目｜一句话客观写清仍未揭晓的核心秘密及知情范围（已公开者移除；无则写“无”）
 Anchor:
-分类｜内容（分类固定从“关系/物品/约定/地点/事实”五选一；仅保留长期生效的客观事实锚点；无则写“无”）
+分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/约定/地点/事实”五选一；无则写“无”）
 </chronos_L4>`,
 
     l5Prompt: `你是长篇叙事的记忆整理员。请将以下多段“分卷（L4）”提炼为千楼级最高密度的长期记忆“总纲（L5）”。
@@ -112,11 +116,13 @@ Plot:全景式梳理至今为止的宏大主线脉络与阶段演进（300～600
 Bond:
 核心人物｜与{{user}}及彼此的最终关系定调与深层羁绊
 Cast:
-姓名｜身份｜最新状态与关系｜核心设定（不含{{user}}与路人；无则写“无”）
+姓名｜一句话客观交代最新状态、关系与核心设定（不含{{user}}与路人；无则写“无”）
 Seeds:
-状态｜#编号｜至今未解的核心伏笔与长期秘密｜谁知与谁不知｜目前进展（无则写“无”）
+活跃｜简短名目｜一句话客观写清至今未解的核心伏笔（无则写“无”）
+Secrets:
+未解｜简短名目｜一句话客观写清至今未揭晓的长期秘密及知情范围（无则写“无”）
 Anchor:
-分类｜内容（分类固定从“关系/物品/约定/地点/事实”五选一；仅保留长期生效的客观事实锚点；无则写“无”）
+分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/约定/地点/事实”五选一；无则写“无”）
 </chronos_L5>`,
 
     backfillPrompt: `请为以下单楼正文补写客观纪实的阶段摘要（仅输出 <meow_FM>...</meow_FM>，不写正文或解释；第三人称全知视角，提到用户写“{{user}}”，人设原有设定不重复写）。
@@ -128,11 +134,13 @@ Plot:3至4句话客观梳理本轮经过、因果与转折，不抒情、不拔�
 Echo:
 说话人｜“本轮最关键的1至2句原句台词”（严禁使用破折号；无则写“无”）
 Cast:
-姓名｜身份｜本楼最新状态与关系｜新确立设定（仅写本楼有变化的重要角色，不含{{user}}与路人；无变化写“无”）
+姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复写；用自然句，不用符号拆栏；无变化写“无”）
 Seeds:
-新增/推进/兑现｜#编号｜伏笔、悬念或秘密｜谁知与谁不知｜进展（仅写本楼有变化者；无变化写“无”）
+新增/推进/兑现｜简短名目｜一句话客观写清未解伏笔或剧情张力及现状（对照头部“当前脉络”仅写增量，已解决写“兑现｜原名目｜结果”；不用数字编号，用自然句；无变化写“无”）
+Secrets:
+新增/推进/揭晓｜简短名目｜一句话客观写清秘密内容、谁知情与谁不知情（对照头部“当前脉络”仅写增量，已公开或看穿写“揭晓｜原名目｜结果”；用自然句，不用括号圆点拼接；无变化写“无”）
 Anchor:
-分类｜内容（分类固定五选一：关系=不可逆关系转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
+分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`,
 };
 
@@ -145,13 +153,11 @@ const DEFAULT_SETTINGS = {
     enableTimeline: true,
     enableTimelineBranches: true,
     enableSeeds: true,
-    enableEnigma: true,
     outputDepth: 1,
     headerDepth: 999, // injected before chatHistory when >= 999, or at specified depth
 
     // Context trimming & hiding (via native generate_interceptor)
     trimToSummaryDepth: 4,      // floors older than N send only <meow_FM>
-    stripMetaDepth: 2,          // floors older than N strip seeds/enigma/koan
     skipSummarizedFloors: true, // skip floors already covered by L2/L3 in sent prompt
     keepRecentFloors: 4,        // always keep newest N AI floors intact
     extraSummaryFloors: 0,      // additional AI floors before full-body window sent as summary-only (0 = follow L2)
@@ -253,9 +259,9 @@ function getSettings() {
             if (s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         // Seamless v3.3.1 migration: upgrade legacy prompts to Cast/Seeds/Anchor structure & strip Title/Koan/极/—/「」
-        if ((s.promptSchemaVersion || 0) < 334) {
+        if ((s.promptSchemaVersion || 0) < 340) {
             for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) s.prompts[pk] = pv;
-            s.promptSchemaVersion = 334;
+            s.promptSchemaVersion = 340;
         }
         for (const pk of Object.keys(s.prompts)) {
             if (typeof s.prompts[pk] !== 'string') continue;
@@ -687,18 +693,17 @@ function snapshotTimelineText(st) {
 }
 
 // ── Parse <meow_FM> / <chronos_L2> / <chronos_L3> unified schema ──
-const FIELD_KEYS = ['title', 'range', 'serial', 'time', 'scene', 'canon', 'plot', 'bond', 'anchor', 'cast', 'echo', 'seeds', 'enigma', 'arc', 'koan'];
+const FIELD_KEYS = ['range', 'serial', 'time', 'scene', 'canon', 'plot', 'bond', 'cast', 'seeds', 'secrets', 'anchor', 'echo'];
 const FIELD_HEAD_RE = new RegExp(`^[ \\t]*(${FIELD_KEYS.join('|')})[:：][ \\t]*(.*)$`, 'i');
 
 function parseStructuredBlock(rawInner) {
-    const fields = { title: '', range: '', serial: '', time: '', scene: '', canon: '', plot: '', bond: '', cast: '', anchor: '', echo: '', seeds: '', enigma: '', koan: '' };
+    const fields = { range: '', serial: '', time: '', scene: '', canon: '', plot: '', bond: '', cast: '', seeds: '', secrets: '', anchor: '', echo: '' };
     let cur = null;
     for (const line of String(rawInner || '').split(/\r?\n/)) {
         const m = FIELD_HEAD_RE.exec(line);
         if (m) {
             let key = m[1].toLowerCase();
             // cast kept separate
-            if (key === 'arc') key = 'enigma';
             cur = key;
             const val = (m[2] || '').trim();
             fields[cur] = val;
@@ -746,7 +751,7 @@ function extractBodyWithoutTags(text) {
 
 function stripSummaryMetaFields(fmBlock) {
     return String(fmBlock || '').replace(
-        /^(?=[ \t]*(?:seeds|enigma|koan|arc)[:：])[ \t]*(?:seeds|enigma|koan|arc)[:：][\s\S]*?(?=^[ \t]*(?:seeds|enigma|koan|arc|cast|anchor|echo|bond|canon|plot|scene|time|title|serial)[:：]|<\/meow_FM)/gim,
+        /^(?=[ \t]*(?:seeds|secrets)[:：])[ \t]*(?:seeds|secrets)[:：][\s\S]*?(?=^[ \t]*(?:seeds|enigma|koan|arc|cast|anchor|echo|bond|canon|plot|scene|time|title|serial)[:：]|<\/meow_FM)/gim,
         ''
     ).replace(/\n{3,}/g, '\n');
 }
@@ -817,14 +822,14 @@ function stripLedgerFields(text) {
     if (!text) return '';
     return String(text)
         .replace(
-            /^(?=[ \t]*(?:anchor|cast|seeds|enigma|arc|koan)[:：])[ \t]*(?:anchor|cast|seeds|enigma|arc|koan)[:：][\s\S]*?(?=^[ \t]*(?:anchor|cast|seeds|enigma|arc|koan|echo|bond|canon|plot|scene|time|title|serial|range)[:：]|^[ \t]*<\/(?:meow_FM|chronos_L\d)>|(?![\s\S]))/gim,
+            /^(?=[ \t]*(?:anchor|cast|seeds|secrets)[:：])[ \t]*(?:anchor|cast|seeds|secrets)[:：][\s\S]*?(?=^[ \t]*(?:anchor|cast|seeds|enigma|arc|koan|echo|bond|canon|plot|scene|time|title|serial|range)[:：]|^[ \t]*<\/(?:meow_FM|chronos_L\d)>|(?![\s\S]))/gim,
             ''
         )
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 }
 
-function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fusedWithTimeline = false } = {}) {
+function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fusedWithTimeline = false, fusedCounts = '' } = {}) {
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
     const serial = fields.serial || fields.range || '摘要';
     const time = cleanDisplayTime(fields.time || '');
@@ -838,7 +843,7 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
   <details class="cn-fm-det"${outerKey ? ` data-cn-det="${outerKey}"` : ''}${outerOpen}>
     <summary class="cn-fm-sum${fusedWithTimeline ? ' fused' : ''}">
       ${fusedWithTimeline
-        ? `<div class="cn-fm-fused-row"><span class="cn-fm-loc">${esc(scene || '查看本楼摘要')}</span><span class="cn-fm-fused-hint">摘要 ▾</span></div>`
+        ? `<div class="cn-fm-fused-row"><span class="cn-fm-fused-meta">${esc(fusedCounts || scene || '本楼记录')}</span><span class="cn-fm-fused-hint">展开摘要 ▾</span></div>`
         : `<div class="cn-fm-top">
         <span class="cn-fm-pill">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>
         ${time ? `<span class="cn-fm-time">${esc(time)}</span>` : ''}
@@ -1776,18 +1781,20 @@ Plot:3至4句话客观梳理本轮经过、因果与关键转折，不抒情、�
 Echo:
 说话人｜“本轮最关键、有潜台词或牵动后续的1至3句原句台词”（每句一行，用竖线分隔说话人与双引号原句，严禁使用破折号；无则写“无”）
 Cast:
-姓名｜身份｜本楼最新状态与{{user}}关系｜新确立设定（对照头部“当前脉络”仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复写；无变化写“无”）
+姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复写；用自然句，不用符号拆栏；无变化写“无”）
 Seeds:
-新增/推进/兑现｜#编号｜伏笔、悬念或秘密｜谁知与谁不知｜进展（对照头部“当前脉络”仅写增量，已解决或揭晓写“兑现｜#编号｜结果”；无变化写“无”）
+新增/推进/兑现｜简短名目｜一句话客观写清未解伏笔或剧情张力及现状（对照头部“当前脉络”仅写增量，已解决写“兑现｜原名目｜结果”；不用数字编号，用自然句；无变化写“无”）
+Secrets:
+新增/推进/揭晓｜简短名目｜一句话客观写清秘密内容、谁知情与谁不知情（对照头部“当前脉络”仅写增量，已公开或看穿写“揭晓｜原名目｜结果”；用自然句，不用括号圆点拼接；无变化写“无”）
 Anchor:
-分类｜内容（分类固定五选一：关系=不可逆关系转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
+分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`;
 
     blocks.push(summaryBlock);
     return `<chronos_output_protocol>\n（以下仅约束正文结束后的附加记忆块，绝不干扰原有文风、人设、世界书与叙事指令）\n${blocks.join('\n\n')}\n</chronos_output_protocol>`;
 }
 
-// ── Dynamic State Ledger ("当前脉络"): Cast / Seeds (incl. Secrets & Resolved-This-Turn) / Anchor ──
+// ── Dynamic State Ledger ("当前脉络"): Cast / Seeds / Secrets / Anchor (4 Clean Pillars) ──
 function computeActiveLedger({ until } = {}) {
     const ctx = getCtx();
     const d = getChatData();
@@ -1797,8 +1804,12 @@ function computeActiveLedger({ until } = {}) {
 
     const casts = new Map();
     const seeds = new Map();
+    const secrets = new Map();
     const anchors = new Map();
-    const resolvedThisTurn = [];
+    const resolvedSeeds = [];
+    const resolvedSecrets = [];
+
+    const normKey = s => String(s || '').trim().toLowerCase().replace(/[\s·：:，,。]/g, '');
 
     const applyCastText = (txt, srcLabel) => {
         if (!txt || txt.trim() === '无') return;
@@ -1806,72 +1817,55 @@ function computeActiveLedger({ until } = {}) {
             const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
             if (!parts.length) continue;
             if (parts.length >= 2 && /^(?:移除|退场|删除)$/.test(parts[0])) {
-                casts.delete(parts[1].toLowerCase());
+                casts.delete(normKey(parts[1]));
                 continue;
             }
             const name = parts[0];
-            const rest = parts.slice(1).join(' · ') || '';
-            const key = name.toLowerCase();
+            const rest = parts.slice(1).join('，');
+            const key = normKey(name);
             if (key && rest) casts.set(key, { key, name, text: rest, src: srcLabel });
         }
     };
 
-    const applySeedsText = (txt, srcLabel, isLatestFloor = false) => {
+    const applyTrackText = (map, resolvedArr, txt, srcLabel, isLatestFloor = false) => {
         if (!txt || txt.trim() === '无') return;
         for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
             const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
-            let status = '', code = '', body = ln;
-            if (parts.length >= 3 && /^(?:新增|推进|保留|延续|维持|兑现|完结|解决|回收|失效|结束|揭晓|活跃)$/.test(parts[0])) {
+            if (!parts.length) continue;
+            let status = '', title = '', body = '';
+            const isStat = /^(?:新增|推进|保留|延续|维持|活跃|未解|兑现|完结|解决|回收|失效|结束|揭晓|公开|解除)$/.test(parts[0]);
+            if (isStat && parts.length >= 3) {
                 status = parts[0];
-                code = parts[1];
-                body = parts.slice(2).join(' · ');
-            } else if (parts.length >= 3) {
-                code = parts[0];
-                body = parts.slice(1).join(' · ');
-            } else if (parts.length === 2) {
-                if (/^(?:新增|推进|保留|延续|维持|兑现|完结|解决|回收|失效|结束|揭晓)$/.test(parts[0])) { status = parts[0]; body = parts[1]; }
-                else { code = parts[0]; body = parts[1]; }
+                title = parts[1];
+                body = parts.slice(2).join('，');
+            } else if (isStat && parts.length === 2) {
+                status = parts[0];
+                title = parts[1];
+                body = parts[1];
+            } else if (parts.length >= 2) {
+                title = parts[0];
+                body = parts.slice(1).join('，');
+            } else {
+                body = parts[0];
             }
-            const normCode = code ? code.replace(/From\d+$/i, '').trim() : '';
-            const key = (normCode || body.slice(0, 14)).toLowerCase();
+            // Strip any accidental #001 prefix if model emitted one
+            title = title.replace(/^#\d+\s*/, '').trim();
+            const key = normKey(title || body.slice(0, 12));
             if (!key) continue;
-            if (/兑现|完结|解决|回收|失效|结束|揭晓/.test(status)) {
-                const prev = seeds.get(key);
-                seeds.delete(key);
+            if (/兑现|完结|解决|回收|失效|结束|揭晓|公开|解除/.test(status)) {
+                let matchedKey = map.has(key) ? key : [...map.keys()].find(k => k.includes(key) || key.includes(k));
+                const prev = matchedKey ? map.get(matchedKey) : null;
+                if (matchedKey) map.delete(matchedKey);
                 if (isLatestFloor) {
-                    resolvedThisTurn.push({
-                        code: normCode || prev?.code || '',
+                    resolvedArr.push({
+                        title: title || prev?.title || '',
                         text: body || prev?.text || '',
                         status,
                     });
                 }
                 continue;
             }
-            seeds.set(key, { key, code: normCode, status: status || '活跃', text: body, src: srcLabel });
-        }
-    };
-
-    // Backward-compatible absorption of legacy Enigma lines into Seeds
-    const applyLegacyEnigmaToSeeds = (txt, srcLabel, isLatestFloor = false) => {
-        if (!txt || txt.trim() === '无') return;
-        for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
-            const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
-            if (!parts.length) continue;
-            if (parts.length >= 2 && /^(?:揭晓|解除|公开|解决|失效)$/.test(parts[0])) {
-                const target = parts[1].toLowerCase();
-                for (const [k, v] of [...seeds.entries()]) {
-                    if (k === target || k.includes(target) || target.includes(k)) {
-                        seeds.delete(k);
-                        if (isLatestFloor) resolvedThisTurn.push({ code: v.code || '秘密', text: v.text, status: parts[0] });
-                    }
-                }
-                continue;
-            }
-            const offset = /^(?:新增|更新)$/.test(parts[0]) ? 1 : 0;
-            const fact = parts[offset] || '';
-            const rest = parts.slice(offset + 1).filter(Boolean).join(' · ');
-            const key = fact.toLowerCase();
-            if (key) seeds.set(key, { key, code: '秘密', status: '未解', text: rest ? `${fact}（${rest}）` : fact, src: srcLabel });
+            map.set(key, { key, title, text: body, src: srcLabel });
         }
     };
 
@@ -1881,34 +1875,36 @@ function computeActiveLedger({ until } = {}) {
             const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
             if (!parts.length) continue;
             if (parts.length >= 2 && /^(?:移除|删除|失效|清除|结束)$/.test(parts[0])) {
-                anchors.delete(parts[1].toLowerCase());
+                const target = normKey(parts.slice(1).join(''));
+                for (const k of [...anchors.keys()]) {
+                    if (k === target || k.includes(target)) anchors.delete(k);
+                }
                 continue;
             }
             let name = '', body = '';
             if (parts.length >= 3 && /^(?:新增|更新|变化)$/.test(parts[0])) {
                 name = parts[1];
-                body = parts.slice(2).join(' · ');
+                body = parts.slice(2).join('，');
             } else if (parts.length >= 2) {
                 name = parts[0];
-                body = parts.slice(1).join(' · ');
+                body = parts.slice(1).join('，');
             } else {
                 name = '事实';
                 body = parts[0];
             }
             const isFixedCat = /^(?:关系|物品|约定|地点|事实)$/.test(name);
-            const key = isFixedCat ? `${name}:${body.slice(0, 12).toLowerCase()}` : name.toLowerCase();
+            const key = isFixedCat ? `${name}:${normKey(body.slice(0, 14))}` : normKey(name);
             if (key) anchors.set(key, { key, name, text: body, src: srcLabel });
         }
     };
 
-    // If user manually calibrated / AI-cleaned ledger override, seed from override up to its floor, then replay newer floors!
     let baseFloor = -1;
     const ov = d.ledgerOverride;
     if (ov && typeof ov.text === 'string' && ov.text.trim()) {
         const f = parseStructuredBlock(ov.text);
         applyCastText(f.cast, '校准');
-        applySeedsText(f.seeds, '校准', false);
-        applyLegacyEnigmaToSeeds(f.enigma, '校准', false);
+        applyTrackText(seeds, resolvedSeeds, f.seeds, '校准', false);
+        applyTrackText(secrets, resolvedSecrets, f.secrets, '校准', false);
         applyAnchorText(f.anchor, '校准');
         baseFloor = Number.isFinite(ov.atFloor) ? ov.atFloor : -1;
     } else {
@@ -1923,13 +1919,12 @@ function computeActiveLedger({ until } = {}) {
             const f = parseStructuredBlock(String(item.content || '').replace(/<\/?chronos_L\d\s*>/gi, ''));
             const lbl = `${lvl}${item.range ? ` ${item.range}` : ''}`;
             applyCastText(f.cast, lbl);
-            applySeedsText(f.seeds, lbl, false);
-            applyLegacyEnigmaToSeeds(f.enigma, lbl, false);
+            applyTrackText(seeds, resolvedSeeds, f.seeds, lbl, false);
+            applyTrackText(secrets, resolvedSecrets, f.secrets, lbl, false);
             applyAnchorText(f.anchor, lbl);
         }
     }
 
-    // Find the last AI floor index with summary within endIdx
     let lastSummaryIdx = -1;
     for (let i = endIdx - 1; i >= 0; i--) {
         const msg = chat[i];
@@ -1950,16 +1945,18 @@ function computeActiveLedger({ until } = {}) {
         const lbl = fields.serial || `#${i}`;
         const isLast = i === lastSummaryIdx;
         applyCastText(fields.cast, lbl);
-        applySeedsText(fields.seeds, lbl, isLast);
-        applyLegacyEnigmaToSeeds(fields.enigma, lbl, isLast);
+        applyTrackText(seeds, resolvedSeeds, fields.seeds, lbl, isLast);
+        applyTrackText(secrets, resolvedSecrets, fields.secrets, lbl, isLast);
         applyAnchorText(fields.anchor, lbl);
     }
 
     return {
         casts: [...casts.values()],
         seeds: [...seeds.values()],
+        secrets: [...secrets.values()],
         anchors: [...anchors.values()],
-        resolvedThisTurn,
+        resolvedSeeds,
+        resolvedSecrets,
         hasOverride: Boolean(ov && ov.text && ov.text.trim()),
         lastSummaryIdx,
     };
@@ -1972,7 +1969,10 @@ function formatActiveLedgerInjection(ledger, { rawEditable = false } = {}) {
         blocks.push(`Cast:\n${ledger.casts.map(c => `${c.name}｜${c.text}`).join('\n')}`);
     }
     if (ledger.seeds.length) {
-        blocks.push(`Seeds:\n${ledger.seeds.map(s => `${s.code ? `${s.code}｜` : ''}${s.text}`).join('\n')}`);
+        blocks.push(`Seeds:\n${ledger.seeds.map(s => `${s.title ? `${s.title}｜` : ''}${s.text}`).join('\n')}`);
+    }
+    if (ledger.secrets.length) {
+        blocks.push(`Secrets:\n${ledger.secrets.map(s => `${s.title ? `${s.title}｜` : ''}${s.text}`).join('\n')}`);
     }
     if (ledger.anchors.length) {
         blocks.push(`Anchor:\n${ledger.anchors.map(a => `${a.name}｜${a.text}`).join('\n')}`);
@@ -1986,13 +1986,15 @@ async function runLedgerCalibration() {
     const ledger = computeActiveLedger();
     const rawText = formatActiveLedgerInjection(ledger, { rawEditable: true });
     if (!rawText.trim()) throw new Error('当前脉络为空，无需校准');
-    const sys = `你是长篇叙事的状态脉络校准员。请将以下“当前脉络”合并去重、淘汰已过期或重复的流水账，仅输出整理后的 Cast / Seeds / Anchor 三个字段（纯文本，严禁解释、客套、加粗或破折号）：
+    const sys = `你是长篇叙事的状态脉络校准员。请将以下“当前脉络”合并去重、淘汰已过期或重复的流水账，仅输出整理后的 Cast / Seeds / Secrets / Anchor 四个字段（纯文本自然句，严禁解释、客套、加粗、数字编号或破折号）：
 Cast:
-姓名｜身份｜当前最新状态与关系｜已确立设定（不含{{user}}与路人，每个角色只占一行）
+姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（不含{{user}}与路人，每个角色只占一行）
 Seeds:
-#编号｜尚未解决或未揭晓的活跃伏笔与秘密｜谁知与谁不知｜目前进展
+简短名目｜一句话客观写清尚未解决的伏笔与剧情张力
+Secrets:
+简短名目｜一句话客观写清尚未揭晓的秘密、谁知情与谁不知情
 Anchor:
-分类｜内容（分类固定从“关系/物品/约定/地点/事实”五选一：关系=不可逆转折与亲密节点，物品=关键物件及归属位置，约定=有效承诺与底线，地点=常驻空间与权限细节，事实=重大客观前提；淘汰单轮流水账与已失效项）`;
+分类｜一句话客观写清事实与现状（分类固定从“关系/物品/约定/地点/事实”五选一）`;
     const usr = `请整理校准以下当前脉络：\n\n${rawText}`;
     const res = await callSummaryAPI({ systemPrompt: sys, userPrompt: usr });
     const cleaned = String(res || '').replace(/```[\s\S]*?```/g, m => m.replace(/```[a-z]*\n?|```/g, '')).trim();
@@ -3281,48 +3283,49 @@ function renderTopMilestoneHeatmapCard(info, st, d, heatmap) {
 }
 
 function renderActiveLedgerCard(ledger) {
-    const sCnt = ledger.seeds.length;
     const cCnt = ledger.casts.length;
+    const sCnt = ledger.seeds.length;
+    const xCnt = ledger.secrets.length;
     const aCnt = ledger.anchors.length;
-    // Smart default tab: pick first non-empty tab in order 伏笔 -> 人物 -> 锚点
+    // Smart default tab: pick first non-empty tab in order 人物 -> 伏笔 -> 秘密 -> 锚点
     if (!ledgerTab) {
-        if (sCnt > 0 || (ledger.resolvedThisTurn?.length || 0) > 0) ledgerTab = 'seeds';
-        else if (cCnt > 0) ledgerTab = 'casts';
+        if (cCnt > 0) ledgerTab = 'casts';
+        else if (sCnt > 0 || (ledger.resolvedSeeds?.length || 0) > 0) ledgerTab = 'seeds';
+        else if (xCnt > 0 || (ledger.resolvedSecrets?.length || 0) > 0) ledgerTab = 'secrets';
         else if (aCnt > 0) ledgerTab = 'anchors';
-        else ledgerTab = 'seeds';
+        else ledgerTab = 'casts';
     }
     const tabs = [
-        { k: 'seeds', lbl: '伏笔', n: sCnt },
         { k: 'casts', lbl: '人物', n: cCnt },
+        { k: 'seeds', lbl: '伏笔', n: sCnt },
+        { k: 'secrets', lbl: '秘密', n: xCnt },
         { k: 'anchors', lbl: '锚点', n: aCnt },
     ];
+    const renderPlainRow = (it, { soft = false, struck = false } = {}) => `<div class="cn-flow-row cn-flow-plain${struck ? ' struck' : ''}">
+        <span class="cn-flow-dot${soft ? ' soft' : ''}"></span>
+        <span class="cn-flow-body">${it.title ? `<strong class="cn-flow-hd">${esc(it.title)}</strong>` : ''}<span class="cn-flow-txt">${esc(it.text)}</span></span>
+      </div>`;
+
     let rowsHtml = '';
-    if (ledgerTab === 'seeds') {
-        const numbered = ledger.seeds.filter(it => it.code !== '秘密');
-        const secrets = ledger.seeds.filter(it => it.code === '秘密');
-        const numRows = numbered.map(it => `<div class="cn-flow-row">
-            <span class="cn-flow-tag">${esc(it.code || '伏笔')}</span>
-            <span class="cn-flow-txt">${esc(it.text)}</span>
-          </div>`);
-        const secRows = secrets.map(it => `<div class="cn-flow-row">
-            <span class="cn-flow-tag soft">秘密</span>
-            <span class="cn-flow-txt">${esc(it.text)}</span>
-          </div>`);
-        const struckRows = (ledger.resolvedThisTurn || []).map(it => `<div class="cn-flow-row struck">
-            <span class="cn-flow-tag">${esc(it.code || it.status || '已结')}</span>
-            <span class="cn-flow-txt">${esc(it.text)}</span>
-          </div>`);
-        const secDivider = (numRows.length && secRows.length) ? `<div class="cn-flow-subhd">未解秘密</div>` : '';
-        rowsHtml = (numRows.length || secRows.length || struckRows.length)
-            ? [...numRows, secDivider, ...secRows, ...struckRows].filter(Boolean).join('')
-            : `<div class="cn-ldg-empty">暂无未结伏笔与秘密</div>`;
-    } else if (ledgerTab === 'casts') {
+    if (ledgerTab === 'casts') {
         rowsHtml = cCnt
             ? ledger.casts.map(it => `<div class="cn-flow-row">
                 <span class="cn-flow-tag">${esc(it.name)}</span>
                 <span class="cn-flow-txt">${esc(it.text)}</span>
               </div>`).join('')
-            : `<div class="cn-ldg-empty">暂无动态人物记录（新楼层生成 Cast 后自动归档）</div>`;
+            : `<div class="cn-ldg-empty">暂无人物记录</div>`;
+    } else if (ledgerTab === 'seeds') {
+        const activeRows = ledger.seeds.map(it => renderPlainRow(it));
+        const struckRows = (ledger.resolvedSeeds || []).map(it => renderPlainRow(it, { struck: true }));
+        rowsHtml = (activeRows.length || struckRows.length)
+            ? [...activeRows, ...struckRows].join('')
+            : `<div class="cn-ldg-empty">暂无未结伏笔</div>`;
+    } else if (ledgerTab === 'secrets') {
+        const activeRows = ledger.secrets.map(it => renderPlainRow(it, { soft: true }));
+        const struckRows = (ledger.resolvedSecrets || []).map(it => renderPlainRow(it, { soft: true, struck: true }));
+        rowsHtml = (activeRows.length || struckRows.length)
+            ? [...activeRows, ...struckRows].join('')
+            : `<div class="cn-ldg-empty">暂无未解秘密</div>`;
     } else {
         const catOrder = { '关系': 1, '物品': 2, '约定': 3, '地点': 4, '事实': 5 };
         const sortedAnchors = [...ledger.anchors].sort((a, b) => (catOrder[a.name] || 9) - (catOrder[b.name] || 9));
@@ -3331,7 +3334,7 @@ function renderActiveLedgerCard(ledger) {
                 <span class="cn-flow-tag">${esc(it.name)}</span>
                 <span class="cn-flow-txt">${esc(it.text)}</span>
               </div>`).join('')
-            : `<div class="cn-ldg-empty">暂无长期记忆锚点</div>`;
+            : `<div class="cn-ldg-empty">暂无记忆锚点</div>`;
     }
 
     const menuBox = ledgerMenuOpen ? `<div class="cn-calib-menu">
@@ -3341,7 +3344,7 @@ function renderActiveLedgerCard(ledger) {
     </div>` : '';
 
     const editBox = ledgerEditOpen ? `<div class="cn-calib-box">
-      <textarea class="cn-calib-ta" rows="7" spellcheck="false" placeholder="Cast:\n姓名｜状态...\n\nSeeds:\n#001｜内容...\n\nAnchor:\n关系｜内容...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
+      <textarea class="cn-calib-ta" rows="8" spellcheck="false" placeholder="Cast:\n姓名｜一句话状态...\n\nSeeds:\n简短名目｜一句话伏笔...\n\nSecrets:\n简短名目｜一句话秘密与知情范围...\n\nAnchor:\n关系｜一句话事实...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
       <div class="cn-calib-acts">
         <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="ledger-calib-save">保存并注入</button>
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-edit-cancel">取消</button>
@@ -3349,14 +3352,12 @@ function renderActiveLedgerCard(ledger) {
     </div>` : '';
 
     return `<section class="cn-card cn-ldg-card">
-      <div class="cn-sec-hd">
-        <span class="cn-ldg-title">当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已手动或AI校准">·</i>' : ''}</span>
-        <div class="cn-ldg-hd-r">
-          <div class="cn-ldg-tabs">
-            ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}">${t.lbl}${t.n ? ` <i>${t.n}</i>` : ''}</button>`).join('')}
-          </div>
-          <button type="button" class="cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" title="手动修改或 AI 校准">···</button>
-        </div>
+      <div class="cn-sec-hd cn-ldg-top">
+        <span class="cn-ldg-title">当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已校准">·</i>' : ''}</span>
+        <button type="button" class="cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" title="手动修改或 AI 校准">···</button>
+      </div>
+      <div class="cn-ldg-seg">
+        ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}"><span>${t.lbl}</span>${t.n ? `<i>${t.n}</i>` : ''}</button>`).join('')}
       </div>
       ${menuBox}
       ${editBox}
@@ -3378,8 +3379,10 @@ function renderInlineTimelineCard(st, fusedFields = null) {
     const showWk = (s.calendarStyle || 'modern') === 'modern';
     const clockMatch = fusedFields?.time ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(String(fusedFields.time)) : null;
     const fusedClock = clockMatch ? clockMatch[0].replace(/\s+/g, '') : '';
+    const fusedScene = fusedFields?.scene ? String(fusedFields.scene).trim() : '';
     const timeSuffix = fusedClock || (st.note ? esc(st.note) : '');
     const fusedSerial = fusedFields?.serial ? `<span class="cn-fm-pill cn-tl-ser">${esc(fusedFields.serial)}</span>` : '';
+    const dateSubSimple = st.today ? `${st.today.y}${showWk ? ` · 周${weekday(st.today)}` : ''}` : '';
     const dateSub = st.today
         ? `${st.today.y}${showWk ? ` · 周${weekday(st.today)}` : ''}${timeSuffix ? ` · ${timeSuffix}` : ''}`
         : timeSuffix;
@@ -3399,16 +3402,29 @@ function renderInlineTimelineCard(st, fusedFields = null) {
         }
     }
 
-    const head = `<button type="button" class="cn-tl-head" data-cn-act="tl-toggle" aria-expanded="${open}">
-      <span class="cn-tl-day-inline">
-        ${fusedSerial}<span class="cn-tl-d1">${dateMain}</span>
-        ${dateSub ? `<span class="cn-tl-d2">${dateSub}</span>` : ''}
-        ${festTag ? `<span class="cn-tl-fest-pill">${esc(festTag)}</span>` : ''}
-      </span>
-      <span class="cn-tl-meta-r">
-        <span class="cn-tl-counts">事件 ${st.events.length} · 约定 ${st.plans.length}</span>
-      </span>
-    </button>`;
+    const midParts = [timeSuffix, fusedScene].filter(Boolean);
+    const head = fusedFields
+        ? `<button type="button" class="cn-tl-head cn-tl-editorial" data-cn-act="tl-toggle" aria-expanded="${open}">
+            <span class="cn-tl-ed-r1">
+              <span class="cn-tl-day-inline">
+                <span class="cn-tl-d1">${dateMain}</span>
+                ${dateSubSimple ? `<span class="cn-tl-d2">${dateSubSimple}</span>` : ''}
+                ${festTag ? `<span class="cn-tl-fest-pill">${esc(festTag)}</span>` : ''}
+              </span>
+              ${fusedSerial}
+            </span>
+            ${midParts.length ? `<span class="cn-tl-ed-r2">${esc(midParts.join(' · '))}</span>` : ''}
+          </button>`
+        : `<button type="button" class="cn-tl-head" data-cn-act="tl-toggle" aria-expanded="${open}">
+            <span class="cn-tl-day-inline">
+              <span class="cn-tl-d1">${dateMain}</span>
+              ${dateSub ? `<span class="cn-tl-d2">${dateSub}</span>` : ''}
+              ${festTag ? `<span class="cn-tl-fest-pill">${esc(festTag)}</span>` : ''}
+            </span>
+            <span class="cn-tl-meta-r">
+              <span class="cn-tl-counts">事件 ${st.events.length} · 约定 ${st.plans.length}</span>
+            </span>
+          </button>`;
 
     if (!open) return `<div class="cn-tl">${head}</div>`;
     if (inlineEditing) {
@@ -3508,7 +3524,7 @@ function renderChatDecorations() {
                 if (!t) return false;
                 if (/^<\/?(?:时间线|meow_FM)\s*>$/i.test(t)) return true;
                 const tn = normLine(t);
-                return /^(?:serial|time|title|scene|koan|canon|plot|bond|anchor|cast|echo|seeds|enigma|arc):/i.test(tn)
+                return /^(?:serial|time|scene|canon|plot|bond|cast|seeds|secrets|anchor|echo):/i.test(tn)
                     || /^(?:今天[|:]|[+＋>＞?？-]\d{3,4}[-./年]|[?？]日期未详)/.test(tn);
             };
             const isProtectedWidget = (el) => {
@@ -3636,7 +3652,7 @@ function renderChatDecorations() {
             html += renderInlineTimelineCard(st, isFused ? summaryFields : null);
         }
         if (hasSumHere) {
-            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, fusedWithTimeline: isFused });
+            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, fusedWithTimeline: isFused, fusedCounts: isFused ? `事件 ${st.events.length} · 约定 ${st.plans.length}` : '' });
         }
         if (html) {
             wrap.innerHTML = html;
