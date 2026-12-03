@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.8.0';
+const VERSION = '3.8.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -4001,6 +4001,7 @@ function renderOverviewTab() {
                     lbl: '本轮占比明细',
                     meta: `本插件记忆占 ${memSharePct}%`,
                     isBreakdown: true,
+                    pctOnly: true,
                     rows: [
                         { name: '本插件记忆', tok: memAndPromptTok },
                         { name: '对话正文', tok: ctxTok },
@@ -4091,7 +4092,7 @@ function renderOverviewTab() {
                 ${cur.rows.map(r => {
                     const pct = Math.min(100, (r.tok / cur.total) * 100);
                     return `<div class="cn-bd-row">
-                      <div class="cn-bd-top"><span>${esc(r.name)}</span><b>${r.tok.toLocaleString()} <small>${pct.toFixed(1)}%</small></b></div>
+                      <div class="cn-bd-top"><span>${esc(r.name)}</span><b>${cur.pctOnly ? `${pct.toFixed(1)}%` : `${r.tok.toLocaleString()} <small>${pct.toFixed(1)}%</small>`}</b></div>
                       <div class="cn-bd-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
                     </div>`;
                 }).join('')}
