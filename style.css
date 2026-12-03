@@ -1744,3 +1744,13 @@
   border-top: 1px solid var(--cn-line-soft);
   padding-top: 11px;
 }
+
+/* v3.1.5: Always bottom-align multi-column setting inputs + crisp 3-col send window */
+.cn-grid2 { align-items: end; }
+.cn-grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+.cn-grid3 .cn-field span { white-space: nowrap; font-size: 11px; }

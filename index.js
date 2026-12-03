@@ -1,4 +1,4 @@
-// 古法总结 v3.1.4 - Flat Single-File Bundle for SillyTavern (iOS 3-File Edition)
+// 古法总结 v3.1.5 - Flat Single-File Bundle for SillyTavern (iOS 3-File Edition)
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
@@ -200,7 +200,7 @@ const DEFAULT_SETTINGS = {
     stripMetaDepth: 2,          // floors older than N strip seeds/enigma/koan
     skipSummarizedFloors: true, // skip floors already covered by L2/L3 in sent prompt
     keepRecentFloors: 4,        // always keep newest N AI floors intact
-    maxSendFloors: 0,           // max recent AI floors sent to model (0 = unlimited)
+    extraSummaryFloors: 0,      // additional AI floors before full-body window sent as summary-only (0 = follow L2)
     keepSummaryDepth: 0,        // newest M AI floors that include L1 summary (0 = all unskipped)
     autoHideSummarized: true,   // auto-hide summarized old floors in ST UI after saving L2
     hideKeepRecentFloors: 4,    // never hide the newest N AI floors (and their paired user messages)
@@ -1616,8 +1616,9 @@ function computeContextTokenStats() {
         if (chat[i] && !chat[i].is_user && !chat[i].is_system) visAiIdx.push(i);
     }
     const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 4));
-    const maxSendCount = Math.max(0, Number(s.maxSendFloors ?? 0));
     const keepBodyCount = Math.max(0, Number(s.trimToSummaryDepth ?? 4));
+    const extraSumCount = Math.max(0, Number(s.extraSummaryFloors ?? 0));
+    const maxSendCount = extraSumCount > 0 ? (keepBodyCount + extraSumCount) : 0;
     const stripMetaDepth = Math.max(0, Number(s.stripMetaDepth ?? 2));
     const protectedSet = new Set(visAiIdx.slice(-keepRecentCount));
     const maxSendSet = maxSendCount > 0 ? new Set(visAiIdx.slice(-maxSendCount)) : null;
@@ -2087,8 +2088,9 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
         if (chat[i] && !chat[i].is_user) recentAiIndices.push(i);
     }
     const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 4));
-    const maxSendCount = Math.max(0, Number(s.maxSendFloors ?? 0));
     const keepBodyCount = Math.max(0, Number(s.trimToSummaryDepth ?? 4));
+    const extraSumCount = Math.max(0, Number(s.extraSummaryFloors ?? 0));
+    const maxSendCount = extraSumCount > 0 ? (keepBodyCount + extraSumCount) : 0;
     const stripMetaDepth = Math.max(0, Number(s.stripMetaDepth ?? 2));
 
     const protectedPos = new Set(recentAiIndices.slice(0, keepRecentCount));
@@ -3474,8 +3476,9 @@ function renderAdaptiveHeatmap(info, d) {
 
     const visAi = aiFloors.filter(f => !f.isHidden);
     const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 4));
-    const maxSendCount = Math.max(0, Number(s.maxSendFloors ?? 0));
     const keepBodyCount = Math.max(0, Number(s.trimToSummaryDepth ?? 4));
+    const extraSumCount = Math.max(0, Number(s.extraSummaryFloors ?? 0));
+    const maxSendCount = extraSumCount > 0 ? (keepBodyCount + extraSumCount) : 0;
     const hasHigherMemory = (d?.l2?.length || 0) + (d?.l3?.length || 0) + (d?.l4?.length || 0) + (d?.l5?.length || 0) > 0;
     const protectedSet = new Set(visAi.slice(-keepRecentCount).map(f => f.index));
     const maxSendSet = maxSendCount > 0 ? new Set(visAi.slice(-maxSendCount).map(f => f.index)) : null;
@@ -4320,12 +4323,15 @@ function renderSettingsTab() {
       </section>
 
       <section class="cn-card">
-        <div class="cn-sec-hd"><span>上下文发送控制</span></div>
-        <div class="cn-grid2">
-          <label class="cn-field"><span>完整发送 AI 楼（正文+摘要）</span><input type="number" min="0" max="50" data-cn-bind="trimToSummaryDepth" value="${s.trimToSummaryDepth ?? 4}"></label>
-          <label class="cn-field"><span>最多发送 AI 楼（0=随L2自动）</span><input type="number" min="0" max="100" data-cn-bind="maxSendFloors" value="${s.maxSendFloors ?? 0}"></label>
-          <label class="cn-field"><span>保留伏笔/信息差 AI 楼</span><input type="number" min="0" max="20" data-cn-bind="stripMetaDepth" value="${s.stripMetaDepth ?? 2}"></label>
+        <div class="cn-sec-hd"><span>上下文发送控制</span><span class="cn-muted">按 AI 楼计数</span></div>
+        <div class="cn-grid3">
+          <label class="cn-field"><span>最新发整楼</span><input type="number" min="0" max="50" data-cn-bind="trimToSummaryDepth" value="${s.trimToSummaryDepth ?? 4}"></label>
+          <label class="cn-field"><span>再往前仅摘要</span><input type="number" min="0" max="100" data-cn-bind="extraSummaryFloors" value="${s.extraSummaryFloors ?? 0}"></label>
+          <label class="cn-field"><span>最新带伏笔</span><input type="number" min="0" max="20" data-cn-bind="stripMetaDepth" value="${s.stripMetaDepth ?? 2}"></label>
         </div>
+        <div class="cn-muted">${Number(s.extraSummaryFloors || 0) > 0
+            ? `最新 ${s.trimToSummaryDepth ?? 4} 层发正文+摘要 → 再往前 ${s.extraSummaryFloors} 层仅发摘要 → 更早跳过`
+            : `最新 ${s.trimToSummaryDepth ?? 4} 层发正文+摘要 → 往前未进 L2 全部仅发摘要（填 0=自动）`}</div>
         <div class="cn-chk-grid2" style="padding-top:2px;">
           <label class="cn-chk"><input type="checkbox" data-cn-bind="skipSummarizedFloors" ${s.skipSummarizedFloors ? 'checked' : ''}> 跳过已总结 AI 楼</label>
           <label class="cn-chk"><input type="checkbox" data-cn-bind="autoHideSummarized" ${s.autoHideSummarized ? 'checked' : ''}> 总结后自动隐藏</label>
@@ -4334,13 +4340,13 @@ function renderSettingsTab() {
           <div class="cn-grid2">
             <label class="cn-field"><span>隐藏方式</span>
               <select data-cn-bind="hideMode">
-                <option value="keep_recent" ${hideMode === 'keep_recent' ? 'selected' : ''}>保留最新 N 层 AI 楼</option>
-                <option value="hide_exact" ${hideMode === 'hide_exact' ? 'selected' : ''}>每次隐藏 N 层 AI 楼</option>
+                <option value="keep_recent" ${hideMode === 'keep_recent' ? 'selected' : ''}>保留最新 N 层</option>
+                <option value="hide_exact" ${hideMode === 'hide_exact' ? 'selected' : ''}>每次隐藏 N 层</option>
               </select>
             </label>
             ${hideMode === 'keep_recent'
-                ? `<label class="cn-field"><span>保留最新可见 AI 楼</span><input type="number" min="0" max="30" data-cn-bind="hideKeepRecentFloors" value="${s.hideKeepRecentFloors ?? 4}"></label>`
-                : `<label class="cn-field"><span>每次隐藏 AI 楼数</span><input type="number" min="1" max="50" data-cn-bind="hideExactCount" value="${s.hideExactCount ?? 10}"></label>`}
+                ? `<label class="cn-field"><span>保留最新可见</span><input type="number" min="0" max="30" data-cn-bind="hideKeepRecentFloors" value="${s.hideKeepRecentFloors ?? 4}"></label>`
+                : `<label class="cn-field"><span>每次隐藏层数</span><input type="number" min="1" max="50" data-cn-bind="hideExactCount" value="${s.hideExactCount ?? 10}"></label>`}
           </div>` : ''}
       </section>
 
@@ -4521,7 +4527,7 @@ function renderDrawer({ resetScroll = false } = {}) {
       <div class="cn-drawer-hd">
         <div class="cn-drawer-title">
           <span class="cn-brand">古法总结</span>
-          <span class="cn-brand-sub">v3.1.4</span>
+          <span class="cn-brand-sub">v3.1.5</span>
         </div>
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="close-drawer">✕</button>
       </div>
