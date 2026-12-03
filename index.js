@@ -1,6 +1,8 @@
-// ===== src/constants.js =====
+
+
+// ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.3.2';
+const VERSION = '3.3.4';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -45,9 +47,9 @@ Echo:
 Cast:
 姓名｜身份｜当前状态与{{user}}的关系｜剧情中已确立的新设定（无需记录{{user}}，只出现一次的路人不列；合并本阶段变化，保留截至阶段末的最新状态；无则写“无”）
 Seeds:
-状态｜#编号｜伏笔、约定、悬念或秘密内容｜谁知道与谁不知道｜目前进展（仅保留截至本阶段仍未解决或未揭晓的条目，已兑现或失效者一律移除；无则写“无”）
+状态｜#编号｜伏笔、悬念或秘密内容｜谁知道与谁不知道｜目前进展（仅保留截至本阶段仍未解决或未揭晓的条目，已兑现或失效者一律移除；无则写“无”）
 Anchor:
-日期或名称｜纪念日、初次、誓言、特殊物品、关键原话、累计亲密等必须长期记住的定格记忆（只精选重要项，不写流水账；无则写“无”）
+分类｜内容（分类固定五选一：关系=不可逆关系转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </chronos_L2>`,
 
     l3Prompt: `你是长篇叙事的记忆整理员。请将以下多段“小结（L2）”合并压缩为高度凝练、客观纪实的“章节（L3）”。
@@ -70,7 +72,7 @@ Cast:
 Seeds:
 状态｜#编号｜截至本章仍未了结的关键伏笔、悬念与秘密｜谁知与谁不知｜目前进展（已完结或已揭晓者一律移除；无则写“无”）
 Anchor:
-日期或名称｜本章必须长期保留的纪念日、初次、誓言、特殊物品与关键原话（久远次要项可合并淘汰；无则写“无”）
+分类｜内容（分类固定从“关系/物品/约定/地点/事实”五选一；已失效约定与久远次要项可合并淘汰；无则写“无”）
 </chronos_L3>`,
 
     l4Prompt: `你是长篇叙事的记忆整理员。请将以下多段“章节（L3）”合并压缩为高密度、客观纪实的“分卷（L4）”。
@@ -91,7 +93,7 @@ Cast:
 Seeds:
 状态｜#编号｜截至本卷仍悬而未决的核心伏笔与秘密｜谁知与谁不知｜目前进展（已完结者一律移除；无则写“无”）
 Anchor:
-日期或名称｜本卷不可遗忘的里程碑、誓言、关键物品与长期记忆锚点（无则写“无”）
+分类｜内容（分类固定从“关系/物品/约定/地点/事实”五选一；仅保留长期生效的客观事实锚点；无则写“无”）
 </chronos_L4>`,
 
     l5Prompt: `你是长篇叙事的记忆整理员。请将以下多段“分卷（L4）”提炼为千楼级最高密度的长期记忆“总纲（L5）”。
@@ -114,7 +116,7 @@ Cast:
 Seeds:
 状态｜#编号｜至今未解的核心伏笔与长期秘密｜谁知与谁不知｜目前进展（无则写“无”）
 Anchor:
-日期或名称｜贯穿全篇不可替代的纪念日、誓言与特殊物品（无则写“无”）
+分类｜内容（分类固定从“关系/物品/约定/地点/事实”五选一；仅保留长期生效的客观事实锚点；无则写“无”）
 </chronos_L5>`,
 
     backfillPrompt: `请为以下单楼正文补写客观纪实的阶段摘要（仅输出 <meow_FM>...</meow_FM>，不写正文或解释；第三人称全知视角，提到用户写“{{user}}”，人设原有设定不重复写）。
@@ -128,9 +130,9 @@ Echo:
 Cast:
 姓名｜身份｜本楼最新状态与关系｜新确立设定（仅写本楼有变化的重要角色，不含{{user}}与路人；无变化写“无”）
 Seeds:
-新增/推进/兑现｜#编号｜伏笔、约定、悬念或秘密｜谁知与谁不知｜进展（仅写本楼有变化者；无变化写“无”）
+新增/推进/兑现｜#编号｜伏笔、悬念或秘密｜谁知与谁不知｜进展（仅写本楼有变化者；无变化写“无”）
 Anchor:
-日期或名称｜本楼新产生的纪念日、初次、誓言、特殊物品或关键定格（仅精选长期记忆锚点，不写流水账；无则写“无”）
+分类｜内容（分类固定五选一：关系=不可逆关系转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`,
 };
 
@@ -229,7 +231,8 @@ const NOTE_COLORS = [
     { id: 'body',  name: '正文色', hex: 'var(--cn-fg)' },
 ];
 
-// ===== src/storage.js =====
+// ── src/storage.js ──
+
 function getCtx() {
     return globalThis.SillyTavern?.getContext?.() || null;
 }
@@ -250,9 +253,9 @@ function getSettings() {
             if (s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         // Seamless v3.3.1 migration: upgrade legacy prompts to Cast/Seeds/Anchor structure & strip Title/Koan/极/—/「」
-        if ((s.promptSchemaVersion || 0) < 331) {
+        if ((s.promptSchemaVersion || 0) < 334) {
             for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) s.prompts[pk] = pv;
-            s.promptSchemaVersion = 331;
+            s.promptSchemaVersion = 334;
         }
         for (const pk of Object.keys(s.prompts)) {
             if (typeof s.prompts[pk] !== 'string') continue;
@@ -423,7 +426,7 @@ async function clearVectorIndex(chatId = getChatId()) {
     }
 }
 
-// ===== src/parser.js =====
+// ── src/parser.js ──
 const TL_RE = /<时间线>([\s\S]*?)<\/时间线>/g;
 const FM_RE = /<meow_FM>([\s\S]*?)<\/meow_FM\s*>/i;
 const L2_RE = /<chronos_L2>([\s\S]*?)<\/chronos_L2\s*>/i;
@@ -854,38 +857,25 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
 
 function renderJournalSummaryBody(fields, rawFallback = '') {
     const rawStr = stripDisplayXml(rawFallback || '');
-    if (rawStr && /^##\s+/m.test(rawStr)) {
-        return renderMomMarkdownHtml(rawStr);
-    }
-    if (!fields) return rawStr ? `<div class="cn-jn"><div class="cn-jn-plot">${esc(rawStr)}</div></div>` : '<div class="cn-muted">暂无内容</div>';
+    if (!fields) return `<div class="cn-jn-txt">${esc(rawStr)}</div>`;
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
-    const echoHtml = isEmpty(fields.echo) ? '' : renderEchoHtml(fields.echo);
-    const castHtml = isEmpty(fields.cast) ? '' : (fmTableHtml(fields.cast, 'cast', null) || `<div class="cn-jn-txt">${esc(fields.cast)}</div>`);
-    const anchorHtml = isEmpty(fields.anchor)
-        ? ''
-        : (fmTableHtml(fields.anchor, 'cast', null) || `<div class="cn-jn-txt">${esc(fields.anchor)}</div>`);
-    const seedsHtml = isEmpty(fields.seeds)
-        ? ''
-        : (fmTableHtml(fields.seeds, 'seeds', null) || `<div class="cn-jn-txt">${esc(fields.seeds)}</div>`);
-    const enigmaHtml = isEmpty(fields.enigma)
-        ? ''
-        : (fmTableHtml(fields.enigma, 'arc', ['事实 / 秘密', '知情者', '不知情者', '误解或猜测']) || `<div class="cn-jn-txt">${esc(fields.enigma)}</div>`);
-
-    const canonHtml = isEmpty(fields.canon) ? '' : `<div class="cn-jn-txt">${esc(fields.canon)}</div>`;
-    const bondHtml = isEmpty(fields.bond)
-        ? ''
-        : (fmTableHtml(fields.bond, 'cast', null) || `<div class="cn-jn-txt">${esc(fields.bond)}</div>`);
     const parts = [];
-    if (canonHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Canon</div>${canonHtml}</div>`);
-    if (!isEmpty(fields.plot)) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Plot</div><div class="cn-jn-plot">${esc(fields.plot)}</div></div>`);
-    if (bondHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Bond</div>${bondHtml}</div>`);
-    if (echoHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${echoHtml}</div>`);
-    if (castHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Cast</div>${castHtml}</div>`);
-    if (anchorHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Anchor</div>${anchorHtml}</div>`);
-    if (seedsHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Seeds</div>${seedsHtml}</div>`);
-    if (enigmaHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Enigma</div>${enigmaHtml}</div>`);
-    if (!parts.length && rawStr) return `<div class="cn-jn"><div class="cn-jn-plot">${esc(rawStr)}</div></div>`;
-    return `<div class="cn-jn">${parts.join('') || '<div class="cn-muted">暂无详细字段</div>'}</div>`;
+    if (!isEmpty(fields.canon)) {
+        const canonHtml = fmTableHtml(fields.canon, 'cast', null) || `<div class="cn-jn-txt">${esc(fields.canon)}</div>`;
+        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Canon</div>${canonHtml}</div>`);
+    }
+    if (!isEmpty(fields.plot)) {
+        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Plot</div><div class="cn-jn-plot">${esc(fields.plot)}</div></div>`);
+    }
+    if (!isEmpty(fields.bond)) {
+        const bondHtml = fmTableHtml(fields.bond, 'cast', null) || `<div class="cn-jn-txt">${esc(fields.bond)}</div>`;
+        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Bond</div>${bondHtml}</div>`);
+    }
+    if (!isEmpty(fields.echo)) {
+        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>`);
+    }
+    if (!parts.length) return `<div class="cn-jn-txt">${esc(rawStr || '暂无正文摘要')}</div>`;
+    return `<div class="cn-jn">${parts.join('')}</div>`;
 }
 
 function cleanDisplayTime(t) {
@@ -972,7 +962,8 @@ function renderPipeCardsHtml(text) {
     return items ? `<div class="cn-mom-list">${items}</div>` : '';
 }
 
-// ===== src/api.js =====
+// ── src/api.js ──
+
 function getRequestHeaders() {
     const ctx = getCtx();
     if (typeof ctx?.getRequestHeaders === 'function') return ctx.getRequestHeaders();
@@ -1256,7 +1247,8 @@ function normalizeVec(v) {
     return v.map(x => x / norm);
 }
 
-// ===== src/vector.js =====
+// ── src/vector.js ──
+
 // ── Local lightweight lexical/bigram fallback scorer (works with zero API cost) ──
 function tokenize(text) {
     const clean = String(text || '').toLowerCase().replace(/[^\u4e00-\u9fa5a-z0-9]+/g, ' ').trim();
@@ -1517,7 +1509,8 @@ async function recallRelevantMemories({ chat, excludeFloors = new Set(), hiddenO
     };
 }
 
-// ===== src/engine.js =====
+// ── src/engine.js ──
+
 // ── Accurate Token Estimation & Native ST Token Counter ──
 function estimateTokens(text) {
     const s = String(text || '');
@@ -1785,9 +1778,9 @@ Echo:
 Cast:
 姓名｜身份｜本楼最新状态与{{user}}关系｜新确立设定（对照头部“当前脉络”仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复写；无变化写“无”）
 Seeds:
-新增/推进/兑现｜#编号｜伏笔、约定、悬念或秘密｜谁知与谁不知｜进展（对照头部“当前脉络”仅写增量，已解决或揭晓写“兑现｜#编号｜结果”；无变化写“无”）
+新增/推进/兑现｜#编号｜伏笔、悬念或秘密｜谁知与谁不知｜进展（对照头部“当前脉络”仅写增量，已解决或揭晓写“兑现｜#编号｜结果”；无变化写“无”）
 Anchor:
-日期或名称｜本楼新产生的纪念日、初次、誓言、特殊物品、关键原话或累计亲密等必须长期记住的定格记忆（不写流水账；无则写“无”）
+分类｜内容（分类固定五选一：关系=不可逆关系转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`;
 
     blocks.push(summaryBlock);
@@ -1899,10 +1892,11 @@ function computeActiveLedger({ until } = {}) {
                 name = parts[0];
                 body = parts.slice(1).join(' · ');
             } else {
-                name = '定格';
+                name = '事实';
                 body = parts[0];
             }
-            const key = name.toLowerCase();
+            const isFixedCat = /^(?:关系|物品|约定|地点|事实)$/.test(name);
+            const key = isFixedCat ? `${name}:${body.slice(0, 12).toLowerCase()}` : name.toLowerCase();
             if (key) anchors.set(key, { key, name, text: body, src: srcLabel });
         }
     };
@@ -1998,7 +1992,7 @@ Cast:
 Seeds:
 #编号｜尚未解决或未揭晓的活跃伏笔与秘密｜谁知与谁不知｜目前进展
 Anchor:
-日期或名称｜纪念日、初次、誓言、特殊物品、关键原话等值得长期记住的定格记忆`;
+分类｜内容（分类固定从“关系/物品/约定/地点/事实”五选一：关系=不可逆转折与亲密节点，物品=关键物件及归属位置，约定=有效承诺与底线，地点=常驻空间与权限细节，事实=重大客观前提；淘汰单轮流水账与已失效项）`;
     const usr = `请整理校准以下当前脉络：\n\n${rawText}`;
     const res = await callSummaryAPI({ systemPrompt: sys, userPrompt: usr });
     const cleaned = String(res || '').replace(/```[\s\S]*?```/g, m => m.replace(/```[a-z]*\n?|```/g, '')).trim();
@@ -3126,7 +3120,8 @@ async function deleteCustomCalendarNote(id) {
     await syncExtensionPrompts();
 }
 
-// ===== src/ui.js =====
+// ── src/ui.js ──
+
 let activeTab = 'overview';     // 'overview' | 'summaries' | 'settings'
 let calMode = 'week';           // 'week' | 'month'
 let calendarYM = null;
@@ -3303,28 +3298,37 @@ function renderActiveLedgerCard(ledger) {
     ];
     let rowsHtml = '';
     if (ledgerTab === 'seeds') {
-        const activeRows = ledger.seeds.map(it => `<div class="cn-flow-row">
-            <span class="cn-flow-tag">${esc(it.code || '线索')}</span>
+        const numbered = ledger.seeds.filter(it => it.code !== '秘密');
+        const secrets = ledger.seeds.filter(it => it.code === '秘密');
+        const numRows = numbered.map(it => `<div class="cn-flow-row">
+            <span class="cn-flow-tag">${esc(it.code || '伏笔')}</span>
+            <span class="cn-flow-txt">${esc(it.text)}</span>
+          </div>`);
+        const secRows = secrets.map(it => `<div class="cn-flow-row">
+            <span class="cn-flow-tag soft">秘密</span>
             <span class="cn-flow-txt">${esc(it.text)}</span>
           </div>`);
         const struckRows = (ledger.resolvedThisTurn || []).map(it => `<div class="cn-flow-row struck">
             <span class="cn-flow-tag">${esc(it.code || it.status || '已结')}</span>
             <span class="cn-flow-txt">${esc(it.text)}</span>
           </div>`);
-        rowsHtml = (activeRows.length || struckRows.length)
-            ? [...activeRows, ...struckRows].join('')
+        const secDivider = (numRows.length && secRows.length) ? `<div class="cn-flow-subhd">未解秘密</div>` : '';
+        rowsHtml = (numRows.length || secRows.length || struckRows.length)
+            ? [...numRows, secDivider, ...secRows, ...struckRows].filter(Boolean).join('')
             : `<div class="cn-ldg-empty">暂无未结伏笔与秘密</div>`;
     } else if (ledgerTab === 'casts') {
         rowsHtml = cCnt
             ? ledger.casts.map(it => `<div class="cn-flow-row">
-                <span class="cn-flow-lbl">${esc(it.name)}</span>
+                <span class="cn-flow-tag">${esc(it.name)}</span>
                 <span class="cn-flow-txt">${esc(it.text)}</span>
               </div>`).join('')
             : `<div class="cn-ldg-empty">暂无动态人物记录（新楼层生成 Cast 后自动归档）</div>`;
     } else {
-        rowsHtml = aCnt
-            ? ledger.anchors.map(it => `<div class="cn-flow-row">
-                <span class="cn-flow-lbl">${esc(it.name)}</span>
+        const catOrder = { '关系': 1, '物品': 2, '约定': 3, '地点': 4, '事实': 5 };
+        const sortedAnchors = [...ledger.anchors].sort((a, b) => (catOrder[a.name] || 9) - (catOrder[b.name] || 9));
+        rowsHtml = sortedAnchors.length
+            ? sortedAnchors.map(it => `<div class="cn-flow-row">
+                <span class="cn-flow-tag">${esc(it.name)}</span>
                 <span class="cn-flow-txt">${esc(it.text)}</span>
               </div>`).join('')
             : `<div class="cn-ldg-empty">暂无长期记忆锚点</div>`;
@@ -3337,7 +3341,7 @@ function renderActiveLedgerCard(ledger) {
     </div>` : '';
 
     const editBox = ledgerEditOpen ? `<div class="cn-calib-box">
-      <textarea class="cn-calib-ta" rows="7" spellcheck="false" placeholder="Cast:\n姓名｜状态...\n\nSeeds:\n#001｜内容...\n\nAnchor:\n日期｜锚点...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
+      <textarea class="cn-calib-ta" rows="7" spellcheck="false" placeholder="Cast:\n姓名｜状态...\n\nSeeds:\n#001｜内容...\n\nAnchor:\n关系｜内容...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
       <div class="cn-calib-acts">
         <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="ledger-calib-save">保存并注入</button>
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-edit-cancel">取消</button>
@@ -5725,7 +5729,8 @@ function mountWandMenuEntry() {
     menu.appendChild(item);
 }
 
-// ===== index.js =====
+// ── index.js ──
+
 globalThis.chronosNoteInterceptor = async function (chat, contextSize, abort, type) {
     try {
         await runGenerateInterceptor(chat, contextSize, abort, type);
