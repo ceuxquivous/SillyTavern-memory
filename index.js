@@ -1,6 +1,6 @@
 // ===== src/constants.js =====
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.0.7';
+const VERSION = '3.3.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -14,156 +14,123 @@ const DEFAULT_PROMPTS = {
 </时间线>
 记录准则：
 - “今天”每轮必写，须为具体日期，且与摘要时间一致；异世界历法先写数字年-月-日再附原称（如“312-11-05 帝国历霜月”）。
-- 每条事件限 15～30 字凝练短句，只记足以改变关系、处境或局势的关键节点，绝不喧宾夺主长过摘要。
+- 仅写本轮新增或变动，禁止复述已有历史。
 - 当天进行中：顺着剧情按重要性自然用 + 增量记录，无新增变动时只写“今天”一行。
-- 跨过零点进入新一天时：用 - 删去昨日零碎条目，再按真实发生大事的时段（凌晨 / 上午 / 午后 / 傍晚 / 夜晚 / 深夜，无事的时段不写）用 +日期|时段|一句话概括 收束昨日记录，每时段最多 1 条。
-- 约定与安排记既定日程、期限与承诺；改期用 > 写新日期，取消用 - 删去，兑现后用 + 记为事件。`,
+- 一天结束进入新一天时：先写新的“今天”，再补写前一日总结性大事（不超3条），用 - 删去前一日拆分的细碎旧条。`,
 
-    timelineBranchRule: `- 我会在<时间线>末尾附写 2 至 3 行世界线层面的可能分岔，行首加 ?：
-?年-月-日|可能的世界线变动，一句话
+    timelineBranchRule: `- 可在时间线末尾附加1～2条可能的后续局势分岔（用 ? 开头）：
+?年-月-日|可能发生的局势或变数（短句，如 ?2026-09-16|盛明栖提前来画室撞见两人）
 - 分岔须指向互斥且有实质差别的局势走向，承接前文因果，只写起因不剧透结果；日子未定可写“日期未详”。分岔仅是可能，正文不视作既定事实。`,
 
-    seedsRule: `- 我用 seeds 留存故事里尚未落地的线索、承诺与悬问。它只负责记事，不负责催促剧情；伏笔可以长久悬着，也可以随情势变化自然失效，绝不为回收伏笔而刻意拐弯。每条限 1 句话，最多保留 8 条，兑现或失效后于下轮移除。`,
+    seedsRule: `- 伏笔与悬念（Seeds）实行编号增量管理：对照头部“当前脉络”已有编号，仅记录本轮新增、推进或兑现/失效/揭晓的条目（含秘密的知情与不知情方）；无变化写“无”。只作客观记录，后续剧情不必刻意回收。`,
 
-    enigmaRule: `- 我持续记录人物之间尚未对齐的重要信息差，只记真正牵动局势、判断或关系的部分。`,
+    enigmaRule: ``,
 
-    summaryHeader: `- 每轮正文（及</时间线>）之后，我将本轮正文收束为简洁客观的记忆，严格包裹在<meow_FM>……</meow_FM>之中，只记正文已发生之事，不杜撰、不升华、不评判：`,
+    summaryHeader: `正文结束后，附加客观纪实的阶段摘要（只记录正文已发生之事，绝不干扰正文文风；人设与角色卡档案里原本写死的设定不重复记录；说法注明来源，计划承诺与已发生结果分开写；亲密或敏感剧情概括写，不丢核心，重点写它给关系带来的质变）：`,
 
-    // Layer 2: 小结（与 <meow_FM> 同构，近中期高保真凝缩）
-    l2Prompt: `停止剧情，暂停其他所有输出规则，专注执行**小结（第二层记忆整理）**。
+    l2Prompt: `你是长篇叙事的记忆整理员。请将以下连续多楼的 L1 摘要凝缩为一份客观、纪实、无重复的“小结（L2）”。
+规则：
+- 只记录历史故事与剧情中确立的新变化，人设和档案原有设定不重复写；每项内容只出现一次。
+- 第三人称全知视角，按时间顺序直陈事实，提到用户一律写“{{user}}”；不评价、不修饰、不升华、不剧透；不回避敏感或亲密剧情，概括写并重点记录给关系带来的质变及累计亲密次数。
+- 说法注明来源；计划、承诺与已经发生的结果分开写；秘密写明谁知道、谁不知道。
+- 仅输出 <chronos_L2>...</chronos_L2>，不要输出任何解释或客套。
 
-【核心要求】
-- 将以下多轮 <meow_FM> 单轮摘要（或指定旧楼正文）凝缩为连贯、客观、纪实的阶段记忆，沿用与单轮一致的首字母大写英文标签，便于后续 AI 平滑承接。
-- 第三人称全知视角，按时间顺序直陈事实，提到用户一律写“{{user}}”；不评价、不修饰、不升华、不剧透，不回避任何敏感内容。
-- 说法须注明来源；计划、承诺与已发生的结果分开写；秘密写明谁知道、谁不知道。
-- NSFW 剧情概括记录，重点写明其对人物关系带来的质变，并累计本阶段亲密次数。
-- 人设档案中已有且未变化的基础设定不重复抄录；每项事实只出现一次；已彻底兑现或失效的旧伏笔直接移除。
-- 字数控制在 800～1600 字，按事件分量分配篇幅：改变局势的大事写清因果，日常过渡一句带过。
-
-【严格按以下格式输出（只输出 <chronos_L2> 块，不写其他闲话）】
+输出格式：
 <chronos_L2>
-Range:涵盖的楼层与序号范围（如 No.001–No.010）
-Time:剧中时间起止（yyyy.MM.dd – yyyy.MM.dd）
-Plot:
-- 日期 时段：按时间顺序凝练梳理本阶段主要事件、因果与关系转折（越次要越精简）
-Anchor:
-名称｜身份或类别｜最新状态与变化（人物处境、关系演变、重要物件去向、已确立的新设定；无则写“无”）
+Range:No.起始–No.结束
+Time:起止日期与时段
+Plot:按时间顺序客观梳理本阶段事件脉络与情感发展，保留因果、关键转折与重要细节。
 Echo:
-说话人｜“必须长期记住的关键承诺、誓言或高光原句台词”（每句一行，精选 1～4 句，用竖线分隔说话人与双引号原句，严禁使用破折号；无则写“无”）
+说话人｜“本阶段最关键的1至3句原句台词”（每句一行，严禁使用破折号；无则写“无”）
+Cast:
+姓名｜身份｜当前状态与{{user}}的关系｜剧情中已确立的新设定（无需记录{{user}}，只出现一次的路人不列；合并本阶段变化，保留截至阶段末的最新状态；无则写“无”）
 Seeds:
-状态｜#编号｜截至本阶段仍未解决的活跃伏笔（已兑现或失效者一律移除；无则写“无”）
-Enigma:
-事实或秘密｜知情者及来源｜不知情者｜误解或猜测（已揭穿者不再保留；无则写“无”）
+状态｜#编号｜伏笔、约定、悬念或秘密内容｜谁知道与谁不知道｜目前进展（仅保留截至本阶段仍未解决或未揭晓的条目，已兑现或失效者一律移除；无则写“无”）
+Anchor:
+日期或名称｜纪念日、初次、誓言、特殊物品、关键原话、累计亲密等必须长期记住的定格记忆（只精选重要项，不写流水账；无则写“无”）
 </chronos_L2>`,
 
-    // Layer 3: 章节（合并多段 L2，新增 Bond 凝缩关系格局与情感底色）
-    l3Prompt: `停止剧情，暂停其他所有输出规则，专注执行**章节（第三层长期记忆合并）**。
+    l3Prompt: `你是长篇叙事的记忆整理员。请将以下多段“小结（L2）”合并压缩为高度凝练、客观纪实的“章节（L3）”。
+规则：
+- 详略得当，越久远越精简合并；人设档案原有设定不重复写；每项内容只出现一次。
+- 第三人称全知视角，提到用户一律写“{{user}}”；直陈事实，不评价、不抒情、不剧透；说法注明来源，计划承诺与结果分开写；亲密剧情概括写并记关系质变。
+- 仅输出 <chronos_L3>...</chronos_L3>。
 
-【核心要求】
-- 将以下多段“小结（L2）”合并为高度凝练、客观纪实的章节记忆，沿用同源首字母大写英文标签，并新增 Bond 字段专门沉淀跨阶段的人物关系格局。
-- 详略得当：远期日常多事合一，近期或持续影响全局的转折保留完整因果；每项事实只出现一次，彻底剔除已过时的瞬时状态与已完结支线。
-- 第三人称全知视角，提到用户一律写“{{user}}”；直陈事实，不评价、不抒情、不剧透；区分事实与角色说法来源；秘密写清知情者与不知情者。
-- NSFW 剧情概括记录核心与关系质变，标明累计亲密次数。
-- 字数控制在 1200～2600 字。
-
-【严格按以下格式输出（只输出 <chronos_L3> 块，不写其他闲话）】
+输出格式：
 <chronos_L3>
-Range:涵盖的楼层与阶段范围
-Time:剧中时间起止（yyyy.MM.dd – yyyy.MM.dd）
-Plot:
-- 日期/时期：按时间线合并压缩的事件脉络（远期多事合一，关键转折保留因果与成长）
+Range:No.起始–No.结束
+Time:起止日期
+Plot:高度凝练本章核心因果链、关键转折、关系质变与不可逆后果（200～450字）。
 Bond:
-人物/阵营｜与{{user}}及彼此的关系底色、立场站队、心防变化与亲密里程碑（凝练概括，不流水账）
-Anchor:
-名称｜身份或类别｜阶段末最终状态｜已确立的关键设定或重要物件去向（只留仍具后续影响的项）
+角色名｜与{{user}}及彼此的核心关系格局、情感演进与当前定调
 Echo:
-说话人｜“跨越长线仍须铭记的誓言、初次或关键原句台词”（每句一行，精选 1～3 句，用竖线分隔说话人与双引号原句，严禁使用破折号）
+说话人｜“贯穿本章最具分量的1至2句原句台词”（严禁使用破折号；无则写“无”）
+Cast:
+姓名｜身份｜截至本章末的最新状态与关系｜已确立设定（不含{{user}}与路人；无则写“无”）
 Seeds:
-状态｜#编号｜截至本章仍未了结的关键伏笔、约定与悬念（只作记录，不催促回收）
-Enigma:
-事实或秘密｜知情者｜不知情者｜当前误解或认知差
+状态｜#编号｜截至本章仍未了结的关键伏笔、悬念与秘密｜谁知与谁不知｜目前进展（已完结或已揭晓者一律移除；无则写“无”）
+Anchor:
+日期或名称｜本章必须长期保留的纪念日、初次、誓言、特殊物品与关键原话（久远次要项可合并淘汰；无则写“无”）
 </chronos_L3>`,
 
-    // Layer 4: 分卷（合并多段 L3，跨卷高密度压缩）
-    l4Prompt: `停止剧情，暂停其他所有输出规则，专注执行**分卷（第四层跨卷记忆压缩）**。
+    l4Prompt: `你是长篇叙事的记忆整理员。请将以下多段“章节（L3）”合并压缩为高密度、客观纪实的“分卷（L4）”。
+规则：
+- 越久远越精简合并，保留对后续仍有影响的事件、人物、伏笔与核心锚点；每项内容只出现一次。
+- 第三人称全知视角，提到用户一律写“{{user}}”；直陈事实，不评价、不抒情、不剧透。
+- 仅输出 <chronos_L4>...</chronos_L4>。
 
-【核心要求】
-- 将以下多段“章节（L3）”合并压缩为高密度、客观纪实的分卷记忆，沿用首字母大写英文标签体系。
-- 远期日常与已完结支线高度收束为一句结果，只保留深刻改变世界局势、人物关系底色与主角命运轨迹的核心节点；每项事实只出现一次。
-- 第三人称全知视角，提到用户一律写“{{user}}”；直陈事实，不评价、不抒情、不剧透；秘密写明知情者与不知情者。
-- NSFW 剧情只记关系质变与累计亲密次数。
-- 字数控制在 1200～2400 字。
-
-【严格按以下格式输出（只输出 <chronos_L4> 块，不写其他闲话）】
+输出格式：
 <chronos_L4>
-Range:涵盖的楼层与卷册范围
-Time:剧中时间起止（yyyy.MM.dd – yyyy.MM.dd）
-Plot:
-- 时期/重大节点：跨卷核心事件脉络与不可逆转折
+Range:No.起始–No.结束
+Time:起止时间跨度
+Plot:精炼梳理本卷核心主线推进、重大格局变动与关键转折（250～500字）。
 Bond:
-核心人物｜当前最终关系定调、情感羁绊深度、立场同盟与重要亲密质变
-Anchor:
-名称｜身份｜当前最终长期状态与关键物件归属（彻底舍弃过时细节）
-Echo:
-说话人｜“跨越长线仍深刻影响人物的誓言或关键原句台词”（每句一行，精选 1～3 句，用竖线分隔说话人与双引号原句，严禁使用破折号）
+角色名｜跨越本卷后的核心关系定调、阵营或情感变化
+Cast:
+姓名｜身份｜截至本卷末的最新状态与关系｜核心新设定（不含{{user}}与路人；无则写“无”）
 Seeds:
-状态｜#编号｜截至本卷仍悬而未决的核心伏笔与长期约定
-Enigma:
-核心秘密｜知情者｜不知情者｜当前认知差
+状态｜#编号｜截至本卷仍悬而未决的核心伏笔与秘密｜谁知与谁不知｜目前进展（已完结者一律移除；无则写“无”）
+Anchor:
+日期或名称｜本卷不可遗忘的里程碑、誓言、关键物品与长期记忆锚点（无则写“无”）
 </chronos_L4>`,
 
-    // Layer 5: 总纲（合并多段 L4，新增 Canon 锚定全篇不可逆铁律与历史基石）
-    l5Prompt: `停止剧情，暂停其他所有输出规则，专注执行**总纲（第五层最高密度记忆压缩）**。
-
-【核心要求】
-- 将以下多段“分卷（L4）”提炼为千楼级最高密度的长期记忆总纲，沿用首字母大写英文标签，并新增 Canon 字段锚定全篇不可逆的既定历史与世界铁律。
-- 只保留不可逆的重大历史转折、人物关系的根本定调、必须铭记的终生誓言/关键物品，以及至今仍在发挥作用的核心伏笔与秘密；一切已过时或不再影响后文的细节彻底舍弃。
+    l5Prompt: `你是长篇叙事的记忆整理员。请将以下多段“分卷（L4）”提炼为千楼级最高密度的长期记忆“总纲（L5）”。
+规则：
+- 仅保留塑造全局命运的里程碑事件、不可逆世界与关系铁律、核心角色最新格局与仍在生效的伏笔锚点；每项只出现一次。
 - 第三人称全知视角，提到用户一律写“{{user}}”；客观纪实，不评价、不抒情、不剧透。
-- 字数控制在 1000～2000 字。
+- 仅输出 <chronos_L5>...</chronos_L5>。
 
-【严格按以下格式输出（只输出 <chronos_L5> 块，不写其他闲话）】
+输出格式：
 <chronos_L5>
-Range:涵盖的总楼层与纪年范围
-Time:剧中时间起止（yyyy.MM.dd – yyyy.MM.dd）
+Range:No.起始–No.结束
+Time:横跨时间跨度
 Canon:
-- 全篇已彻底确立且不可逆的重大事实、世界格局变动、人物生死或根本契约（防吃书基石）
-Plot:
-- 阶段/时代：高度凝练的史诗级剧情主线与关键转折
+核心铁律｜至今不可逆的重大历史既定事实、世界观变动或生死存亡结局
+Plot:全景式梳理至今为止的宏大主线脉络与阶段演进（300～600字）。
 Bond:
 核心人物｜与{{user}}及彼此的最终关系定调与深层羁绊
-Anchor:
-名称｜身份｜最终长期状态与核心物件归属
-Echo:
-说话人｜“贯穿全篇的终生誓言、初次或核心原句台词”（每句一行，精选 1～3 句，用竖线分隔说话人与双引号原句，严禁使用破折号）
+Cast:
+姓名｜身份｜最新状态与关系｜核心设定（不含{{user}}与路人；无则写“无”）
 Seeds:
-状态｜#编号｜至今未解的最高优先级伏笔与长期约定
-Enigma:
-重大秘密｜知情者｜不知情者｜现状
+状态｜#编号｜至今未解的核心伏笔与长期秘密｜谁知与谁不知｜目前进展（无则写“无”）
+Anchor:
+日期或名称｜贯穿全篇不可替代的纪念日、誓言与特殊物品（无则写“无”）
 </chronos_L5>`,
 
-    // Backfill single floor <meow_FM>
-    backfillPrompt: `停止剧情，请严格根据提供的单轮聊天正文与上下文，补写该楼层的客观摘要（以及如有明确日期/大事则补写增量时间线）。不续写剧情，不评价，不杜撰。
-
-严格输出以下格式：
-<时间线>
-今天|年-月-日|时段
-+年-月-日|本轮新发生的关键大事（无则不写）
->年-月-日|本轮新定下的约定（无则不写）
-</时间线>
-
+    backfillPrompt: `请为以下单楼正文补写客观纪实的阶段摘要（仅输出 <meow_FM>...</meow_FM>，不写正文或解释；第三人称全知视角，提到用户写“{{user}}”，人设原有设定不重复写）。
 <meow_FM>
 Serial:No.{{serial}}
-Time:yyyy.MM.dd 星期X HH:mm-HH:mm
-Scene:一句话交代当前地点（若为亲密场景，则在地点后空一格写“亲密进度n/10”，不要加逗号）
-Plot:3至4句话平实梳理本轮经过，保留事件因果与关键转折。
-Anchor:
-变化名称｜1至2句话记下本轮新登场的人/物、关系进展或状态变化；无则写“无”
+Time:yyyy.MM.dd 星期X HH:mm-HH:mm（沿用上下文历法）
+Scene:一句话交代当前地点（亲密场景在地点后空一格写“亲密进度n/10”）
+Plot:3至4句话客观梳理本轮经过、因果与转折，不抒情、不拔高；亲密剧情概括写并记关系质变。
 Echo:
-说话人｜“本轮最关键的1至2句原句台词”（每句一行，用竖线分隔说话人与双引号原句，严禁使用破折号；无则写“无”）
+说话人｜“本轮最关键的1至2句原句台词”（严禁使用破折号；无则写“无”）
+Cast:
+姓名｜身份｜本楼最新状态与关系｜新确立设定（仅写本楼有变化的重要角色，不含{{user}}与路人；无变化写“无”）
 Seeds:
-新增/推进/兑现｜#编号From{{serial}}｜关键线索或约定（无则写“无”）
-Enigma:
-事实/秘密｜知道的人及来源｜不知道的人｜误解或猜测（无则写“无”）
+新增/推进/兑现｜#编号｜伏笔、约定、悬念或秘密｜谁知与谁不知｜进展（仅写本楼有变化者；无变化写“无”）
+Anchor:
+日期或名称｜本楼新产生的纪念日、初次、誓言、特殊物品或关键定格（仅精选长期记忆锚点，不写流水账；无则写“无”）
 </meow_FM>`,
 };
 
@@ -282,7 +249,11 @@ function getSettings() {
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
-        // Seamless v3.2.0 migration: strip legacy Title: lines and normalize quotes/dashes/极
+        // Seamless v3.3.1 migration: upgrade legacy prompts to Cast/Seeds/Anchor structure & strip Title/Koan/极/—/「」
+        if ((s.promptSchemaVersion || 0) < 331) {
+            for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) s.prompts[pk] = pv;
+            s.promptSchemaVersion = 331;
+        }
         for (const pk of Object.keys(s.prompts)) {
             if (typeof s.prompts[pk] !== 'string') continue;
             s.prompts[pk] = s.prompts[pk]
@@ -717,13 +688,13 @@ const FIELD_KEYS = ['title', 'range', 'serial', 'time', 'scene', 'canon', 'plot'
 const FIELD_HEAD_RE = new RegExp(`^[ \\t]*(${FIELD_KEYS.join('|')})[:：][ \\t]*(.*)$`, 'i');
 
 function parseStructuredBlock(rawInner) {
-    const fields = { title: '', range: '', serial: '', time: '', scene: '', canon: '', plot: '', bond: '', anchor: '', echo: '', seeds: '', enigma: '', koan: '' };
+    const fields = { title: '', range: '', serial: '', time: '', scene: '', canon: '', plot: '', bond: '', cast: '', anchor: '', echo: '', seeds: '', enigma: '', koan: '' };
     let cur = null;
     for (const line of String(rawInner || '').split(/\r?\n/)) {
         const m = FIELD_HEAD_RE.exec(line);
         if (m) {
             let key = m[1].toLowerCase();
-            if (key === 'cast') key = 'anchor';
+            // cast kept separate
             if (key === 'arc') key = 'enigma';
             cur = key;
             const val = (m[2] || '').trim();
@@ -850,7 +821,7 @@ function stripLedgerFields(text) {
         .trim();
 }
 
-function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null } = {}) {
+function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fusedWithTimeline = false } = {}) {
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
     const serial = fields.serial || fields.range || '摘要';
     const time = cleanDisplayTime(fields.time || '');
@@ -862,12 +833,14 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
 
     return `<div class="cn-fm${compact ? ' compact' : ''}">
   <details class="cn-fm-det"${outerKey ? ` data-cn-det="${outerKey}"` : ''}${outerOpen}>
-    <summary class="cn-fm-sum">
-      <div class="cn-fm-top">
+    <summary class="cn-fm-sum${fusedWithTimeline ? ' fused' : ''}">
+      ${fusedWithTimeline
+        ? `<div class="cn-fm-fused-row"><span class="cn-fm-loc">${esc(scene || '查看本楼摘要')}</span><span class="cn-fm-fused-hint">摘要 ▾</span></div>`
+        : `<div class="cn-fm-top">
         <span class="cn-fm-pill">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>
         ${time ? `<span class="cn-fm-time">${esc(time)}</span>` : ''}
       </div>
-      ${scene ? `<div class="cn-fm-title-row"><span class="cn-fm-loc">${esc(scene)}</span></div>` : ''}
+      ${scene ? `<div class="cn-fm-title-row"><span class="cn-fm-loc">${esc(scene)}</span></div>` : ''}`}
     </summary>
     <div class="cn-fm-body">
       <div class="cn-jn">
@@ -887,6 +860,7 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
     if (!fields) return rawStr ? `<div class="cn-jn"><div class="cn-jn-plot">${esc(rawStr)}</div></div>` : '<div class="cn-muted">暂无内容</div>';
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
     const echoHtml = isEmpty(fields.echo) ? '' : renderEchoHtml(fields.echo);
+    const castHtml = isEmpty(fields.cast) ? '' : (fmTableHtml(fields.cast, 'cast', null) || `<div class="cn-jn-txt">${esc(fields.cast)}</div>`);
     const anchorHtml = isEmpty(fields.anchor)
         ? ''
         : (fmTableHtml(fields.anchor, 'cast', null) || `<div class="cn-jn-txt">${esc(fields.anchor)}</div>`);
@@ -906,6 +880,7 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
     if (!isEmpty(fields.plot)) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Plot</div><div class="cn-jn-plot">${esc(fields.plot)}</div></div>`);
     if (bondHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Bond</div>${bondHtml}</div>`);
     if (echoHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${echoHtml}</div>`);
+    if (castHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Cast</div>${castHtml}</div>`);
     if (anchorHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Anchor</div>${anchorHtml}</div>`);
     if (seedsHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Seeds</div>${seedsHtml}</div>`);
     if (enigmaHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Enigma</div>${enigmaHtml}</div>`);
@@ -1796,16 +1771,7 @@ function buildOutputRulesPrompt() {
     }
 
     const extraRules = [];
-    const extraFields = [];
-    if (s.enableSeeds) {
-        extraRules.push(s.prompts.seedsRule);
-        extraFields.push(`Seeds:\n新增｜#编号From本轮序号｜本轮埋下的线索、承诺或悬问\n推进｜#编号From本轮序号｜这条线索本轮有了什么进展\n兑现或失效｜#编号From本轮序号｜它是如何兑现或失效的`);
-    }
-    if (s.enableEnigma) {
-        extraRules.push(s.prompts.enigmaRule);
-        extraFields.push(`Enigma:\n只写本楼新产生或被揭晓的信息差（新增写“事实或秘密｜知情者｜不知情者｜误解或猜测”，已揭晓写“揭晓｜事实或秘密”；无变化写“无”）`);
-    }
-
+    if (s.enableSeeds !== false) extraRules.push(s.prompts.seedsRule);
 
     const summaryBlock = `${extraRules.join('\n')}${extraRules.length ? '\n\n' : ''}${s.prompts.summaryHeader}
 
@@ -1813,30 +1779,108 @@ function buildOutputRulesPrompt() {
 Serial:No.序号（从001起递增）
 Time:yyyy.MM.dd 星期X HH:mm-HH:mm（沿用世界观历法，日期与时间线“今天”保持一致）
 Scene:一句话交代当前地点（若为亲密场景，则在地点后空一格写“亲密进度n/10”，不要加逗号）
-Plot:3至4句话平实梳理本轮经过，保留事件因果与关键转折，不抒情、不拔高。
-Anchor:
-只写本楼新登场或发生变动的人物状态、关系或关键物件去向（格式：名称｜变化内容；旧锚点失效可写“移除｜原名称”；无变化写“无”）
+Plot:3至4句话客观梳理本轮经过、因果与关键转折，不抒情、不拔高；亲密或敏感剧情概括写，重点写给关系带来的质变。
 Echo:
 说话人｜“本轮最关键、有潜台词或牵动后续的1至3句原句台词”（每句一行，用竖线分隔说话人与双引号原句，严禁使用破折号；无则写“无”）
-${extraFields.join('\n')}
+Cast:
+姓名｜身份｜本楼最新状态与{{user}}关系｜新确立设定（对照头部“当前脉络”仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复写；无变化写“无”）
+Seeds:
+新增/推进/兑现｜#编号｜伏笔、约定、悬念或秘密｜谁知与谁不知｜进展（对照头部“当前脉络”仅写增量，已解决或揭晓写“兑现｜#编号｜结果”；无变化写“无”）
+Anchor:
+日期或名称｜本楼新产生的纪念日、初次、誓言、特殊物品、关键原话或累计亲密等必须长期记住的定格记忆（不写流水账；无则写“无”）
 </meow_FM>`;
 
     blocks.push(summaryBlock);
     return `<chronos_output_protocol>\n（以下仅约束正文结束后的附加记忆块，绝不干扰原有文风、人设、世界书与叙事指令）\n${blocks.join('\n\n')}\n</chronos_output_protocol>`;
 }
 
-// ── Dynamic State Ledger: Active Hierarchy Snapshot + Unabsorbed L1 Incremental Replay ──
+// ── Dynamic State Ledger ("当前脉络"): Cast / Seeds (incl. Secrets & Resolved-This-Turn) / Anchor ──
 function computeActiveLedger({ until } = {}) {
     const ctx = getCtx();
     const d = getChatData();
     const chat = ctx?.chat || [];
     const endIdx = until != null ? Math.min(until, chat.length) : chat.length;
     const hier = getActiveMemoryHierarchy(d);
-    const dismissed = new Set(Array.isArray(d.ledgerDismissed) ? d.ledgerDismissed : []);
 
-    const anchors = new Map();
+    const casts = new Map();
     const seeds = new Map();
-    const enigmas = new Map();
+    const anchors = new Map();
+    const resolvedThisTurn = [];
+
+    const applyCastText = (txt, srcLabel) => {
+        if (!txt || txt.trim() === '无') return;
+        for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
+            const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
+            if (!parts.length) continue;
+            if (parts.length >= 2 && /^(?:移除|退场|删除)$/.test(parts[0])) {
+                casts.delete(parts[1].toLowerCase());
+                continue;
+            }
+            const name = parts[0];
+            const rest = parts.slice(1).join(' · ') || '';
+            const key = name.toLowerCase();
+            if (key && rest) casts.set(key, { key, name, text: rest, src: srcLabel });
+        }
+    };
+
+    const applySeedsText = (txt, srcLabel, isLatestFloor = false) => {
+        if (!txt || txt.trim() === '无') return;
+        for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
+            const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
+            let status = '', code = '', body = ln;
+            if (parts.length >= 3 && /^(?:新增|推进|兑现|完结|解决|回收|失效|结束|揭晓|活跃)$/.test(parts[0])) {
+                status = parts[0];
+                code = parts[1];
+                body = parts.slice(2).join(' · ');
+            } else if (parts.length >= 3) {
+                code = parts[0];
+                body = parts.slice(1).join(' · ');
+            } else if (parts.length === 2) {
+                if (/^(?:新增|推进|兑现|完结|解决|回收|失效|结束|揭晓)$/.test(parts[0])) { status = parts[0]; body = parts[1]; }
+                else { code = parts[0]; body = parts[1]; }
+            }
+            const normCode = code ? code.replace(/From\d+$/i, '').trim() : '';
+            const key = (normCode || body.slice(0, 14)).toLowerCase();
+            if (!key) continue;
+            if (/兑现|完结|解决|回收|失效|结束|揭晓/.test(status)) {
+                const prev = seeds.get(key);
+                seeds.delete(key);
+                if (isLatestFloor) {
+                    resolvedThisTurn.push({
+                        code: normCode || prev?.code || '',
+                        text: body || prev?.text || '',
+                        status,
+                    });
+                }
+                continue;
+            }
+            seeds.set(key, { key, code: normCode, status: status || '活跃', text: body, src: srcLabel });
+        }
+    };
+
+    // Backward-compatible absorption of legacy Enigma lines into Seeds
+    const applyLegacyEnigmaToSeeds = (txt, srcLabel, isLatestFloor = false) => {
+        if (!txt || txt.trim() === '无') return;
+        for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
+            const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
+            if (!parts.length) continue;
+            if (parts.length >= 2 && /^(?:揭晓|解除|公开|解决|失效)$/.test(parts[0])) {
+                const target = parts[1].toLowerCase();
+                for (const [k, v] of [...seeds.entries()]) {
+                    if (k === target || k.includes(target) || target.includes(k)) {
+                        seeds.delete(k);
+                        if (isLatestFloor) resolvedThisTurn.push({ code: v.code || '秘密', text: v.text, status: parts[0] });
+                    }
+                }
+                continue;
+            }
+            const offset = /^(?:新增|更新)$/.test(parts[0]) ? 1 : 0;
+            const fact = parts[offset] || '';
+            const rest = parts.slice(offset + 1).filter(Boolean).join(' · ');
+            const key = fact.toLowerCase();
+            if (key) seeds.set(key, { key, code: '秘密', status: '未解', text: rest ? `${fact}（${rest}）` : fact, src: srcLabel });
+        }
+    };
 
     const applyAnchorText = (txt, srcLabel) => {
         if (!txt || txt.trim() === '无') return;
@@ -1855,79 +1899,54 @@ function computeActiveLedger({ until } = {}) {
                 name = parts[0];
                 body = parts.slice(1).join(' · ');
             } else {
-                name = parts[0].slice(0, 12);
+                name = '定格';
                 body = parts[0];
             }
             const key = name.toLowerCase();
-            if (key) anchors.set(key, { key: `a:${key}`, name, text: body, src: srcLabel });
+            if (key) anchors.set(key, { key, name, text: body, src: srcLabel });
         }
     };
 
-    const applySeedsText = (txt, srcLabel) => {
-        if (!txt || txt.trim() === '无') return;
-        for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
-            const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
-            let status = '', code = '', body = ln;
-            if (parts.length >= 3) { status = parts[0]; code = parts[1]; body = parts.slice(2).join(' · '); }
-            else if (parts.length === 2) {
-                if (/^(?:新增|推进|兑现|完结|解决|回收|失效|结束)$/.test(parts[0])) { status = parts[0]; body = parts[1]; }
-                else { code = parts[0]; body = parts[1]; }
-            }
-            const normCode = code ? code.replace(/From\d+$/i, '').trim() : '';
-            const key = (normCode || body.slice(0, 14)).toLowerCase();
-            if (!key) continue;
-            if (/兑现|完结|解决|回收|失效|结束/.test(status)) {
-                seeds.delete(key);
-                continue;
-            }
-            seeds.set(key, { key: `s:${key}`, code: normCode, status: status || '活跃', text: body, src: srcLabel });
+    // If user manually calibrated / AI-cleaned ledger override, seed from override up to its floor, then replay newer floors!
+    let baseFloor = -1;
+    const ov = d.ledgerOverride;
+    if (ov && typeof ov.text === 'string' && ov.text.trim()) {
+        const f = parseStructuredBlock(ov.text);
+        applyCastText(f.cast, '校准');
+        applySeedsText(f.seeds, '校准', false);
+        applyLegacyEnigmaToSeeds(f.enigma, '校准', false);
+        applyAnchorText(f.anchor, '校准');
+        baseFloor = Number.isFinite(ov.atFloor) ? ov.atFloor : -1;
+    } else {
+        const tierStreams = [
+            ...hier.activeL5.map(x => ({ lvl: 'L5', item: x })),
+            ...hier.activeL4.map(x => ({ lvl: 'L4', item: x })),
+            ...hier.activeL3.map(x => ({ lvl: 'L3', item: x })),
+            ...hier.activeL2.map(x => ({ lvl: 'L2', item: x })),
+        ];
+        for (const { lvl, item } of tierStreams) {
+            if (Number.isFinite(item.floorEnd) && item.floorEnd > baseFloor) baseFloor = item.floorEnd;
+            const f = parseStructuredBlock(String(item.content || '').replace(/<\/?chronos_L\d\s*>/gi, ''));
+            const lbl = `${lvl}${item.range ? ` ${item.range}` : ''}`;
+            applyCastText(f.cast, lbl);
+            applySeedsText(f.seeds, lbl, false);
+            applyLegacyEnigmaToSeeds(f.enigma, lbl, false);
+            applyAnchorText(f.anchor, lbl);
         }
-    };
+    }
 
-    const applyEnigmaText = (txt, srcLabel) => {
-        if (!txt || txt.trim() === '无') return;
-        for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
-            const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
-            if (!parts.length) continue;
-            if (parts.length >= 2 && /^(?:揭晓|解除|公开|解决|失效)$/.test(parts[0])) {
-                const target = parts[1].toLowerCase();
-                for (const k of [...enigmas.keys()]) {
-                    if (k === target || k.includes(target) || target.includes(k)) enigmas.delete(k);
-                }
-                continue;
-            }
-            let fact = '', know = '', unknow = '', guess = '';
-            const offset = /^(?:新增|更新)$/.test(parts[0]) ? 1 : 0;
-            fact = parts[offset] || '';
-            know = parts[offset + 1] || '';
-            unknow = parts[offset + 2] || '';
-            guess = parts[offset + 3] || '';
-            const key = fact.toLowerCase();
-            if (!key) continue;
-            enigmas.set(key, { key: `e:${key}`, fact, know, unknow, guess, src: srcLabel });
+    // Find the last AI floor index with summary within endIdx
+    let lastSummaryIdx = -1;
+    for (let i = endIdx - 1; i >= 0; i--) {
+        const msg = chat[i];
+        if (msg && !msg.is_user && (extractMeowFM(msg.mes || '') || d.storedSummaries?.[i]?.text)) {
+            lastSummaryIdx = i;
+            break;
         }
-    };
-
-    let maxAbsorbedFloor = -1;
-    const tierStreams = [
-        ...hier.activeL5.map(x => ({ lvl: 'L5', item: x })),
-        ...hier.activeL4.map(x => ({ lvl: 'L4', item: x })),
-        ...hier.activeL3.map(x => ({ lvl: 'L3', item: x })),
-        ...hier.activeL2.map(x => ({ lvl: 'L2', item: x })),
-    ];
-    for (const { lvl, item } of tierStreams) {
-        if (Number.isFinite(item.floorEnd) && item.floorEnd > maxAbsorbedFloor) {
-            maxAbsorbedFloor = item.floorEnd;
-        }
-        const f = parseStructuredBlock(String(item.content || '').replace(/<\/?chronos_L\d\s*>/gi, ''));
-        const lbl = `${lvl}${item.range ? ` ${item.range}` : ''}`;
-        applyAnchorText(f.anchor, lbl);
-        applySeedsText(f.seeds, lbl);
-        applyEnigmaText(f.enigma, lbl);
     }
 
     for (let i = 0; i < endIdx; i++) {
-        if (i <= maxAbsorbedFloor) continue;
+        if (i <= baseFloor) continue;
         const msg = chat[i];
         if (!msg || msg.is_user) continue;
         const fm = extractMeowFM(msg.mes || '');
@@ -1935,34 +1954,60 @@ function computeActiveLedger({ until } = {}) {
         const fields = fm ? fm.fields : (stored?.text ? parseStructuredBlock(stored.text.replace(/<\/?meow_FM\s*>/gi, '')) : null);
         if (!fields) continue;
         const lbl = fields.serial || `#${i}`;
+        const isLast = i === lastSummaryIdx;
+        applyCastText(fields.cast, lbl);
+        applySeedsText(fields.seeds, lbl, isLast);
+        applyLegacyEnigmaToSeeds(fields.enigma, lbl, isLast);
         applyAnchorText(fields.anchor, lbl);
-        applySeedsText(fields.seeds, lbl);
-        applyEnigmaText(fields.enigma, lbl);
     }
 
     return {
-        anchors: [...anchors.values()].filter(x => !dismissed.has(x.key)),
-        seeds: [...seeds.values()].filter(x => !dismissed.has(x.key)),
-        enigmas: [...enigmas.values()].filter(x => !dismissed.has(x.key)),
-        dismissedCount: dismissed.size,
-        maxAbsorbedFloor,
+        casts: [...casts.values()],
+        seeds: [...seeds.values()],
+        anchors: [...anchors.values()],
+        resolvedThisTurn,
+        hasOverride: Boolean(ov && ov.text && ov.text.trim()),
+        lastSummaryIdx,
     };
 }
 
-function formatActiveLedgerInjection(ledger) {
+function formatActiveLedgerInjection(ledger, { rawEditable = false } = {}) {
     if (!ledger) return '';
     const blocks = [];
-    if (ledger.anchors.length) {
-        blocks.push(`Anchor:\n${ledger.anchors.map(a => `${a.name}｜${a.text}`).join('\n')}`);
+    if (ledger.casts.length) {
+        blocks.push(`Cast:\n${ledger.casts.map(c => `${c.name}｜${c.text}`).join('\n')}`);
     }
     if (ledger.seeds.length) {
         blocks.push(`Seeds:\n${ledger.seeds.map(s => `${s.code ? `${s.code}｜` : ''}${s.text}`).join('\n')}`);
     }
-    if (ledger.enigmas.length) {
-        blocks.push(`Enigma:\n${ledger.enigmas.map(e => [e.fact, e.know, e.unknow, e.guess].filter(Boolean).join('｜')).join('\n')}`);
+    if (ledger.anchors.length) {
+        blocks.push(`Anchor:\n${ledger.anchors.map(a => `${a.name}｜${a.text}`).join('\n')}`);
     }
     if (!blocks.length) return '';
-    return `## 当前活跃账本（最新状态快照，各历史层已去重）\n${blocks.join('\n')}`;
+    if (rawEditable) return blocks.join('\n\n');
+    return `## 当前脉络（最新动态状态，各历史层已去重）\n${blocks.join('\n')}`;
+}
+
+async function runLedgerCalibration() {
+    const ledger = computeActiveLedger();
+    const rawText = formatActiveLedgerInjection(ledger, { rawEditable: true });
+    if (!rawText.trim()) throw new Error('当前脉络为空，无需校准');
+    const sys = `你是长篇叙事的状态脉络校准员。请将以下“当前脉络”合并去重、淘汰已过期或重复的流水账，仅输出整理后的 Cast / Seeds / Anchor 三个字段（纯文本，严禁解释、客套、加粗或破折号）：
+Cast:
+姓名｜身份｜当前最新状态与关系｜已确立设定（不含{{user}}与路人，每个角色只占一行）
+Seeds:
+#编号｜尚未解决或未揭晓的活跃伏笔与秘密｜谁知与谁不知｜目前进展
+Anchor:
+日期或名称｜纪念日、初次、誓言、特殊物品、关键原话等值得长期记住的定格记忆`;
+    const usr = `请整理校准以下当前脉络：\n\n${rawText}`;
+    const res = await callSummaryAPI({ systemPrompt: sys, userPrompt: usr });
+    const cleaned = String(res || '').replace(/```[\s\S]*?```/g, m => m.replace(/```[a-z]*\n?|```/g, '')).trim();
+    if (!cleaned) throw new Error('校准返回为空');
+    const d = getChatData();
+    d.ledgerOverride = { text: cleaned, atFloor: ledger.lastSummaryIdx, updatedAt: Date.now() };
+    saveChatData();
+    await syncExtensionPrompts();
+    return cleaned;
 }
 
 // ── Build header memory injection: Strict Zero-Duplicate L5→L4→L3→L2 + Token Budget Guard ──
@@ -3181,7 +3226,8 @@ function formatIntervalLabel(diff) {
     return diff < 0 ? `${Math.abs(diff)} 天前` : `${diff} 天后`;
 }
 
-let ledgerTab = 'seeds';
+let ledgerTab = 'casts';
+let ledgerCalibOpen = false;
 function computeStoryMetrics(info, st) {
     const chat = getCtx()?.chat || [];
     let aiCount = 0;
@@ -3216,79 +3262,94 @@ function computeStoryMetrics(info, st) {
 
 function renderTopMilestoneHeatmapCard(info, st, d, heatmap) {
     const metrics = computeStoryMetrics(info, st);
+    const legItems = [
+        heatmap.fullCount > 0 ? `<span><i class="body"></i>整楼 ${heatmap.fullCount}</span>` : '',
+        heatmap.bodyOnlyCount > 0 ? `<span><i class="bodyonly"></i>仅正文 ${heatmap.bodyOnlyCount}</span>` : '',
+        heatmap.sumOnlyCount > 0 ? `<span><i class="sumonly"></i>仅摘要 ${heatmap.sumOnlyCount}</span>` : '',
+        heatmap.hidCount > 0 ? `<span><i class="hid"></i>隐藏 ${heatmap.hidCount}</span>` : '',
+        heatmap.visMissCount > 0 ? `<span><i class="miss"></i>无摘要 ${heatmap.visMissCount}</span>` : '',
+        heatmap.hidMissCount > 0 ? `<span><i class="hid-miss"></i>隐藏未摘 ${heatmap.hidMissCount}</span>` : '',
+    ].filter(Boolean).join('');
+    const note = heatmap.bucketSize > 1 ? `每格 ${heatmap.bucketSize} 楼` : '';
     return `<section class="cn-hero cn-top-board">
       <div class="cn-dos-metrics">${metrics.map(m => `<span>${esc(m)}</span>`).join('<i class="cn-dos-sep" aria-hidden="true">·</i>')}</div>
       <div class="cn-top-hm">
         <div class="cn-top-hm-hd">
           <span>AI 楼层分布</span>
-          <span class="cn-muted">${esc(heatmap.note)}</span>
+          ${note ? `<span class="cn-muted">${esc(note)}</span>` : ''}
         </div>
-        <div class="cn-bar-map">${heatmap.cells}</div>
-        <div class="cn-legend">${heatmap.legend}</div>
+        <div class="cn-bar-map">${heatmap.html}</div>
+        ${legItems ? `<div class="cn-legend">${legItems}</div>` : ''}
       </div>
     </section>`;
 }
 
 function renderActiveLedgerCard(ledger) {
+    const cCnt = ledger.casts.length;
     const sCnt = ledger.seeds.length;
     const aCnt = ledger.anchors.length;
-    const eCnt = ledger.enigmas.length;
     const tabs = [
+        { k: 'casts', lbl: '人物', n: cCnt },
         { k: 'seeds', lbl: '伏笔', n: sCnt },
         { k: 'anchors', lbl: '锚点', n: aCnt },
-        { k: 'enigmas', lbl: '信息差', n: eCnt },
     ];
-    let bodyHtml = '';
-    if (ledgerTab === 'seeds') {
-        bodyHtml = sCnt
-            ? ledger.seeds.map(it => `<div class="cn-ldg-item">
-                <div class="cn-ldg-main">
-                  ${it.code ? `<span class="cn-ldg-code">${esc(it.code)}</span>` : ''}
-                  <span class="cn-ldg-txt">${esc(it.text)}</span>
-                </div>
-                <button type="button" class="cn-ldg-x" data-cn-act="ledger-dismiss:${esc(it.key)}" title="标记已完结并移出">✓</button>
+    let rowsHtml = '';
+    if (ledgerTab === 'casts') {
+        rowsHtml = cCnt
+            ? ledger.casts.map(it => `<div class="cn-tbl-row">
+                <span class="cn-tbl-k">${esc(it.name)}</span>
+                <span class="cn-tbl-v">${esc(it.text)}</span>
               </div>`).join('')
-            : `<div class="cn-ldg-empty">当前暂无未结伏笔</div>`;
-    } else if (ledgerTab === 'anchors') {
-        bodyHtml = aCnt
-            ? ledger.anchors.map(it => `<div class="cn-ldg-item">
-                <div class="cn-ldg-main">
-                  <span class="cn-ldg-name">${esc(it.name)}</span>
-                  <span class="cn-ldg-txt">${esc(it.text)}</span>
-                </div>
-                <button type="button" class="cn-ldg-x" data-cn-act="ledger-dismiss:${esc(it.key)}" title="移出当前账本">✓</button>
-              </div>`).join('')
-            : `<div class="cn-ldg-empty">当前暂无活跃状态锚点</div>`;
+            : `<div class="cn-ldg-empty">暂无动态人物记录</div>`;
+    } else if (ledgerTab === 'seeds') {
+        const activeRows = ledger.seeds.map(it => `<div class="cn-tbl-row">
+            <span class="cn-tbl-k">${esc(it.code || '线索')}</span>
+            <span class="cn-tbl-v">${esc(it.text)}</span>
+          </div>`);
+        const struckRows = (ledger.resolvedThisTurn || []).map(it => `<div class="cn-tbl-row struck">
+            <span class="cn-tbl-k">${esc(it.code || it.status || '已结')}</span>
+            <span class="cn-tbl-v">${esc(it.text)}</span>
+          </div>`);
+        rowsHtml = (activeRows.length || struckRows.length)
+            ? [...activeRows, ...struckRows].join('')
+            : `<div class="cn-ldg-empty">暂无未结伏笔与秘密</div>`;
     } else {
-        bodyHtml = eCnt
-            ? ledger.enigmas.map(it => `<div class="cn-ldg-item">
-                <div class="cn-ldg-main">
-                  <span class="cn-ldg-name">${esc(it.fact)}</span>
-                  <span class="cn-ldg-txt">${[it.know ? `知：${it.know}` : '', it.unknow ? `不知：${it.unknow}` : '', it.guess ? `误解：${it.guess}` : ''].filter(Boolean).join(' · ')}</span>
-                </div>
-                <button type="button" class="cn-ldg-x" data-cn-act="ledger-dismiss:${esc(it.key)}" title="标记已揭晓并移出">✓</button>
+        rowsHtml = aCnt
+            ? ledger.anchors.map(it => `<div class="cn-tbl-row">
+                <span class="cn-tbl-k">${esc(it.name)}</span>
+                <span class="cn-tbl-v">${esc(it.text)}</span>
               </div>`).join('')
-            : `<div class="cn-ldg-empty">当前暂无未解信息差</div>`;
+            : `<div class="cn-ldg-empty">暂无长期记忆锚点</div>`;
     }
-    const restoreBtn = ledger.dismissedCount > 0
-        ? `<button type="button" class="cn-del-link" data-cn-act="ledger-restore">恢复 ${ledger.dismissedCount} 条已划掉</button>`
-        : '';
+
+    const calibBox = ledgerCalibOpen ? `<div class="cn-calib-box">
+      <textarea class="cn-calib-ta" rows="7" spellcheck="false" placeholder="Cast:\n姓名｜状态...\n\nSeeds:\n#001｜内容...\n\nAnchor:\n日期｜锚点...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
+      <div class="cn-calib-acts">
+        <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="ledger-calib-save">保存手改</button>
+        <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-calib-ai">AI 整理去重</button>
+        ${ledger.hasOverride ? `<button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-calib-reset">恢复自动</button>` : ''}
+      </div>
+    </div>` : '';
+
     return `<section class="cn-card cn-ldg-card">
       <div class="cn-sec-hd">
-        <span>当前账本</span>
-        <div class="cn-ldg-tabs">
-          ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}">${t.lbl}${t.n ? ` <i>${t.n}</i>` : ''}</button>`).join('')}
+        <span class="cn-ldg-title">当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已手动/AI校准">·</i>' : ''}</span>
+        <div class="cn-ldg-hd-r">
+          <div class="cn-ldg-tabs">
+            ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}">${t.lbl}${t.n ? ` <i>${t.n}</i>` : ''}</button>`).join('')}
+          </div>
+          <button type="button" class="cn-del-link" data-cn-act="ledger-calib-toggle">${ledgerCalibOpen ? '收起' : '校准'}</button>
         </div>
       </div>
-      <div class="cn-ldg-list">${bodyHtml}</div>
-      ${restoreBtn ? `<div class="cn-ldg-foot">${restoreBtn}</div>` : ''}
+      ${calibBox}
+      <div class="cn-tbl">${rowsHtml}</div>
     </section>`;
 }
 
 // ═══════════════════════════════════════════════════════════════════════
 // 1. In-Chat Borderless Compact Timeline & Summary (Respects User Regex)
 // ═══════════════════════════════════════════════════════════════════════
-function renderInlineTimelineCard(st) {
+function renderInlineTimelineCard(st, fusedFields = null) {
     const s = getSettings();
     const open = isInlineOpen() || inlineEditing;
     const fut = st.plans.map((it, k) => ({ it, k, diff: diffOf(st, it) })).filter(x => !(x.it.picked && x.it.from === st.maybeAt));
@@ -3297,9 +3358,13 @@ function renderInlineTimelineCard(st) {
 
     const dateMain = st.today ? md(st.today) : esc(st.todayRaw || '时间线');
     const showWk = (s.calendarStyle || 'modern') === 'modern';
+    const clockMatch = fusedFields?.time ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(String(fusedFields.time)) : null;
+    const fusedClock = clockMatch ? clockMatch[0].replace(/\s+/g, '') : '';
+    const timeSuffix = fusedClock || (st.note ? esc(st.note) : '');
+    const fusedSerial = fusedFields?.serial ? `<span class="cn-fm-pill cn-tl-ser">${esc(fusedFields.serial)}</span>` : '';
     const dateSub = st.today
-        ? `${st.today.y}${showWk ? ` · 周${weekday(st.today)}` : ''}${st.note ? ` · ${esc(st.note)}` : ''}`
-        : esc(st.note || '');
+        ? `${st.today.y}${showWk ? ` · 周${weekday(st.today)}` : ''}${timeSuffix ? ` · ${timeSuffix}` : ''}`
+        : timeSuffix;
 
     let festTag = '';
     if (st.today) {
@@ -3318,7 +3383,7 @@ function renderInlineTimelineCard(st) {
 
     const head = `<button type="button" class="cn-tl-head" data-cn-act="tl-toggle" aria-expanded="${open}">
       <span class="cn-tl-day-inline">
-        <span class="cn-tl-d1">${dateMain}</span>
+        ${fusedSerial}<span class="cn-tl-d1">${dateMain}</span>
         ${dateSub ? `<span class="cn-tl-d2">${dateSub}</span>` : ''}
         ${festTag ? `<span class="cn-tl-fest-pill">${esc(festTag)}</span>` : ''}
       </span>
@@ -3545,12 +3610,14 @@ function renderChatDecorations() {
         wrap.className = 'cn-inline-wrap';
 
         let html = '';
-        if (s.enableTimeline && st.at === idx) {
-            html += renderInlineTimelineCard(st);
+        const hasTlHere = Boolean(s.enableTimeline && st.at === idx);
+        const hasSumHere = Boolean(summaryFields && !mesText.querySelector('.meow-fm-ghost'));
+        const isFused = hasTlHere && hasSumHere;
+        if (hasTlHere) {
+            html += renderInlineTimelineCard(st, isFused ? summaryFields : null);
         }
-        // Respect existing regex beautification (.meow-fm-ghost); render borderless compact fallback otherwise
-        if (summaryFields && !mesText.querySelector('.meow-fm-ghost')) {
-            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet });
+        if (hasSumHere) {
+            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, fusedWithTimeline: isFused });
         }
         if (html) {
             wrap.innerHTML = html;
@@ -3889,7 +3956,7 @@ function renderOverviewTab() {
                 l4: { lbl: 'L4 分卷', meta: `本轮注入 ${hier.activeL4.length} 条 · ${l4Tok.toLocaleString()} Tokens`, txt: headerSnap.l4Text || '本轮未注入 L4 分卷。' },
                 l5: { lbl: 'L5 总纲', meta: `本轮注入 ${hier.activeL5.length} 条 · ${l5Tok.toLocaleString()} Tokens`, txt: headerSnap.l5Text || '本轮未注入 L5 总纲。' },
                 tl: { lbl: '时间线', meta: `${st.events.length} 事件 / ${st.plans.length} 约定 · ${tlTok.toLocaleString()} Tokens`, txt: headerSnap.timelineText || '本轮未注入时间线。' },
-                ldg: { lbl: '当前账本', meta: `伏笔 ${ledger.seeds.length} · 锚点 ${ledger.anchors.length} · 信息差 ${ledger.enigmas.length} · ${ledgerTok.toLocaleString()} Tokens`, txt: headerSnap.ledgerText || '本轮暂无活跃账本条目。' },
+                ldg: { lbl: '当前脉络', meta: `人物 ${ledger.casts.length} · 伏笔 ${ledger.seeds.length} · 锚点 ${ledger.anchors.length} · ${ledgerTok.toLocaleString()} Tokens`, txt: headerSnap.ledgerText || '本轮暂无活跃脉络条目。' },
                 vec: {
                     lbl: '向量召回',
                     meta: `正文 ${recBodyCount} 条 (${recBodyTok.toLocaleString()}) · 摘要 ${recSumCount} 条 (${recSumTok.toLocaleString()})`,
@@ -4512,7 +4579,6 @@ function renderSettingsTab() {
           <label class="cn-chk"><input type="checkbox" data-cn-bind="enableTimeline" ${s.enableTimeline ? 'checked' : ''}> 时间线</label>
           <label class="cn-chk"><input type="checkbox" data-cn-bind="enableTimelineBranches" ${s.enableTimelineBranches ? 'checked' : ''}> 世界分岔</label>
           <label class="cn-chk"><input type="checkbox" data-cn-bind="enableSeeds" ${s.enableSeeds ? 'checked' : ''}> 伏笔 (Seeds)</label>
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="enableEnigma" ${s.enableEnigma ? 'checked' : ''}> 信息差 (Enigma)</label>
           <label class="cn-chk"><input type="checkbox" data-cn-bind="showTopBarButton" ${s.showTopBarButton ? 'checked' : ''}> 顶栏快捷入口</label>
         </div>
         <label class="cn-field"><span>字体方案</span>
@@ -4528,7 +4594,6 @@ function renderSettingsTab() {
         <div class="cn-grid3">
           <label class="cn-field"><span>最新发整楼</span><input type="number" min="0" max="50" data-cn-bind="trimToSummaryDepth" value="${s.trimToSummaryDepth ?? 4}"></label>
           <label class="cn-field"><span>再往前仅摘要</span><input type="number" min="0" max="100" data-cn-bind="extraSummaryFloors" value="${s.extraSummaryFloors ?? 0}"></label>
-          <label class="cn-field"><span>最新带伏笔</span><input type="number" min="0" max="20" data-cn-bind="stripMetaDepth" value="${s.stripMetaDepth ?? 2}"></label>
         </div>
         <div class="cn-muted">${Number(s.extraSummaryFloors || 0) > 0
             ? `最新 ${s.trimToSummaryDepth ?? 4} 层发正文+摘要 → 再往前 ${s.extraSummaryFloors} 层仅发摘要 → 更早跳过`
@@ -4728,7 +4793,7 @@ function renderDrawer({ resetScroll = false } = {}) {
       <div class="cn-drawer-hd">
         <div class="cn-drawer-title">
           <span class="cn-brand">古法总结</span>
-          <span class="cn-brand-sub">v3.1.6</span>
+          <span class="cn-brand-sub">v${VERSION}</span>
         </div>
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="close-drawer">✕</button>
       </div>
@@ -4900,21 +4965,43 @@ function bindUIEvents() {
                 renderDrawer();
                 return;
             }
-            if (act.startsWith('ledger-dismiss:')) {
-                const k = act.slice(15);
-                const d = getChatData();
-                d.ledgerDismissed ||= [];
-                if (!d.ledgerDismissed.includes(k)) d.ledgerDismissed.push(k);
-                saveChatData();
-                await syncExtensionPrompts();
+            if (act === 'ledger-calib-toggle') {
+                ledgerCalibOpen = !ledgerCalibOpen;
                 renderDrawer();
                 return;
             }
-            if (act === 'ledger-restore') {
+            if (act === 'ledger-calib-save') {
+                const ta = document.querySelector('#cn-drawer .cn-calib-ta');
+                const txt = String(ta?.value || '').trim();
                 const d = getChatData();
-                d.ledgerDismissed = [];
+                const cur = computeActiveLedger();
+                d.ledgerOverride = txt ? { text: txt, atFloor: cur.lastSummaryIdx, updatedAt: Date.now() } : null;
                 saveChatData();
                 await syncExtensionPrompts();
+                ledgerCalibOpen = false;
+                toast('✓ 已保存校准后的当前脉络', 'success');
+                renderDrawer();
+                return;
+            }
+            if (act === 'ledger-calib-ai') {
+                try {
+                    toast('正在用副 API 整理去重当前脉络…', 'info');
+                    await runLedgerCalibration();
+                    ledgerCalibOpen = false;
+                    toast('✓ AI 脉络校准完成', 'success');
+                    renderDrawer();
+                } catch (err) {
+                    toast(`校准失败：${err?.message || err}`, 'error');
+                }
+                return;
+            }
+            if (act === 'ledger-calib-reset') {
+                const d = getChatData();
+                d.ledgerOverride = null;
+                saveChatData();
+                await syncExtensionPrompts();
+                ledgerCalibOpen = false;
+                toast('已恢复自动逐层追踪', 'info');
                 renderDrawer();
                 return;
             }

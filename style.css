@@ -2053,3 +2053,100 @@
   justify-content: flex-end;
   padding-top: 2px;
 }
+
+/* v3.3.1: 紧凑双栏脉络表、手帐删除线、校准面板、二合一楼底尾注 */
+.cn-ldg-title { display: inline-flex; align-items: center; gap: 3px; }
+.cn-ldg-cal-dot { font-style: normal; color: var(--cn-acc); font-weight: 700; }
+.cn-ldg-hd-r { display: inline-flex; align-items: center; gap: 8px; }
+.cn-tbl {
+  display: flex;
+  flex-direction: column;
+}
+.cn-tbl-row {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: baseline;
+  padding: 6px 2px;
+  border-top: 1px solid var(--cn-line-soft);
+  font-size: 11.8px;
+  line-height: 1.52;
+}
+.cn-tbl-row:first-child { border-top: 0; padding-top: 2px; }
+.cn-tbl-k {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cn-acc);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cn-tbl-v {
+  min-width: 0;
+  color: var(--cn-fg);
+  opacity: 0.86;
+  overflow-wrap: anywhere;
+}
+.cn-tbl-row.struck {
+  opacity: 0.44;
+}
+.cn-tbl-row.struck .cn-tbl-k,
+.cn-tbl-row.struck .cn-tbl-v {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  color: var(--cn-fg);
+}
+.cn-calib-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cn-fg) 2.5%, transparent);
+  border: 1px solid var(--cn-line);
+}
+.cn-calib-ta {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--cn-line-strong);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cn-bg) 78%, transparent);
+  color: var(--cn-fg);
+  font-family: inherit;
+  font-size: 11.5px;
+  line-height: 1.5;
+  padding: 7px 9px;
+  resize: vertical;
+}
+.cn-calib-acts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* 2-in-1 Fused In-Chat Footer (Timeline Row 1 + Summary Scene Row 2, single date!) */
+.cn-tl-ser {
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.cn-fm-sum.fused {
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+}
+.cn-fm-fused-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cn-fm-fused-hint {
+  flex-shrink: 0;
+  font-size: 10.6px;
+  color: var(--cn-fg);
+  opacity: 0.45;
+}
+.cn-ctx-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
