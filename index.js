@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.5.3';
+const VERSION = '3.5.4';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -47,7 +47,7 @@ Cast:
 Seeds:
 状态｜一句话客观写清截至本阶段仍未解决的伏笔与剧情张力（状态从“待解/推进”二选一；已兑现或失效者移除；无则写“无”）
 Secrets:
-状态｜一句话客观写清仍未揭晓的秘密、谁知情与谁不知情（状态从“隐瞒/生疑”二选一；已公开者移除；无则写“无”）
+状态｜一句话客观写清仍未揭晓的秘密、谁知情与谁不知情（状态从“未知/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
 分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </chronos_L2>`,
@@ -72,7 +72,7 @@ Cast:
 Seeds:
 状态｜一句话客观写清截至本章仍未了结的关键伏笔（状态从“待解/推进”二选一；已完结者移除；无则写“无”）
 Secrets:
-状态｜一句话客观写清仍未揭晓的关键秘密及知情与不知情方（状态从“隐瞒/生疑”二选一；已公开者移除；无则写“无”）
+状态｜一句话客观写清仍未揭晓的关键秘密及知情与不知情方（状态从“未知/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
 分类｜一句话客观写清事实与现状（分类固定从“关系/物品/约定/地点/事实”五选一；已失效约定与久远次要项可淘汰；无则写“无”）
 </chronos_L3>`,
@@ -95,7 +95,7 @@ Cast:
 Seeds:
 状态｜一句话客观写清截至本卷仍悬而未决的核心伏笔（状态从“待解/推进”二选一；已完结者移除；无则写“无”）
 Secrets:
-状态｜一句话客观写清仍未揭晓的核心秘密及知情范围（状态从“隐瞒/生疑”二选一；已公开者移除；无则写“无”）
+状态｜一句话客观写清仍未揭晓的核心秘密及知情范围（状态从“未知/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
 分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/约定/地点/事实”五选一；无则写“无”）
 </chronos_L4>`,
@@ -120,7 +120,7 @@ Cast:
 Seeds:
 状态｜一句话客观写清至今未解的核心伏笔（状态从“待解/推进”二选一；无则写“无”）
 Secrets:
-状态｜一句话客观写清至今未揭晓的长期秘密及知情范围（状态从“隐瞒/生疑”二选一；无则写“无”）
+状态｜一句话客观写清至今未揭晓的长期秘密及知情范围（状态从“未知/生疑”二选一；无则写“无”）
 Anchor:
 分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/约定/地点/事实”五选一；无则写“无”）
 </chronos_L5>`,
@@ -138,7 +138,7 @@ Cast:
 Seeds:
 状态｜一句话客观写清未解伏笔或剧情张力及现状（状态固定从“待解/推进/兑现”三选一：待解=刚埋下或悬而未决，推进=正在发酵或临近引爆，兑现=本轮已解决或失效；对照头部“当前脉络”仅写本楼新增或变化项，不用编号或标题，用自然句；无变化写“无”）
 Secrets:
-状态｜一句话客观写清秘密内容、谁知情与谁不知情（状态固定从“隐瞒/生疑/揭晓”三选一：隐瞒=不知情方完全蒙在鼓里，生疑=已察觉异常但未挑明，揭晓=本轮已公开或看穿；对照头部“当前脉络”仅写本楼新增或变化项，用自然句，不用括号圆点拼接；无变化写“无”）
+状态｜一句话客观写清秘密内容、谁知情与谁不知情（状态固定从“未知/生疑/揭晓”三选一：未知=不知情方尚未知晓，生疑=已察觉异常但未挑明，揭晓=本轮已公开或看穿；对照头部“当前脉络”仅写本楼新增或变化项，用自然句，不用括号圆点拼接；无变化写“无”）
 Anchor:
 分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`,
@@ -260,9 +260,9 @@ function getSettings() {
             if (s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         // Seamless v3.3.1 migration: upgrade legacy prompts to Cast/Seeds/Anchor structure & strip Title/Koan/极/—/「」
-        if ((s.promptSchemaVersion || 0) < 350) {
+        if ((s.promptSchemaVersion || 0) < 354) {
             for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) s.prompts[pk] = pv;
-            s.promptSchemaVersion = 350;
+            s.promptSchemaVersion = 354;
         }
         for (const pk of Object.keys(s.prompts)) {
             if (typeof s.prompts[pk] !== 'string') continue;
@@ -845,7 +845,7 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
   <details class="cn-fm-det"${outerKey ? ` data-cn-det="${outerKey}"` : ''}${outerOpen}>
     <summary class="cn-fm-sum${fusedWithTimeline ? ' fused' : ''}">
       ${fusedWithTimeline
-        ? `<div class="cn-fm-fused-row"><span class="cn-fm-fused-l">${serial ? `<span class="cn-fm-pill cn-tl-ser">${esc(serial)}</span>` : ''}<span class="cn-fm-loc">${esc(fusedLead)}</span></span><span class="cn-fm-fused-hint">摘要 ▾</span></div>`
+        ? `<div class="cn-fm-fused-row"><span class="cn-fm-fused-l"><span class="cn-fm-loc">${esc(fusedLead)}</span></span><span class="cn-fm-fused-hint">摘要 ▾</span></div>`
         : `<div class="cn-fm-top">
         <span class="cn-fm-pill">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>
         ${time ? `<span class="cn-fm-time">${esc(time)}</span>` : ''}
@@ -1777,7 +1777,7 @@ function buildOutputRulesPrompt() {
 
 <meow_FM>
 Serial:No.序号（从001起递增）
-Time:yyyy.MM.dd 星期X HH:mm-HH:mm（沿用世界观历法，日期与时间线“今天”保持一致）
+${s.enableTimeline ? 'Time:HH:mm-HH:mm（仅写本轮具体起止钟点，年月日由时间线同步，不重复抄日期）' : 'Time:yyyy.MM.dd 星期X HH:mm-HH:mm（沿用世界观历法）'}
 Scene:一句话交代当前地点（若为亲密场景，则在地点后空一格写“亲密进度n/10”，不要加逗号）
 Plot:3至4句话客观梳理本轮经过、因果与关键转折，不抒情、不拔高；亲密或敏感剧情概括写，重点写给关系带来的质变。
 Echo:
@@ -1787,7 +1787,7 @@ Cast:
 ${s.enableSeeds !== false ? `Seeds:
 状态｜一句话客观写清未解伏笔或剧情张力及现状（状态固定从“待解/推进/兑现”三选一：待解=刚埋下或悬而未决，推进=正在发酵或临近引爆，兑现=本轮已解决或失效；对照头部“当前脉络”仅写本楼新增或变化项，不用编号或标题，用自然句；无变化写“无”）
 ` : ''}${s.enableSecrets !== false ? `Secrets:
-状态｜一句话客观写清秘密内容、谁知情与谁不知情（状态固定从“隐瞒/生疑/揭晓”三选一：隐瞒=不知情方完全蒙在鼓里，生疑=已察觉异常但未挑明，揭晓=本轮已公开或看穿；对照头部“当前脉络”仅写本楼新增或变化项，用自然句，不用括号圆点拼接；无变化写“无”）
+状态｜一句话客观写清秘密内容、谁知情与谁不知情（状态固定从“未知/生疑/揭晓”三选一：未知=不知情方尚未知晓，生疑=已察觉异常但未挑明，揭晓=本轮已公开或看穿；对照头部“当前脉络”仅写本楼新增或变化项，用自然句，不用括号圆点拼接；无变化写“无”）
 ` : ''}Anchor:
 分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`;
@@ -1852,13 +1852,13 @@ function computeActiveLedger({ until } = {}) {
 
     const applyTrackText = (map, resolvedArr, txt, srcLabel, isLatestFloor = false, kind = 'seed') => {
         if (!txt || txt.trim() === '无') return;
-        const defTag = kind === 'secret' ? '隐瞒' : '待解';
+        const defTag = kind === 'secret' ? '未知' : '待解';
         const doneTag = kind === 'secret' ? '揭晓' : '兑现';
         for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
             const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
             if (!parts.length) continue;
             let rawStat = '', body = '';
-            const isStat = /^(?:待解|推进|隐瞒|生疑|新增|保留|延续|维持|活跃|未解|兑现|完结|解决|回收|失效|结束|揭晓|公开|解除)$/.test(parts[0]);
+            const isStat = /^(?:待解|推进|未知|隐瞒|生疑|新增|保留|延续|维持|活跃|未解|兑现|完结|解决|回收|失效|结束|揭晓|公开|解除)$/.test(parts[0]);
             if (isStat && parts.length >= 2) {
                 rawStat = parts[0];
                 body = parts.slice(1).join('，');
@@ -1881,7 +1881,7 @@ function computeActiveLedger({ until } = {}) {
                 continue;
             }
             const tag = kind === 'secret'
-                ? (/生疑|察觉/.test(rawStat) ? '生疑' : '隐瞒')
+                ? (/生疑|察觉/.test(rawStat) ? '生疑' : '未知')
                 : (/推进/.test(rawStat) ? '推进' : '待解');
             const key = matchedKey || normKey(body.slice(0, 16));
             map.set(key, { key, tag, text: body, src: srcLabel });
@@ -1991,7 +1991,7 @@ function formatActiveLedgerInjection(ledger, { rawEditable = false } = {}) {
         blocks.push(`Seeds:\n${ledger.seeds.map(s => `${s.tag || '待解'}｜${s.text}`).join('\n')}`);
     }
     if (ledger.secrets.length) {
-        blocks.push(`Secrets:\n${ledger.secrets.map(s => `${s.tag || '隐瞒'}｜${s.text}`).join('\n')}`);
+        blocks.push(`Secrets:\n${ledger.secrets.map(s => `${s.tag || '未知'}｜${s.text}`).join('\n')}`);
     }
     if (ledger.anchors.length) {
         blocks.push(`Anchor:\n${ledger.anchors.map(a => `${a.name}｜${a.text}`).join('\n')}`);
@@ -3157,6 +3157,7 @@ let tierFilter = 'overview';    // 'overview' | 'L1' | 'L2' | 'L3' | 'L4' | 'L5'
 let tierSubFilter = 'active';   // 'active' | 'folded' | 'missing'
 let activeInjKey = '';
 let activeVecSub = 'body';
+let activeSumSub = 'l1';
 let coPanelMode = ''; // '' | 'export' | 'import'
 let coSelectedSnapId = '';
 const nestedPageMap = {};
@@ -3321,7 +3322,7 @@ function renderActiveLedgerCard(ledger) {
         { k: 'anchors', lbl: '锚点', n: aCnt },
     ];
     const toneClass = (tag) => {
-        if (tag === '待解' || tag === '隐瞒' || tag === '地点') return ' t2';
+        if (tag === '待解' || tag === '未知' || tag === '地点') return ' t2';
         if (tag === '物品' || tag === '约定') return ' t3';
         if (tag === '事实') return ' t4';
         return '';
@@ -3345,7 +3346,7 @@ function renderActiveLedgerCard(ledger) {
             : `<div class="cn-ldg-empty">暂无未结伏笔</div>`;
     } else if (ledgerTab === 'secrets') {
         const sortedSecrets = [...ledger.secrets].sort((a, b) => (a.tag === '生疑' ? 0 : 1) - (b.tag === '生疑' ? 0 : 1));
-        const activeRows = sortedSecrets.map(it => renderTagRow(it.tag || '隐瞒', it.text));
+        const activeRows = sortedSecrets.map(it => renderTagRow(it.tag || '未知', it.text));
         const struckRows = (ledger.resolvedSecrets || []).map(it => renderTagRow(it.tag || '揭晓', it.text, { struck: true }));
         rowsHtml = (activeRows.length || struckRows.length)
             ? [...activeRows, ...struckRows].join('')
@@ -3365,7 +3366,7 @@ function renderActiveLedgerCard(ledger) {
     </div>` : '';
 
     const editBox = ledgerEditOpen ? `<div class="cn-calib-box">
-      <textarea class="cn-calib-ta" rows="8" spellcheck="false" placeholder="Cast:\n姓名｜一句话状态...\n\nSeeds:\n待解｜一句话伏笔...\n\nSecrets:\n隐瞒｜一句话秘密与知情范围...\n\nAnchor:\n关系｜一句话事实...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
+      <textarea class="cn-calib-ta" rows="8" spellcheck="false" placeholder="Cast:\n姓名｜一句话状态...\n\nSeeds:\n待解｜一句话伏笔...\n\nSecrets:\n未知｜一句话秘密与知情范围...\n\nAnchor:\n关系｜一句话事实...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
       <div class="cn-calib-acts">
         <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="ledger-calib-save">保存并注入</button>
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-edit-cancel">取消</button>
@@ -3404,7 +3405,7 @@ function renderInlineTimelineCard(st, fusedFields = null) {
     const exactClock = clockMatch ? clockMatch[0].replace(/\s+/g, '') : '';
     const slotSuffix = exactClock || (st.note ? esc(st.note) : '');
     const dateSub = st.today
-        ? `${st.today.y}${showWk ? ` · 周${weekday(st.today)}` : ''}${slotSuffix ? ` · ${slotSuffix}` : ''}`
+        ? `${showWk ? `周${weekday(st.today)}` : st.today.y}${slotSuffix ? ` · ${slotSuffix}` : ''}`
         : slotSuffix;
 
     let festTag = '';
@@ -3665,7 +3666,7 @@ function renderChatDecorations() {
         const fallbackSerial = `No.${String(Math.max(1, aiSeq)).padStart(3, '0')}`;
         if (isFused) wrap.classList.add('fused');
         if (hasTlHere) {
-            html += renderInlineTimelineCard(st, hasSumHere ? { time: summaryFields?.time || '' } : { serial: summaryFields?.serial || fallbackSerial, time: summaryFields?.time || '' });
+            html += renderInlineTimelineCard(st, { serial: summaryFields?.serial || fallbackSerial, time: summaryFields?.time || '' });
         }
         if (hasSumHere) {
             html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, fusedWithTimeline: isFused, fallbackSerial });
@@ -3999,15 +4000,14 @@ function renderOverviewTab() {
                 sum: {
                     lbl: '分级摘要',
                     meta: `共 ${sumAllTok.toLocaleString()} Tokens`,
-                    isBreakdown: true,
-                    rows: [
-                        { name: `L1 摘要 (${activeL1Floors.length}条)`, tok: l1Tok },
-                        { name: `L2 小结 (${hier.activeL2.length}条)`, tok: l2Tok },
-                        { name: `L3 章节 (${hier.activeL3.length}条)`, tok: l3Tok },
-                        { name: `L4 分卷 (${hier.activeL4.length}条)`, tok: l4Tok },
-                        { name: `L5 总纲 (${hier.activeL5.length}条)`, tok: l5Tok },
+                    isSumTabs: true,
+                    tabs: [
+                        { k: 'l1', lbl: `L1 (${l1Tok.toLocaleString()})`, txt: activeL1Text },
+                        { k: 'l2', lbl: `L2 (${l2Tok.toLocaleString()})`, txt: headerSnap.l2Text || '本轮未注入 L2 小结。' },
+                        { k: 'l3', lbl: `L3 (${l3Tok.toLocaleString()})`, txt: headerSnap.l3Text || '本轮未注入 L3 章节。' },
+                        { k: 'l4', lbl: `L4 (${l4Tok.toLocaleString()})`, txt: headerSnap.l4Text || '本轮未注入 L4 分卷。' },
+                        { k: 'l5', lbl: `L5 (${l5Tok.toLocaleString()})`, txt: headerSnap.l5Text || '本轮未注入 L5 总纲。' },
                     ],
-                    total: Math.max(1, sumAllTok),
                 },
                 tl: { lbl: '时间线', meta: `${st.events.length} 事件 / ${st.plans.length} 约定 · ${tlTok.toLocaleString()} Tokens`, txt: headerSnap.timelineText || '本轮未注入时间线。' },
                 ldg: { lbl: '当前脉络', meta: `人物 ${ledger.casts.length} · 伏笔 ${ledger.seeds.length} · 秘密 ${ledger.secrets.length} · 锚点 ${ledger.anchors.length} · ${ledgerTok.toLocaleString()} Tokens`, txt: headerSnap.ledgerText || '本轮暂无活跃脉络条目。' },
@@ -4064,7 +4064,12 @@ function renderOverviewTab() {
               <span class="cn-inj-meta">${esc(cur.lbl)} · ${esc(cur.meta)}</span>
               <button type="button" class="cn-del-link" data-cn-act="inj-sel:">收起</button>
             </div>
-            ${cur.isVec ? `
+            ${cur.isSumTabs ? `
+              <div class="cn-seg cn-seg-sum" style="margin-bottom:6px;">
+                ${cur.tabs.map(t => `<button type="button" class="${activeSumSub === t.k ? 'on' : ''}" data-cn-act="sum-sub:${t.k}">${esc(t.lbl)}</button>`).join('')}
+              </div>
+              <pre class="cn-inj-pre">${esc((cur.tabs.find(t => t.k === activeSumSub) || cur.tabs[0]).txt)}</pre>
+            ` : cur.isVec ? `
               <div class="cn-seg" style="margin-bottom:6px;">
                 <button type="button" class="${activeVecSub !== 'sum' ? 'on' : ''}" data-cn-act="vec-sub:body">正文召回 (${recBodyCount}条)</button>
                 <button type="button" class="${activeVecSub === 'sum' ? 'on' : ''}" data-cn-act="vec-sub:sum">摘要召回 (${recSumCount}条)</button>
@@ -4103,7 +4108,18 @@ function renderOverviewTab() {
 // ═══════════════════════════════════════════════════════════════════════
 function renderJournalL1Row(f, isFolded = false) {
     const serial = f.fields?.serial || `#${f.index}`;
-    const time = cleanDisplayTime(f.fields?.time || '');
+    let time = cleanDisplayTime(f.fields?.time || '');
+    if (time && !/\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}/.test(time)) {
+        const ctx = getCtx();
+        const rawMes = String(ctx?.chat?.[f.index]?.mes || '');
+        const tm = /今天[｜|](\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2})/.exec(rawMes);
+        if (tm) {
+            const dn = parseIsoDayNum(tm[1].replace(/[.\/]/g, '-'));
+            const dObj = dn != null ? dayNumToDate(dn) : null;
+            const wk = dObj ? ` 星期${weekday(dObj)}` : '';
+            time = `${tm[1]}${wk} ${time}`;
+        }
+    }
     const scene = f.fields?.scene || '';
     const isAbsorbed = Boolean(isFolded || f.absorbedTier);
     return `<details class="cn-jn-row${isAbsorbed ? ' folded' : ''}${f.isHidden ? ' is-hidden' : ''}" data-cn-det="l1_${f.index}" ${openDetailsSet.has(`l1_${f.index}`) ? 'open' : ''}>
@@ -5492,6 +5508,7 @@ function bindUIEvents() {
                 activeVecSub = act.slice(8);
                 renderDrawer(); return;
             }
+            if (act.startsWith('sum-sub:')) { activeSumSub = act.slice(8); renderDrawer(); return; }
             if (act.startsWith('inj-sel:')) {
                 const k = act.slice(8);
                 activeInjKey = activeInjKey === k ? '' : k;

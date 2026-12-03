@@ -2452,3 +2452,66 @@
 .cn-inline-wrap.fused .cn-fm-fused-hint {
   margin-top: 2px;
 }
+
+
+/* v3.5.4: 阅读区去胶囊化（同字号彩色加粗 + ·，基线齐平零臃肿）+ 分级摘要胶囊切换条 */
+.cn-flow-tag,
+.cn-slot-pill,
+.cn-arc-slot {
+  display: inline !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin-right: 5px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: inherit !important;
+  vertical-align: baseline !important;
+  color: var(--cn-acc);
+}
+.cn-flow-tag::after,
+.cn-slot-pill::after,
+.cn-arc-slot::after {
+  content: " ·";
+  color: var(--cn-fg);
+  opacity: 0.38;
+  font-weight: 400;
+}
+.cn-flow-tag.t2,
+.cn-arc-slot.plan {
+  background: transparent !important;
+  color: var(--cn-tone-2) !important;
+}
+.cn-flow-tag.t3 {
+  background: transparent !important;
+  color: var(--cn-tone-3) !important;
+}
+.cn-flow-tag.t4 {
+  background: transparent !important;
+  color: var(--cn-tone-4) !important;
+}
+.cn-flow-row.struck .cn-flow-tag::after {
+  opacity: 0.25;
+}
+/* Compact 5-tier pill switcher inside Token Inspector */
+.cn-seg-sum {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 2px;
+  scrollbar-width: none;
+}
+.cn-seg-sum::-webkit-scrollbar { display: none; }
+.cn-seg-sum button {
+  flex: 1 0 auto;
+  font-size: 10.6px !important;
+  padding: 4px 7px !important;
+  white-space: nowrap;
+}
+/* Airy No.001 badge on Layer 1 top-left */
+.cn-inline-wrap.fused .cn-tl-ser {
+  margin-right: 6px !important;
+  padding: 1px 7px !important;
+  font-size: 10.5px !important;
+}
