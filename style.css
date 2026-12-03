@@ -2870,3 +2870,143 @@
 .cn-tl-list {
   gap: 7px !important;
 }
+
+
+/* v3.7.0: 全站 Route B 眉标大统一 + 修复设置折叠卡双层内边距 + 极简记忆占比条 + 取消正文左侧轴线 */
+/* 1. Fix double-stacked vertical padding on Settings fold cards -> crisp sleek 44px bar */
+.cn-fold-card {
+  padding: 0 !important;
+}
+.cn-fold-hd {
+  padding: 10px 14px !important;
+  min-height: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+.cn-fold-body {
+  padding: 0 14px 12px !important;
+}
+
+/* 2. Unify Plot / Echo / Bond / Canon in 记忆 & 正文摘要 to clean Route B kicker (no bulky pill!) */
+.cn-jn-lbl {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-size: 10.8px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: var(--cn-acc) !important;
+  margin-bottom: 2px !important;
+}
+
+/* 3. In-chat expanded timeline: pure Route B kicker-above-prose (NO left vertical rail, NO clipped dots!) */
+.cn-inline-wrap .cn-tl-list {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 2px 0 !important;
+  border-left: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+.cn-inline-wrap .cn-tl-list::before {
+  display: none !important;
+  content: none !important;
+}
+.cn-tl-b {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 2px !important;
+  padding: 8px 2px !important;
+  border-top: 1px solid var(--cn-line-soft);
+  margin: 0 !important;
+}
+.cn-tl-b:first-child {
+  border-top: 0;
+  padding-top: 4px !important;
+}
+.cn-tl-b-btn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 2px !important;
+  width: 100% !important;
+  padding: 0 !important;
+  text-align: left !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.cn-tl-b-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cn-tl-bk {
+  font-size: 10.8px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  color: var(--cn-acc);
+}
+.cn-tl-bk.plan {
+  color: var(--cn-tone-2);
+}
+.cn-tl-bt {
+  font-size: 12.4px;
+  line-height: 1.62;
+  color: var(--cn-fg);
+  opacity: 0.88;
+  overflow-wrap: anywhere;
+}
+.cn-tl-b .cn-tl-tag {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  border: 0;
+  background: color-mix(in srgb, var(--cn-fg) 7%, transparent);
+  color: var(--cn-fg);
+  opacity: 0.78;
+}
+.cn-tl-b.picked .cn-tl-tag {
+  background: var(--cn-acc) !important;
+  color: var(--cn-bg) !important;
+  opacity: 1 !important;
+  font-weight: 600;
+}
+.cn-tl-mhead {
+  margin: 8px 0 2px !important;
+  padding: 0 2px !important;
+  font-size: 10.8px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em;
+  color: var(--cn-fg);
+  opacity: 0.45;
+}
+
+/* 4. Single-focus Memory Proportion Bar in Token Distribution */
+.cn-tok-bar-single {
+  height: 7px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
+  overflow: hidden !important;
+}
+.cn-tok-bar-single .t-mem-all {
+  height: 100% !important;
+  border-radius: 999px !important;
+  min-width: 3px;
+}
+.cn-tok-legend-split {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100%;
+}
+.cn-tok-legend-split b {
+  font-weight: 700;
+  color: var(--cn-acc);
+  margin-left: 2px;
+}

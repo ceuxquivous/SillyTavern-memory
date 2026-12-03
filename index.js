@@ -2,7 +2,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.6.0';
+const VERSION = '3.7.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3449,25 +3449,37 @@ function renderInlineTimelineCard(st, fusedFields = null) {
     const dateSmall = it => (it.date ? md(it.date, otherYear(it)) : esc(it.raw));
     const evRow = it => {
         const d = diffOf(st, it), today = d === 0;
-        return `<li class="cn-tl-it ${today ? 'today' : 'past'}"><span class="cn-tl-rel">${d != null ? esc(shortRel(d)) : ''}</span><span class="cn-tl-dot"></span><span class="cn-tl-txt">${esc(it.text)}${today ? '' : `<span class="cn-tl-date">${dateSmall(it)}</span>`}</span></li>`;
+        const kickerParts = [d != null ? shortRel(d) : '', today ? (it.slot || '') : dateSmall(it), !today ? (it.slot || '') : ''].filter(Boolean);
+        return `<li class="cn-tl-it cn-tl-b ${today ? 'today' : 'past'}">
+          <div class="cn-tl-bk">${esc(kickerParts.join(' · ') || '事件')}</div>
+          <div class="cn-tl-bt">${esc(it.text)}</div>
+        </li>`;
     };
     const maxEv = Number(s.timelineInjectEvents ?? 15);
     const injectedEvs = maxEv > 0 ? st.events.slice(-maxEv) : st.events;
     const onToday = injectedEvs.filter(it => diffOf(st, it) === 0);
     const before = injectedEvs.filter(it => diffOf(st, it) !== 0);
-    const nowRow = `<li class="cn-tl-now"><span>今天${st.today ? ` · ${md(st.today)} 周${weekday(st.today)}` : ''}${st.note ? ` · ${esc(st.note)}` : ''}</span></li>`;
-    const futRows = fut.map(({ it, k, diff }) => `<li class="cn-tl-it fut">
-      <button type="button" class="cn-tl-fb" data-cn-act="tl-pick:${k}"><span class="cn-tl-rel">${diff != null ? esc(shortRel(diff)) : ''}</span><span class="cn-tl-dot"></span><span class="cn-tl-txt">${esc(it.text)}<span class="cn-tl-date">${dateSmall(it)}</span></span><span class="cn-tl-go">›</span></button>
-      <span class="cn-tl-acts" hidden><button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="tl-around:${k}">围绕它展开</button><button type="button" class="cn-btn cn-btn-xs" data-cn-act="tl-jump:${k}">跳到那天</button></span>
-    </li>`).join('');
-    const none = `<li class="cn-tl-it empty"><span class="cn-tl-rel"></span><span class="cn-tl-dot"></span><span class="cn-tl-txt">暂无约定</span></li>`;
+    const futRows = fut.map(({ it, k, diff }) => {
+        const kParts = [diff != null ? shortRel(diff) : '', dateSmall(it), '约定'].filter(Boolean);
+        return `<li class="cn-tl-it cn-tl-b fut">
+          <button type="button" class="cn-tl-fb cn-tl-b-btn" data-cn-act="tl-pick:${k}">
+            <div class="cn-tl-bk plan">${esc(kParts.join(' · '))}</div>
+            <div class="cn-tl-bt">${esc(it.text)}</div>
+          </button>
+          <span class="cn-tl-acts" hidden><button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="tl-around:${k}">围绕它展开</button><button type="button" class="cn-btn cn-btn-xs" data-cn-act="tl-jump:${k}">跳到那天</button></span>
+        </li>`;
+    }).join('');
+    const none = `<li class="cn-tl-it cn-tl-b empty"><div class="cn-tl-bt" style="opacity:.48;">暂无未来约定</div></li>`;
     const maybeRows = st.maybe.map((it, k) => {
         const d = diffOf(st, it);
-        return `<li class="cn-tl-it maybe${it.picked ? ' picked' : ''}">
-          <button type="button" class="cn-tl-fb cn-tl-mb" data-cn-act="tl-maybe:${k}">
-            <span class="cn-tl-rel">${d != null ? esc(shortRel(d)) : '可能'}</span><span class="cn-tl-dot"></span>
-            <span class="cn-tl-txt">${esc(it.text)}${it.date ? `<span class="cn-tl-date">${dateSmall(it)}</span>` : ''}</span>
-            <span class="cn-tl-tag">${it.picked ? '✓ 已选' : '选这条'}</span>
+        const kParts = [d != null ? shortRel(d) : '可能', it.date ? dateSmall(it) : ''].filter(Boolean);
+        return `<li class="cn-tl-it cn-tl-b maybe${it.picked ? ' picked' : ''}">
+          <button type="button" class="cn-tl-fb cn-tl-mb cn-tl-b-btn" data-cn-act="tl-maybe:${k}">
+            <div class="cn-tl-b-hd">
+              <span class="cn-tl-bk plan">${esc(kParts.join(' · '))}</span>
+              <span class="cn-tl-tag">${it.picked ? '已选' : '选这条'}</span>
+            </div>
+            <div class="cn-tl-bt">${esc(it.text)}</div>
           </button>
         </li>`;
     }).join('');
@@ -3709,7 +3721,7 @@ function renderTimelineArchiveCard(st) {
     const maxDays = tlArchiveSpan === 'week' ? 7 : (tlArchiveSpan === 'month' ? 30 : 36500);
     const allItems = [];
     for (const it of (st.plans || [])) {
-        allItems.push({ kind: 'plan', date: it.date, raw: it.raw, slot: '', text: it.text, id: '' });
+        allItems.push({ kind: 'plan', date: it.date, raw: it.raw, slot: '约定', text: it.text, id: '' });
     }
     for (const it of (st.events || [])) {
         allItems.push({ kind: 'event', date: it.date, raw: it.raw, slot: it.slot || '', text: it.text, id: '' });
@@ -3720,7 +3732,7 @@ function renderTimelineArchiveCard(st) {
             kind: n.isPlan ? 'plan' : 'event',
             date: dn != null ? dayNumToDate(dn) : null,
             raw: n.date,
-            slot: n.isPlan ? '' : (n.category || ''),
+            slot: n.isPlan ? '约定' : (n.category || ''),
             text: n.text,
             id: n.id,
         });
@@ -3733,64 +3745,40 @@ function renderTimelineArchiveCard(st) {
         return diff <= 1 && diff >= -maxDays;
     });
 
-    // Group by calendar date descending: each date row has left (events) & right (plans) around a center spine!
-    const groups = new Map();
-    for (const it of filtered) {
-        const k = it.date ? String(it.date.n) : `raw:${it.raw || '未注明'}`;
-        if (!groups.has(k)) groups.set(k, { n: it.date ? it.date.n : -1, date: it.date, raw: it.raw, events: [], plans: [] });
-        const g = groups.get(k);
-        if (it.kind === 'plan') g.plans.push(it);
-        else g.events.push(it);
-    }
-    const sortedGroups = [...groups.values()].sort((a, b) => b.n - a.n);
+    // Sort by date descending (future plans -> today -> past)
+    filtered.sort((a, b) => (b.date ? b.date.n : -1) - (a.date ? a.date.n : -1));
 
-    const renderSpineRow = (g) => {
-        const df = g.date && todayDate ? g.date.n - todayDate.n : null;
+    const renderArchiveRow = (it) => {
+        const df = it.date && todayDate ? it.date.n - todayDate.n : null;
         const isToday = df === 0;
-        const isFuture = df != null && df > 0;
-        const rel = df == null ? '' : (isToday ? '今天' : (isFuture ? `${df}天后` : `${Math.abs(df)}天前`));
-        const dtStr = g.date ? `${g.date.y}.${String(g.date.m).padStart(2, '0')}.${String(g.date.d).padStart(2, '0')}` : esc(g.raw || '未注明');
-        const hasEv = g.events.length > 0;
-        const hasPl = g.plans.length > 0;
-        const dotCls = hasEv && hasPl ? 'both' : (hasPl ? 'plan' : 'ev');
-
-        const leftHtml = hasEv ? g.events.map(it => `<div class="cn-sp-item">
-          <div class="cn-sp-kicker">${esc(dtStr)}${it.slot ? ` · ${esc(it.slot)}` : (rel ? ` · ${esc(rel)}` : '')}</div>
-          <div class="cn-sp-txt">${esc(it.text)}${it.id ? ` <button type="button" class="cn-del-link" data-cn-act="cal-note-del:${it.id}">删</button>` : ''}</div>
-        </div>`).join('') : '';
-
-        const rightHtml = hasPl ? g.plans.map(it => `<div class="cn-sp-item">
-          <div class="cn-sp-kicker plan">${esc(dtStr)}${rel ? ` · ${esc(rel)}` : ''}</div>
-          <div class="cn-sp-txt">${esc(it.text)}${it.id ? ` <button type="button" class="cn-del-link" data-cn-act="cal-note-del:${it.id}">删</button>` : ''}</div>
-        </div>`).join('') : '';
-
-        return `<li class="cn-sp-row${isToday ? ' today' : ''}">
-          <div class="cn-sp-col cn-sp-l">${leftHtml}</div>
-          <div class="cn-sp-mid"><span class="cn-sp-dot ${dotCls}"></span></div>
-          <div class="cn-sp-col cn-sp-r">${rightHtml}</div>
-        </li>`;
+        const isPlan = it.kind === 'plan';
+        const rel = df == null ? '' : (isToday ? '今天' : (df > 0 ? `${df}天后` : `${Math.abs(df)}天前`));
+        const dtStr = it.date ? md(it.date, todayDate && it.date.y !== todayDate.y) : esc(it.raw || '未注明');
+        const kickerParts = [dtStr, rel, it.slot].filter(Boolean);
+        return `<div class="cn-flow-row cn-kicker-row">
+          <div class="cn-flow-kicker${isPlan ? ' t2' : ''}">${esc(kickerParts.join(' · '))}${it.id ? ` <button type="button" class="cn-del-link" style="margin-left:6px;" data-cn-act="cal-note-del:${it.id}">删</button>` : ''}</div>
+          <div class="cn-flow-txt">${esc(it.text)}</div>
+        </div>`;
     };
 
     let bodyHtml = '';
-    if (!sortedGroups.length) {
+    if (!filtered.length) {
         bodyHtml = `<div class="cn-ldg-empty">${tlArchiveSpan === 'week' ? '本周暂无记录' : (tlArchiveSpan === 'month' ? '本月暂无记录' : '暂无历史记录')}</div>`;
     } else if (tlArchiveSpan === 'year') {
         const months = new Map();
-        for (const g of sortedGroups) {
-            const ymKey = g.date ? `${g.date.y}-${String(g.date.m).padStart(2, '0')}` : '未分月';
-            const ymLbl = g.date ? `${g.date.y} 年 ${g.date.m} 月` : '未注明日期';
-            if (!months.has(ymKey)) months.set(ymKey, { lbl: ymLbl, groups: [], count: 0 });
-            const mObj = months.get(ymKey);
-            mObj.groups.push(g);
-            mObj.count += g.events.length + g.plans.length;
+        for (const it of filtered) {
+            const ymKey = it.date ? `${it.date.y}-${String(it.date.m).padStart(2, '0')}` : '未分月';
+            const ymLbl = it.date ? `${it.date.y} 年 ${it.date.m} 月` : '未注明日期';
+            if (!months.has(ymKey)) months.set(ymKey, { lbl: ymLbl, items: [] });
+            months.get(ymKey).items.push(it);
         }
         const mList = [...months.values()];
         bodyHtml = mList.map((mObj, idx) => `<details class="cn-arc-mfold"${idx === 0 ? ' open' : ''}>
-          <summary class="cn-arc-mhd"><span>${esc(mObj.lbl)}</span><small>${mObj.count} 条 ▾</small></summary>
-          <ol class="cn-sp-rail">${mObj.groups.map(renderSpineRow).join('')}</ol>
+          <summary class="cn-arc-mhd"><span>${esc(mObj.lbl)}</span><small>${mObj.items.length} 条 ▾</small></summary>
+          <div class="cn-flow-list">${mObj.items.map(renderArchiveRow).join('')}</div>
         </details>`).join('');
     } else {
-        bodyHtml = `<ol class="cn-sp-rail">${sortedGroups.map(renderSpineRow).join('')}</ol>`;
+        bodyHtml = `<div class="cn-flow-list">${filtered.map(renderArchiveRow).join('')}</div>`;
     }
 
     return `<section class="cn-card cn-arc-card">
@@ -3805,11 +3793,6 @@ function renderTimelineArchiveCard(st) {
       </div>
       ${addFormHtml}
       <div class="cn-arc-scroll">${bodyHtml}</div>
-      <div class="cn-sp-legend">
-        <span><i class="cn-sp-dot ev"></i>事件</span>
-        <span><i class="cn-sp-dot plan"></i>约定</span>
-        <span><i class="cn-sp-dot both"></i>同日</span>
-      </div>
     </section>`;
 }
 
@@ -3976,26 +3959,22 @@ function renderOverviewTab() {
         </div>
         <div class="cn-tok-summary">
           <div class="cn-tok-box">
-            <span>模型本轮输入</span>
+            <span>本轮总输入</span>
             <b>${modelInputTok.toLocaleString()}</b>
             
           </div>
           <div class="cn-tok-box">
-            <span>记忆与提示词</span>
+            <span>本插件记忆</span>
             <b>${memAndPromptTok.toLocaleString()}</b>
           </div>
         </div>
-        <div class="cn-tok-bar">
-          <span class="t-mem-all" style="width:${pctOfInput(memAndPromptTok)}%"></span>
-          <span class="t-ctx" style="width:${pctOfInput(ctxTok)}%"></span>
-          ${hasRealInput ? `<span class="t-other" style="width:${pctOfInput(otherPromptTok)}%"></span>` : ''}
+        <d<div class="cn-tok-bar cn-tok-bar-single">
+          <span class="t-mem-all" style="width:${Math.min(100, Number(pctOfInput(memAndPromptTok)))}%"></span>
         </div>
-        <div class="cn-tok-legend">
-          <span><i class="t-mem-all"></i>记忆与提示词 ${memSharePct}%</span>
-          <span><i class="t-ctx"></i>对话上下文 ${modelInputTok > 0 ? ((ctxTok / modelInputTok) * 100).toFixed(1) : '0.0'}%</span>
-          ${hasRealInput ? `<span><i class="t-other"></i>系统提示词 ${modelInputTok > 0 ? ((otherPromptTok / modelInputTok) * 100).toFixed(1) : '0.0'}%</span>` : ''}
-        </div>
-        ${(() => {
+        <div class="cn-tok-legend cn-tok-legend-split">
+          <span><i class="t-mem-all"></i>本插件记忆占比 <b>${memSharePct}%</b></span>
+          <span class="cn-muted">其余内容 ${Math.max(0, 100 - Number(memSharePct)).toFixed(1)}%</span>
+        </div>       ${(() => {
             const outPrompt = buildOutputRulesPrompt();
             const activeL1Floors = info.floors.filter(f => f.role === 'assistant' && !f.isHidden && f.hasSummary && !f.absorbedTier);
             const activeL1Text = activeL1Floors.length
@@ -5395,7 +5374,7 @@ function bindUIEvents() {
                     if (li) {
                         li.classList.toggle('picked', pickedNow);
                         const tag = li.querySelector('.cn-tl-tag');
-                        if (tag) tag.textContent = pickedNow ? '✓ 已选' : '选这条';
+                        if (tag) tag.textContent = pickedNow ? '已选' : '选这条';
                     }
                     await saveChatData(); await syncExtensionPrompts();
                     renderChatDecorations(); renderDrawer();
