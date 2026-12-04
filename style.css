@@ -3458,101 +3458,74 @@ button.cn-tl-past-btn {
 }
 .cn-tl-past-fold.open > button.cn-tl-past-btn { opacity: 0.78 !important; color: var(--cn-acc) !important; }
 
-/* 7. Plugin-Owned Pill Switches & Radio Controls (100% Immune to External Theme Checkbox Overrides) */
-#cn-drawer.cn-drawer input[type="checkbox"] {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  position: relative !important;
-  display: inline-block !important;
-  flex: 0 0 28px !important;
-  width: 28px !important;
-  min-width: 28px !important;
-  height: 16px !important;
+/* 7. Unified Borderless Frosted-Glass Pill Toggles & Selectable Cards (Zero Checkboxes, Zero Checkmarks, 100% Theme-Immune) */
+#cn-drawer.cn-drawer label.cn-chk > input[type="checkbox"],
+#cn-drawer.cn-drawer label.cn-opt-card > input[type="radio"] {
+  position: absolute !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
+  pointer-events: none !important;
+  border: 0 !important;
+  background: none !important;
+  clip-path: none !important;
+}
+#cn-drawer.cn-drawer label.cn-chk > input[type="checkbox"]::before,
+#cn-drawer.cn-drawer label.cn-chk > input[type="checkbox"]::after,
+#cn-drawer.cn-drawer label.cn-opt-card > input[type="radio"]::before,
+#cn-drawer.cn-drawer label.cn-opt-card > input[type="radio"]::after {
+  content: none !important;
+  display: none !important;
+}
+#cn-drawer.cn-drawer label.cn-chk {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
   border: 0 !important;
   border-radius: 999px !important;
   background: var(--cn-surf-ctrl) !important;
-  box-shadow: inset 0 0 0 1px var(--cn-line-strong) !important;
-  outline: none !important;
-  clip-path: none !important;
-  vertical-align: middle !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.62 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
   cursor: pointer !important;
-  transition: background 0.16s ease, box-shadow 0.16s ease !important;
-}
-#cn-drawer.cn-drawer input[type="checkbox"]::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  top: 2px !important;
-  left: 2px !important;
-  width: 12px !important;
-  height: 12px !important;
-  border-radius: 50% !important;
-  background: color-mix(in srgb, var(--cn-fg) 42%, transparent) !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
   box-shadow: none !important;
-  transform: translateX(0) !important;
-  transition: transform 0.16s ease, background 0.16s ease !important;
+  transition: background 0.14s ease, color 0.14s ease, opacity 0.14s ease !important;
 }
-#cn-drawer.cn-drawer input[type="checkbox"]::after {
-  content: none !important;
-  display: none !important;
-}
-#cn-drawer.cn-drawer input[type="checkbox"]:checked {
-  background: color-mix(in srgb, var(--cn-acc) 22%, transparent) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-acc) 45%, transparent) !important;
-}
-#cn-drawer.cn-drawer input[type="checkbox"]:checked::before {
-  background: var(--cn-acc) !important;
-  transform: translateX(12px) !important;
-}
-
-#cn-drawer.cn-drawer input[type="radio"] {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  position: relative !important;
-  display: inline-block !important;
-  flex: 0 0 16px !important;
-  width: 16px !important;
-  min-width: 16px !important;
-  height: 16px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  background: var(--cn-surf-ctrl) !important;
-  box-shadow: inset 0 0 0 1px var(--cn-line-strong) !important;
-  outline: none !important;
-  vertical-align: middle !important;
-  cursor: pointer !important;
-  transition: background 0.16s ease, box-shadow 0.16s ease !important;
-}
-#cn-drawer.cn-drawer input[type="radio"]::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  top: 50% !important;
-  left: 50% !important;
-  width: 6px !important;
-  height: 6px !important;
-  border-radius: 50% !important;
-  background: transparent !important;
-  transform: translate(-50%, -50%) scale(0.5) !important;
-  transition: transform 0.16s ease, background 0.16s ease !important;
-}
-#cn-drawer.cn-drawer input[type="radio"]::after {
-  content: none !important;
-  display: none !important;
-}
-#cn-drawer.cn-drawer input[type="radio"]:checked {
+#cn-drawer.cn-drawer label.cn-chk:has(> input[type="checkbox"]:checked) {
   background: var(--cn-acc-soft) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-acc) 48%, transparent) !important;
+  color: var(--cn-acc) !important;
+  opacity: 1 !important;
+  font-weight: 600 !important;
 }
-#cn-drawer.cn-drawer input[type="radio"]:checked::before {
-  background: var(--cn-acc) !important;
-  transform: translate(-50%, -50%) scale(1) !important;
-}
-#cn-drawer.cn-drawer .cn-chk {
+#cn-drawer.cn-drawer .cn-chk-grid2 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 8px !important;
-  flex-wrap: nowrap !important;
+}
+#cn-drawer.cn-drawer .cn-chk-grid2 > label.cn-chk:last-child:nth-child(odd) {
+  grid-column: 1 / -1 !important;
+}
+#cn-drawer.cn-drawer label.cn-opt-card {
+  position: relative !important;
+  padding: 9px 14px !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.72 !important;
+  transition: background 0.14s ease, color 0.14s ease, opacity 0.14s ease !important;
+}
+#cn-drawer.cn-drawer label.cn-opt-card.on {
+  opacity: 1 !important;
+  color: var(--cn-acc) !important;
+  font-weight: 600 !important;
 }
