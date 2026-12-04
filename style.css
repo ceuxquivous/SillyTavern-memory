@@ -3635,3 +3635,245 @@ button.cn-tl-past-btn {
   opacity: 0.86 !important;
   white-space: nowrap !important;
 }
+
+/* v4.2.0: IMG_9633 强调色大标题主次分明 + 左右对齐时间/天气 + 跨天角标 + 热力日历 */
+.cn-fm-ed-hero {
+  display: flex !important;
+  align-items: baseline !important;
+  flex-wrap: wrap !important;
+  gap: 2px 8px !important;
+  width: 100% !important;
+  line-height: 1.35 !important;
+}
+.cn-hero-ser,
+.cn-inline-wrap .cn-tier-pill.cn-hero-ser,
+.cn-jn-row .cn-tier-pill.cn-hero-ser {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--cn-acc) !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border: 0 !important;
+  letter-spacing: 0.02em !important;
+}
+.cn-fm-ed-title {
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  color: var(--cn-acc) !important;
+  line-height: 1.35 !important;
+}
+.cn-fm-ed-row {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+.cn-fm-ed-date2 {
+  margin-top: 4px !important;
+  font-size: 11.8px !important;
+  line-height: 1.38 !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.8 !important;
+}
+.cn-fm-ed-date-txt {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+.cn-fm-ed-dur {
+  font-size: 11.2px !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.62 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+.cn-day-plus {
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  color: var(--cn-acc) !important;
+  margin-left: 1px !important;
+  vertical-align: super !important;
+  line-height: 0 !important;
+}
+.cn-fm-ed-meta3 {
+  margin-top: 2px !important;
+  font-size: 11.4px !important;
+  line-height: 1.38 !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.62 !important;
+}
+.cn-fm-ed-scene {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+.cn-fm-ed-weather {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  opacity: 0.92 !important;
+}
+.cn-jn-l1-sum {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+}
+.cn-jn-l1-r1 .cn-fm-ed-hero {
+  width: auto !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+.cn-jn-l1-badges {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-shrink: 0 !important;
+}
+
+/* 总览热力密度月历 */
+.cn-cal-nav {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--cn-fg) 6%, transparent) !important;
+  color: var(--cn-fg) !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+}
+.cn-cal-wds {
+  display: grid !important;
+  grid-template-columns: repeat(7, 1fr) !important;
+  text-align: center !important;
+  font-size: 10.5px !important;
+  opacity: 0.46 !important;
+  margin: 4px 0 4px !important;
+}
+.cn-cal-grid {
+  display: grid !important;
+  grid-template-columns: repeat(7, 1fr) !important;
+  gap: 4px 2px !important;
+}
+.cn-cal-day {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--cn-fg) !important;
+  font-size: 11.5px !important;
+  font-variant-numeric: tabular-nums !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+}
+.cn-cal-day.span-start {
+  background: color-mix(in srgb, var(--cn-acc) 9%, transparent) !important;
+  border-radius: 8px 0 0 8px !important;
+}
+.cn-cal-day.span-mid {
+  background: color-mix(in srgb, var(--cn-acc) 9%, transparent) !important;
+  border-radius: 0 !important;
+}
+.cn-cal-day.span-end {
+  border-radius: 0 8px 8px 0 !important;
+}
+.cn-cal-day.heat-1 { background: color-mix(in srgb, var(--cn-acc) 14%, transparent) !important; }
+.cn-cal-day.heat-2 { background: color-mix(in srgb, var(--cn-acc) 26%, transparent) !important; font-weight: 600 !important; }
+.cn-cal-day.heat-3 { background: color-mix(in srgb, var(--cn-acc) 40%, transparent) !important; font-weight: 600 !important; }
+.cn-cal-day.heat-4 { background: color-mix(in srgb, var(--cn-acc) 56%, transparent) !important; font-weight: 700 !important; }
+.cn-cal-day.is-today {
+  box-shadow: inset 0 0 0 1.4px var(--cn-acc) !important;
+  font-weight: 700 !important;
+}
+.cn-cal-day.is-sel {
+  box-shadow: inset 0 0 0 1.6px var(--cn-fg) !important;
+}
+.cn-cal-pdot {
+  position: absolute !important;
+  bottom: 3px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 4px !important;
+  height: 4px !important;
+  border-radius: 50% !important;
+  background: var(--cn-acc) !important;
+}
+.cn-cal-foot-hint {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin-top: 8px !important;
+  padding-top: 6px !important;
+  border-top: 1px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+  font-size: 10.5px !important;
+  opacity: 0.56 !important;
+}
+.cn-cal-legend {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+}
+.cn-cal-legend i {
+  display: inline-block !important;
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 2px !important;
+}
+.cn-cal-legend i.h1 { background: color-mix(in srgb, var(--cn-acc) 18%, transparent) !important; }
+.cn-cal-legend i.h2 { background: color-mix(in srgb, var(--cn-acc) 32%, transparent) !important; }
+.cn-cal-legend i.h3 { background: color-mix(in srgb, var(--cn-acc) 48%, transparent) !important; }
+.cn-cal-legend i.h4 { background: color-mix(in srgb, var(--cn-acc) 66%, transparent) !important; }
+.cn-cal-whisper {
+  margin-top: 8px !important;
+  padding: 7px 10px !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--cn-acc) 8%, transparent) !important;
+}
+.cn-cal-wh-top {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 4px 8px !important;
+  font-size: 11.5px !important;
+}
+.cn-cal-wh-cnt {
+  font-size: 11px !important;
+  opacity: 0.72 !important;
+}
+.cn-cal-wh-plans {
+  list-style: none !important;
+  margin: 6px 0 0 !important;
+  padding: 5px 0 0 !important;
+  border-top: 1px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+.cn-cal-wh-plans li {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  font-size: 11.5px !important;
+  line-height: 1.4 !important;
+}
+.cn-cal-wh-tag {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  padding: 0 5px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--cn-acc) 15%, transparent) !important;
+  color: var(--cn-acc) !important;
+  flex-shrink: 0 !important;
+}

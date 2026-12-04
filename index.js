@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.1.0';
+const VERSION = '4.2.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -951,36 +951,73 @@ function extractMessageTitle(rawText) {
 }
 
 function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
-    let t = cleanDisplayTime(rawTime || '');
-    if (t && !/\d{3,4}[.\-/年]\d{1,2}/.test(t) && fallbackDatePrefix) {
-        t = `${fallbackDatePrefix} ${t}`;
-    } else if (!t && fallbackDatePrefix) {
-        t = fallbackDatePrefix;
+    let raw = cleanDisplayTime(rawTime || '');
+    if (raw && !/\d{3,4}[.\-/年]\d{1,2}/.test(raw) && fallbackDatePrefix) {
+        raw = `${fallbackDatePrefix} ${raw}`;
+    } else if (!raw && fallbackDatePrefix) {
+        raw = fallbackDatePrefix;
     }
-    if (!t) return { dateLine: '', duration: '' };
+    if (!raw) return { dateLine: '', clockText: '', daySpan: 0, startDate: null, endDate: null };
 
-    // Extract clock range / duration (e.g. 00:30-10:30 or 15:30–16:20 or 约两小时)
-    let duration = '';
-    const durRe = /[（(]?\s*(\d{1,2}:\d{2}\s*[-–—~至]\s*\d{1,2}:\d{2})\s*[）)]?/;
-    const dm = durRe.exec(t);
-    if (dm) {
-        duration = dm[1].replace(/\s+/g, '');
-        t = (t.slice(0, dm.index) + ' ' + t.slice(dm.index + dm[0].length)).trim();
+    const dateRe = /(\d{3,4})[.\-/年](\d{1,2})[.\-/月](\d{1,2})日?/g;
+    const dates = [];
+    let dm;
+    while ((dm = dateRe.exec(raw))) {
+        const dObj = parseDate(`${dm[1]}-${dm[2]}-${dm[3]}`);
+        if (dObj) dates.push({ d: dObj, idx: dm.index, end: dm.index + dm[0].length });
+    }
+
+    const clocks = [...raw.matchAll(/\b(\d{1,2}:\d{2})\b/g)].map(m => m[1]);
+    const slotMatches = [...raw.matchAll(/(凌晨|清晨|早晨|上午|中午|午后|下午|傍晚|黄昏|晚上|夜晚|深夜|半夜)/g)].map(m => m[1]);
+    const explicitPlusM = /[+＋]\s*(\d+)\s*d?/i.exec(raw);
+
+    let startDate = dates.length ? dates[0].d : null;
+    let endDate = dates.length >= 2 ? dates[dates.length - 1].d : startDate;
+    let daySpan = 0;
+    if (startDate && endDate && endDate.n > startDate.n) {
+        daySpan = endDate.n - startDate.n;
+    } else if (explicitPlusM) {
+        daySpan = Math.max(0, Number(explicitPlusM[1]) || 0);
+        if (startDate && daySpan > 0) endDate = dayNumToDate(startDate.n + daySpan);
+    }
+
+    // Build landing date line: "YYYY年M月D日 · 周X · 时段"
+    const landingDate = endDate || startDate;
+    const landingSlot = slotMatches.length ? slotMatches[slotMatches.length - 1] : '';
+    let dateLine = '';
+    if (landingDate) {
+        const wk = weekday(landingDate);
+        const parts = [`${landingDate.y}年${landingDate.m}月${landingDate.d}日`];
+        if (wk) parts.push(`周${wk}`);
+        if (landingSlot) parts.push(landingSlot);
+        dateLine = parts.join(' · ');
     } else {
-        const singleClock = /[（(]?\s*(\d{1,2}:\d{2})\s*[）)]?/.exec(t);
-        if (singleClock) {
-            duration = singleClock[1];
-            t = (t.slice(0, singleClock.index) + ' ' + t.slice(singleClock.index + singleClock[0].length)).trim();
-        }
+        // Fallback for non-standard/fantasy calendar strings
+        let cleaned = raw
+            .replace(/[（(]?\s*\d{1,2}:\d{2}\s*[-–—~→至]\s*\d{1,2}:\d{2}\s*(?:[+＋]\d+d?)?\s*[）)]?/gi, '')
+            .replace(/\b\d{1,2}:\d{2}\b/g, '')
+            .replace(/星期([一二三四五六日天])/g, '周$1')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+        dateLine = cleaned;
     }
 
-    // Format YYYY.MM.DD / YYYY-MM-DD cleanly into YYYY年M月D日
-    t = t.replace(/(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/, (_, y, m, d) => `${y}年${Number(m)}月${Number(d)}日`);
-    // Normalize 星期X -> 周X and add middle dot between date & weekday
-    t = t.replace(/星期([一二三四五六日天])/g, '周$1');
-    t = t.replace(/(日)\s+(周[一二三四五六日天])/, '$1 · $2');
-    t = t.replace(/\s{2,}/g, ' ').trim();
-    return { dateLine: t, duration };
+    // Build right-side clock text: same-day "15:00–16:30", cross-day "23:40 → 16:30" (with +N superscript in HTML)
+    let clockText = '';
+    if (clocks.length >= 2) {
+        clockText = daySpan > 0 ? `${clocks[0]} → ${clocks[clocks.length - 1]}` : `${clocks[0]}–${clocks[clocks.length - 1]}`;
+    } else if (clocks.length === 1) {
+        clockText = clocks[0];
+    }
+
+    return { dateLine, clockText, daySpan, startDate, endDate };
+}
+
+function renderClockBadgeHtml(clockText, daySpan) {
+    if (!clockText && !daySpan) return '';
+    const sup = daySpan > 0 ? `<sup class="cn-day-plus">+${daySpan}</sup>` : '';
+    if (!clockText && daySpan > 0) return `<span class="cn-fm-ed-dur">跨${daySpan}天${sup}</span>`;
+    return `<span class="cn-fm-ed-dur">${esc(clockText)}${sup}</span>`;
 }
 
 function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, hasSiblingTimeline = false, fallbackDatePrefix = '', fallbackSerial = '', floorTitle = '' } = {}) {
@@ -990,31 +1027,33 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
     const title = !isEmpty(fields.title) ? fields.title : (floorTitle || '');
     const scene = !isEmpty(fields.scene) ? fields.scene : '';
     const weather = !isEmpty(fields.weather) ? fields.weather : '';
-    const { dateLine, duration } = splitSummaryTimeParts(fields.time, fallbackDatePrefix);
+    const { dateLine, clockText, daySpan } = splitSummaryTimeParts(fields.time, fallbackDatePrefix);
+    const clockHtml = renderClockBadgeHtml(clockText, daySpan);
     const echoHtml = !isEmpty(fields.echo) ? `<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>` : '';
     const outerKey = detKey ? `fm_${detKey}` : '';
     const isOpen = outerKey && openSet ? openSet.has(outerKey) : !compact;
 
     const metaRow3 = (scene || weather)
-        ? `<div class="cn-fm-ed-meta3">${scene ? `<span class="cn-fm-ed-scene">${esc(scene)}</span>` : ''}${weather ? `<span class="cn-fm-ed-weather">${esc(weather)}</span>` : ''}</div>`
+        ? `<div class="cn-fm-ed-row cn-fm-ed-meta3"><span class="cn-fm-ed-scene">${esc(scene)}</span>${weather ? `<span class="cn-fm-ed-weather">${esc(weather)}</span>` : ''}</div>`
         : '';
 
+    // Match IMG_9633 sketch:
+    // Row 1 (Primary): No.001 + Big Title (both accent-colored, prominent)
+    // Row 2 (Time):    Date · Weekday · Slot  <--->  15:00–16:30 / 23:40 → 16:30+1
+    // Row 3 (Scene):   BigPlace · SmallPlace  <--->  Weather · Temp
     const headHtml = title
-        ? `<div class="cn-fm-ed-top">
-            <span class="cn-fm-ed-top-l">
-              ${serial ? `<span class="cn-tier-pill l1">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
-              <span class="cn-fm-ed-title">${esc(title)}</span>
-            </span>
-            ${duration ? `<span class="cn-fm-ed-dur">${esc(duration)}</span>` : ''}
+        ? `<div class="cn-fm-ed-hero">
+            ${serial ? `<span class="cn-tier-pill l1 cn-hero-ser">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
+            <span class="cn-fm-ed-title">${esc(title)}</span>
           </div>
-          ${dateLine ? `<div class="cn-fm-ed-date2">${esc(dateLine)}</div>` : ''}
+          ${(dateLine || clockHtml) ? `<div class="cn-fm-ed-row cn-fm-ed-date2"><span class="cn-fm-ed-date-txt">${esc(dateLine)}</span>${clockHtml}</div>` : ''}
           ${metaRow3}`
-        : `<div class="cn-fm-ed-top">
+        : `<div class="cn-fm-ed-row cn-fm-ed-fallback-r1">
             <span class="cn-fm-ed-top-l">
-              ${serial ? `<span class="cn-tier-pill l1">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
+              ${serial ? `<span class="cn-tier-pill l1 cn-hero-ser">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
               ${dateLine ? `<span class="cn-fm-ed-time">${esc(dateLine)}</span>` : ''}
             </span>
-            ${duration ? `<span class="cn-fm-ed-dur">${esc(duration)}</span>` : ''}
+            ${clockHtml}
           </div>
           ${metaRow3}`;
 
@@ -1955,7 +1994,7 @@ function buildOutputRulesPrompt() {
 <meow_FM>
 Serial:No.序号（从001起递增）
 Title:短标题（4～12字，贴合本轮核心意象或转折；禁止“论x的y/x与y/第x章”等陈词滥调）
-Time:YYYY.MM.DD 周X 时段 HH:mm-HH:mm（严格承接头部“历史时间线”日期坐标自然推演，绝不写“未知”；异世界历法先写数字年.月.日再附原称）
+Time:YYYY.MM.DD 周X 时段 HH:mm-HH:mm（严格承接头部日期坐标自然推演，绝不写“未知”；若本轮跨天则写“起始YYYY.MM.DD 时段 HH:mm - 结束YYYY.MM.DD 周X 时段 HH:mm”）
 Scene:简短大地点 · 简短小地点（亲密场景可在后空一格写“亲密进度n/10”，不要加逗号）
 Weather:简短天气词 · 摄氏度（如 晴 · 16℃；室内或无明确描写则沿用当下大体气候）
 Plot:3至4句话客观梳理本轮经过、因果与关键转折，不抒情、不拔高；亲密或敏感剧情概括写，重点写给关系带来的质变。
@@ -3447,6 +3486,9 @@ function formatIntervalLabel(diff) {
 
 let ledgerTab = '';
 let tlArchiveSpan = 'week';
+let calViewYear = 0;
+let calViewMonth = 0;
+let calSelectedIso = '';
 let ledgerMenuOpen = false;
 let ledgerEditOpen = false;
 function computeStoryMetrics(info, st) {
@@ -3775,110 +3817,155 @@ function renderChatDecorations() {
 // 2. Overview Tab — Koan Epigraph + Week/Month Calendar + Model Input Tokens
 // ═══════════════════════════════════════════════════════════════════════
 function renderTimelineArchiveCard(st) {
+    const ctx = getCtx();
     const d = getChatData();
+    const chat = ctx?.chat || [];
     const todayDate = st.today || null;
     const todayIso = todayDate ? iso(todayDate) : '';
-    const todayLabel = todayDate ? `${md(todayDate)} · 周${weekday(todayDate)}` : (st.todayRaw || '待记录');
-    if (!['week', 'month', 'year'].includes(tlArchiveSpan)) tlArchiveSpan = 'week';
 
-    const spans = [
-        { k: 'week', lbl: '周' },
-        { k: 'month', lbl: '月' },
-        { k: 'year', lbl: '年' },
-    ];
+    // 1. Collect per-day summary counts (attributed to landing day) & cross-day spans from all assistant floors
+    const dayCounts = new Map();     // iso -> { count, serials[], spans[] }
+    const spanMeta = new Map();      // iso -> 'start' | 'mid' | 'end'
+    let latestFloorDate = todayDate;
 
+    const ensureDay = (isoKey) => {
+        if (!dayCounts.has(isoKey)) dayCounts.set(isoKey, { count: 0, serials: [], spans: [] });
+        return dayCounts.get(isoKey);
+    };
+
+    for (let i = 0; i < chat.length; i++) {
+        const m = chat[i];
+        if (!m || m.is_user) continue;
+        const raw = String(m.mes || '');
+        const fm = extractMeowFM(raw) || (d.storedSummaries?.[i]?.text ? { fields: parseStructuredBlock(String(d.storedSummaries[i].text).replace(/<\/?meow_FM\s*>/gi, '')) } : null);
+        if (!fm?.fields) continue;
+        const { startDate, endDate, daySpan } = splitSummaryTimeParts(fm.fields.time || '');
+        const land = endDate || startDate;
+        if (!land) continue;
+        if (!latestFloorDate || land.n > latestFloorDate.n) latestFloorDate = land;
+
+        const landIso = iso(land);
+        const rec = ensureDay(landIso);
+        rec.count += 1;
+        if (fm.fields.serial) rec.serials.push(fm.fields.serial);
+
+        if (startDate && endDate && daySpan > 0 && daySpan <= 14) {
+            rec.spans.push(`${startDate.m}.${startDate.d}→${endDate.m}.${endDate.d}`);
+            for (let dn = startDate.n; dn <= endDate.n; dn++) {
+                const k = iso(dayNumToDate(dn));
+                const role = dn === startDate.n ? 'start' : (dn === endDate.n ? 'end' : 'mid');
+                if (!spanMeta.has(k) || role === 'mid') spanMeta.set(k, role);
+            }
+        }
+    }
+
+    // 2. Collect dated Appointments (约定 from Seeds/plans) & user Custom Notes
+    const dayPlans = new Map(); // iso -> [{ kind, text, id }]
+    const addPlan = (isoKey, item) => {
+        if (!isoKey) return;
+        if (!dayPlans.has(isoKey)) dayPlans.set(isoKey, []);
+        const arr = dayPlans.get(isoKey);
+        if (!arr.some(x => x.text === item.text && x.id === item.id)) arr.push(item);
+    };
+    for (const it of (st.plans || [])) {
+        if (it.date) addPlan(iso(it.date), { kind: 'plan', text: it.text, id: '' });
+    }
+    for (const n of (d.customNotes || [])) {
+        if (n.date) addPlan(n.date, { kind: n.isPlan ? 'plan' : 'note', text: n.text, id: n.id || '' });
+    }
+
+    // 3. Determine visible month
+    const anchorDate = latestFloorDate || todayDate || { y: new Date().getFullYear(), m: new Date().getMonth() + 1, d: new Date().getDate() };
+    if (!calViewYear || !calViewMonth) {
+        calViewYear = anchorDate.y;
+        calViewMonth = anchorDate.m;
+    }
+    const y = calViewYear, mo = calViewMonth;
+    const daysInMonth = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+    // Monday-first grid: Mon=0 .. Sun=6
+    const firstDow = (new Date(Date.UTC(y, mo - 1, 1)).getUTCDay() + 6) % 7;
+
+    const cells = [];
+    for (let b = 0; b < firstDow; b++) cells.push('<span class="cn-cal-empty"></span>');
+    for (let day = 1; day <= daysInMonth; day++) {
+        const k = `${y}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const rec = dayCounts.get(k);
+        const cnt = rec ? rec.count : 0;
+        const heat = cnt >= 7 ? 4 : (cnt >= 4 ? 3 : (cnt >= 2 ? 2 : (cnt === 1 ? 1 : 0)));
+        const spRole = spanMeta.get(k) || '';
+        const hasPlan = (dayPlans.get(k)?.length || 0) > 0;
+        const isToday = k === todayIso;
+        const isSel = k === calSelectedIso;
+        const cls = [
+            'cn-cal-day',
+            heat ? `heat-${heat}` : '',
+            spRole ? `span-${spRole}` : '',
+            hasPlan ? 'has-plan' : '',
+            isToday ? 'is-today' : '',
+            isSel ? 'is-sel' : '',
+        ].filter(Boolean).join(' ');
+        cells.push(`<button type="button" class="${cls}" data-cn-act="cal-pick-day:${k}" title="${cnt ? `${cnt}条摘要` : ''}"><span>${day}</span>${hasPlan ? '<i class="cn-cal-pdot"></i>' : ''}</button>`);
+    }
+
+    // 4. Compact add-date / appointment form
     const addFormHtml = calAddingNote ? `<div class="cn-cal-add-box">
       <div class="cn-cal-add-row">
         <div class="cn-seg cn-seg-sm">
           <button type="button" class="${calNoteIsPlan ? 'on' : ''}" data-cn-act="cal-note-type:plan">约定</button>
-          <button type="button" class="${!calNoteIsPlan ? 'on' : ''}" data-cn-act="cal-note-type:custom">事件</button>
+          <button type="button" class="${!calNoteIsPlan ? 'on' : ''}" data-cn-act="cal-note-type:custom">纪念/事项</button>
         </div>
-        <input type="text" class="cn-cal-note-date" style="width:104px;" value="${esc(todayIso || '')}" placeholder="YYYY-MM-DD">
+        <input type="text" class="cn-cal-note-date" style="width:104px;" value="${esc(calSelectedIso || todayIso || `${y}-${String(mo).padStart(2, '0')}-01`)}" placeholder="YYYY-MM-DD">
       </div>
-      ${!calNoteIsPlan ? `<div class="cn-cal-add-row">
-        <input type="text" class="cn-cal-note-cat" style="width:92px;" placeholder="时段或标签">
-      </div>` : ''}
       <div class="cn-cal-add-row">
-        <input type="text" class="cn-cal-note-txt" style="flex:1;" placeholder="输入内容（自动同步时间线）">
+        <input type="text" class="cn-cal-note-txt" style="flex:1;" placeholder="输入约定或重要日期说明">
         <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="cal-note-save">添加</button>
       </div>
     </div>` : '';
 
-    const maxDays = tlArchiveSpan === 'week' ? 7 : (tlArchiveSpan === 'month' ? 30 : 36500);
-    const allItems = [];
-    for (const it of (st.plans || [])) {
-        allItems.push({ kind: 'plan', date: it.date, raw: it.raw, slot: '', text: it.text, id: '' });
-    }
-    for (const it of (st.events || [])) {
-        allItems.push({ kind: 'event', date: it.date, raw: it.raw, slot: it.slot || '', text: it.text, id: '' });
-    }
-    for (const n of (d.customNotes || [])) {
-        const dn = parseIsoDayNum(n.date);
-        allItems.push({
-            kind: n.isPlan ? 'plan' : 'event',
-            date: dn != null ? dayNumToDate(dn) : null,
-            raw: n.date,
-            slot: n.isPlan ? '' : (n.category || ''),
-            text: n.text,
-            id: n.id,
-        });
-    }
+    // 5. Whisper detail bar when a day is tapped (ONLY summary count + appointments/notes, NEVER a wall of titles!)
+    let detailHtml = '';
+    if (calSelectedIso) {
+        const selDn = parseIsoDayNum(calSelectedIso);
+        const selD = selDn != null ? dayNumToDate(selDn) : null;
+        const selLabel = selD ? `${selD.m}月${selD.d}日 · 周${weekday(selD)}` : calSelectedIso;
+        const rec = dayCounts.get(calSelectedIso);
+        const plans = dayPlans.get(calSelectedIso) || [];
+        const serRange = rec?.serials?.length
+            ? (rec.serials.length === 1 ? rec.serials[0] : `${rec.serials[0]}–${rec.serials[rec.serials.length - 1]}`)
+            : '';
+        const spanNote = rec?.spans?.length ? ` · 含跨天 ${rec.spans.join('、')}` : '';
+        const countTxt = rec?.count
+            ? `共 ${rec.count} 条摘要${serRange ? `（${serRange}）` : ''}${spanNote}`
+            : (plans.length ? '' : '当日暂无剧情摘要');
 
-    const filtered = allItems.filter(it => {
-        if (!todayDate || !it.date) return true;
-        const diff = it.date.n - todayDate.n;
-        if (it.kind === 'plan') return diff >= -1 && diff <= maxDays;
-        return diff <= 1 && diff >= -maxDays;
-    });
-
-    // Sort by date descending (future plans -> today -> past)
-    filtered.sort((a, b) => (b.date ? b.date.n : -1) - (a.date ? a.date.n : -1));
-
-    const renderArchiveRow = (it) => {
-        const df = it.date && todayDate ? it.date.n - todayDate.n : null;
-        const isToday = df === 0;
-        const isPlan = it.kind === 'plan';
-        const rel = df == null ? '' : (isToday ? '今天' : (df > 0 ? `${df}天后` : `${Math.abs(df)}天前`));
-        const dtStr = it.date ? md(it.date, todayDate && it.date.y !== todayDate.y) : esc(it.raw || '未注明');
-        const kickerParts = [dtStr, rel, it.slot].filter(Boolean);
-        return `<li class="cn-arc-node${isToday ? ' today' : ''}${isPlan ? ' plan' : ''}">
-          <div class="cn-flow-kicker${isPlan ? ' t2' : ''}">${esc(kickerParts.join(' · '))}${it.id ? ` <button type="button" class="cn-del-link" style="margin-left:6px;" data-cn-act="cal-note-del:${it.id}">删</button>` : ''}</div>
-          <div class="cn-flow-txt">${esc(it.text)}</div>
-        </li>`;
-    };
-
-    let bodyHtml = '';
-    if (!filtered.length) {
-        bodyHtml = `<div class="cn-ldg-empty">${tlArchiveSpan === 'week' ? '本周暂无记录' : (tlArchiveSpan === 'month' ? '本月暂无记录' : '暂无历史记录')}</div>`;
-    } else if (tlArchiveSpan === 'year') {
-        const months = new Map();
-        for (const it of filtered) {
-            const ymKey = it.date ? `${it.date.y}-${String(it.date.m).padStart(2, '0')}` : '未分月';
-            const ymLbl = it.date ? `${it.date.y} 年 ${it.date.m} 月` : '未注明日期';
-            if (!months.has(ymKey)) months.set(ymKey, { lbl: ymLbl, items: [] });
-            months.get(ymKey).items.push(it);
-        }
-        const mList = [...months.values()];
-        bodyHtml = mList.map((mObj, idx) => `<details class="cn-arc-mfold"${idx === 0 ? ' open' : ''}>
-          <summary class="cn-arc-mhd"><span>${esc(mObj.lbl)}</span><small>${mObj.items.length} 条</small></summary>
-          <ol class="cn-arc-rail">${mObj.items.map(renderArchiveRow).join('')}</ol>
-        </details>`).join('');
-    } else {
-        bodyHtml = `<ol class="cn-arc-rail">${filtered.map(renderArchiveRow).join('')}</ol>`;
-    }
-
-    return `<section class="cn-card cn-arc-card">
-      <div class="cn-sec-hd cn-arc-hd">
-        <span class="cn-arc-title">时间轴<small>${esc(todayLabel)}</small></span>
-        <div class="cn-arc-hd-r">
-          <div class="cn-arc-tabs">
-            ${spans.map(sp => `<button type="button" class="${tlArchiveSpan === sp.k ? 'on' : ''}" data-cn-act="tl-span:${sp.k}">${sp.lbl}</button>`).join('')}
+        detailHtml = `<div class="cn-cal-whisper">
+          <div class="cn-cal-wh-top">
+            <strong>${esc(selLabel)}</strong>
+            ${countTxt ? `<span class="cn-cal-wh-cnt">${esc(countTxt)}</span>` : ''}
           </div>
-          <button type="button" class="cn-arc-add" data-cn-act="cal-add-toggle" title="手动添加记录">${calAddingNote ? '×' : '+'}</button>
+          ${plans.length ? `<ul class="cn-cal-wh-plans">${plans.map(p => `<li><span class="cn-cal-wh-tag">${p.kind === 'plan' ? '约定' : '事项'}</span><span>${esc(p.text)}</span>${p.id ? `<button type="button" class="cn-del-link" data-cn-act="cal-note-del:${p.id}">删</button>` : ''}</li>`).join('')}</ul>` : ''}
+        </div>`;
+    } else {
+        const totalPlans = [...dayPlans.values()].reduce((s, a) => s + a.length, 0);
+        detailHtml = `<div class="cn-cal-foot-hint">
+          <span>颜色越深代表当日剧情越密集${totalPlans ? ` · 共 ${totalPlans} 条约定/日程` : ''}</span>
+          <span class="cn-cal-legend"><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i></span>
+        </div>`;
+    }
+
+    return `<section class="cn-card cn-cal-card">
+      <div class="cn-sec-hd cn-arc-hd">
+        <span class="cn-arc-title">日历<small>${y}年${mo}月</small></span>
+        <div class="cn-arc-hd-r">
+          <button type="button" class="cn-cal-nav" data-cn-act="cal-month-prev" title="上个月">‹</button>
+          <button type="button" class="cn-cal-nav" data-cn-act="cal-month-next" title="下个月">›</button>
+          <button type="button" class="cn-arc-add" data-cn-act="cal-add-toggle" title="添加约定或重要日期">${calAddingNote ? '×' : '+'}</button>
         </div>
       </div>
       ${addFormHtml}
-      <div class="cn-arc-scroll">${bodyHtml}</div>
+      <div class="cn-cal-wds"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="cn-cal-grid">${cells.join('')}</div>
+      ${detailHtml}
     </section>`;
 }
 
@@ -4201,19 +4288,29 @@ function renderJournalL1Row(f, isFolded = false) {
     }
     const rawMesForTitle = String(getCtx()?.chat?.[f.index]?.mes || '');
     const floorTitle = (f.fields?.title && f.fields.title !== '无' ? f.fields.title : '') || extractMessageTitle(rawMesForTitle);
-    const scene = f.fields?.scene || '';
+    const scene = (f.fields?.scene && f.fields.scene !== '无') ? f.fields.scene : '';
+    const weather = (f.fields?.weather && f.fields.weather !== '无') ? f.fields.weather : '';
+    const { dateLine, clockText, daySpan } = splitSummaryTimeParts(time || f.fields?.time || '');
+    const clockHtml = renderClockBadgeHtml(clockText, daySpan);
     const isAbsorbed = Boolean(isFolded || f.absorbedTier);
+    const statusTags = `<span class="cn-jn-floor">${f.index}楼</span>${isAbsorbed ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}`;
+    const metaRow3 = (scene || weather)
+        ? `<div class="cn-fm-ed-row cn-fm-ed-meta3"><span class="cn-fm-ed-scene">${esc(scene)}</span>${weather ? `<span class="cn-fm-ed-weather">${esc(weather)}</span>` : ''}</div>`
+        : '';
     return `<details class="cn-jn-row${isAbsorbed ? ' folded' : ''}${f.isHidden ? ' is-hidden' : ''}" data-cn-det="l1_${f.index}" ${openDetailsSet.has(`l1_${f.index}`) ? 'open' : ''}>
-      <summary>
-        <div class="cn-jn-line1">
-          <span class="cn-tier-pill l1">${esc(serial)}</span>
-          <span class="cn-jn-time-main">${esc(time || `第 ${f.index} 楼`)}</span>
-          <span class="cn-jn-floor">${f.index}楼</span>
-          ${isAbsorbed ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}
-          ${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}
-        </div>
-        ${floorTitle ? `<div class="cn-fm-ed-title-wrap cn-jn-title-wrap"><span class="cn-fm-ed-title">${esc(floorTitle)}</span></div>` : ''}
-        ${scene ? `<div class="cn-jn-line2-sub"><span class="cn-jn-loc">${esc(scene)}</span></div>` : ''}
+      <summary class="cn-jn-l1-sum">
+        ${floorTitle
+            ? `<div class="cn-fm-ed-row cn-jn-l1-r1">
+                <span class="cn-fm-ed-hero"><span class="cn-tier-pill l1 cn-hero-ser">${esc(serial)}</span><span class="cn-fm-ed-title">${esc(floorTitle)}</span></span>
+                <span class="cn-jn-l1-badges">${statusTags}</span>
+              </div>
+              ${(dateLine || clockHtml) ? `<div class="cn-fm-ed-row cn-fm-ed-date2"><span class="cn-fm-ed-date-txt">${esc(dateLine)}</span>${clockHtml}</div>` : ''}
+              ${metaRow3}`
+            : `<div class="cn-fm-ed-row cn-jn-l1-r1">
+                <span class="cn-fm-ed-top-l"><span class="cn-tier-pill l1 cn-hero-ser">${esc(serial)}</span><span class="cn-fm-ed-time">${esc(dateLine || `第 ${f.index} 楼`)}</span></span>
+                <span class="cn-jn-l1-badges">${clockHtml}${statusTags}</span>
+              </div>
+              ${metaRow3}`}
       </summary>
       <div class="cn-jn-expand">
         ${f.fields ? renderJournalSummaryBody(f.fields) : `<div class="cn-muted">暂无摘要。</div>`}
@@ -5314,6 +5411,19 @@ function bindUIEvents() {
 
             // Calendar manual note actions
             if (act === 'cal-add-toggle') { calAddingNote = !calAddingNote; renderDrawer(); return; }
+            if (act === 'cal-month-prev') {
+                if (calViewMonth <= 1) { calViewMonth = 12; calViewYear -= 1; } else calViewMonth -= 1;
+                renderDrawer(); return;
+            }
+            if (act === 'cal-month-next') {
+                if (calViewMonth >= 12) { calViewMonth = 1; calViewYear += 1; } else calViewMonth += 1;
+                renderDrawer(); return;
+            }
+            if (act.startsWith('cal-pick-day:')) {
+                const k = act.slice(13);
+                calSelectedIso = (calSelectedIso === k) ? '' : k;
+                renderDrawer(); return;
+            }
             if (act.startsWith('cal-note-type:')) { calNoteIsPlan = act.slice(14) === 'plan'; renderDrawer(); return; }
             if (act.startsWith('cal-note-col:')) { calNoteColor = act.slice(13); renderDrawer(); return; }
             if (act === 'cal-note-save') {
