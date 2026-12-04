@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.9.7';
+const VERSION = '3.9.8';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -867,11 +867,11 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
     const scene = fields.scene || '';
     const echoHtml = isEmpty(fields.echo) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>`;
     const outerKey = detKey ? `fm_${detKey}` : '';
-    const outerOpen = outerKey && openSet?.has(outerKey) ? ' open' : '';
+    const isOpen = Boolean(outerKey && openSet?.has(outerKey));
 
     return `<div class="cn-fm${compact ? ' compact' : ''}">
-  <details class="cn-fm-det"${outerKey ? ` data-cn-det="${outerKey}"` : ''}${outerOpen}>
-    <summary class="cn-fm-sum">
+  <div class="cn-fm-det${isOpen ? ' open' : ''}"${outerKey ? ` data-cn-det="${outerKey}"` : ''}>
+    <button type="button" class="cn-fm-sum" data-cn-act="fm-toggle" aria-expanded="${isOpen}">
       ${hasSiblingTimeline
         ? `<div class="cn-fm-ed-top cn-fm-ed-inline">
             ${serial ? `<span class="cn-tier-pill l1">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
@@ -882,14 +882,14 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
             ${displayTime ? `<span class="cn-fm-ed-time">${esc(displayTime)}</span>` : ''}
           </div>
           ${scene ? `<div class="cn-fm-ed-scene">${esc(scene)}</div>` : ''}`}
-    </summary>
-    <div class="cn-fm-body">
+    </button>
+    <div class="cn-fm-body"${isOpen ? '' : ' hidden'}>
       <div class="cn-jn">
         ${!isEmpty(fields.plot) ? `<div class="cn-jn-sec"><div class="cn-jn-lbl">Plot</div><div class="cn-jn-plot">${esc(fields.plot)}</div></div>` : ''}
         ${echoHtml}
       </div>
     </div>
-  </details>
+  </div>
 </div>`;
 }
 
@@ -3561,7 +3561,7 @@ function renderInlineTimelineCard(st, fusedFields = null) {
     return `<div class="cn-tl open">${head}
       <div class="cn-tl-mb">
         <div class="cn-tl-scroll">
-          ${before.length ? `<details class="cn-tl-past-fold"><summary>已注入过往（${before.length} 条）</summary><ol class="cn-tl-list cn-tl-past-list">${before.map(evRow).join('')}</ol></details>` : ''}
+          ${before.length ? `<div class="cn-tl-past-fold"><button type="button" class="cn-tl-past-btn" data-cn-act="tl-past-toggle" aria-expanded="false">已注入过往（${before.length} 条）</button><ol class="cn-tl-list cn-tl-past-list" hidden>${before.map(evRow).join('')}</ol></div>` : ''}
           <ol class="cn-tl-list">${onToday.map(evRow).join('')}${futRows || none}</ol>${maybeBlock}
         </div>
         <div class="cn-tl-foot">
@@ -5028,14 +5028,6 @@ function bindUIEvents() {
             if (el.open) openDetailsSet.add(el.dataset.cnDet);
             else openDetailsSet.delete(el.dataset.cnDet);
         }
-        if (el?.closest?.('.cn-inline-wrap')) {
-            ev.stopPropagation();
-            const chatEl = document.getElementById('chat');
-            if (chatEl) {
-                const top = chatEl.scrollTop;
-                requestAnimationFrame(() => { chatEl.scrollTop = top; });
-            }
-        }
     }, true);
 
     document.addEventListener('change', async (ev) => {
@@ -5410,6 +5402,35 @@ function bindUIEvents() {
                 return;
             }
 
+            // Inline summary & past-events instant zero-flicker toggles (no native <details> Shadow DOM rebuild on iOS!)
+            if (act === 'fm-toggle') {
+                const det = btn.closest('.cn-fm-det');
+                const body = det?.querySelector('.cn-fm-body');
+                if (det && body) {
+                    const willOpen = body.hidden;
+                    body.hidden = !willOpen;
+                    det.classList.toggle('open', willOpen);
+                    btn.setAttribute('aria-expanded', String(willOpen));
+                    const k = det.dataset.cnDet;
+                    if (k) {
+                        if (willOpen) openDetailsSet.add(k);
+                        else openDetailsSet.delete(k);
+                    }
+                }
+                return;
+            }
+            if (act === 'tl-past-toggle') {
+                const fold = btn.closest('.cn-tl-past-fold');
+                const list = fold?.querySelector('.cn-tl-past-list');
+                if (list) {
+                    const willOpen = list.hidden;
+                    list.hidden = !willOpen;
+                    fold.classList.toggle('open', willOpen);
+                    btn.setAttribute('aria-expanded', String(willOpen));
+                }
+                return;
+            }
+
             // Inline timeline actions
             if (act === 'tl-toggle') {
                 if (inlineEditing) inlineEditing = false;
@@ -5430,10 +5451,7 @@ function bindUIEvents() {
                     tmp.innerHTML = renderInlineTimelineCard(st, sf ? { time: sf.time || '' } : null);
                     if (tmp.firstElementChild) {
                         tlBox.replaceWith(tmp.firstElementChild);
-                        if (chatEl) {
-                            chatEl.scrollTop = prevScrollTop;
-                            requestAnimationFrame(() => { chatEl.scrollTop = prevScrollTop; });
-                        }
+                        if (chatEl) chatEl.scrollTop = prevScrollTop;
                     }
                     return;
                 }

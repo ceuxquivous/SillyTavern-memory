@@ -3725,3 +3725,40 @@
   touch-action: manipulation !important;
   -webkit-tap-highlight-color: transparent !important;
 }
+
+/* v3.9.8: 摘要与「已注入过往」彻底脱离 iOS 原生 <details> 闪烁机制，改用纯按钮+hidden 瞬开样式 */
+button.cn-fm-sum {
+  width: 100% !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  text-align: left !important;
+  color: inherit !important;
+  font: inherit !important;
+  box-shadow: none !important;
+  outline: none !important;
+  cursor: pointer !important;
+}
+.cn-fm-body[hidden],
+.cn-tl-past-list[hidden] {
+  display: none !important;
+}
+button.cn-tl-past-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin: 0 0 6px 0 !important;
+  padding: 2px 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.52 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  outline: none !important;
+}
+.cn-tl-past-fold.open > button.cn-tl-past-btn {
+  opacity: 0.78 !important;
+  color: var(--cn-acc) !important;
+}
