@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.0.6';
+const VERSION = '4.0.7';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3592,136 +3592,10 @@ function renderChatDecorations() {
         const msgSig = sig(raw) + '|' + (st.at === idx ? sig(snapshotTimelineText(st)) + '|' + inlineEditing + '|' + sig(JSON.stringify(d.timelinePicks || [])) : 'old');
         if (mesText.dataset.cnRenderedSig === msgSig) continue;
 
-        for (const el of mesText.querySelectorAll('时间线, meow_fm, meow_FM, .cn-inline-wrap')) {
+        // v4.0.7 极简减负：原标签 <时间线>/<meow_FM> 交由「仅显示」正则隐藏，插件绝不遍历或修改任何正文 DOM 节点
+        for (const el of mesText.querySelectorAll('.cn-inline-wrap')) {
             el.remove();
         }
-        // Never rewrite mesText.innerHTML (preserves 100% of story paragraphs, blank lines & theme DOM);
-        // any escaped <时间线>/<meow_FM> text nodes are stripped cleanly below via TreeWalker.
-        const fmForClean = extractMeowFM(raw);
-        const tlBlocksForClean = [...raw.matchAll(/<时间线>([\s\S]*?)<\/时间线>/gi)].map(m => m[1]).join('\n');
-        const hasHiddenMeta = !!(fmForClean || tlBlocksForClean.trim());
-        if (hasHiddenMeta) {
-            const normLine = s => String(s || '')
-                .replace(/[｜|]/g, '|')
-                .replace(/[：:]/g, ':')
-                .replace(/[“”"'`「」『』《》\s]+/g, '');
-            const isStartMarker = (str) => {
-                const t = String(str || '').trim();
-                if (!t) return false;
-                if (/^<\/?(?:时间线|meow_FM)\s*>$/i.test(t)) return true;
-                const tn = normLine(t);
-                return /^(?:serial|time|scene|canon|plot|bond|cast|seeds|secrets|anchor|echo):/i.test(tn)
-                    || /^(?:今天\||[+＋>＞?？-]\d{3,4}[-./年]|[?？]日期未详)/.test(tn);
-            };
-            const isProtectedWidget = (el) => {
-                if (!el || el.nodeType !== 1) return false;
-                if (el.matches?.('img, video, audio, svg, canvas, table, details, iframe, hr, style, script, .cn-inline-wrap, .meow-fm-ghost')) return true;
-                if (el.tagName === 'DIV' && el.className && !/^\s*$/.test(el.className)) return true;
-                return false;
-            };
-            // Step 1: Locate the FIRST explicit metadata start marker in document order
-            const walker = document.createTreeWalker(mesText, NodeFilter.SHOW_TEXT);
-            let startTextNode = null;
-            let startCutLineIdx = -1;
-            let curNode;
-            while ((curNode = walker.nextNode())) {
-                if (curNode.parentElement?.closest?.('.cn-inline-wrap, .meow-fm-ghost')) continue;
-                const orig = curNode.nodeValue || '';
-                if (!orig.trim()) continue;
-                if (isStartMarker(orig)) {
-                    startTextNode = curNode;
-                    startCutLineIdx = 0;
-                    break;
-                }
-                if (orig.includes('\n')) {
-                    const lines = orig.split('\n');
-                    const cutIdx = lines.findIndex(line => isStartMarker(line));
-                    if (cutIdx >= 0) {
-                        startTextNode = curNode;
-                        startCutLineIdx = cutIdx;
-                        break;
-                    }
-                }
-            }
-            // Step 2: Unconditionally truncate EVERY text node, <br>, <q>, inline/paragraph node AFTER the start marker
-            // (stops immediately if a protected rich widget like <table>/<details>/custom <div class> appears after </meow_FM>)
-            if (startTextNode) {
-                const orig = startTextNode.nodeValue || '';
-                if (startCutLineIdx > 0) {
-                    startTextNode.nodeValue = orig.split('\n').slice(0, startCutLineIdx).join('\n').replace(/[\s\n]+$/, '');
-                } else {
-                    startTextNode.nodeValue = '';
-                }
-                // Walk all nodes in document order after startTextNode and remove them until end or protected widget
-                const toRemove = [];
-                const allWalker = document.createTreeWalker(mesText, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
-                let seenStart = false;
-                let n;
-                while ((n = allWalker.nextNode())) {
-                    if (!seenStart) {
-                        if (n === startTextNode) seenStart = true;
-                        continue;
-                    }
-                    if (n.nodeType === 1 && isProtectedWidget(n)) break;
-                    if (n.nodeType === 3 && n.parentElement?.closest?.('.cn-inline-wrap, .meow-fm-ghost')) break;
-                    if (n.nodeType === 1 && n.querySelector?.('img, video, audio, svg, canvas, table, details, iframe, .cn-inline-wrap, .meow-fm-ghost')) {
-                        // Do not remove a wrapper containing a protected widget; let inner walk stop at the widget
-                        continue;
-                    }
-                    toRemove.push(n);
-                }
-                for (const rm of toRemove) {
-                    if (rm.isConnected) rm.remove();
-                }
-                // Remove now-empty ancestors of startTextNode (and trim trailing <br> if the paragraph still has story text)
-                let anc = startTextNode.parentElement;
-                if (!startTextNode.nodeValue && startTextNode.isConnected) startTextNode.remove();
-                while (anc && anc !== mesText && anc.isConnected) {
-                    if (isProtectedWidget(anc) || anc.querySelector?.('img, video, audio, svg, canvas, table, details, iframe, .cn-inline-wrap, .meow-fm-ghost')) break;
-                    if (!(anc.textContent || '').trim()) {
-                        const parent = anc.parentElement;
-                        anc.remove();
-                        anc = parent;
-                    } else {
-                        while (anc.lastChild) {
-                            const lc = anc.lastChild;
-                            if (lc.nodeName === 'BR' || (lc.nodeType === 3 && !lc.nodeValue.trim())) { lc.remove(); continue; }
-                            if (lc.nodeType === 1 && !isProtectedWidget(lc) && !lc.querySelector?.('img, video, audio, svg, canvas, hr') && !(lc.textContent || '').trim()) { lc.remove(); continue; }
-                            break;
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-        // Always collapse ALL trailing empty blocks and trailing <br> gaps left at the tail of mesText
-        const trimTrailingBlank = (root) => {
-            while (root.lastChild) {
-                const lc = root.lastChild;
-                if (lc.nodeType === 3 && !lc.nodeValue.trim()) { lc.remove(); continue; }
-                if (lc.nodeName === 'BR') { lc.remove(); continue; }
-                if (lc.nodeType === 1 && !lc.closest?.('.cn-inline-wrap, .meow-fm-ghost')
-                    && !lc.querySelector?.('img, video, audio, svg, canvas, hr, table, details, .cn-inline-wrap, .meow-fm-ghost')
-                    && !(lc.textContent || '').trim()) {
-                    lc.remove();
-                    continue;
-                }
-                if (lc.nodeType === 1 && !lc.closest?.('.cn-inline-wrap, .meow-fm-ghost')) {
-                    while (lc.lastChild) {
-                        const inner = lc.lastChild;
-                        if (inner.nodeName === 'BR' || (inner.nodeType === 3 && !inner.nodeValue.trim())) { inner.remove(); continue; }
-                        if (inner.nodeType === 1 && !inner.querySelector?.('img, video, audio, svg, canvas, hr') && !(inner.textContent || '').trim()) { inner.remove(); continue; }
-                        break;
-                    }
-                    if (!(lc.textContent || '').trim() && !lc.querySelector?.('img, video, audio, svg, canvas, hr, table, details')) {
-                        lc.remove();
-                        continue;
-                    }
-                }
-                break;
-            }
-        };
-        trimTrailingBlank(mesText);
         const fm = extractMeowFM(raw);
         const stored = d.storedSummaries?.[idx];
         const summaryFields = fm ? fm.fields : (stored?.text ? parseStructuredBlock(stored.text.replace(/<\/?meow_FM\s*>/gi, '')) : null);
