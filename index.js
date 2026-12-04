@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '5.1.3';
+const VERSION = '5.1.5';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -237,25 +237,13 @@ function getSettings() {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needV5PromptSync = Number(s.promptsVersion || 0) < 5;
+        const needV5PromptSync = Number(s.promptsVersion || 0) < 6;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needV5PromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
-        if (needV5PromptSync) s.promptsVersion = 5;
-        // Seamless v3.3.1 migration: upgrade legacy prompts to Cast/Seeds/Anchor structure & strip Title/Koan/极/—/「」
-        if ((s.promptSchemaVersion || 0) < 360) {
-            for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) s.prompts[pk] = pv;
-            s.promptSchemaVersion = 360;
-        }
-        for (const pk of Object.keys(s.prompts)) {
-            if (typeof s.prompts[pk] !== 'string') continue;
-            s.prompts[pk] = s.prompts[pk]
-                .replace(/^(?:Title|Koan):[^\n]*\n?/gm, '')
-                .replaceAll('终极关系定调', '最终关系定调')
-                .replaceAll('终极远景校准', '全局远景校准')
-                .replaceAll('——', '，')
-                .replaceAll('「', '“')
-                .replaceAll('」', '”');
+        if (needV5PromptSync) {
+            s.promptsVersion = 6;
+            s.promptSchemaVersion = 515;
         }
     }
     return root[EXT_NAME];
@@ -3305,12 +3293,12 @@ let tierFilter = 'overview';    // 'overview' | 'L1' | 'L2' | 'L3' | 'L4' | 'L5'
 let tierSubFilter = 'active';   // 'active' | 'folded' | 'missing'
 const SVG_CHEV_R = '<svg class="cn-svg cn-svg-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5"/></svg>';
 const SVG_CHEV_UD = '<svg class="cn-svg cn-svg-ud" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 5L6 2.2L8.8 5M3.2 9L6 11.8L8.8 9"/></svg>';
-const SVG_REFRESH = '<svg class="cn-svg" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 7a4.6 4.6 0 1 1-1.2-3.1"/><path d="M11.6 2.4v2.4H9.2"/></svg>';
+const SVG_REFRESH = '<svg class="cn-svg" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.4 7a4.4 4.4 0 1 1-1.15-2.95"/><path d="M11.4 2.6v2.2H9.2"/></svg>';
 const SVG_ACT_SUM = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2l1.3 3.3 3.3 1.3-3.3 1.3L8 11.4l-1.3-3.3-3.3-1.3 3.3-1.3z"/><path d="M12.5 11.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
 const SVG_ACT_IMP = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h9.5m-2.5-2.5l2.5 2.5-2.5 2.5"/><path d="M13 10.5H3.5m2.5-2.5l-2.5 2.5 2.5 2.5"/></svg>';
 const SVG_ACT_VIS = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 8s2.4-4 6.2-4 6.2 4 6.2 4-2.4 4-6.2 4-6.2-4-6.2-4z"/><circle cx="8" cy="8" r="1.8"/></svg>';
 const SVG_ACT_DRF = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V6l-3.5-3.5z"/><path d="M9.5 2.5V6H13"/><path d="M5.5 9h5M5.5 11.2h3.2"/></svg>';
-const SVG_CALIB = '<svg class="cn-svg" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="7" cy="7" r="5.6"/><circle cx="4.6" cy="7" r="0.85" fill="currentColor" stroke="none"/><circle cx="7" cy="7" r="0.85" fill="currentColor" stroke="none"/><circle cx="9.4" cy="7" r="0.85" fill="currentColor" stroke="none"/></svg>';
+const SVG_CALIB = '<svg class="cn-svg" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><circle cx="3" cy="7" r="1.15"/><circle cx="7" cy="7" r="1.15"/><circle cx="11" cy="7" r="1.15"/></svg>';
 
 let activeInjKey = '';
 let activeRecallIdx = -1;

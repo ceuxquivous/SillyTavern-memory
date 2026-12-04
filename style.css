@@ -5563,3 +5563,10 @@ button.cn-tl-past-btn {
   line-height: 1.65 !important;
   min-height: 200px !important;
 }
+
+/* v5.1.4: 纯三点无外圈 + 精致轻盈笔触 */
+#cn-drawer .cn-hd-ico .cn-svg {
+  width: 14.5px !important;
+  height: 14.5px !important;
+  opacity: 0.85 !important;
+}
