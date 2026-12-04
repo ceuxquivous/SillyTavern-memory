@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.4.0';
+const VERSION = '4.5.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3944,12 +3944,32 @@ function renderOverviewTab() {
                 },
                 out: { lbl: '规则提示词', meta: `${outTok.toLocaleString()} Tokens · 占 ${shareOf(outTok)}%`, txt: outPrompt || '未启用规则提示词。' },
             };
-            const cur = activeInjKey ? inspectMap[activeInjKey] : null;
-            const tokRow = (key, label, val) => `
-              <button type="button" class="cn-tok-row${activeInjKey === key ? ' on' : ''}" data-cn-act="inj-sel:${key}">
-                <span class="cn-tok-row-lbl">${label}</span>
-                <span class="cn-tok-row-val"><b>${val.toLocaleString()}</b><small>${shareOf(val)}%</small><i class="cn-ios-chev" aria-hidden="true">›</i></span>
-              </button>`;
+            const renderInspect = (cur) => `
+              <div class="cn-tok-inspect">
+                ${cur.isSumTabs ? `
+                  <div class="cn-seg cn-seg-sum" style="margin-bottom:8px;">
+                    ${cur.tabs.map(t => `<button type="button" class="${activeSumSub === t.k ? 'on' : ''}" data-cn-act="sum-sub:${t.k}">${esc(t.lbl)}</button>`).join('')}
+                  </div>
+                  <pre class="cn-inj-pre">${esc((cur.tabs.find(t => t.k === activeSumSub) || cur.tabs[0]).txt)}</pre>
+                ` : cur.isVec ? `
+                  <div class="cn-seg" style="margin-bottom:8px;">
+                    <button type="button" class="${activeVecSub !== 'sum' ? 'on' : ''}" data-cn-act="vec-sub:body">正文召回 (${recBodyCount}条)</button>
+                    <button type="button" class="${activeVecSub === 'sum' ? 'on' : ''}" data-cn-act="vec-sub:sum">摘要召回 (${recSumCount}条)</button>
+                  </div>
+                  <pre class="cn-inj-pre">${esc(activeVecSub === 'sum' ? cur.sumTxt : cur.bodyTxt)}</pre>
+                ` : `<pre class="cn-inj-pre">${esc(cur.txt)}</pre>`}
+              </div>`;
+            const tokRow = (key, label, val) => {
+                const isOpen = activeInjKey === key;
+                const cur = isOpen ? inspectMap[key] : null;
+                return `<div class="cn-tok-item${isOpen ? ' open' : ''}">
+                  <button type="button" class="cn-tok-row${isOpen ? ' on' : ''}" data-cn-act="inj-sel:${key}">
+                    <span class="cn-tok-row-lbl">${label}</span>
+                    <span class="cn-tok-row-val"><b>${val.toLocaleString()}</b><small>${shareOf(val)}%</small><i class="cn-ios-chev" aria-hidden="true">›</i></span>
+                  </button>
+                  ${cur ? renderInspect(cur) : ''}
+                </div>`;
+            };
             return `
           <div class="cn-tok-hero">
             <b>${pluginTotalTok.toLocaleString()}</b>
@@ -3960,27 +3980,7 @@ function renderOverviewTab() {
             ${tokRow('ldg', '当前脉络', ledgerTok)}
             ${tokRow('out', '规则提示词', outTok)}
             ${tokRow('vec', '向量召回', recTok)}
-          </div>
-          ${cur ? `
-            <div class="cn-tok-inspect">
-              <div class="cn-tok-inspect-hd">
-                <span class="cn-inj-meta">${esc(cur.lbl)} · ${esc(cur.meta)}</span>
-                <button type="button" class="cn-del-link" data-cn-act="inj-sel:">收起</button>
-              </div>
-              ${cur.isSumTabs ? `
-                <div class="cn-seg cn-seg-sum" style="margin-bottom:6px;">
-                  ${cur.tabs.map(t => `<button type="button" class="${activeSumSub === t.k ? 'on' : ''}" data-cn-act="sum-sub:${t.k}">${esc(t.lbl)}</button>`).join('')}
-                </div>
-                <pre class="cn-inj-pre">${esc((cur.tabs.find(t => t.k === activeSumSub) || cur.tabs[0]).txt)}</pre>
-              ` : cur.isVec ? `
-                <div class="cn-seg" style="margin-bottom:6px;">
-                  <button type="button" class="${activeVecSub !== 'sum' ? 'on' : ''}" data-cn-act="vec-sub:body">正文召回 (${recBodyCount}条)</button>
-                  <button type="button" class="${activeVecSub === 'sum' ? 'on' : ''}" data-cn-act="vec-sub:sum">摘要召回 (${recSumCount}条)</button>
-                </div>
-                <pre class="cn-inj-pre">${esc(activeVecSub === 'sum' ? cur.sumTxt : cur.bodyTxt)}</pre>
-              ` : `<pre class="cn-inj-pre">${esc(cur.txt)}</pre>`}
-            </div>
-          ` : ''}`;
+          </div>`;
         })()}
         </div>
       </section>
@@ -4142,27 +4142,26 @@ function renderManualSummarizeSheet(info, hier, s) {
 
 function renderVisibilitySheet(info, s) {
     return `<section class="cn-card cn-sheet-panel">
-      <div class="cn-sec-hd">
+      <div class="cn-sheet-hd">
         <span>楼层隐藏与显示</span>
-        <button type="button" class="cn-del-link" data-cn-act="desk-panel:close">收起</button>
+        <button type="button" class="cn-ios-hd-btn" data-cn-act="desk-panel:close">完成</button>
       </div>
-      <div class="cn-muted">当前共 ${info.aiCount} 楼，已隐藏 ${info.hiddenCount} 条消息。</div>
-      <div class="cn-inline-form">
-        <span class="cn-muted">隐藏已总结旧楼，保留最新</span>
-        <input type="number" class="cn-mini-num cn-vis-keep" min="0" max="50" value="${s.hideKeepRecentFloors ?? 4}">
-        <span class="cn-muted">楼</span>
-        <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="vis-hide-keep">隐藏</button>
+      <div class="cn-sheet-sub">当前共 ${info.aiCount} 楼，已隐藏 ${info.hiddenCount} 条消息</div>
+      <div class="cn-sheet-rows">
+        <div class="cn-sheet-row">
+          <span class="cn-sheet-row-txt">隐藏旧楼，保留最新 <input type="number" class="cn-mini-num cn-vis-keep" min="0" max="50" value="${s.hideKeepRecentFloors ?? 4}"> 楼</span>
+          <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="vis-hide-keep">隐藏</button>
+        </div>
+        <div class="cn-sheet-row">
+          <span class="cn-sheet-row-txt">恢复最近隐藏的 <input type="number" class="cn-mini-num cn-vis-show" min="1" max="100" value="4"> 楼</span>
+          <button type="button" class="cn-btn cn-btn-xs" data-cn-act="vis-show-recent">恢复</button>
+        </div>
       </div>
-      <div class="cn-inline-form">
-        <span class="cn-muted">显示（恢复）最近隐藏的</span>
-        <input type="number" class="cn-mini-num cn-vis-show" min="1" max="100" value="4">
-        <span class="cn-muted">楼</span>
-        <button type="button" class="cn-btn cn-btn-xs" data-cn-act="vis-show-recent">恢复</button>
-        <button type="button" class="cn-btn cn-btn-xs" data-cn-act="unhide-all">全部显示</button>
+      <div class="cn-actions" style="margin-top:8px;">
+        <button type="button" class="cn-btn cn-btn-xs" style="flex:1;" data-cn-act="unhide-all">显示全部已隐藏楼层</button>
       </div>
     </section>`;
 }
-
 
 function renderImportCarryOverSheet(s, d, info, hier) {
     const saved = Array.isArray(s.savedCarryOvers) ? s.savedCarryOvers : [];
@@ -4204,21 +4203,6 @@ function renderImportCarryOverSheet(s, d, info, hier) {
             <input type="number" class="cn-mini-num cn-co-l1-n" min="0" max="${unmergedL1Count}" value="0">
             <span>条未收纳 L1（共 ${unmergedL1Count} 条）</span>
           </label>` : ''}
-        <div class="cn-co-tl-opts">
-          <div class="cn-co-grp-hd">时间线携带方式</div>
-          <label class="cn-field">
-            <select class="cn-co-tl-mode">
-              <option value="custom" selected>自定义携带时间线内容</option>
-              <option value="today">仅携带当前日期（「今天」坐标）</option>
-              <option value="none">不携带时间线（新档重新计日）</option>
-            </select>
-          </label>
-          <div class="cn-co-tl-sub">
-            <label class="cn-chk"><input type="checkbox" class="cn-co-tl-ev" checked> 携带已发生大事，最近 <input type="number" class="cn-mini-num cn-co-tl-evn" min="0" max="100" value="0"> 条（0=全部）</label>
-            <label class="cn-chk"><input type="checkbox" class="cn-co-tl-pl" checked> 携带未来约定</label>
-            <label class="cn-chk"><input type="checkbox" class="cn-co-tl-notes" checked> 携带日历自定义事项</label>
-          </div>
-        </div>
         <div class="cn-actions cn-actions-even">
           <button type="button" class="cn-btn primary cn-btn-xs" style="flex:1;" data-cn-act="co-export-confirm">保存继承包</button>
           <button type="button" class="cn-btn cn-btn-xs" data-cn-act="co-mode:">取消</button>

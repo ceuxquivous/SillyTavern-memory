@@ -4322,3 +4322,410 @@ button.cn-tl-past-btn {
   flex-direction: column !important;
   gap: 8px !important;
 }
+
+/* v4.4.1: 手风琴就地展开 + 箭头向下旋转 + 全局统一原生 iOS 分段控件 (.cn-seg) */
+.cn-tok-item {
+  position: relative !important;
+}
+.cn-tok-item:not(:last-child)::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 14px !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 0.5px !important;
+  background: color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
+  pointer-events: none !important;
+}
+.cn-tok-item .cn-tok-row::after {
+  display: none !important;
+  content: none !important;
+}
+.cn-ios-chev {
+  display: inline-block !important;
+  transition: transform 0.18s ease, color 0.18s ease !important;
+}
+.cn-tok-row.on .cn-ios-chev {
+  transform: rotate(90deg) !important;
+  color: var(--cn-acc) !important;
+}
+.cn-tok-item .cn-tok-inspect {
+  margin: 0 !important;
+  padding: 8px 14px 12px !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+  background: color-mix(in srgb, var(--cn-fg) 2.2%, transparent) !important;
+}
+.cn-tok-item .cn-inj-pre {
+  border-radius: 9px !important;
+  background: color-mix(in srgb, var(--cn-bg) 82%, transparent) !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+  padding: 8px 10px !important;
+}
+/* 全局统一 .cn-seg 为原生 iOS 分段控件（替换旧版椭圆描边药丸） */
+#cn-drawer .cn-seg {
+  display: flex !important;
+  gap: 2px !important;
+  padding: 2px !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: color-mix(in srgb, var(--cn-fg) 6.5%, transparent) !important;
+}
+#cn-drawer .cn-seg > button {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  height: 26px !important;
+  padding: 0 4px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: color-mix(in srgb, var(--cn-fg) 62%, transparent) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
+}
+#cn-drawer .cn-seg > button.on {
+  background: color-mix(in srgb, var(--cn-bg) 96%, #ffffff 4%) !important;
+  color: var(--cn-fg) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 2.5px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v4.5.0: 全层级内置菜单 / 展开面板 / 按钮 / 输入框 100% 原生 iOS 统一适配
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 1. 统一所有按钮为原生 iOS 圆角矩形（10px，告别旧版椭圆药丸与生硬描边） */
+#cn-drawer .cn-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  min-height: 34px !important;
+  padding: 0 13px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--cn-acc) 11%, transparent) !important;
+  color: var(--cn-acc) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  transition: opacity 0.14s ease, background-color 0.14s ease !important;
+}
+#cn-drawer .cn-btn:active {
+  opacity: 0.68 !important;
+}
+#cn-drawer .cn-btn.cn-btn-xs {
+  min-height: 31px !important;
+  padding: 0 11px !important;
+  font-size: 12.5px !important;
+  border-radius: 9px !important;
+}
+#cn-drawer .cn-btn.primary {
+  background: var(--cn-acc) !important;
+  color: var(--cn-bg, #ffffff) !important;
+  font-weight: 600 !important;
+}
+#cn-drawer .cn-btn.danger {
+  background: color-mix(in srgb, #d94848 12%, transparent) !important;
+  color: #c93b3b !important;
+}
+#cn-drawer .cn-del-link {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 2px 4px !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: var(--cn-acc) !important;
+  text-decoration: none !important;
+  opacity: 0.9 !important;
+}
+#cn-drawer .cn-pill-soft {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 7px !important;
+  border-radius: 6px !important;
+  border: 0 !important;
+  background: color-mix(in srgb, var(--cn-fg) 6.5%, transparent) !important;
+  color: color-mix(in srgb, var(--cn-fg) 62%, transparent) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+}
+
+/* 2. 当前脉络「···」原生 iOS Context Menu 弹出菜单 & 校准编辑框 */
+#cn-drawer .cn-ldg-more {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--cn-acc) !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  padding: 2px 4px !important;
+  border-radius: 6px !important;
+}
+#cn-drawer .cn-calib-pop {
+  min-width: 148px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
+  background: color-mix(in srgb, var(--cn-bg) 92%, #ffffff 8%) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+  overflow: hidden !important;
+}
+#cn-drawer .cn-calib-pop button {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--cn-fg) !important;
+  font-size: 13.5px !important;
+  font-weight: 450 !important;
+  text-align: left !important;
+}
+#cn-drawer .cn-calib-pop button:not(:last-child)::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 14px !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 0.5px !important;
+  background: color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
+}
+#cn-drawer .cn-calib-pop button:active {
+  background: color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+}
+#cn-drawer .cn-calib-box {
+  margin: 6px 12px 10px !important;
+  padding: 10px !important;
+  border-radius: 10px !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
+  background: color-mix(in srgb, var(--cn-bg) 75%, transparent) !important;
+}
+
+/* 3. 所有子展开面板（手动总结 / 导入继承 / 隐藏显示 / 编辑记忆）统一 iOS Sheet 规范 */
+#cn-drawer .cn-sheet-panel {
+  padding: 12px 14px 14px !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--cn-fg) 3.8%, var(--cn-bg)) !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+#cn-drawer .cn-sheet-panel > .cn-sec-hd,
+#cn-drawer .cn-sheet-hd {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 0 0 8px !important;
+  margin: 0 !important;
+  border-bottom: 0.5px solid color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: var(--cn-fg) !important;
+}
+#cn-drawer .cn-sheet-sub {
+  font-size: 12px !important;
+  color: color-mix(in srgb, var(--cn-fg) 54%, transparent) !important;
+  margin-top: -2px !important;
+}
+#cn-drawer .cn-sheet-rows {
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--cn-bg) 76%, transparent) !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+  overflow: hidden !important;
+}
+#cn-drawer .cn-sheet-row {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  min-height: 44px !important;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
+}
+#cn-drawer .cn-sheet-row:not(:last-child)::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 12px !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 0.5px !important;
+  background: color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+}
+#cn-drawer .cn-sheet-row-txt {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  font-size: 13px !important;
+}
+
+/* 4. 手动总结单选列表：改为原生 iOS Grouped Inset Radio List */
+#cn-drawer .cn-opt-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--cn-bg) 76%, transparent) !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+  overflow: hidden !important;
+}
+#cn-drawer .cn-opt-card {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  min-height: 42px !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+}
+#cn-drawer .cn-opt-card:not(:last-child)::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 12px !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 0.5px !important;
+  background: color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+}
+#cn-drawer .cn-opt-card.on {
+  background: color-mix(in srgb, var(--cn-acc) 9%, transparent) !important;
+  color: var(--cn-fg) !important;
+}
+#cn-drawer .cn-opt-card input[type="radio"] {
+  accent-color: var(--cn-acc) !important;
+  margin: 0 2px 0 0 !important;
+}
+#cn-drawer .cn-opt-sub {
+  padding: 8px 12px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+/* 5. 全局子面板输入框 / 文本域 / 下拉框 / 复选框 统一原生 iOS 表单风格 */
+#cn-drawer .cn-field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+#cn-drawer .cn-field > span {
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  color: color-mix(in srgb, var(--cn-fg) 56%, transparent) !important;
+  padding-left: 2px !important;
+}
+#cn-drawer .cn-field input[type="text"],
+#cn-drawer .cn-field input[type="password"],
+#cn-drawer .cn-field input[type="number"],
+#cn-drawer .cn-field select,
+#cn-drawer .cn-preset-sel,
+#cn-drawer .cn-vec-test-q,
+#cn-drawer .cn-co-name,
+#cn-drawer .cn-ed-title,
+#cn-drawer .cn-ed-range,
+#cn-drawer .cn-ed-time {
+  height: 34px !important;
+  padding: 0 10px !important;
+  border-radius: 9px !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+  background: color-mix(in srgb, var(--cn-bg) 84%, transparent) !important;
+  color: var(--cn-fg) !important;
+  font-size: 13px !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+#cn-drawer textarea.cn-prompt,
+#cn-drawer textarea.cn-calib-ta,
+#cn-drawer textarea.cn-draft-ta {
+  padding: 9px 10px !important;
+  border-radius: 10px !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+  background: color-mix(in srgb, var(--cn-bg) 84%, transparent) !important;
+  color: var(--cn-fg) !important;
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+  box-shadow: none !important;
+  resize: none !important;
+}
+#cn-drawer .cn-mini-num {
+  width: 52px !important;
+  height: 26px !important;
+  padding: 0 5px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+  color: var(--cn-acc) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#cn-drawer .cn-chk {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 6px 8px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  font-size: 13px !important;
+  color: var(--cn-fg) !important;
+  box-shadow: none !important;
+}
+#cn-drawer .cn-chk input[type="checkbox"] {
+  accent-color: var(--cn-acc) !important;
+}
+#cn-drawer .cn-co-box {
+  padding: 10px !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--cn-bg) 72%, transparent) !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+/* 记忆页分页栏与子栏同步原生轻量感 */
+#cn-drawer .cn-sub-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+#cn-drawer .cn-pager {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+#cn-drawer .cn-pager select {
+  height: 28px !important;
+  padding: 0 8px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--cn-fg) 6%, transparent) !important;
+  color: var(--cn-fg) !important;
+  font-size: 12px !important;
+}
