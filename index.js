@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.5.0';
+const VERSION = '4.6.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3553,7 +3553,7 @@ function renderActiveLedgerCard(ledger) {
       <div class="cn-ios-hd">
         <span>当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已校准">·</i>' : ''}</span>
         <div class="cn-ldg-more-wrap">
-          <button type="button" class="cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" title="手动修改或 AI 校准">···</button>
+          <button type="button" class="cn-ios-hd-btn cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" title="手动修改或 AI 校准">校准 ⌄</button>
           ${menuPop}
         </div>
       </div>
@@ -4724,6 +4724,21 @@ function renderDrawer({ resetScroll = false } = {}) {
         : 0;
     _lastRenderedTab = activeTab;
     drawer.classList.toggle('cn-font-apple', getSettings().fontMode === 'apple');
+    try {
+        const cs = getComputedStyle(drawer);
+        const rgb = (cs.backgroundColor || cs.color || '').match(/\d+/g);
+        const fgRgb = (cs.color || '').match(/\d+/g);
+        let isDark = false;
+        if (fgRgb && fgRgb.length >= 3) {
+            const fgLum = (0.299 * +fgRgb[0] + 0.587 * +fgRgb[1] + 0.114 * +fgRgb[2]) / 255;
+            isDark = fgLum > 0.55;
+        } else if (rgb && rgb.length >= 3) {
+            const bgLum = (0.299 * +rgb[0] + 0.587 * +rgb[1] + 0.114 * +rgb[2]) / 255;
+            isDark = bgLum < 0.45;
+        }
+        drawer.classList.toggle('cn-dark', isDark);
+        drawer.classList.toggle('cn-light', !isDark);
+    } catch (_) {}
 
     let body = '';
     try {

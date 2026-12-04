@@ -4729,3 +4729,154 @@ button.cn-tl-past-btn {
   color: var(--cn-fg) !important;
   font-size: 12px !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v4.6.0: Apple「手记 (Journal)」+「备忘录 (Notes)」双态（日间/夜间）精修
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 1. 语义材质变量：日间靠亮面微影，夜间靠逐级提亮（绝不出现刺眼白块） */
+#cn-drawer {
+  --cn-ios-surface: color-mix(in srgb, var(--cn-bg) 72%, #ffffff 28%);
+  --cn-ios-track: color-mix(in srgb, var(--cn-fg) 6.5%, transparent);
+  --cn-ios-thumb: color-mix(in srgb, var(--cn-bg) 35%, #ffffff 65%);
+  --cn-ios-thumb-sh: 0 1px 3px rgba(0, 0, 0, 0.09), 0 0.5px 1px rgba(0, 0, 0, 0.04);
+  --cn-ios-card-sh: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --cn-ios-inner: color-mix(in srgb, var(--cn-fg) 3.5%, transparent);
+}
+#cn-drawer.cn-dark {
+  --cn-ios-surface: color-mix(in srgb, var(--cn-fg) 7%, var(--cn-bg));
+  --cn-ios-track: color-mix(in srgb, var(--cn-fg) 10%, var(--cn-bg));
+  --cn-ios-thumb: color-mix(in srgb, var(--cn-fg) 20%, var(--cn-bg));
+  --cn-ios-thumb-sh: 0 1px 3px rgba(0, 0, 0, 0.36);
+  --cn-ios-card-sh: none;
+  --cn-ios-inner: color-mix(in srgb, var(--cn-fg) 5%, transparent);
+}
+
+/* 2. 手记/备忘录风格卡片与分段浮块（日夜双态自动切换） */
+#cn-drawer .cn-ios-group,
+#cn-drawer .cn-jn-item,
+#cn-drawer .cn-card,
+#cn-drawer .cn-sheet-panel {
+  background: var(--cn-ios-surface) !important;
+  box-shadow: var(--cn-ios-card-sh) !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+}
+#cn-drawer .cn-tabs,
+#cn-drawer .cn-ldg-group .cn-ldg-seg,
+#cn-drawer .cn-tier-grid6,
+#cn-drawer .cn-seg {
+  background: var(--cn-ios-track) !important;
+}
+#cn-drawer .cn-tabs > button.on,
+#cn-drawer .cn-ldg-group .cn-ldg-seg > button.on,
+#cn-drawer .cn-tier-grid6 > button.on,
+#cn-drawer .cn-seg > button.on {
+  background: var(--cn-ios-thumb) !important;
+  color: var(--cn-fg) !important;
+  box-shadow: var(--cn-ios-thumb-sh) !important;
+}
+
+/* 3. Apple 备忘录折叠展开规范：展开行绝不涂色带，保持同一张纸面自然过渡 */
+#cn-drawer .cn-tok-row.on {
+  background: transparent !important;
+}
+#cn-drawer .cn-tok-row:active {
+  background: color-mix(in srgb, var(--cn-fg) 5%, transparent) !important;
+}
+#cn-drawer .cn-tok-row.on .cn-tok-row-lbl {
+  color: var(--cn-acc) !important;
+  font-weight: 500 !important;
+}
+#cn-drawer .cn-tok-item .cn-tok-inspect {
+  background: transparent !important;
+  padding: 2px 14px 12px !important;
+}
+#cn-drawer .cn-tok-item .cn-inj-pre {
+  background: var(--cn-ios-inner) !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+}
+
+/* 4. 统一「校准 ⌄」与「↻ 刷新」头部动作按钮 */
+#cn-drawer .cn-ldg-more {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--cn-acc) !important;
+  padding: 0 !important;
+  line-height: 1.2 !important;
+}
+
+/* 5. 记忆页工具栏（备忘录轻动作栏：去掉第三排灰框，告别三层叠罗汉） */
+#cn-drawer .cn-act-grid4 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  margin-top: -10px !important;
+  padding: 0 2px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#cn-drawer .cn-act-grid4 > button {
+  flex: 1 1 0 !important;
+  height: 30px !important;
+  padding: 0 6px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--cn-acc) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+}
+#cn-drawer .cn-act-grid4 > button::after {
+  display: none !important;
+  content: none !important;
+}
+#cn-drawer .cn-act-grid4 > button.on {
+  background: color-mix(in srgb, var(--cn-acc) 12%, transparent) !important;
+  color: var(--cn-acc) !important;
+  font-weight: 600 !important;
+}
+
+/* 6. 修复记忆页「当前 (0) | 已收纳 (0)」分段按钮被挤截断成省略号 */
+#cn-drawer .cn-sub-bar .cn-seg {
+  display: inline-flex !important;
+  width: auto !important;
+  max-width: 100% !important;
+}
+#cn-drawer .cn-sub-bar .cn-seg > button {
+  flex: 0 0 auto !important;
+  padding: 0 11px !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+/* 7. 手记质感：弹出菜单与子面板同步双态材质 */
+#cn-drawer .cn-calib-pop {
+  background: var(--cn-ios-surface) !important;
+}
+#cn-drawer .cn-sheet-rows,
+#cn-drawer .cn-opt-list,
+#cn-drawer .cn-co-box {
+  background: var(--cn-ios-inner) !important;
+  border: 0 !important;
+}
+#cn-drawer .cn-field input[type="text"],
+#cn-drawer .cn-field input[type="password"],
+#cn-drawer .cn-field input[type="number"],
+#cn-drawer .cn-field select,
+#cn-drawer .cn-preset-sel,
+#cn-drawer .cn-vec-test-q,
+#cn-drawer .cn-co-name,
+#cn-drawer .cn-ed-title,
+#cn-drawer .cn-ed-range,
+#cn-drawer .cn-ed-time,
+#cn-drawer textarea.cn-prompt,
+#cn-drawer textarea.cn-calib-ta,
+#cn-drawer textarea.cn-draft-ta {
+  background: var(--cn-ios-inner) !important;
+  border: 0 !important;
+}
