@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '5.3.2';
+const VERSION = '5.3.3';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -926,7 +926,7 @@ function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
     // Build right-side clock text: same-day "15:00–16:30", cross-day "23:40 → 16:30" (with +N superscript in HTML)
     let clockText = '';
     if (clocks.length >= 2) {
-        clockText = daySpan > 0 ? `${clocks[0]} → ${clocks[clocks.length - 1]}` : `${clocks[0]}–${clocks[clocks.length - 1]}`;
+        clockText = `${clocks[0]} → ${clocks[clocks.length - 1]}`;
     } else if (clocks.length === 1) {
         clockText = clocks[0];
     }
