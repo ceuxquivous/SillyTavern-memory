@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.7.0';
+const VERSION = '4.7.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3328,6 +3328,11 @@ let deskPanel = '';             // '' | 'manual' | 'visibility' | 'import'
 let editingLayer = null;        // { level, id } | null
 let tierFilter = 'overview';    // 'overview' | 'L1' | 'L2' | 'L3' | 'L4' | 'L5'
 let tierSubFilter = 'active';   // 'active' | 'folded' | 'missing'
+const SVG_CHEV_R = '<svg class="cn-svg cn-svg-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5"/></svg>';
+const SVG_CHEV_UD = '<svg class="cn-svg cn-svg-ud" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 5L6 2.2L8.8 5M3.2 9L6 11.8L8.8 9"/></svg>';
+const SVG_REFRESH = '<svg class="cn-svg" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 7a4.6 4.6 0 1 1-1.2-3.1"/><path d="M11.6 2.4v2.4H9.2"/></svg>';
+const SVG_CALIB = '<svg class="cn-svg" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.2h9M2.5 9.8h9"/><circle cx="5.2" cy="4.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.8" cy="9.8" r="1.4" fill="currentColor" stroke="none"/></svg>';
+
 let activeInjKey = '';
 let activeRecallIdx = -1;
 let activeVecSub = 'body';
@@ -3554,7 +3559,7 @@ function renderActiveLedgerCard(ledger) {
       <div class="cn-ios-hd">
         <span>当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已校准">·</i>' : ''}</span>
         <div class="cn-ldg-more-wrap">
-          <button type="button" class="cn-ios-hd-btn cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" title="手动修改或 AI 校准">校准 ⌄</button>
+          <button type="button" class="cn-ios-hd-btn cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" title="手动修改或 AI 校准">${SVG_CALIB}<span>校准</span></button>
           ${menuPop}
         </div>
       </div>
@@ -3910,7 +3915,7 @@ function renderOverviewTab() {
       <section class="cn-ios-sec">
         <div class="cn-ios-hd">
           <span>本轮插件注入</span>
-          <button type="button" class="cn-ios-hd-btn" data-cn-act="refresh-tokens">↻ 刷新</button>
+          <button type="button" class="cn-ios-hd-btn" data-cn-act="refresh-tokens">${SVG_REFRESH}<span>刷新</span></button>
         </div>
         <div class="cn-ios-group cn-tok-group">
         ${(() => {
@@ -3941,7 +3946,7 @@ function renderOverviewTab() {
                   <button type="button" class="cn-rec-btn" data-cn-act="rec-open:${idx}">
                     <div class="cn-rec-hd">
                       <span class="cn-rec-title">${esc(heading)}</span>
-                      <span class="cn-rec-meta"><em>${isBody ? '正文' : '摘要'}</em><i class="cn-ios-chev" aria-hidden="true">›</i></span>
+                      <span class="cn-rec-meta"><em>${isBody ? '正文' : '摘要'}</em>${SVG_CHEV_R}</span>
                     </div>
                     ${!isOpen ? `<div class="cn-rec-prev">${esc(cleanPrev || '点击查看召回内容')}</div>` : ''}
                   </button>
@@ -3981,7 +3986,7 @@ function renderOverviewTab() {
             return `
           <div class="cn-tok-top">
             <div class="cn-tok-hero-num"><b>${pluginTotalTok.toLocaleString()}</b><span>Tokens</span></div>
-            <button type="button" class="cn-tok-audit-btn${activeInjKey ? ' on' : ''}" data-cn-act="inj-toggle">${activeInjKey ? '收起原文' : '检查注入'}<i class="cn-ios-chev" aria-hidden="true">›</i></button>
+            <button type="button" class="cn-tok-audit-btn${activeInjKey ? ' on' : ''}" data-cn-act="inj-toggle">${activeInjKey ? '收起原文' : '查看原文'}</button>
           </div>
           <div class="cn-ios-bar" aria-label="插件注入占比">
             ${segs.filter(x => x.tok > 0).map(x => `<span class="cn-ios-seg ${x.cls}" style="width:${rawPct(x.tok)}%" title="${x.lbl} ${x.tok.toLocaleString()} (${shareOf(x.tok)}%)"></span>`).join('')}
@@ -4293,7 +4298,7 @@ function renderImportCarryOverSheet(s, d, info, hier) {
         ${importBuilderHtml}
       </div>
       <details class="cn-fold-lite" style="margin-top:4px;">
-        <summary class="cn-fold-lite-hd"><span>手动粘贴外部总结（如 MOM 分卷）</span><i class="cn-ios-chev" aria-hidden="true">›</i></summary>
+        <summary class="cn-fold-lite-hd"><span>手动粘贴外部总结（如 MOM 分卷）</span>${SVG_CHEV_R}</summary>
         <div class="cn-field" style="margin-top:8px;">
           <div class="cn-grid2">
             <select class="cn-imp-level">
@@ -4448,7 +4453,7 @@ function renderSummariesTab() {
         const latestL5 = [...(d.l5 || [])].reverse()[0] || null;
         return `${tierBar}${actionBar}
           <section class="cn-mem-sec">
-            <div class="cn-sec-hd"><span>L1 摘要 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L1">全部 (${l1AllWithSum.length}) ›</button></div>
+            <div class="cn-sec-hd"><span>L1 摘要 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L1">全部 (${l1AllWithSum.length}) ${SVG_CHEV_R}</button></div>
             <div class="cn-jn-rows">${latestL1.length ? latestL1.map(f => renderJournalL1Row(f, Boolean(f.absorbedTier))).join('') : '<div class="cn-muted">暂无摘要</div>'}</div>
           </section>
           ${latestL2 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L2 小结 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L2">全部 (${d.l2.length})</button></div>${buildL2(latestL2, Boolean(latestL2.mergedIntoL3))}</section>` : ''}
@@ -4553,7 +4558,7 @@ function renderSettingsTab() {
         <span class="cn-set-lbl">${label}</span>
         <span class="cn-ios-sel-wrap">
           <select class="cn-set-sel" data-cn-bind="${bind}">${optionsHtml}</select>
-          <span class="cn-ios-sel-ico" aria-hidden="true">⌄</span>
+          <span class="cn-ios-sel-ico">${SVG_CHEV_UD}</span>
         </span>
       </label>`;
 
@@ -4612,7 +4617,7 @@ function renderSettingsTab() {
         <div class="cn-ios-hd"><span>高级配置</span></div>
         <div class="cn-ios-group cn-ios-folds">
           <details class="cn-ios-fold" data-cn-det="set_api" ${openDetailsSet.has('set_api') ? 'open' : ''}>
-            <summary class="cn-ios-fold-hd"><span>副接口与预设</span><span class="cn-ios-fold-val">${esc(apiBadge)}<i>›</i></span></summary>
+            <summary class="cn-ios-fold-hd"><span>副接口与预设</span><span class="cn-ios-fold-val">${esc(apiBadge)}${SVG_CHEV_R}</span></summary>
             <div class="cn-ios-fold-body">
               <div class="cn-inline-form cn-ios-pad">
                 <select class="cn-preset-sel" style="flex:1;">
@@ -4670,7 +4675,7 @@ function renderSettingsTab() {
           </details>
 
           <details class="cn-ios-fold" data-cn-det="set_vec" ${openDetailsSet.has('set_vec') ? 'open' : ''}>
-            <summary class="cn-ios-fold-hd"><span>向量召回</span><span class="cn-ios-fold-val">${esc(vecBadge)}<i>›</i></span></summary>
+            <summary class="cn-ios-fold-hd"><span>向量召回</span><span class="cn-ios-fold-val">${esc(vecBadge)}${SVG_CHEV_R}</span></summary>
             <div class="cn-ios-fold-body">
               <div class="cn-set-list">
                 ${swRow('vectorEnabled', '启用向量召回', s.vectorEnabled)}
@@ -4722,7 +4727,7 @@ function renderSettingsTab() {
           </details>
 
           <details class="cn-ios-fold" data-cn-det="set_adv" ${openDetailsSet.has('set_adv') ? 'open' : ''}>
-            <summary class="cn-ios-fold-hd"><span>预算上限与各层提示词</span><span class="cn-ios-fold-val">进阶<i>›</i></span></summary>
+            <summary class="cn-ios-fold-hd"><span>预算上限与各层提示词</span><span class="cn-ios-fold-val">进阶${SVG_CHEV_R}</span></summary>
             <div class="cn-ios-fold-body">
               <div class="cn-set-list">
                 ${numRow('maxMemoryTokens', '记忆注入上限', s.maxMemoryTokens ?? 6000, { min: 1000, max: 40000, step: 500 })}

@@ -5146,3 +5146,84 @@ button.cn-tl-past-btn {
   transform: rotate(90deg) !important;
   color: var(--cn-acc) !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v4.7.1: SF Symbols 矢量图标垂直居中 + 全局 14px 右对齐基准线统一
+   ═══════════════════════════════════════════════════════════════════════ */
+.cn-svg {
+  display: inline-block !important;
+  width: 12px !important;
+  height: 12px !important;
+  flex-shrink: 0 !important;
+  vertical-align: middle !important;
+}
+.cn-svg-ud {
+  width: 11px !important;
+  height: 13px !important;
+}
+.cn-svg-chev {
+  color: color-mix(in srgb, var(--cn-fg) 34%, transparent) !important;
+  transition: transform 0.18s ease, color 0.18s ease !important;
+}
+/* 头部动作按钮（校准 / 刷新）：严格水平居中对齐，对称图标 + 2字 */
+#cn-drawer .cn-ios-hd {
+  padding: 0 14px 6px !important;
+}
+#cn-drawer .cn-ios-hd-btn,
+#cn-drawer .cn-ldg-more {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  line-height: 1 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--cn-acc) !important;
+  padding: 2px 0 !important;
+}
+#cn-drawer .cn-del-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+}
+/* 下拉 Pop-up Button：上下双箭头绝对垂直居中，右边缘对齐 14px 基准线 */
+#cn-drawer .cn-ios-sel-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  position: relative !important;
+}
+#cn-drawer .cn-set-sel {
+  padding: 0 16px 0 4px !important;
+}
+#cn-drawer .cn-ios-sel-ico {
+  position: absolute !important;
+  right: 0 !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: color-mix(in srgb, var(--cn-fg) 38%, transparent) !important;
+  pointer-events: none !important;
+}
+/* 折叠展开行 SVG 单右箭头：展开时原地顺时针旋转 90° */
+#cn-drawer .cn-ios-fold-val {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+#cn-drawer .cn-ios-fold[open] > .cn-ios-fold-hd .cn-svg-chev,
+#cn-drawer .cn-fold-lite[open] > .cn-fold-lite-hd .cn-svg-chev,
+#cn-drawer .cn-rec-item.open .cn-rec-meta .cn-svg-chev {
+  transform: rotate(90deg) !important;
+  color: var(--cn-acc) !important;
+}
+/* 「查看原文」纯文字轻按钮 */
+#cn-drawer .cn-tok-audit-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  font-size: 12px !important;
+  color: color-mix(in srgb, var(--cn-fg) 48%, transparent) !important;
+}
+#cn-drawer .cn-tok-audit-btn.on {
+  color: var(--cn-acc) !important;
+}
