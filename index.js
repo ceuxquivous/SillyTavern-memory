@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '5.1.0';
+const VERSION = '5.1.3';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3310,7 +3310,7 @@ const SVG_ACT_SUM = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="n
 const SVG_ACT_IMP = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h9.5m-2.5-2.5l2.5 2.5-2.5 2.5"/><path d="M13 10.5H3.5m2.5-2.5l-2.5 2.5 2.5 2.5"/></svg>';
 const SVG_ACT_VIS = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 8s2.4-4 6.2-4 6.2 4 6.2 4-2.4 4-6.2 4-6.2-4-6.2-4z"/><circle cx="8" cy="8" r="1.8"/></svg>';
 const SVG_ACT_DRF = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V6l-3.5-3.5z"/><path d="M9.5 2.5V6H13"/><path d="M5.5 9h5M5.5 11.2h3.2"/></svg>';
-const SVG_CALIB = '<svg class="cn-svg" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.2h9M2.5 9.8h9"/><circle cx="5.2" cy="4.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.8" cy="9.8" r="1.4" fill="currentColor" stroke="none"/></svg>';
+const SVG_CALIB = '<svg class="cn-svg" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="7" cy="7" r="5.6"/><circle cx="4.6" cy="7" r="0.85" fill="currentColor" stroke="none"/><circle cx="7" cy="7" r="0.85" fill="currentColor" stroke="none"/><circle cx="9.4" cy="7" r="0.85" fill="currentColor" stroke="none"/></svg>';
 
 let activeInjKey = '';
 let activeRecallIdx = -1;
@@ -3408,6 +3408,7 @@ let calViewMonth = 0;
 let calSelectedIso = '';
 let ledgerMenuOpen = false;
 let memMenuOpen = false;
+let activePromptKey = '';
 let ledgerEditOpen = false;
 function computeStoryMetrics(info, st) {
     const chat = getCtx()?.chat || [];
@@ -3539,7 +3540,7 @@ function renderActiveLedgerCard(ledger) {
       <div class="cn-ios-hd">
         <span>当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已校准">·</i>' : ''}</span>
         <div class="cn-ldg-more-wrap">
-          <button type="button" class="cn-ios-hd-btn cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" title="手动修改或 AI 校准">${SVG_CALIB}<span>校准</span></button>
+          <button type="button" class="cn-ios-hd-btn cn-hd-ico cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" aria-label="管理" title="管理">${SVG_CALIB}</button>
           ${menuPop}
         </div>
       </div>
@@ -3891,7 +3892,7 @@ function renderOverviewTab() {
       <section class="cn-ios-sec">
         <div class="cn-ios-hd">
           <span>本轮插件注入</span>
-          <button type="button" class="cn-ios-hd-btn" data-cn-act="refresh-tokens">${SVG_REFRESH}<span>刷新</span></button>
+          <button type="button" class="cn-ios-hd-btn cn-hd-ico" data-cn-act="refresh-tokens" aria-label="刷新" title="刷新">${SVG_REFRESH}</button>
         </div>
         <div class="cn-ios-group cn-tok-group">
         ${(() => {
@@ -4404,7 +4405,7 @@ function renderSummariesTab() {
         <div class="cn-ios-hd cn-mem-top-hd">
           <span>${showDrafts ? `待审草稿 (${d.drafts.length})` : '记忆层级'}</span>
           <div class="cn-ldg-more-wrap">
-            <button type="button" class="cn-ios-hd-btn${memMenuOpen ? ' on' : ''}" data-cn-act="mem-menu-toggle">${SVG_CALIB}<span>管理</span></button>
+            <button type="button" class="cn-ios-hd-btn cn-hd-ico${memMenuOpen ? ' on' : ''}" data-cn-act="mem-menu-toggle" aria-label="管理" title="管理">${SVG_CALIB}</button>
             ${memMenuPop}
           </div>
         </div>
@@ -4743,15 +4744,34 @@ function renderSettingsTab() {
               <div class="cn-set-list">
                 ${numRow('maxMemoryTokens', '记忆注入上限', s.maxMemoryTokens ?? 6000, { min: 1000, max: 40000, step: 500 })}
               </div>
-              <div class="cn-ios-pad cn-ios-stack">
-                <label class="cn-field"><span>L2 小结提示词</span><textarea class="cn-prompt" rows="5" data-cn-prompt="l2Prompt">${esc(s.prompts.l2Prompt)}</textarea></label>
-                <label class="cn-field"><span>L3 章节提示词</span><textarea class="cn-prompt" rows="5" data-cn-prompt="l3Prompt">${esc(s.prompts.l3Prompt)}</textarea></label>
-                <label class="cn-field"><span>L4 分卷提示词</span><textarea class="cn-prompt" rows="5" data-cn-prompt="l4Prompt">${esc(s.prompts.l4Prompt || DEFAULT_PROMPTS.l4Prompt)}</textarea></label>
-                <label class="cn-field"><span>L5 总纲提示词</span><textarea class="cn-prompt" rows="5" data-cn-prompt="l5Prompt">${esc(s.prompts.l5Prompt || DEFAULT_PROMPTS.l5Prompt)}</textarea></label>
-                <label class="cn-field"><span>单楼补摘提示词</span><textarea class="cn-prompt" rows="5" data-cn-prompt="backfillPrompt">${esc(s.prompts.backfillPrompt)}</textarea></label>
-                <div class="cn-actions">
-                  <button type="button" class="cn-btn cn-btn-xs" data-cn-act="reset-prompts">恢复默认提示词</button>
-                </div>
+              <div class="cn-prompt-list">
+                ${[
+                    { k: 'l2Prompt', lbl: 'L2 小结提示词' },
+                    { k: 'l3Prompt', lbl: 'L3 章节提示词' },
+                    { k: 'l4Prompt', lbl: 'L4 分卷提示词' },
+                    { k: 'l5Prompt', lbl: 'L5 总纲提示词' },
+                    { k: 'backfillPrompt', lbl: '单楼补摘提示词' },
+                ].map(item => {
+                    const curVal = s.prompts[item.k] || DEFAULT_PROMPTS[item.k] || '';
+                    const isCustom = curVal.trim() !== String(DEFAULT_PROMPTS[item.k] || '').trim();
+                    const isOpen = activePromptKey === item.k;
+                    return `<div class="cn-prompt-item${isOpen ? ' open' : ''}">
+                      <button type="button" class="cn-prompt-row" data-cn-act="prompt-toggle:${item.k}">
+                        <span class="cn-set-lbl">${item.lbl}</span>
+                        <span class="cn-ios-fold-val">${isCustom ? '已修改' : '默认'}${SVG_CHEV_R}</span>
+                      </button>
+                      ${isOpen ? `<div class="cn-prompt-editor">
+                        <textarea class="cn-prompt cn-prompt-ta" rows="10" spellcheck="false" data-cn-prompt-draft="${item.k}">${esc(curVal)}</textarea>
+                        <div class="cn-actions cn-actions-even" style="margin-top:8px;">
+                          <button type="button" class="cn-btn primary cn-btn-xs" style="flex:1;" data-cn-act="prompt-save:${item.k}">保存修改</button>
+                          <button type="button" class="cn-btn cn-btn-xs" data-cn-act="prompt-cancel">取消</button>
+                        </div>
+                      </div>` : ''}
+                    </div>`;
+                }).join('')}
+              </div>
+              <div class="cn-ios-pad" style="padding-top:10px;">
+                <button type="button" class="cn-btn cn-btn-xs" style="width:100%;" data-cn-act="reset-prompts">恢复全部默认提示词</button>
               </div>
             </div>
           </details>
@@ -5707,6 +5727,30 @@ function bindUIEvents() {
                 const out = await callLLM({ systemPrompt: '只回复 OK 两个字母。', userPrompt: 'ping', maxTokens: 16 });
                 busyStatus = ''; renderDrawer();
                 toast(`连接成功：${out.slice(0, 40)}`, 'success');
+                return;
+            }
+            if (act.startsWith('prompt-toggle:')) {
+                const k = act.slice(14);
+                activePromptKey = activePromptKey === k ? '' : k;
+                renderDrawer();
+                return;
+            }
+            if (act === 'prompt-cancel') {
+                activePromptKey = '';
+                renderDrawer();
+                return;
+            }
+            if (act.startsWith('prompt-save:')) {
+                const k = act.slice(12);
+                const ta = drawer.querySelector(`[data-cn-prompt-draft="${k}"]`);
+                if (ta) {
+                    const s = getSettings();
+                    s.prompts[k] = ta.value;
+                    saveSettings();
+                    toast('提示词已保存');
+                }
+                activePromptKey = '';
+                renderDrawer();
                 return;
             }
             if (act === 'reset-prompts') {

@@ -5494,3 +5494,72 @@ button.cn-tl-past-btn {
 #cn-drawer .cn-ios-stack > .cn-actions {
   margin-top: 4px !important;
 }
+
+/* v5.1.2: 全站分组右上角纯图标按钮（Apple 备忘录/手记规范） */
+#cn-drawer .cn-hd-ico {
+  min-width: 24px !important;
+  min-height: 22px !important;
+  justify-content: flex-end !important;
+  padding: 0 !important;
+}
+#cn-drawer .cn-hd-ico .cn-svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* v5.1.3: 各层提示词默认折叠清单（44px 缩进分隔）+ 舒展显式保存编辑器 */
+.cn-prompt-list {
+  display: flex !important;
+  flex-direction: column !important;
+  border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
+}
+.cn-prompt-item {
+  position: relative !important;
+}
+.cn-prompt-item:not(:last-child)::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 14px !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 0.5px !important;
+  background: color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
+  pointer-events: none !important;
+}
+.cn-prompt-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+.cn-prompt-item.open > .cn-prompt-row .cn-set-lbl {
+  color: var(--cn-acc) !important;
+  font-weight: 550 !important;
+}
+.cn-prompt-item.open > .cn-prompt-row .cn-svg-chev {
+  transform: rotate(90deg) !important;
+  color: var(--cn-acc) !important;
+}
+.cn-prompt-editor {
+  padding: 2px 14px 14px !important;
+}
+#cn-drawer textarea.cn-prompt-ta {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 12px 13px !important;
+  border-radius: 10px !important;
+  background: var(--cn-ios-surface) !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+  color: var(--cn-fg) !important;
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+  min-height: 200px !important;
+}
