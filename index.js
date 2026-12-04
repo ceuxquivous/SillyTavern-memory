@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.3.0';
+const VERSION = '4.4.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3466,13 +3466,13 @@ function renderTopMilestoneHeatmapCard(info, st, d, heatmap) {
         heatmap.hidMissCount > 0 ? `<span><i class="hid-miss"></i>隐藏未摘（${heatmap.hidMissCount}）</span>` : '',
     ].filter(Boolean).join('');
     const note = `共 ${info.aiCount} 层 · 隐藏 ${heatmap.hidCount} 层${heatmap.bucketSize > 1 ? ` · 每格 ${heatmap.bucketSize} 层` : ''}`;
-    return `<section class="cn-hero cn-top-board">
-      <div class="cn-dos-metrics">${metrics.map(m => `<span>${esc(m)}</span>`).join('<i class="cn-dos-sep" aria-hidden="true">·</i>')}</div>
-      <div class="cn-top-hm">
-        <div class="cn-top-hm-hd">
-          <span>AI 楼层分布</span>
-          <span class="cn-muted">${esc(note)}</span>
-        </div>
+    return `<section class="cn-ios-sec">
+      <div class="cn-ios-hd">
+        <span>AI 楼层分布</span>
+        <span class="cn-ios-hd-meta">${esc(note)}</span>
+      </div>
+      <div class="cn-ios-group cn-hm-group">
+        ${metrics.length ? `<div class="cn-dos-metrics">${metrics.map(m => `<span>${esc(m)}</span>`).join('<i class="cn-dos-sep" aria-hidden="true">·</i>')}</div>` : ''}
         <div class="cn-bar">${heatmap.html}</div>
         ${legItems ? `<div class="cn-legend">${legItems}</div>` : ''}
       </div>
@@ -3549,19 +3549,23 @@ function renderActiveLedgerCard(ledger) {
       </div>
     </div>` : '';
 
-    return `<section class="cn-card cn-ldg-card">
-      <div class="cn-sec-hd cn-ldg-top">
-        <span class="cn-ldg-title">当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已校准">·</i>' : ''}</span>
+    return `<section class="cn-ios-sec cn-ldg-sec">
+      <div class="cn-ios-hd">
+        <span>当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已校准">·</i>' : ''}</span>
         <div class="cn-ldg-more-wrap">
           <button type="button" class="cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" title="手动修改或 AI 校准">···</button>
           ${menuPop}
         </div>
       </div>
-      <div class="cn-ldg-seg">
-        ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}"><span>${t.lbl}</span>${t.n ? `<i>${t.n}</i>` : ''}</button>`).join('')}
+      <div class="cn-ios-group cn-ldg-group">
+        <div class="cn-ldg-seg-wrap">
+          <div class="cn-ldg-seg">
+            ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}"><span>${t.lbl}</span>${t.n ? `<i>${t.n}</i>` : ''}</button>`).join('')}
+          </div>
+        </div>
+        ${editBox}
+        <div class="cn-flow-list">${rowsHtml}</div>
       </div>
-      ${editBox}
-      <div class="cn-flow-list">${rowsHtml}</div>
     </section>`;
 }
 
@@ -3902,11 +3906,12 @@ function renderOverviewTab() {
 
       ${renderActiveLedgerCard(ledger)}
 
-      <section class="cn-card cn-tok-card">
-        <div class="cn-sec-hd">
+      <section class="cn-ios-sec">
+        <div class="cn-ios-hd">
           <span>本轮插件注入</span>
-          <button type="button" class="cn-btn cn-btn-xs" data-cn-act="refresh-tokens">↻ 刷新</button>
+          <button type="button" class="cn-ios-hd-btn" data-cn-act="refresh-tokens">↻ 刷新</button>
         </div>
+        <div class="cn-ios-group cn-tok-group">
         ${(() => {
             const outPrompt = buildOutputRulesPrompt();
             const activeL1Floors = info.floors.filter(f => f.role === 'assistant' && !f.isHidden && f.hasSummary && !f.absorbedTier);
@@ -3943,56 +3948,45 @@ function renderOverviewTab() {
             const tokRow = (key, label, val) => `
               <button type="button" class="cn-tok-row${activeInjKey === key ? ' on' : ''}" data-cn-act="inj-sel:${key}">
                 <span class="cn-tok-row-lbl">${label}</span>
-                <span class="cn-tok-row-val"><b>${val.toLocaleString()}</b><small>${shareOf(val)}%</small></span>
+                <span class="cn-tok-row-val"><b>${val.toLocaleString()}</b><small>${shareOf(val)}%</small><i class="cn-ios-chev" aria-hidden="true">›</i></span>
               </button>`;
             return `
-        <div class="cn-tok-hero">
-          <b>${pluginTotalTok.toLocaleString()}</b>
-          <span>Tokens</span>
-        </div>
-        <div class="cn-tok-list">
-          ${tokRow('sum', '分级摘要', sumAllTok)}
-          ${tokRow('ldg', '当前脉络', ledgerTok)}
-          ${tokRow('out', '规则提示词', outTok)}
-          ${tokRow('vec', '向量召回', recTok)}
-        </div>
-        ${cur ? `
-          <div class="cn-tok-inspect">
-            <div class="cn-tok-inspect-hd">
-              <span class="cn-inj-meta">${esc(cur.lbl)} · ${esc(cur.meta)}</span>
-              <button type="button" class="cn-del-link" data-cn-act="inj-sel:">收起</button>
-            </div>
-            ${cur.isSumTabs ? `
-              <div class="cn-seg cn-seg-sum" style="margin-bottom:6px;">
-                ${cur.tabs.map(t => `<button type="button" class="${activeSumSub === t.k ? 'on' : ''}" data-cn-act="sum-sub:${t.k}">${esc(t.lbl)}</button>`).join('')}
-              </div>
-              <pre class="cn-inj-pre">${esc((cur.tabs.find(t => t.k === activeSumSub) || cur.tabs[0]).txt)}</pre>
-            ` : cur.isVec ? `
-              <div class="cn-seg" style="margin-bottom:6px;">
-                <button type="button" class="${activeVecSub !== 'sum' ? 'on' : ''}" data-cn-act="vec-sub:body">正文召回 (${recBodyCount}条)</button>
-                <button type="button" class="${activeVecSub === 'sum' ? 'on' : ''}" data-cn-act="vec-sub:sum">摘要召回 (${recSumCount}条)</button>
-              </div>
-              <pre class="cn-inj-pre">${esc(activeVecSub === 'sum' ? cur.sumTxt : cur.bodyTxt)}</pre>
-            ` : `<pre class="cn-inj-pre">${esc(cur.txt)}</pre>`}
+          <div class="cn-tok-hero">
+            <b>${pluginTotalTok.toLocaleString()}</b>
+            <span>Tokens</span>
           </div>
-        ` : ''}`;
+          <div class="cn-tok-list">
+            ${tokRow('sum', '分级摘要', sumAllTok)}
+            ${tokRow('ldg', '当前脉络', ledgerTok)}
+            ${tokRow('out', '规则提示词', outTok)}
+            ${tokRow('vec', '向量召回', recTok)}
+          </div>
+          ${cur ? `
+            <div class="cn-tok-inspect">
+              <div class="cn-tok-inspect-hd">
+                <span class="cn-inj-meta">${esc(cur.lbl)} · ${esc(cur.meta)}</span>
+                <button type="button" class="cn-del-link" data-cn-act="inj-sel:">收起</button>
+              </div>
+              ${cur.isSumTabs ? `
+                <div class="cn-seg cn-seg-sum" style="margin-bottom:6px;">
+                  ${cur.tabs.map(t => `<button type="button" class="${activeSumSub === t.k ? 'on' : ''}" data-cn-act="sum-sub:${t.k}">${esc(t.lbl)}</button>`).join('')}
+                </div>
+                <pre class="cn-inj-pre">${esc((cur.tabs.find(t => t.k === activeSumSub) || cur.tabs[0]).txt)}</pre>
+              ` : cur.isVec ? `
+                <div class="cn-seg" style="margin-bottom:6px;">
+                  <button type="button" class="${activeVecSub !== 'sum' ? 'on' : ''}" data-cn-act="vec-sub:body">正文召回 (${recBodyCount}条)</button>
+                  <button type="button" class="${activeVecSub === 'sum' ? 'on' : ''}" data-cn-act="vec-sub:sum">摘要召回 (${recSumCount}条)</button>
+                </div>
+                <pre class="cn-inj-pre">${esc(activeVecSub === 'sum' ? cur.sumTxt : cur.bodyTxt)}</pre>
+              ` : `<pre class="cn-inj-pre">${esc(cur.txt)}</pre>`}
+            </div>
+          ` : ''}`;
         })()}
-      </section>
-
-      <section class="cn-kpis-5">
-        <div class="cn-kpi"><b>${info.hasSummary}</b><span>L1 摘要</span></div>
-        <div class="cn-kpi"><b>${(d.l2 || []).length}</b><span>L2 小结</span></div>
-        <div class="cn-kpi"><b>${(d.l3 || []).length}</b><span>L3 章节</span></div>
-        <div class="cn-kpi"><b>${(d.l4 || []).length}</b><span>L4 分卷</span></div>
-        <div class="cn-kpi"><b>${hier.activeL5.length}</b><span>L5 总纲</span></div>
-        <div class="cn-kpi"><b>${ledger.casts.length + ledger.seeds.length + ledger.secrets.length + ledger.anchors.length}</b><span>当前脉络</span></div>
+        </div>
       </section>
     `;
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// 3. Editing Desk ("剪辑台" — Harmonious Toolbar + Dedicated Manual Sheet + Unified L1–L5 Headers)
-// ═══════════════════════════════════════════════════════════════════════
 function renderJournalL1Row(f, isFolded = false) {
     const serial = f.fields?.serial || `#${f.index}`;
     let time = cleanDisplayTime(f.fields?.time || '');
@@ -4519,8 +4513,8 @@ function renderSettingsTab() {
     const presets = Array.isArray(s.apiPresets) ? s.apiPresets : [];
     const models = Array.isArray(s.fetchedModels) ? s.fetchedModels : [];
     const hideMode = s.hideMode || 'keep_recent';
-    const apiBadge = isCustomApi ? (curModel ? `副接口 · ${curModel.slice(0, 18)}` : '独立副接口') : '跟随主接口';
-    const vecBadge = s.vectorEnabled ? (s.vectorMode === 'openai' ? (s.embedModel ? `开启 · ${s.embedModel.split('/').pop()}` : '开启 · 远程') : '开启 · 本地') : '未开启';
+    const apiBadge = isCustomApi ? (curModel ? curModel.slice(0, 16) : '独立副接口') : '跟随主接口';
+    const vecBadge = s.vectorEnabled ? (s.vectorMode === 'openai' ? (s.embedModel ? s.embedModel.split('/').pop() : '远程') : '本地') : '未开启';
 
     const swRow = (bind, label, checked, sub = '') => `
       <label class="cn-set-row cn-set-tap">
@@ -4537,13 +4531,16 @@ function renderSettingsTab() {
     const selRow = (bind, label, optionsHtml) => `
       <label class="cn-set-row">
         <span class="cn-set-lbl">${label}</span>
-        <select class="cn-set-sel" data-cn-bind="${bind}">${optionsHtml}</select>
+        <span class="cn-ios-sel-wrap">
+          <select class="cn-set-sel" data-cn-bind="${bind}">${optionsHtml}</select>
+          <span class="cn-ios-sel-ico" aria-hidden="true">⌄</span>
+        </span>
       </label>`;
 
     return `
-      <section class="cn-card cn-set-card">
-        <div class="cn-sec-hd"><span>常用开关与外观</span></div>
-        <div class="cn-set-list">
+      <section class="cn-ios-sec">
+        <div class="cn-ios-hd"><span>常用开关与外观</span></div>
+        <div class="cn-ios-group">
           ${swRow('enabled', '启用插件', s.enabled)}
           ${swRow('injectOutputRules', '自动注入规则', s.injectOutputRules)}
           ${swRow('enableSeeds', '注入伏笔', s.enableSeeds !== false)}
@@ -4556,9 +4553,9 @@ function renderSettingsTab() {
         </div>
       </section>
 
-      <section class="cn-card cn-set-card">
-        <div class="cn-sec-hd"><span>上下文发送控制</span><span class="cn-muted">按 AI 楼计数</span></div>
-        <div class="cn-set-list">
+      <section class="cn-ios-sec">
+        <div class="cn-ios-hd"><span>上下文发送控制</span><span class="cn-ios-hd-meta">按 AI 楼计数</span></div>
+        <div class="cn-ios-group">
           ${numRow('trimToSummaryDepth', '最新发整楼', s.trimToSummaryDepth ?? 4, { min: 0, max: 50 })}
           ${numRow('extraSummaryFloors', '再往前仅摘要', s.extraSummaryFloors ?? 0, { min: 0, max: 100, sub: '填 0 表示未进 L2 全部仅发摘要' })}
           ${swRow('skipSummarizedFloors', '跳过已总结 AI 楼', s.skipSummarizedFloors)}
@@ -4573,144 +4570,157 @@ function renderSettingsTab() {
               : numRow('hideExactCount', '每次隐藏层数', s.hideExactCount ?? 10, { min: 1, max: 50 })}
           ` : ''}
         </div>
-        <div class="cn-set-foot">${Number(s.extraSummaryFloors || 0) > 0
+        <div class="cn-ios-foot">${Number(s.extraSummaryFloors || 0) > 0
             ? `最新 ${s.trimToSummaryDepth ?? 4} 层发正文+摘要 → 再往前 ${s.extraSummaryFloors} 层仅发摘要 → 更早跳过`
             : `最新 ${s.trimToSummaryDepth ?? 4} 层发正文+摘要 → 往前未进 L2 全部仅发摘要`}</div>
       </section>
 
-      <section class="cn-card cn-set-card">
-        <div class="cn-sec-hd"><span>分层自动总结</span></div>
-        <div class="cn-set-list">
+      <section class="cn-ios-sec">
+        <div class="cn-ios-hd"><span>分层自动总结</span></div>
+        <div class="cn-ios-group">
           ${swRow('autoSummarize', '满阈值自动总结', s.autoSummarize)}
           ${swRow('confirmBeforeSave', '先入草稿确认', s.confirmBeforeSave)}
           ${numRow('l2Threshold', 'L2 小结阈值', s.l2Threshold, { min: 2, max: 50 })}
           ${numRow('l3Threshold', 'L3 章节阈值', s.l3Threshold, { min: 2, max: 20 })}
           ${numRow('l4Threshold', 'L4 分卷阈值', s.l4Threshold ?? 3, { min: 2, max: 20 })}
           ${numRow('l5Threshold', 'L5 总纲阈值', s.l5Threshold ?? 3, { min: 2, max: 20 })}
-          ${numRow('l2SkipNewest', '自动总结跳过最新 AI 楼', s.l2SkipNewest, { min: 0, max: 20 })}
+          ${numRow('l2SkipNewest', '跳过最新 AI 楼', s.l2SkipNewest, { min: 0, max: 20 })}
         </div>
       </section>
 
-      <details class="cn-card cn-fold-card cn-set-card" data-cn-det="set_api" ${openDetailsSet.has('set_api') ? 'open' : ''}>
-        <summary class="cn-fold-hd"><span>副接口与预设</span><span class="cn-pill-soft">${esc(apiBadge)}</span></summary>
-        <div class="cn-fold-body">
-          <div class="cn-inline-form">
-            <select class="cn-preset-sel" style="flex:1;">
-              <option value="">选择已保存预设…</option>
-              ${presets.map(p => `<option value="${esc(p.id)}" ${s.activeApiPresetId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
-            </select>
-            <button type="button" class="cn-btn cn-btn-xs" data-cn-act="api-preset-load">加载</button>
-            <button type="button" class="cn-btn cn-btn-xs danger" data-cn-act="api-preset-del">删</button>
-          </div>
-          <div class="cn-set-list">
-            ${selRow('apiMode', '接口来源', `
-              <option value="main" ${!isCustomApi ? 'selected' : ''}>跟随酒馆主接口</option>
-              <option value="custom" ${isCustomApi ? 'selected' : ''}>独立副接口</option>
-            `)}
-          </div>
-          ${isCustomApi ? `
-            <label class="cn-field"><span>接口地址</span><input type="text" data-cn-bind="customApiUrl" value="${esc(curUrl)}" placeholder="https://api.openai.com/v1"></label>
-            <label class="cn-field"><span>密钥</span><input type="password" data-cn-bind="customApiKey" value="${esc(curKey)}" placeholder="sk-..."></label>
-            <div class="cn-field">
-              <span>模型名称</span>
-              <div class="cn-inline-form">
-                <input type="text" style="flex:1;" data-cn-bind="customApiModel" value="${esc(curModel)}" placeholder="手动输入或点击拉取">
-                <button type="button" class="cn-btn cn-btn-xs" data-cn-act="fetch-models">拉取模型</button>
+      <section class="cn-ios-sec">
+        <div class="cn-ios-hd"><span>高级配置</span></div>
+        <div class="cn-ios-group cn-ios-folds">
+          <details class="cn-ios-fold" data-cn-det="set_api" ${openDetailsSet.has('set_api') ? 'open' : ''}>
+            <summary class="cn-ios-fold-hd"><span>副接口与预设</span><span class="cn-ios-fold-val">${esc(apiBadge)}<i>›</i></span></summary>
+            <div class="cn-ios-fold-body">
+              <div class="cn-inline-form cn-ios-pad">
+                <select class="cn-preset-sel" style="flex:1;">
+                  <option value="">选择已保存预设…</option>
+                  ${presets.map(p => `<option value="${esc(p.id)}" ${s.activeApiPresetId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+                </select>
+                <button type="button" class="cn-btn cn-btn-xs" data-cn-act="api-preset-load">加载</button>
+                <button type="button" class="cn-btn cn-btn-xs danger" data-cn-act="api-preset-del">删</button>
+              </div>
+              <div class="cn-set-list">
+                ${selRow('apiMode', '接口来源', `
+                  <option value="main" ${!isCustomApi ? 'selected' : ''}>跟随酒馆主接口</option>
+                  <option value="custom" ${isCustomApi ? 'selected' : ''}>独立副接口</option>
+                `)}
+              </div>
+              ${isCustomApi ? `
+                <div class="cn-ios-pad cn-ios-stack">
+                  <label class="cn-field"><span>接口地址</span><input type="text" data-cn-bind="customApiUrl" value="${esc(curUrl)}" placeholder="https://api.openai.com/v1"></label>
+                  <label class="cn-field"><span>密钥</span><input type="password" data-cn-bind="customApiKey" value="${esc(curKey)}" placeholder="sk-..."></label>
+                  <div class="cn-field">
+                    <span>模型名称</span>
+                    <div class="cn-inline-form">
+                      <input type="text" style="flex:1;" data-cn-bind="customApiModel" value="${esc(curModel)}" placeholder="手动输入或点击拉取">
+                      <button type="button" class="cn-btn cn-btn-xs" data-cn-act="fetch-models">拉取模型</button>
+                    </div>
+                  </div>
+                  ${models.length ? `
+                    <label class="cn-field"><span>已拉取模型（${models.length} 个）</span>
+                      <select data-cn-bind="customApiModel">
+                        <option value="">点击选用模型…</option>
+                        ${models.map(m => `<option value="${esc(m)}" ${curModel === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+                      </select>
+                    </label>` : ''}
+                </div>
+                <div class="cn-set-list">
+                  ${swRow('apiStream', '流式传输', s.apiStream !== false)}
+                  ${swRow('apiAntiTruncate', '抗截断续写', s.apiAntiTruncate !== false)}
+                  ${swRow('apiSafeFrame', '客观归档防误审', s.apiSafeFrame !== false)}
+                  ${swRow('apiAutoRetry', '失败自动重试', s.apiAutoRetry !== false)}
+                  ${selRow('thinkingEffort', '思考强度（Gemini）', `
+                    <option value="auto" ${(s.thinkingEffort || 'auto') === 'auto' ? 'selected' : ''}>跟随模型默认</option>
+                    <option value="none" ${s.thinkingEffort === 'none' || s.disableThinking ? 'selected' : ''}>关闭思考</option>
+                    <option value="low" ${s.thinkingEffort === 'low' ? 'selected' : ''}>低思考</option>
+                    <option value="medium" ${s.thinkingEffort === 'medium' ? 'selected' : ''}>中思考</option>
+                  `)}
+                  ${numRow('customMaxTokens', '最大输出上限', s.customMaxTokens ?? 16384, { min: 0, max: 65536, step: 1024, sub: '0 表示不限' })}
+                  ${numRow('customTemp', '温度', s.customTemp ?? 0.3, { min: 0, max: 1.5, step: 0.1 })}
+                </div>
+              ` : ''}
+              <div class="cn-actions cn-ios-pad">
+                <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="api-preset-save">存为预设</button>
+                <button type="button" class="cn-btn cn-btn-xs" data-cn-act="test-api">测试连接</button>
               </div>
             </div>
-            ${models.length ? `
-              <label class="cn-field"><span>已拉取模型（${models.length} 个）</span>
-                <select data-cn-bind="customApiModel">
-                  <option value="">点击选用模型…</option>
-                  ${models.map(m => `<option value="${esc(m)}" ${curModel === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
-                </select>
-              </label>` : ''}
-            <div class="cn-set-list">
-              ${swRow('apiStream', '流式传输', s.apiStream !== false)}
-              ${swRow('apiAntiTruncate', '抗截断续写', s.apiAntiTruncate !== false)}
-              ${swRow('apiSafeFrame', '客观归档防误审', s.apiSafeFrame !== false)}
-              ${swRow('apiAutoRetry', '失败自动重试', s.apiAutoRetry !== false)}
-              ${selRow('thinkingEffort', '思考强度（Gemini）', `
-                <option value="auto" ${(s.thinkingEffort || 'auto') === 'auto' ? 'selected' : ''}>跟随模型默认</option>
-                <option value="none" ${s.thinkingEffort === 'none' || s.disableThinking ? 'selected' : ''}>关闭思考</option>
-                <option value="low" ${s.thinkingEffort === 'low' ? 'selected' : ''}>低思考</option>
-                <option value="medium" ${s.thinkingEffort === 'medium' ? 'selected' : ''}>中思考</option>
-              `)}
-              ${numRow('customMaxTokens', '最大输出上限', s.customMaxTokens ?? 16384, { min: 0, max: 65536, step: 1024, sub: '0 表示不限' })}
-              ${numRow('customTemp', '温度', s.customTemp ?? 0.3, { min: 0, max: 1.5, step: 0.1 })}
+          </details>
+
+          <details class="cn-ios-fold" data-cn-det="set_vec" ${openDetailsSet.has('set_vec') ? 'open' : ''}>
+            <summary class="cn-ios-fold-hd"><span>向量召回</span><span class="cn-ios-fold-val">${esc(vecBadge)}<i>›</i></span></summary>
+            <div class="cn-ios-fold-body">
+              <div class="cn-set-list">
+                ${swRow('vectorEnabled', '启用向量召回', s.vectorEnabled)}
+                ${swRow('vectorAutoIndex', '自动更新索引', s.vectorAutoIndex)}
+                ${selRow('vectorMode', 'Embedding 方式', `
+                  <option value="lexical" ${s.vectorMode === 'lexical' ? 'selected' : ''}>本地语义</option>
+                  <option value="openai" ${s.vectorMode === 'openai' ? 'selected' : ''}>硅基流动 / 远程接口</option>
+                `)}
+              </div>
+              ${s.vectorMode === 'openai' ? `
+                <div class="cn-ios-pad cn-ios-stack">
+                  <label class="cn-field"><span>Embedding 地址</span><input type="text" data-cn-bind="embedApiUrl" value="${esc(s.embedApiUrl || 'https://api.siliconflow.cn/v1')}"></label>
+                  <label class="cn-field"><span>Embedding 密钥</span><input type="password" data-cn-bind="embedApiKey" value="${esc(s.embedApiKey || '')}" placeholder="sk-..."></label>
+                  <label class="cn-field"><span>Embedding 模型</span><input type="text" data-cn-bind="embedModel" value="${esc(s.embedModel || 'BAAI/bge-m3')}"></label>
+                </div>
+              ` : ''}
+              <div class="cn-set-list">
+                ${swRow('rerankEnabled', '启用 Rerank 重排', s.rerankEnabled)}
+              </div>
+              ${s.rerankEnabled ? `
+                <div class="cn-ios-pad cn-ios-stack">
+                  <label class="cn-field"><span>Rerank 地址</span><input type="text" data-cn-bind="rerankApiUrl" value="${esc(s.rerankApiUrl || 'https://api.siliconflow.cn/v1')}"></label>
+                  <label class="cn-field"><span>Rerank 密钥</span><input type="password" data-cn-bind="rerankApiKey" value="${esc(s.rerankApiKey || '')}" placeholder="留空复用 Embedding 密钥"></label>
+                  <label class="cn-field"><span>Rerank 模型</span><input type="text" data-cn-bind="rerankModel" value="${esc(s.rerankModel || 'BAAI/bge-reranker-v2-m3')}"></label>
+                </div>
+              ` : ''}
+              <div class="cn-set-list">
+                ${selRow('vectorQueryMode', 'Query 范围', `
+                  <option value="recent_2" ${(s.vectorQueryMode || 'recent_2') === 'recent_2' ? 'selected' : ''}>最近两轮</option>
+                  <option value="recent_1" ${s.vectorQueryMode === 'recent_1' ? 'selected' : ''}>仅最新一轮</option>
+                  <option value="user_only" ${s.vectorQueryMode === 'user_only' ? 'selected' : ''}>仅用户发言</option>
+                `)}
+                ${numRow('recallTopSummaries', '召回摘要条数', s.recallTopSummaries ?? 4, { min: 0, max: 12 })}
+                ${numRow('recallTopBodies', '召回正文条数', s.recallTopBodies ?? 2, { min: 0, max: 8 })}
+                ${numRow('vectorThreshold', '摘要召回阈值', s.vectorThreshold ?? 0.38, { min: 0.05, max: 0.95, step: 0.05 })}
+                ${numRow('bodyThreshold', '正文召回阈值', s.bodyThreshold ?? 0.56, { min: 0.05, max: 0.95, step: 0.05 })}
+                ${s.rerankEnabled ? numRow('rerankTopN', '重排保留条数', s.rerankTopN ?? 4, { min: 1, max: 10 }) : ''}
+              </div>
+              <div class="cn-actions cn-ios-pad">
+                <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="vec-preset-bge">一键套用硅基 BGE</button>
+                <button type="button" class="cn-btn cn-btn-xs" data-cn-act="vec-rebuild">重建索引</button>
+                <button type="button" class="cn-btn cn-btn-xs danger" data-cn-act="vec-clear">清空索引</button>
+              </div>
+              <div class="cn-actions cn-ios-pad" style="padding-top:0;">
+                <input type="text" class="cn-vec-test-q" placeholder="测试召回词…">
+                <button type="button" class="cn-btn cn-btn-xs" data-cn-act="vec-test">测试</button>
+              </div>
             </div>
-          ` : ''}
-          <div class="cn-actions">
-            <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="api-preset-save">存为预设</button>
-            <button type="button" class="cn-btn cn-btn-xs" data-cn-act="test-api">测试连接</button>
-          </div>
-        </div>
-      </details>
+          </details>
 
-      <details class="cn-card cn-fold-card cn-set-card" data-cn-det="set_vec" ${openDetailsSet.has('set_vec') ? 'open' : ''}>
-        <summary class="cn-fold-hd"><span>向量召回设置</span><span class="cn-pill-soft">${esc(vecBadge)}</span></summary>
-        <div class="cn-fold-body">
-          <div class="cn-set-list">
-            ${swRow('vectorEnabled', '启用向量召回', s.vectorEnabled)}
-            ${swRow('vectorAutoIndex', '自动更新索引', s.vectorAutoIndex)}
-            ${selRow('vectorMode', 'Embedding 方式', `
-              <option value="lexical" ${s.vectorMode === 'lexical' ? 'selected' : ''}>本地语义</option>
-              <option value="openai" ${s.vectorMode === 'openai' ? 'selected' : ''}>硅基流动 / 远程接口</option>
-            `)}
-          </div>
-          ${s.vectorMode === 'openai' ? `
-            <label class="cn-field"><span>Embedding 地址</span><input type="text" data-cn-bind="embedApiUrl" value="${esc(s.embedApiUrl || 'https://api.siliconflow.cn/v1')}"></label>
-            <label class="cn-field"><span>Embedding 密钥</span><input type="password" data-cn-bind="embedApiKey" value="${esc(s.embedApiKey || '')}" placeholder="sk-..."></label>
-            <label class="cn-field"><span>Embedding 模型</span><input type="text" data-cn-bind="embedModel" value="${esc(s.embedModel || 'BAAI/bge-m3')}"></label>
-          ` : ''}
-          <div class="cn-set-list">
-            ${swRow('rerankEnabled', '启用 Rerank 重排', s.rerankEnabled)}
-          </div>
-          ${s.rerankEnabled ? `
-            <label class="cn-field"><span>Rerank 地址</span><input type="text" data-cn-bind="rerankApiUrl" value="${esc(s.rerankApiUrl || 'https://api.siliconflow.cn/v1')}"></label>
-            <label class="cn-field"><span>Rerank 密钥</span><input type="password" data-cn-bind="rerankApiKey" value="${esc(s.rerankApiKey || '')}" placeholder="留空复用 Embedding 密钥"></label>
-            <label class="cn-field"><span>Rerank 模型</span><input type="text" data-cn-bind="rerankModel" value="${esc(s.rerankModel || 'BAAI/bge-reranker-v2-m3')}"></label>
-          ` : ''}
-          <div class="cn-set-list">
-            ${selRow('vectorQueryMode', 'Query 范围', `
-              <option value="recent_2" ${(s.vectorQueryMode || 'recent_2') === 'recent_2' ? 'selected' : ''}>最近两轮</option>
-              <option value="recent_1" ${s.vectorQueryMode === 'recent_1' ? 'selected' : ''}>仅最新一轮</option>
-              <option value="user_only" ${s.vectorQueryMode === 'user_only' ? 'selected' : ''}>仅用户发言</option>
-            `)}
-            ${numRow('recallTopSummaries', '召回摘要条数', s.recallTopSummaries ?? 4, { min: 0, max: 12 })}
-            ${numRow('recallTopBodies', '召回正文条数', s.recallTopBodies ?? 2, { min: 0, max: 8 })}
-            ${numRow('vectorThreshold', '摘要召回阈值', s.vectorThreshold ?? 0.38, { min: 0.05, max: 0.95, step: 0.05 })}
-            ${numRow('bodyThreshold', '正文召回阈值', s.bodyThreshold ?? 0.56, { min: 0.05, max: 0.95, step: 0.05 })}
-            ${s.rerankEnabled ? numRow('rerankTopN', '重排保留条数', s.rerankTopN ?? 4, { min: 1, max: 10 }) : ''}
-          </div>
-          <div class="cn-actions">
-            <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="vec-preset-bge">一键套用硅基 BGE</button>
-            <button type="button" class="cn-btn cn-btn-xs" data-cn-act="vec-rebuild">重建索引</button>
-            <button type="button" class="cn-btn cn-btn-xs danger" data-cn-act="vec-clear">清空索引</button>
-          </div>
-          <div class="cn-actions">
-            <input type="text" class="cn-vec-test-q" placeholder="测试召回词…">
-            <button type="button" class="cn-btn cn-btn-xs" data-cn-act="vec-test">测试</button>
-          </div>
+          <details class="cn-ios-fold" data-cn-det="set_adv" ${openDetailsSet.has('set_adv') ? 'open' : ''}>
+            <summary class="cn-ios-fold-hd"><span>预算上限与各层提示词</span><span class="cn-ios-fold-val">进阶<i>›</i></span></summary>
+            <div class="cn-ios-fold-body">
+              <div class="cn-set-list">
+                ${numRow('maxMemoryTokens', '记忆注入上限', s.maxMemoryTokens ?? 6000, { min: 1000, max: 40000, step: 500 })}
+              </div>
+              <div class="cn-ios-pad cn-ios-stack">
+                <label class="cn-field"><span>L2 小结提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l2Prompt">${esc(s.prompts.l2Prompt)}</textarea></label>
+                <label class="cn-field"><span>L3 章节提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l3Prompt">${esc(s.prompts.l3Prompt)}</textarea></label>
+                <label class="cn-field"><span>L4 分卷提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l4Prompt">${esc(s.prompts.l4Prompt || DEFAULT_PROMPTS.l4Prompt)}</textarea></label>
+                <label class="cn-field"><span>L5 总纲提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l5Prompt">${esc(s.prompts.l5Prompt || DEFAULT_PROMPTS.l5Prompt)}</textarea></label>
+                <label class="cn-field"><span>单楼补摘提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="backfillPrompt">${esc(s.prompts.backfillPrompt)}</textarea></label>
+                <div class="cn-actions">
+                  <button type="button" class="cn-btn cn-btn-xs" data-cn-act="reset-prompts">恢复默认提示词</button>
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
-      </details>
-
-      <details class="cn-card cn-fold-card cn-set-card" data-cn-det="set_adv" ${openDetailsSet.has('set_adv') ? 'open' : ''}>
-        <summary class="cn-fold-hd"><span>预算上限与各层提示词</span><span class="cn-pill-soft">进阶</span></summary>
-        <div class="cn-fold-body">
-          <div class="cn-set-list">
-            ${numRow('maxMemoryTokens', '记忆注入上限', s.maxMemoryTokens ?? 6000, { min: 1000, max: 40000, step: 500 })}
-          </div>
-          <label class="cn-field"><span>L2 小结提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l2Prompt">${esc(s.prompts.l2Prompt)}</textarea></label>
-          <label class="cn-field"><span>L3 章节提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l3Prompt">${esc(s.prompts.l3Prompt)}</textarea></label>
-          <label class="cn-field"><span>L4 分卷提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l4Prompt">${esc(s.prompts.l4Prompt || DEFAULT_PROMPTS.l4Prompt)}</textarea></label>
-          <label class="cn-field"><span>L5 总纲提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l5Prompt">${esc(s.prompts.l5Prompt || DEFAULT_PROMPTS.l5Prompt)}</textarea></label>
-          <label class="cn-field"><span>单楼补摘提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="backfillPrompt">${esc(s.prompts.backfillPrompt)}</textarea></label>
-          <div class="cn-actions">
-            <button type="button" class="cn-btn cn-btn-xs" data-cn-act="reset-prompts">恢复默认提示词</button>
-          </div>
-        </div>
-      </details>
+      </section>
     `;
 }
 
