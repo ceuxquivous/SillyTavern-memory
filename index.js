@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.6.0';
+const VERSION = '4.7.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -2507,7 +2507,7 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
                 bodyCount: res.bodyCount || 0,
                 summaryCount: res.summaryCount || 0,
                 queries: res.queries,
-                items: res.items.map(it => ({ floor: it.floor, mode: it.mode, score: Number(it.score.toFixed(3)), preview: it.text.slice(0, 120) })),
+                items: res.items.map(it => ({ floor: it.floor, mode: it.mode, score: Number(it.score.toFixed(3)), preview: it.text.slice(0, 120), fullText: it.text })),
             };
         } catch (err) {
             console.warn('[ChronosNote] Vector recall error:', err);
@@ -3329,6 +3329,7 @@ let editingLayer = null;        // { level, id } | null
 let tierFilter = 'overview';    // 'overview' | 'L1' | 'L2' | 'L3' | 'L4' | 'L5'
 let tierSubFilter = 'active';   // 'active' | 'folded' | 'missing'
 let activeInjKey = '';
+let activeRecallIdx = -1;
 let activeVecSub = 'body';
 let activeSumSub = 'l1';
 let coPanelMode = ''; // '' | 'export' | 'import'
@@ -3921,10 +3922,36 @@ function renderOverviewTab() {
             const sumAllTok = l1Tok + l2Tok + l3Tok + l4Tok + l5Tok;
             const pluginTotalTok = sumAllTok + ledgerTok + recTok + outTok;
             const shareOf = n => (pluginTotalTok > 0 ? Math.round((Number(n || 0) / pluginTotalTok) * 100) : 0);
+            const rawPct = n => (pluginTotalTok > 0 ? ((Number(n || 0) / pluginTotalTok) * 100).toFixed(2) : '0');
+
+            // Apple Notes-style recall preview items (floor + serial/title + 1-line preview + tap to expand full)
+            const floorByIdx = new Map(info.floors.map(f => [f.index, f]));
+            const rawRecItems = Array.isArray(d.lastRecall?.items) ? d.lastRecall.items : [];
+            const recallCards = rawRecItems.map((it, idx) => {
+                const fl = floorByIdx.get(it.floor);
+                const ser = fl?.fields?.serial || '';
+                const tit = fl?.fields?.title || fl?.fields?.scene || '';
+                const isBody = it.mode === 'body';
+                const heading = `第 ${it.floor} 楼${ser ? ` · ${ser}` : ''}${tit ? ` ${tit}` : ''}`;
+                const fullTxt = it.fullText
+                    || (isBody ? (fl?.bodyText || fl?.raw || it.preview || '') : (fl?.summaryRaw || it.preview || ''));
+                const cleanPrev = String(it.preview || fullTxt || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+                const isOpen = activeRecallIdx === idx;
+                return `<div class="cn-rec-item${isOpen ? ' open' : ''}">
+                  <button type="button" class="cn-rec-btn" data-cn-act="rec-open:${idx}">
+                    <div class="cn-rec-hd">
+                      <span class="cn-rec-title">${esc(heading)}</span>
+                      <span class="cn-rec-meta"><em>${isBody ? '正文' : '摘要'}</em><i class="cn-ios-chev" aria-hidden="true">›</i></span>
+                    </div>
+                    ${!isOpen ? `<div class="cn-rec-prev">${esc(cleanPrev || '点击查看召回内容')}</div>` : ''}
+                  </button>
+                  ${isOpen ? `<div class="cn-rec-full"><pre class="cn-inj-pre">${esc(fullTxt || cleanPrev)}</pre></div>` : ''}
+                </div>`;
+            }).join('');
+
             const inspectMap = {
                 sum: {
                     lbl: '分级摘要',
-                    meta: `共 ${sumAllTok.toLocaleString()} Tokens · 占 ${shareOf(sumAllTok)}%`,
                     isSumTabs: true,
                     tabs: [
                         { k: 'l1', lbl: `L1 (${l1Tok.toLocaleString()})`, txt: activeL1Text },
@@ -3934,53 +3961,62 @@ function renderOverviewTab() {
                         { k: 'l5', lbl: `L5 (${l5Tok.toLocaleString()})`, txt: headerSnap.l5Text || '本轮未注入 L5 总纲。' },
                     ],
                 },
-                ldg: { lbl: '当前脉络', meta: `人物 ${ledger.casts.length} · 伏笔 ${ledger.seeds.length} · 秘密 ${ledger.secrets.length} · 锚点 ${ledger.anchors.length} · ${ledgerTok.toLocaleString()} Tokens`, txt: headerSnap.ledgerText || '本轮暂无活跃脉络条目。' },
+                ldg: { lbl: '当前脉络', txt: headerSnap.ledgerText || '本轮暂无活跃脉络条目。' },
+                out: { lbl: '规则提示词', txt: outPrompt || '未启用规则提示词。' },
                 vec: {
                     lbl: '向量召回',
-                    meta: `正文 ${recBodyCount} 条 (${recBodyTok.toLocaleString()}) · 摘要 ${recSumCount} 条 (${recSumTok.toLocaleString()})`,
                     isVec: true,
                     bodyTxt: recBodyTxt.trim() || '本轮未命中已隐藏楼层的正文召回。',
                     sumTxt: recSumTxt.trim() || '本轮未命中已隐藏楼层的摘要召回。',
                 },
-                out: { lbl: '规则提示词', meta: `${outTok.toLocaleString()} Tokens · 占 ${shareOf(outTok)}%`, txt: outPrompt || '未启用规则提示词。' },
             };
-            const renderInspect = (cur) => `
-              <div class="cn-tok-inspect">
-                ${cur.isSumTabs ? `
-                  <div class="cn-seg cn-seg-sum" style="margin-bottom:8px;">
-                    ${cur.tabs.map(t => `<button type="button" class="${activeSumSub === t.k ? 'on' : ''}" data-cn-act="sum-sub:${t.k}">${esc(t.lbl)}</button>`).join('')}
-                  </div>
-                  <pre class="cn-inj-pre">${esc((cur.tabs.find(t => t.k === activeSumSub) || cur.tabs[0]).txt)}</pre>
-                ` : cur.isVec ? `
-                  <div class="cn-seg" style="margin-bottom:8px;">
-                    <button type="button" class="${activeVecSub !== 'sum' ? 'on' : ''}" data-cn-act="vec-sub:body">正文召回 (${recBodyCount}条)</button>
-                    <button type="button" class="${activeVecSub === 'sum' ? 'on' : ''}" data-cn-act="vec-sub:sum">摘要召回 (${recSumCount}条)</button>
-                  </div>
-                  <pre class="cn-inj-pre">${esc(activeVecSub === 'sum' ? cur.sumTxt : cur.bodyTxt)}</pre>
-                ` : `<pre class="cn-inj-pre">${esc(cur.txt)}</pre>`}
-              </div>`;
-            const tokRow = (key, label, val) => {
-                const isOpen = activeInjKey === key;
-                const cur = isOpen ? inspectMap[key] : null;
-                return `<div class="cn-tok-item${isOpen ? ' open' : ''}">
-                  <button type="button" class="cn-tok-row${isOpen ? ' on' : ''}" data-cn-act="inj-sel:${key}">
-                    <span class="cn-tok-row-lbl">${label}</span>
-                    <span class="cn-tok-row-val"><b>${val.toLocaleString()}</b><small>${shareOf(val)}%</small><i class="cn-ios-chev" aria-hidden="true">›</i></span>
-                  </button>
-                  ${cur ? renderInspect(cur) : ''}
-                </div>`;
-            };
+            const cur = activeInjKey ? (inspectMap[activeInjKey] || inspectMap.sum) : null;
+            const segs = [
+                { k: 'sum', cls: 's1', lbl: '分级摘要', tok: sumAllTok },
+                { k: 'ldg', cls: 's2', lbl: '当前脉络', tok: ledgerTok },
+                { k: 'out', cls: 's3', lbl: '规则提示词', tok: outTok },
+                { k: 'vec', cls: 's4', lbl: '向量召回', tok: recTok },
+            ];
+
             return `
-          <div class="cn-tok-hero">
-            <b>${pluginTotalTok.toLocaleString()}</b>
-            <span>Tokens</span>
+          <div class="cn-tok-top">
+            <div class="cn-tok-hero-num"><b>${pluginTotalTok.toLocaleString()}</b><span>Tokens</span></div>
+            <button type="button" class="cn-tok-audit-btn${activeInjKey ? ' on' : ''}" data-cn-act="inj-toggle">${activeInjKey ? '收起原文' : '检查注入'}<i class="cn-ios-chev" aria-hidden="true">›</i></button>
           </div>
-          <div class="cn-tok-list">
-            ${tokRow('sum', '分级摘要', sumAllTok)}
-            ${tokRow('ldg', '当前脉络', ledgerTok)}
-            ${tokRow('out', '规则提示词', outTok)}
-            ${tokRow('vec', '向量召回', recTok)}
-          </div>`;
+          <div class="cn-ios-bar" aria-label="插件注入占比">
+            ${segs.filter(x => x.tok > 0).map(x => `<span class="cn-ios-seg ${x.cls}" style="width:${rawPct(x.tok)}%" title="${x.lbl} ${x.tok.toLocaleString()} (${shareOf(x.tok)}%)"></span>`).join('')}
+          </div>
+          <div class="cn-tok-leg2">
+            ${segs.map(x => `<div class="cn-tok-leg-it">
+              <span class="cn-tok-leg-l"><i class="cn-tok-dot ${x.cls}"></i>${x.lbl}</span>
+              <span class="cn-tok-leg-r"><b>${x.tok.toLocaleString()}</b><small>${shareOf(x.tok)}%</small></span>
+            </div>`).join('')}
+          </div>
+          ${rawRecItems.length ? `
+            <div class="cn-rec-sec">
+              <div class="cn-rec-sec-hd">本轮召回 · ${rawRecItems.length} 条</div>
+              <div class="cn-rec-list">${recallCards}</div>
+            </div>
+          ` : ''}
+          ${cur ? `
+            <div class="cn-tok-audit-box">
+              <div class="cn-seg" style="margin-bottom:8px;">
+                ${segs.map(x => `<button type="button" class="${activeInjKey === x.k ? 'on' : ''}" data-cn-act="inj-sel:${x.k}">${x.lbl}</button>`).join('')}
+              </div>
+              ${cur.isSumTabs ? `
+                <div class="cn-seg cn-seg-sum" style="margin-bottom:8px;">
+                  ${cur.tabs.map(t => `<button type="button" class="${activeSumSub === t.k ? 'on' : ''}" data-cn-act="sum-sub:${t.k}">${esc(t.lbl)}</button>`).join('')}
+                </div>
+                <pre class="cn-inj-pre">${esc((cur.tabs.find(t => t.k === activeSumSub) || cur.tabs[0]).txt)}</pre>
+              ` : cur.isVec ? `
+                <div class="cn-seg" style="margin-bottom:8px;">
+                  <button type="button" class="${activeVecSub !== 'sum' ? 'on' : ''}" data-cn-act="vec-sub:body">正文召回 (${recBodyCount}条)</button>
+                  <button type="button" class="${activeVecSub === 'sum' ? 'on' : ''}" data-cn-act="vec-sub:sum">摘要召回 (${recSumCount}条)</button>
+                </div>
+                <pre class="cn-inj-pre">${esc(activeVecSub === 'sum' ? cur.sumTxt : cur.bodyTxt)}</pre>
+              ` : `<pre class="cn-inj-pre">${esc(cur.txt)}</pre>`}
+            </div>
+          ` : ''}`;
         })()}
         </div>
       </section>
@@ -4228,7 +4264,7 @@ function renderImportCarryOverSheet(s, d, info, hier) {
         </div>
         ${activeSnap.timelineManual?.text ? `<label class="cn-chk"><input type="checkbox" class="cn-co-imp-tl" checked> 载入继承包内时间线</label>` : '<div class="cn-muted">该继承包未包含时间线。</div>'}
         ${activeSnap.customNotes?.length ? `<label class="cn-chk"><input type="checkbox" class="cn-co-imp-notes" checked> 载入日历事项（${activeSnap.customNotes.length} 条）</label>` : ''}
-        <label class="cn-chk"><input type="checkbox" class="cn-co-imp-clear"> 载入前先清空当前档位已有记忆与时间线</label>
+        <label class="cn-chk"><input type="checkbox" class="cn-co-imp-clear"> 载入前先清空当前档位已有记忆</label>
         <div class="cn-actions cn-actions-even">
           <button type="button" class="cn-btn primary cn-btn-xs" style="flex:1;" data-cn-act="co-import-confirm">确认载入当前档位</button>
           <button type="button" class="cn-btn cn-btn-xs" data-cn-act="co-mode:">取消</button>
@@ -4241,7 +4277,7 @@ function renderImportCarryOverSheet(s, d, info, hier) {
         <button type="button" class="cn-del-link" data-cn-act="desk-panel:close">收起</button>
       </div>
       <div class="cn-jn-sec">
-        <div class="cn-jn-lbl">跨档继承（自选记忆与时间线）</div>
+        <div class="cn-sheet-sub">跨档继承（自选记忆打包）</div>
         <div class="cn-actions">
           <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="co-mode:export">+ 自定义打包当前记忆</button>
         </div>
@@ -4257,7 +4293,7 @@ function renderImportCarryOverSheet(s, d, info, hier) {
         ${importBuilderHtml}
       </div>
       <details class="cn-fold-lite" style="margin-top:4px;">
-        <summary>手动粘贴外部总结（如 MOM 分卷）</summary>
+        <summary class="cn-fold-lite-hd"><span>手动粘贴外部总结（如 MOM 分卷）</span><i class="cn-ios-chev" aria-hidden="true">›</i></summary>
         <div class="cn-field" style="margin-top:8px;">
           <div class="cn-grid2">
             <select class="cn-imp-level">
@@ -5478,6 +5514,17 @@ function bindUIEvents() {
                 renderDrawer(); return;
             }
             if (act.startsWith('sum-sub:')) { activeSumSub = act.slice(8); renderDrawer(); return; }
+            if (act.startsWith('rec-open:')) {
+                const idx = Number(act.slice(9));
+                activeRecallIdx = activeRecallIdx === idx ? -1 : idx;
+                renderDrawer();
+                return;
+            }
+            if (act === 'inj-toggle') {
+                activeInjKey = activeInjKey ? '' : 'sum';
+                renderDrawer();
+                return;
+            }
             if (act.startsWith('inj-sel:')) {
                 const k = act.slice(8);
                 activeInjKey = activeInjKey === k ? '' : k;
