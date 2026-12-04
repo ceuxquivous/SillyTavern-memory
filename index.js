@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.0.2';
+const VERSION = '4.0.3';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -5988,7 +5988,7 @@ function initChronosNote() {
         ob.observe(chatEl, { childList: true });
     }
 
-    console.log('[古法总结] 插件已启动 v1.5.0');
+    console.log(`[古法总结] 插件已启动 v${VERSION}`);
 }
 
 (function boot() {
