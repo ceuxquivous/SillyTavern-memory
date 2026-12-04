@@ -3731,311 +3731,205 @@ button.cn-tl-past-btn {
   flex-shrink: 0 !important;
 }
 
-/* 总览热力密度月历 */
-.cn-cal-nav {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 22px !important;
-  height: 22px !important;
-  border: 0 !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--cn-fg) 6%, transparent) !important;
-  color: var(--cn-fg) !important;
-  font-size: 13px !important;
-  cursor: pointer !important;
-  touch-action: manipulation !important;
-}
-.cn-cal-wds {
-  display: grid !important;
-  grid-template-columns: repeat(7, 1fr) !important;
-  text-align: center !important;
-  font-size: 10.5px !important;
-  opacity: 0.46 !important;
-  margin: 4px 0 4px !important;
-}
-.cn-cal-grid {
-  display: grid !important;
-  grid-template-columns: repeat(7, 1fr) !important;
-  gap: 4px 2px !important;
-}
-.cn-cal-day {
-  position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  height: 30px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  color: var(--cn-fg) !important;
-  font-size: 11.5px !important;
-  font-variant-numeric: tabular-nums !important;
-  cursor: pointer !important;
-  touch-action: manipulation !important;
-}
-.cn-cal-day.span-start {
-  background: color-mix(in srgb, var(--cn-acc) 9%, transparent) !important;
-  border-radius: 8px 0 0 8px !important;
-}
-.cn-cal-day.span-mid {
-  background: color-mix(in srgb, var(--cn-acc) 9%, transparent) !important;
-  border-radius: 0 !important;
-}
-.cn-cal-day.span-end {
-  border-radius: 0 8px 8px 0 !important;
-}
-.cn-cal-day.heat-1 { background: color-mix(in srgb, var(--cn-acc) 14%, transparent) !important; }
-.cn-cal-day.heat-2 { background: color-mix(in srgb, var(--cn-acc) 26%, transparent) !important; font-weight: 600 !important; }
-.cn-cal-day.heat-3 { background: color-mix(in srgb, var(--cn-acc) 40%, transparent) !important; font-weight: 600 !important; }
-.cn-cal-day.heat-4 { background: color-mix(in srgb, var(--cn-acc) 56%, transparent) !important; font-weight: 700 !important; }
-.cn-cal-day.is-today {
-  box-shadow: inset 0 0 0 1.4px var(--cn-acc) !important;
-  font-weight: 700 !important;
-}
-.cn-cal-day.is-sel {
-  box-shadow: inset 0 0 0 1.6px var(--cn-fg) !important;
-}
-.cn-cal-pdot {
-  position: absolute !important;
-  bottom: 3px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: 4px !important;
-  height: 4px !important;
-  border-radius: 50% !important;
-  background: var(--cn-acc) !important;
-}
-.cn-cal-foot-hint {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  margin-top: 8px !important;
-  padding-top: 6px !important;
-  border-top: 1px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
-  font-size: 10.5px !important;
-  opacity: 0.56 !important;
-}
-.cn-cal-legend {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 3px !important;
-}
-.cn-cal-legend i {
-  display: inline-block !important;
-  width: 7px !important;
-  height: 7px !important;
-  border-radius: 2px !important;
-}
-.cn-cal-legend i.h1 { background: color-mix(in srgb, var(--cn-acc) 18%, transparent) !important; }
-.cn-cal-legend i.h2 { background: color-mix(in srgb, var(--cn-acc) 32%, transparent) !important; }
-.cn-cal-legend i.h3 { background: color-mix(in srgb, var(--cn-acc) 48%, transparent) !important; }
-.cn-cal-legend i.h4 { background: color-mix(in srgb, var(--cn-acc) 66%, transparent) !important; }
-.cn-cal-whisper {
-  margin-top: 8px !important;
-  padding: 7px 10px !important;
-  border-radius: 10px !important;
-  background: color-mix(in srgb, var(--cn-acc) 8%, transparent) !important;
-}
-.cn-cal-wh-top {
-  display: flex !important;
-  align-items: baseline !important;
-  justify-content: space-between !important;
-  flex-wrap: wrap !important;
-  gap: 4px 8px !important;
-  font-size: 11.5px !important;
-}
-.cn-cal-wh-cnt {
-  font-size: 11px !important;
-  opacity: 0.72 !important;
-}
-.cn-cal-wh-plans {
-  list-style: none !important;
-  margin: 6px 0 0 !important;
-  padding: 5px 0 0 !important;
-  border-top: 1px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 4px !important;
-}
-.cn-cal-wh-plans li {
+/* v4.3.0: 极简插件 Token 分布 + 原生 iOS 分组设置清单与滑块开关 */
+.cn-tok-hero {
   display: flex !important;
   align-items: baseline !important;
   gap: 6px !important;
-  font-size: 11.5px !important;
-  line-height: 1.4 !important;
+  padding: 2px 2px 10px !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
 }
-.cn-cal-wh-tag {
-  font-size: 10px !important;
-  font-weight: 600 !important;
-  padding: 0 5px !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--cn-acc) 15%, transparent) !important;
+.cn-tok-hero b {
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.02em !important;
   color: var(--cn-acc) !important;
-  flex-shrink: 0 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.cn-tok-hero span {
+  font-size: 12px !important;
+  opacity: 0.55 !important;
+  font-weight: 500 !important;
+}
+.cn-tok-list {
+  display: flex !important;
+  flex-direction: column !important;
+  margin-top: 2px !important;
+}
+.cn-tok-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 36px !important;
+  padding: 6px 6px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--cn-fg) !important;
+  font-size: 12.8px !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+  transition: background-color 0.14s ease !important;
+}
+.cn-tok-row:last-child {
+  border-bottom: 0 !important;
+}
+.cn-tok-row.on {
+  background: color-mix(in srgb, var(--cn-acc) 9%, transparent) !important;
+  border-radius: 8px !important;
+}
+.cn-tok-row-lbl {
+  font-weight: 500 !important;
+  opacity: 0.88 !important;
+}
+.cn-tok-row-val {
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.cn-tok-row-val b {
+  font-size: 13.2px !important;
+  font-weight: 600 !important;
+  color: var(--cn-fg) !important;
+}
+.cn-tok-row-val small {
+  min-width: 32px !important;
+  text-align: right !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: var(--cn-acc) !important;
+  opacity: 0.82 !important;
 }
 
-/* v4.2.2: 借鉴 iOS / Apple 日历设计语言（正圆日期、全圆跨天胶囊轨道、底点日程与周末淡色） */
-.cn-cal-card .cn-arc-add {
+/* 原生 iOS 分组设置清单 */
+.cn-set-list {
+  display: flex !important;
+  flex-direction: column !important;
+}
+.cn-set-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-height: 40px !important;
+  padding: 6px 2px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+  background: transparent !important;
+}
+.cn-set-row:last-child {
+  border-bottom: 0 !important;
+}
+.cn-set-tap {
+  cursor: pointer !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  touch-action: manipulation !important;
+}
+.cn-set-lbl {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+  min-width: 0 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--cn-fg) !important;
+  line-height: 1.35 !important;
+}
+.cn-set-lbl small {
+  font-size: 10.8px !important;
+  font-weight: 400 !important;
+  opacity: 0.54 !important;
+}
+.cn-set-foot {
+  margin-top: 6px !important;
+  padding-top: 6px !important;
+  border-top: 1px solid color-mix(in srgb, var(--cn-fg) 6%, transparent) !important;
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+  opacity: 0.58 !important;
+}
+/* iOS 风格小滑块开关 */
+.cn-ios-sw {
+  position: relative !important;
   display: inline-flex !important;
   align-items: center !important;
-  justify-content: center !important;
-  width: 22px !important;
-  height: 22px !important;
-  border: 0 !important;
+  flex-shrink: 0 !important;
+  width: 40px !important;
+  height: 24px !important;
+}
+.cn-ios-sw input {
+  position: absolute !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  pointer-events: none !important;
+}
+.cn-ios-sw i {
+  position: relative !important;
+  display: block !important;
+  width: 40px !important;
+  height: 24px !important;
   border-radius: 999px !important;
+  background: color-mix(in srgb, var(--cn-fg) 16%, transparent) !important;
+  transition: background-color 0.2s ease !important;
+}
+.cn-ios-sw i::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 2px !important;
+  left: 2px !important;
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 50% !important;
+  background: var(--cn-bg, #ffffff) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22) !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.cn-ios-sw input:checked + i {
+  background: var(--cn-acc) !important;
+}
+.cn-ios-sw input:checked + i::after {
+  transform: translateX(16px) !important;
+}
+/* 右对齐紧凑数字框与下拉菜单 */
+.cn-set-num {
+  flex-shrink: 0 !important;
+  width: 68px !important;
+  height: 28px !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
   background: color-mix(in srgb, var(--cn-fg) 6%, transparent) !important;
   color: var(--cn-fg) !important;
   font-size: 13px !important;
-  padding: 0 !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums !important;
+  box-shadow: none !important;
 }
-.cn-cal-wds {
-  padding-bottom: 6px !important;
-  margin: 4px 0 4px !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
-  font-weight: 500 !important;
-  opacity: 0.56 !important;
-}
-.cn-cal-wds span:nth-child(6),
-.cn-cal-wds span:nth-child(7) {
-  opacity: 0.62 !important;
-}
-.cn-cal-empty {
-  height: 38px !important;
-  aspect-ratio: auto !important;
-}
-.cn-cal-grid {
-  gap: 2px 0 !important;
-}
-.cn-cal-day {
-  position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
-  height: 38px !important;
-  padding: 0 !important;
+.cn-set-sel {
+  flex-shrink: 0 !important;
+  width: auto !important;
+  max-width: 162px !important;
+  height: 28px !important;
+  padding: 0 10px !important;
   margin: 0 !important;
   border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--cn-fg) 6%, transparent) !important;
   color: var(--cn-fg) !important;
-  font-size: 12.5px !important;
+  font-size: 12.4px !important;
   font-weight: 500 !important;
-  font-variant-numeric: tabular-nums !important;
-}
-.cn-cal-day:hover {
-  background: transparent !important;
-}
-.cn-cal-day > span {
-  position: relative !important;
-  z-index: 1 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 28px !important;
-  height: 28px !important;
-  border-radius: 50% !important;
-  line-height: 1 !important;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease !important;
-}
-/* 跨天连续轨道：两端贴合 28px 正圆形成原生 iOS 柔和胶囊带 */
-.cn-cal-day.span-start::before,
-.cn-cal-day.span-mid::before,
-.cn-cal-day.span-end::before {
-  content: "" !important;
-  position: absolute !important;
-  top: 5px !important;
-  height: 28px !important;
-  z-index: 0 !important;
-  background: color-mix(in srgb, var(--cn-acc) 11%, transparent) !important;
-  pointer-events: none !important;
-}
-.cn-cal-day.span-start::before {
-  left: calc(50% - 14px) !important;
-  right: 0 !important;
-  border-radius: 999px 0 0 999px !important;
-}
-.cn-cal-day.span-mid::before {
-  left: 0 !important;
-  right: 0 !important;
-  border-radius: 0 !important;
-}
-.cn-cal-day.span-end::before {
-  left: 0 !important;
-  right: calc(50% - 14px) !important;
-  border-radius: 0 999px 999px 0 !important;
-}
-/* 清除旧矩形单元格底色，热力密度全部落在 28px 正圆上 */
-.cn-cal-day.span-start,
-.cn-cal-day.span-mid,
-.cn-cal-day.span-end,
-.cn-cal-day.heat-1,
-.cn-cal-day.heat-2,
-.cn-cal-day.heat-3,
-.cn-cal-day.heat-4,
-.cn-cal-day.is-today,
-.cn-cal-day.is-sel,
-.cn-cal-day.heat-2.is-sel,
-.cn-cal-day.heat-3.is-sel,
-.cn-cal-day.heat-4.is-sel {
-  background: transparent !important;
+  text-align-last: right !important;
   box-shadow: none !important;
-  border-radius: 0 !important;
-}
-.cn-cal-day.heat-1 > span {
-  background: color-mix(in srgb, var(--cn-acc) 14%, transparent) !important;
-}
-.cn-cal-day.heat-2 > span {
-  background: color-mix(in srgb, var(--cn-acc) 27%, transparent) !important;
-  font-weight: 600 !important;
-}
-.cn-cal-day.heat-3 > span {
-  background: color-mix(in srgb, var(--cn-acc) 44%, transparent) !important;
-  font-weight: 600 !important;
-}
-.cn-cal-day.heat-4 > span {
-  background: color-mix(in srgb, var(--cn-acc) 64%, transparent) !important;
-  color: var(--cn-bg) !important;
-  font-weight: 700 !important;
-}
-/* Apple 日历标志性今天：主题色实心正圆 + 反白字重 */
-.cn-cal-day.is-today::after {
-  display: none !important;
-  content: none !important;
-}
-.cn-cal-day.is-today > span {
-  background: var(--cn-acc) !important;
-  color: var(--cn-bg) !important;
-  font-weight: 700 !important;
-}
-/* 选中其他日期：Apple 日历实心墨色正圆；若选中的就是今天则保持主题色实心正圆 */
-.cn-cal-day.is-sel:not(.is-today) > span {
-  background: var(--cn-fg) !important;
-  color: var(--cn-bg) !important;
-  font-weight: 700 !important;
-}
-.cn-cal-day.is-today.is-sel > span {
-  background: var(--cn-acc) !important;
-  color: var(--cn-bg) !important;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cn-acc) 28%, transparent) !important;
-}
-/* 底部约定/事项小圆点：位于 28px 正圆正下方 */
-.cn-cal-pdot {
-  bottom: 0.5px !important;
-  width: 3.5px !important;
-  height: 3.5px !important;
-  border-radius: 50% !important;
-  background: var(--cn-acc) !important;
-  opacity: 0.85 !important;
-}
-/* 图例同步改为正圆，与日历圆点语言一致 */
-.cn-cal-legend i {
-  width: 7px !important;
-  height: 7px !important;
-  border-radius: 50% !important;
 }

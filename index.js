@@ -1,28 +1,11 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.2.2';
+const VERSION = '4.3.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
 const DEFAULT_PROMPTS = {
-    timelineRule: `- 正文之后、摘要<meow_FM>之前，我会在<时间线>……</时间线>中仅记录本轮的历法与事件变化：
-<时间线>
-今天|年-月-日|时段
-+年-月-日|时段|新发生的大事（15～30字短句，绝不长于摘要）
->年-月-日|新定下的约定或安排（短句）
--要删掉的原话
-</时间线>
-记录准则：
-- “今天”每轮必写，须为具体日期，且与摘要时间一致；异世界历法先写数字年-月-日再附原称（如“312-11-05 帝国历霜月”）。
-- 仅写本轮新增或变动，禁止复述已有历史。
-- 当天进行中：顺着剧情按重要性自然用 + 增量记录，无新增变动时只写“今天”一行。
-- 一天结束进入新一天时：先写新的“今天”，再补写前一日总结性大事（不超3条），用 - 删去前一日拆分的细碎旧条。`,
-
-    timelineBranchRule: `- 可在时间线末尾附加1～2条可能的后续局势分岔（用 ? 开头）：
-?年-月-日|可能发生的局势或变数（短句，如 ?2026-09-16|盛明栖提前来画室撞见两人）
-- 分岔须指向互斥且有实质差别的局势走向，承接前文因果，只写起因不剧透结果；日子未定可写“日期未详”。分岔仅是可能，正文不视作既定事实。`,
-
-    seedsRule: `- 伏笔（Seeds）与秘密（Secrets）实行状态增量管理：对照头部“当前脉络”仅记录本轮新增、状态推进或兑现/揭晓的条目；无变化写“无”。只作客观记录，后续剧情不必刻意回收。`,
+seedsRule: `- 伏笔（Seeds）与秘密（Secrets）实行状态增量管理：对照头部“当前脉络”仅记录本轮新增、状态推进或兑现/揭晓的条目；无变化写“无”。只作客观记录，后续剧情不必刻意回收。`,
 
     summaryHeader: `正文结束后，附加客观纪实的阶段摘要（只记录正文已发生之事，绝不干扰正文文风；人设与角色卡档案里原本写死的设定不重复记录；说法注明来源，计划承诺与已发生结果分开写；亲密或敏感剧情概括写，不丢核心，重点写它给关系带来的质变）：`,
 
@@ -150,8 +133,6 @@ const DEFAULT_SETTINGS = {
 
     // Built-in prompt injection toggles (preset-agnostic)
     injectOutputRules: true,
-    enableTimeline: true,
-    enableTimelineBranches: true,
     enableSeeds: true,
     enableSecrets: true,
     outputDepth: 1,
@@ -165,8 +146,6 @@ const DEFAULT_SETTINGS = {
     keepSummaryDepth: 0,        // newest M AI floors that include L1 summary (0 = all unskipped)
     autoHideSummarized: true,   // auto-hide summarized old floors in ST UI after saving L2
     hideKeepRecentFloors: 4,    // never hide the newest N AI floors (and their paired user messages)
-    timelineInjectEvents: 15,   // max recent past events injected into prompt (0 = all)
-    timelineInjectPlans: 6,     // max upcoming plans injected into prompt (0 = all)
     maxMemoryTokens: 6000,      // hard token ceiling for total injected memory (prevents overflow)
     summaryPageSize: 10,        // items per page in L1 summary list
 
@@ -190,10 +169,7 @@ const DEFAULT_SETTINGS = {
     rerankModel: 'BAAI/bge-reranker-v2-m3',
     rerankTopN: 4,
     rerankCandidates: 16,
-    calendarStyle: 'modern',
     fontMode: 'theme',
-    autoGenHolidays: false,
-    holidayScope: 'year',
     apiStream: true,
     apiAntiTruncate: true,
     apiSafeFrame: true,
@@ -2252,47 +2228,8 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
     const userBudget = Math.max(800, Number(s.maxMemoryTokens ?? 6000));
     const safeCeiling = Math.min(userBudget, Math.floor(maxCtx * 0.2));
 
-    let maxEv = Number(s.timelineInjectEvents ?? 15);
-    let maxPl = Number(s.timelineInjectPlans ?? 6);
-    const tlState = s.enableTimeline
-        ? replayTimeline(chat, {
-            until,
-            manual: d.timelineManual,
-            picks: d.timelinePicks || [],
-            storedSummaries: d.storedSummaries || {},
-        })
-        : null;
-
-    const makeTl = (evLimit, plLimit) => {
-        if (!tlState) return '';
-        const notes = Array.isArray(d.customNotes) ? d.customNotes : [];
-        const mergedSt = { ...tlState, plans: [...tlState.plans] };
-        const noteHints = [];
-        for (const n of notes) {
-            const pm = /^(\d+)-(\d+)-(\d+)$/.exec(String(n.date || ''));
-            if (!pm) continue;
-            const y = Number(pm[1]), m = Number(pm[2]), day = Number(pm[3]);
-            const dn = Math.floor(Date.UTC(y, m - 1, day) / 86400000);
-            const dObj = { y, m, d: day, n: dn };
-            if (n.isPlan) {
-                if (!mergedSt.today || dn >= mergedSt.today.n) {
-                    mergedSt.plans.push({ raw: n.date, date: dObj, slot: '', text: n.text });
-                }
-            } else if (mergedSt.today) {
-                const diff = dn - mergedSt.today.n;
-                if (diff >= 0 && diff <= 7) {
-                    const cat = n.category ? `【${n.category}】` : '';
-                    noteHints.push(diff === 0 ? `今日${cat}：${n.text}` : `${diff}天后${cat}：${n.text}`);
-                }
-            }
-        }
-        mergedSt.plans.sort((a, b) => (a.date ? a.date.n : 1e9) - (b.date ? b.date.n : 1e9));
-        const holidayHint = noteHints.join('；');
-        return `## 历史时间线（截至上一轮）\n以下为截至上一轮记录的大事与约定（相对时间已按“今天”换算妥当；行文提及已发生之事时，以这里的相对时间为准）：\n${formatTimelineInjection(mergedSt, { maxEvents: evLimit, maxPlans: plLimit, holidayHint })}`;
-    };
-
     const hier = getActiveMemoryHierarchy(d);
-    let timelineText = makeTl(maxEv, maxPl);
+    const timelineText = '';
     let l5Items = [...hier.activeL5];
     let l4Items = [...hier.activeL4];
     let l3Items = [...hier.activeL3];
@@ -2326,10 +2263,6 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
             trimmed = true;
         } else if (l2Items.length > 1) {
             l2Items.shift();
-            trimmed = true;
-        } else if (tlState && (maxEv === 0 || maxEv > 5)) {
-            maxEv = maxEv === 0 ? 10 : Math.max(5, Math.floor(maxEv / 2));
-            timelineText = makeTl(maxEv, maxPl);
             trimmed = true;
         } else if (l3Items.length > 1) {
             l3Items.shift();
@@ -3815,159 +3748,6 @@ function renderChatDecorations() {
 // ═══════════════════════════════════════════════════════════════════════
 // 2. Overview Tab — Koan Epigraph + Week/Month Calendar + Model Input Tokens
 // ═══════════════════════════════════════════════════════════════════════
-function renderTimelineArchiveCard(st) {
-    const ctx = getCtx();
-    const d = getChatData();
-    const chat = ctx?.chat || [];
-    const todayDate = st.today || null;
-    const todayIso = todayDate ? iso(todayDate) : '';
-
-    // 1. Collect per-day summary counts (attributed to landing day) & cross-day spans from all assistant floors
-    const dayCounts = new Map();     // iso -> { count, serials[], spans[] }
-    const spanMeta = new Map();      // iso -> 'start' | 'mid' | 'end'
-    let latestFloorDate = todayDate;
-
-    const ensureDay = (isoKey) => {
-        if (!dayCounts.has(isoKey)) dayCounts.set(isoKey, { count: 0, serials: [], spans: [] });
-        return dayCounts.get(isoKey);
-    };
-
-    for (let i = 0; i < chat.length; i++) {
-        const m = chat[i];
-        if (!m || m.is_user) continue;
-        const raw = String(m.mes || '');
-        const fm = extractMeowFM(raw) || (d.storedSummaries?.[i]?.text ? { fields: parseStructuredBlock(String(d.storedSummaries[i].text).replace(/<\/?meow_FM\s*>/gi, '')) } : null);
-        if (!fm?.fields) continue;
-        const { startDate, endDate, daySpan } = splitSummaryTimeParts(fm.fields.time || '');
-        const land = endDate || startDate;
-        if (!land) continue;
-        if (!latestFloorDate || land.n > latestFloorDate.n) latestFloorDate = land;
-
-        const landIso = iso(land);
-        const rec = ensureDay(landIso);
-        rec.count += 1;
-        if (fm.fields.serial) rec.serials.push(fm.fields.serial);
-
-        if (startDate && endDate && daySpan > 0 && daySpan <= 14) {
-            rec.spans.push(`${startDate.m}.${startDate.d}→${endDate.m}.${endDate.d}`);
-            for (let dn = startDate.n; dn <= endDate.n; dn++) {
-                const k = iso(dayNumToDate(dn));
-                const role = dn === startDate.n ? 'start' : (dn === endDate.n ? 'end' : 'mid');
-                if (!spanMeta.has(k) || role === 'mid') spanMeta.set(k, role);
-            }
-        }
-    }
-
-    // 2. Collect dated Appointments (约定 from Seeds/plans) & user Custom Notes
-    const dayPlans = new Map(); // iso -> [{ kind, text, id }]
-    const addPlan = (isoKey, item) => {
-        if (!isoKey) return;
-        if (!dayPlans.has(isoKey)) dayPlans.set(isoKey, []);
-        const arr = dayPlans.get(isoKey);
-        if (!arr.some(x => x.text === item.text && x.id === item.id)) arr.push(item);
-    };
-    for (const it of (st.plans || [])) {
-        if (it.date) addPlan(iso(it.date), { kind: 'plan', text: it.text, id: '' });
-    }
-    for (const n of (d.customNotes || [])) {
-        if (n.date) addPlan(n.date, { kind: n.isPlan ? 'plan' : 'note', text: n.text, id: n.id || '' });
-    }
-
-    // 3. Determine visible month
-    const anchorDate = latestFloorDate || todayDate || { y: new Date().getFullYear(), m: new Date().getMonth() + 1, d: new Date().getDate() };
-    if (!calViewYear || !calViewMonth) {
-        calViewYear = anchorDate.y;
-        calViewMonth = anchorDate.m;
-    }
-    const y = calViewYear, mo = calViewMonth;
-    const daysInMonth = new Date(Date.UTC(y, mo, 0)).getUTCDate();
-    // Monday-first grid: Mon=0 .. Sun=6
-    const firstDow = (new Date(Date.UTC(y, mo - 1, 1)).getUTCDay() + 6) % 7;
-
-    const cells = [];
-    for (let b = 0; b < firstDow; b++) cells.push('<span class="cn-cal-empty"></span>');
-    for (let day = 1; day <= daysInMonth; day++) {
-        const k = `${y}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const rec = dayCounts.get(k);
-        const cnt = rec ? rec.count : 0;
-        const heat = cnt >= 7 ? 4 : (cnt >= 4 ? 3 : (cnt >= 2 ? 2 : (cnt === 1 ? 1 : 0)));
-        const spRole = spanMeta.get(k) || '';
-        const hasPlan = (dayPlans.get(k)?.length || 0) > 0;
-        const isToday = k === todayIso;
-        const isSel = k === calSelectedIso;
-        const cls = [
-            'cn-cal-day',
-            heat ? `heat-${heat}` : '',
-            spRole ? `span-${spRole}` : '',
-            hasPlan ? 'has-plan' : '',
-            isToday ? 'is-today' : '',
-            isSel ? 'is-sel' : '',
-        ].filter(Boolean).join(' ');
-        cells.push(`<button type="button" class="${cls}" data-cn-act="cal-pick-day:${k}" title="${cnt ? `${cnt}条摘要` : ''}"><span>${day}</span>${hasPlan ? '<i class="cn-cal-pdot"></i>' : ''}</button>`);
-    }
-
-    // 4. Compact add-date / appointment form
-    const addFormHtml = calAddingNote ? `<div class="cn-cal-add-box">
-      <div class="cn-cal-add-row">
-        <div class="cn-seg cn-seg-sm">
-          <button type="button" class="${calNoteIsPlan ? 'on' : ''}" data-cn-act="cal-note-type:plan">约定</button>
-          <button type="button" class="${!calNoteIsPlan ? 'on' : ''}" data-cn-act="cal-note-type:custom">纪念/事项</button>
-        </div>
-        <input type="text" class="cn-cal-note-date" style="width:104px;" value="${esc(calSelectedIso || todayIso || `${y}-${String(mo).padStart(2, '0')}-01`)}" placeholder="YYYY-MM-DD">
-      </div>
-      <div class="cn-cal-add-row">
-        <input type="text" class="cn-cal-note-txt" style="flex:1;" placeholder="输入约定或重要日期说明">
-        <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="cal-note-save">添加</button>
-      </div>
-    </div>` : '';
-
-    // 5. Whisper detail bar when a day is tapped (ONLY summary count + appointments/notes, NEVER a wall of titles!)
-    let detailHtml = '';
-    if (calSelectedIso) {
-        const selDn = parseIsoDayNum(calSelectedIso);
-        const selD = selDn != null ? dayNumToDate(selDn) : null;
-        const selLabel = selD ? `${selD.m}月${selD.d}日 · 周${weekday(selD)}` : calSelectedIso;
-        const rec = dayCounts.get(calSelectedIso);
-        const plans = dayPlans.get(calSelectedIso) || [];
-        const serRange = rec?.serials?.length
-            ? (rec.serials.length === 1 ? rec.serials[0] : `${rec.serials[0]}–${rec.serials[rec.serials.length - 1]}`)
-            : '';
-        const spanNote = rec?.spans?.length ? ` · 含跨天 ${rec.spans.join('、')}` : '';
-        const countTxt = rec?.count
-            ? `共 ${rec.count} 条摘要${serRange ? `（${serRange}）` : ''}${spanNote}`
-            : (plans.length ? '' : '当日暂无剧情摘要');
-
-        detailHtml = `<div class="cn-cal-whisper">
-          <div class="cn-cal-wh-top">
-            <strong>${esc(selLabel)}</strong>
-            ${countTxt ? `<span class="cn-cal-wh-cnt">${esc(countTxt)}</span>` : ''}
-          </div>
-          ${plans.length ? `<ul class="cn-cal-wh-plans">${plans.map(p => `<li><span class="cn-cal-wh-tag">${p.kind === 'plan' ? '约定' : '事项'}</span><span>${esc(p.text)}</span>${p.id ? `<button type="button" class="cn-del-link" data-cn-act="cal-note-del:${p.id}">删</button>` : ''}</li>`).join('')}</ul>` : ''}
-        </div>`;
-    } else {
-        const totalPlans = [...dayPlans.values()].reduce((s, a) => s + a.length, 0);
-        detailHtml = `<div class="cn-cal-foot-hint">
-          <span>颜色越深代表当日剧情越密集${totalPlans ? ` · 共 ${totalPlans} 条约定/日程` : ''}</span>
-          <span class="cn-cal-legend"><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i></span>
-        </div>`;
-    }
-
-    return `<section class="cn-card cn-cal-card">
-      <div class="cn-sec-hd cn-arc-hd">
-        <span class="cn-arc-title">日历<small>${y}年${mo}月</small></span>
-        <div class="cn-arc-hd-r">
-          <button type="button" class="cn-cal-nav" data-cn-act="cal-month-prev" title="上个月">‹</button>
-          <button type="button" class="cn-cal-nav" data-cn-act="cal-month-next" title="下个月">›</button>
-          <button type="button" class="cn-arc-add" data-cn-act="cal-add-toggle" title="添加约定或重要日期">${calAddingNote ? '×' : '+'}</button>
-        </div>
-      </div>
-      ${addFormHtml}
-      <div class="cn-cal-wds"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
-      <div class="cn-cal-grid">${cells.join('')}</div>
-      ${detailHtml}
-    </section>`;
-}
-
 function renderAdaptiveHeatmap(info, d) {
     const s = getSettings();
     const aiFloors = info.floors.filter(f => f.role === 'assistant');
@@ -4122,49 +3902,24 @@ function renderOverviewTab() {
 
       ${renderActiveLedgerCard(ledger)}
 
-      ${renderTimelineArchiveCard(st)}
-
-      <section class="cn-card">
+      <section class="cn-card cn-tok-card">
         <div class="cn-sec-hd">
-          <span>本轮 Token 分布</span>
+          <span>本轮插件注入</span>
           <button type="button" class="cn-btn cn-btn-xs" data-cn-act="refresh-tokens">↻ 刷新</button>
         </div>
-        <div class="cn-tok-summary">
-          <div class="cn-tok-box">
-            <span>本轮总输入</span>
-            <b>${modelInputTok.toLocaleString()}</b>
-            
-          </div>
-          <div class="cn-tok-box">
-            <span>本插件注入</span>
-            <b>${memAndPromptTok.toLocaleString()}</b>
-          </div>
-        </div>
-        <button type="button" class="cn-tok-bar cn-tok-bar-single cn-tok-bar-btn" data-cn-act="inj-sel:ratio" title="点击查看各项占比">
-          <span class="t-mem-all" style="width:${Math.min(100, Number(pctOfInput(memAndPromptTok)))}%"></span>
-        </button>       ${(() => {
+        ${(() => {
             const outPrompt = buildOutputRulesPrompt();
             const activeL1Floors = info.floors.filter(f => f.role === 'assistant' && !f.isHidden && f.hasSummary && !f.absorbedTier);
             const activeL1Text = activeL1Floors.length
                 ? activeL1Floors.map(f => `【第 ${f.index} 楼 ${f.fields?.serial || ''}】\n${f.summaryRaw}`).join('\n\n')
                 : '当前上下文中暂无未收纳的 L1 摘要。';
             const sumAllTok = l1Tok + l2Tok + l3Tok + l4Tok + l5Tok;
+            const pluginTotalTok = sumAllTok + ledgerTok + recTok + outTok;
+            const shareOf = n => (pluginTotalTok > 0 ? Math.round((Number(n || 0) / pluginTotalTok) * 100) : 0);
             const inspectMap = {
-                ratio: {
-                    lbl: '本轮占比明细',
-                    meta: `本插件注入占 ${memSharePct}%`,
-                    isBreakdown: true,
-                    pctOnly: true,
-                    rows: [
-                        { name: '本插件注入', tok: memAndPromptTok },
-                        { name: '对话正文', tok: ctxTok },
-                        ...(hasRealInput ? [{ name: '系统提示词', tok: otherPromptTok }] : []),
-                    ],
-                    total: Math.max(1, modelInputTok),
-                },
                 sum: {
                     lbl: '分级摘要',
-                    meta: `共 ${sumAllTok.toLocaleString()} Tokens`,
+                    meta: `共 ${sumAllTok.toLocaleString()} Tokens · 占 ${shareOf(sumAllTok)}%`,
                     isSumTabs: true,
                     tabs: [
                         { k: 'l1', lbl: `L1 (${l1Tok.toLocaleString()})`, txt: activeL1Text },
@@ -4174,7 +3929,6 @@ function renderOverviewTab() {
                         { k: 'l5', lbl: `L5 (${l5Tok.toLocaleString()})`, txt: headerSnap.l5Text || '本轮未注入 L5 总纲。' },
                     ],
                 },
-                tl: { lbl: '时间线', meta: `${st.events.length} 事件 / ${st.plans.length} 约定 · ${tlTok.toLocaleString()} Tokens`, txt: headerSnap.timelineText || '本轮未注入时间线。' },
                 ldg: { lbl: '当前脉络', meta: `人物 ${ledger.casts.length} · 伏笔 ${ledger.seeds.length} · 秘密 ${ledger.secrets.length} · 锚点 ${ledger.anchors.length} · ${ledgerTok.toLocaleString()} Tokens`, txt: headerSnap.ledgerText || '本轮暂无活跃脉络条目。' },
                 vec: {
                     lbl: '向量召回',
@@ -4183,45 +3937,24 @@ function renderOverviewTab() {
                     bodyTxt: recBodyTxt.trim() || '本轮未命中已隐藏楼层的正文召回。',
                     sumTxt: recSumTxt.trim() || '本轮未命中已隐藏楼层的摘要召回。',
                 },
-                out: { lbl: '规则提示词', meta: `${outTok.toLocaleString()} Tokens`, txt: outPrompt || '未启用规则提示词。' },
-                base: (() => {
-                    const curChar = ctx?.characters?.[ctx?.characterId] || null;
-                    const estChar = curChar ? estimateTokens([curChar.description, curChar.personality, curChar.scenario, curChar.mes_example, curChar.system_prompt, curChar.post_history_instructions].filter(Boolean).join('\n')) : 0;
-                    const estPersona = estimateTokens(ctx?.powerUserSettings?.persona_description || '');
-                    const charT = Number(saved.charCardTokens ?? estChar ?? 0);
-                    const personaT = Number(saved.personaTokens ?? estPersona ?? 0);
-                    const otherExtT = Number(saved.otherExtTokens ?? 0);
-                    const remainAfterFixed = Math.max(0, otherPromptTok - charT - personaT - otherExtT);
-                    const rawPresetT = Number(saved.presetTokens ?? 0);
-                    const presetT = rawPresetT > 0 ? Math.min(rawPresetT, remainAfterFixed) : remainAfterFixed;
-                    const worldInfoT = Math.max(0, remainAfterFixed - presetT);
-                    const rows = [
-                        { name: '预设', tok: presetT },
-                        { name: '世界书', tok: worldInfoT },
-                        { name: '角色卡', tok: charT },
-                        { name: '用户设定', tok: personaT },
-                        ...(otherExtT > 0 ? [{ name: '其他扩展', tok: otherExtT }] : []),
-                    ];
-                    return {
-                        lbl: '系统提示词',
-                        meta: `共 ${otherPromptTok.toLocaleString()} Tokens`,
-                        isBreakdown: true,
-                        rows,
-                        total: Math.max(1, otherPromptTok),
-                    };
-                })(),
+                out: { lbl: '规则提示词', meta: `${outTok.toLocaleString()} Tokens · 占 ${shareOf(outTok)}%`, txt: outPrompt || '未启用规则提示词。' },
             };
             const cur = activeInjKey ? inspectMap[activeInjKey] : null;
-            const cellBtn = (key, label, val, full = false) => `<button type="button" class="cn-tok-cell${activeInjKey === key ? ' on' : ''}"${full ? ' style="grid-column:1/-1;"' : ''} data-cn-act="inj-sel:${key}"><span>${label}</span><b>${val.toLocaleString()}</b></button>`;
+            const tokRow = (key, label, val) => `
+              <button type="button" class="cn-tok-row${activeInjKey === key ? ' on' : ''}" data-cn-act="inj-sel:${key}">
+                <span class="cn-tok-row-lbl">${label}</span>
+                <span class="cn-tok-row-val"><b>${val.toLocaleString()}</b><small>${shareOf(val)}%</small></span>
+              </button>`;
             return `
-        <div class="cn-tok-grid">
-          <div><span>对话正文</span><b>${ctxTok.toLocaleString()}</b></div>
-          ${cellBtn('sum', '分级摘要', sumAllTok)}
-          ${cellBtn('ldg', '当前脉络', ledgerTok)}
-          ${cellBtn('tl', '时间线', tlTok)}
-          ${cellBtn('vec', '向量召回', recTok)}
-          ${cellBtn('out', '规则提示词', outTok)}
-          ${hasRealInput ? cellBtn('base', '系统提示词', otherPromptTok, true) : ''}
+        <div class="cn-tok-hero">
+          <b>${pluginTotalTok.toLocaleString()}</b>
+          <span>Tokens</span>
+        </div>
+        <div class="cn-tok-list">
+          ${tokRow('sum', '分级摘要', sumAllTok)}
+          ${tokRow('ldg', '当前脉络', ledgerTok)}
+          ${tokRow('out', '规则提示词', outTok)}
+          ${tokRow('vec', '向量召回', recTok)}
         </div>
         ${cur ? `
           <div class="cn-tok-inspect">
@@ -4240,22 +3973,11 @@ function renderOverviewTab() {
                 <button type="button" class="${activeVecSub === 'sum' ? 'on' : ''}" data-cn-act="vec-sub:sum">摘要召回 (${recSumCount}条)</button>
               </div>
               <pre class="cn-inj-pre">${esc(activeVecSub === 'sum' ? cur.sumTxt : cur.bodyTxt)}</pre>
-            ` : cur.isBreakdown ? `
-              <div class="cn-bd-list">
-                ${cur.rows.map(r => {
-                    const pct = Math.min(100, (r.tok / cur.total) * 100);
-                    return `<div class="cn-bd-row">
-                      <div class="cn-bd-top"><span>${esc(r.name)}</span><b>${cur.pctOnly ? `${pct.toFixed(1)}%` : `${r.tok.toLocaleString()} <small>${pct.toFixed(1)}%</small>`}</b></div>
-                      <div class="cn-bd-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-                    </div>`;
-                }).join('')}
-              </div>
             ` : `<pre class="cn-inj-pre">${esc(cur.txt)}</pre>`}
           </div>
         ` : ''}`;
         })()}
-        </section>
-
+      </section>
 
       <section class="cn-kpis-5">
         <div class="cn-kpi"><b>${info.hasSummary}</b><span>L1 摘要</span></div>
@@ -4800,69 +4522,76 @@ function renderSettingsTab() {
     const apiBadge = isCustomApi ? (curModel ? `副接口 · ${curModel.slice(0, 18)}` : '独立副接口') : '跟随主接口';
     const vecBadge = s.vectorEnabled ? (s.vectorMode === 'openai' ? (s.embedModel ? `开启 · ${s.embedModel.split('/').pop()}` : '开启 · 远程') : '开启 · 本地') : '未开启';
 
+    const swRow = (bind, label, checked, sub = '') => `
+      <label class="cn-set-row cn-set-tap">
+        <span class="cn-set-lbl">${label}${sub ? `<small>${sub}</small>` : ''}</span>
+        <span class="cn-ios-sw"><input type="checkbox" data-cn-bind="${bind}" ${checked ? 'checked' : ''}><i></i></span>
+      </label>`;
+
+    const numRow = (bind, label, val, { min = 0, max = 999, step = 1, sub = '' } = {}) => `
+      <label class="cn-set-row">
+        <span class="cn-set-lbl">${label}${sub ? `<small>${sub}</small>` : ''}</span>
+        <input class="cn-set-num" type="number" min="${min}" max="${max}" step="${step}" data-cn-bind="${bind}" value="${val}">
+      </label>`;
+
+    const selRow = (bind, label, optionsHtml) => `
+      <label class="cn-set-row">
+        <span class="cn-set-lbl">${label}</span>
+        <select class="cn-set-sel" data-cn-bind="${bind}">${optionsHtml}</select>
+      </label>`;
+
     return `
-      <section class="cn-card">
+      <section class="cn-card cn-set-card">
         <div class="cn-sec-hd"><span>常用开关与外观</span></div>
-        <div class="cn-chk-grid2">
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="enabled" ${s.enabled ? 'checked' : ''}> 启用插件</label>
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="injectOutputRules" ${s.injectOutputRules ? 'checked' : ''}> 自动注入规则</label>
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="enableTimeline" ${s.enableTimeline ? 'checked' : ''}> 时间线</label>
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="enableTimelineBranches" ${s.enableTimelineBranches ? 'checked' : ''}> 世界分岔</label>
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="enableSeeds" ${s.enableSeeds !== false ? 'checked' : ''}> 注入伏笔</label>
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="enableSecrets" ${s.enableSecrets !== false ? 'checked' : ''}> 注入秘密</label>
-          <label class="cn-chk" style="grid-column:1/-1;"><input type="checkbox" data-cn-bind="showTopBarButton" ${s.showTopBarButton ? 'checked' : ''}> 顶栏快捷入口</label>
-        </div>
-        <label class="cn-field"><span>字体方案</span>
-          <select data-cn-bind="fontMode">
+        <div class="cn-set-list">
+          ${swRow('enabled', '启用插件', s.enabled)}
+          ${swRow('injectOutputRules', '自动注入规则', s.injectOutputRules)}
+          ${swRow('enableSeeds', '注入伏笔', s.enableSeeds !== false)}
+          ${swRow('enableSecrets', '注入秘密', s.enableSecrets !== false)}
+          ${swRow('showTopBarButton', '顶栏快捷入口', s.showTopBarButton)}
+          ${selRow('fontMode', '字体方案', `
             <option value="theme" ${(s.fontMode || 'theme') === 'theme' ? 'selected' : ''}>跟随酒馆字体</option>
             <option value="apple" ${s.fontMode === 'apple' ? 'selected' : ''}>苹果原生字体</option>
-          </select>
-        </label>
+          `)}
+        </div>
       </section>
 
-      <section class="cn-card">
+      <section class="cn-card cn-set-card">
         <div class="cn-sec-hd"><span>上下文发送控制</span><span class="cn-muted">按 AI 楼计数</span></div>
-        <div class="cn-grid2">
-          <label class="cn-field"><span>最新发整楼</span><input type="number" min="0" max="50" data-cn-bind="trimToSummaryDepth" value="${s.trimToSummaryDepth ?? 4}"></label>
-          <label class="cn-field"><span>再往前仅摘要</span><input type="number" min="0" max="100" data-cn-bind="extraSummaryFloors" value="${s.extraSummaryFloors ?? 0}"></label>
-        </div>
-        <div class="cn-muted">${Number(s.extraSummaryFloors || 0) > 0
-            ? `最新 ${s.trimToSummaryDepth ?? 4} 层发正文+摘要 → 再往前 ${s.extraSummaryFloors} 层仅发摘要 → 更早跳过`
-            : `最新 ${s.trimToSummaryDepth ?? 4} 层发正文+摘要 → 往前未进 L2 全部仅发摘要（填 0=自动）`}</div>
-        <div class="cn-chk-grid2" style="padding-top:2px;">
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="skipSummarizedFloors" ${s.skipSummarizedFloors ? 'checked' : ''}> 跳过已总结 AI 楼</label>
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="autoHideSummarized" ${s.autoHideSummarized ? 'checked' : ''}> 总结后自动隐藏</label>
-        </div>
-        ${s.autoHideSummarized ? `
-          <div class="cn-grid2">
-            <label class="cn-field"><span>隐藏方式</span>
-              <select data-cn-bind="hideMode">
-                <option value="keep_recent" ${hideMode === 'keep_recent' ? 'selected' : ''}>保留最新 N 层</option>
-                <option value="hide_exact" ${hideMode === 'hide_exact' ? 'selected' : ''}>每次隐藏 N 层</option>
-              </select>
-            </label>
+        <div class="cn-set-list">
+          ${numRow('trimToSummaryDepth', '最新发整楼', s.trimToSummaryDepth ?? 4, { min: 0, max: 50 })}
+          ${numRow('extraSummaryFloors', '再往前仅摘要', s.extraSummaryFloors ?? 0, { min: 0, max: 100, sub: '填 0 表示未进 L2 全部仅发摘要' })}
+          ${swRow('skipSummarizedFloors', '跳过已总结 AI 楼', s.skipSummarizedFloors)}
+          ${swRow('autoHideSummarized', '总结后自动隐藏', s.autoHideSummarized)}
+          ${s.autoHideSummarized ? `
+            ${selRow('hideMode', '隐藏方式', `
+              <option value="keep_recent" ${hideMode === 'keep_recent' ? 'selected' : ''}>保留最新 N 层</option>
+              <option value="hide_exact" ${hideMode === 'hide_exact' ? 'selected' : ''}>每次隐藏 N 层</option>
+            `)}
             ${hideMode === 'keep_recent'
-                ? `<label class="cn-field"><span>保留最新可见</span><input type="number" min="0" max="30" data-cn-bind="hideKeepRecentFloors" value="${s.hideKeepRecentFloors ?? 4}"></label>`
-                : `<label class="cn-field"><span>每次隐藏层数</span><input type="number" min="1" max="50" data-cn-bind="hideExactCount" value="${s.hideExactCount ?? 10}"></label>`}
-          </div>` : ''}
+              ? numRow('hideKeepRecentFloors', '保留最新可见', s.hideKeepRecentFloors ?? 4, { min: 0, max: 30 })
+              : numRow('hideExactCount', '每次隐藏层数', s.hideExactCount ?? 10, { min: 1, max: 50 })}
+          ` : ''}
+        </div>
+        <div class="cn-set-foot">${Number(s.extraSummaryFloors || 0) > 0
+            ? `最新 ${s.trimToSummaryDepth ?? 4} 层发正文+摘要 → 再往前 ${s.extraSummaryFloors} 层仅发摘要 → 更早跳过`
+            : `最新 ${s.trimToSummaryDepth ?? 4} 层发正文+摘要 → 往前未进 L2 全部仅发摘要`}</div>
       </section>
 
-      <section class="cn-card">
+      <section class="cn-card cn-set-card">
         <div class="cn-sec-hd"><span>分层自动总结</span></div>
-        <div class="cn-chk-grid2">
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="autoSummarize" ${s.autoSummarize ? 'checked' : ''}> 满阈值自动总结</label>
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="confirmBeforeSave" ${s.confirmBeforeSave ? 'checked' : ''}> 先入草稿确认</label>
-        </div>
-        <div class="cn-grid2">
-          <label class="cn-field"><span>L2 小结阈值</span><input type="number" min="2" max="50" data-cn-bind="l2Threshold" value="${s.l2Threshold}"></label>
-          <label class="cn-field"><span>L3 章节阈值</span><input type="number" min="2" max="20" data-cn-bind="l3Threshold" value="${s.l3Threshold}"></label>
-          <label class="cn-field"><span>L4 分卷阈值</span><input type="number" min="2" max="20" data-cn-bind="l4Threshold" value="${s.l4Threshold ?? 3}"></label>
-          <label class="cn-field"><span>L5 总纲阈值</span><input type="number" min="2" max="20" data-cn-bind="l5Threshold" value="${s.l5Threshold ?? 3}"></label>
-          <label class="cn-field" style="grid-column:1/-1;"><span>自动总结跳过最新 AI 楼</span><input type="number" min="0" max="20" data-cn-bind="l2SkipNewest" value="${s.l2SkipNewest}"></label>
+        <div class="cn-set-list">
+          ${swRow('autoSummarize', '满阈值自动总结', s.autoSummarize)}
+          ${swRow('confirmBeforeSave', '先入草稿确认', s.confirmBeforeSave)}
+          ${numRow('l2Threshold', 'L2 小结阈值', s.l2Threshold, { min: 2, max: 50 })}
+          ${numRow('l3Threshold', 'L3 章节阈值', s.l3Threshold, { min: 2, max: 20 })}
+          ${numRow('l4Threshold', 'L4 分卷阈值', s.l4Threshold ?? 3, { min: 2, max: 20 })}
+          ${numRow('l5Threshold', 'L5 总纲阈值', s.l5Threshold ?? 3, { min: 2, max: 20 })}
+          ${numRow('l2SkipNewest', '自动总结跳过最新 AI 楼', s.l2SkipNewest, { min: 0, max: 20 })}
         </div>
       </section>
 
-      <details class="cn-card cn-fold-card" data-cn-det="set_api" ${openDetailsSet.has('set_api') ? 'open' : ''}>
+      <details class="cn-card cn-fold-card cn-set-card" data-cn-det="set_api" ${openDetailsSet.has('set_api') ? 'open' : ''}>
         <summary class="cn-fold-hd"><span>副接口与预设</span><span class="cn-pill-soft">${esc(apiBadge)}</span></summary>
         <div class="cn-fold-body">
           <div class="cn-inline-form">
@@ -4873,12 +4602,12 @@ function renderSettingsTab() {
             <button type="button" class="cn-btn cn-btn-xs" data-cn-act="api-preset-load">加载</button>
             <button type="button" class="cn-btn cn-btn-xs danger" data-cn-act="api-preset-del">删</button>
           </div>
-          <label class="cn-field"><span>接口来源</span>
-            <select data-cn-bind="apiMode">
+          <div class="cn-set-list">
+            ${selRow('apiMode', '接口来源', `
               <option value="main" ${!isCustomApi ? 'selected' : ''}>跟随酒馆主接口</option>
               <option value="custom" ${isCustomApi ? 'selected' : ''}>独立副接口</option>
-            </select>
-          </label>
+            `)}
+          </div>
           ${isCustomApi ? `
             <label class="cn-field"><span>接口地址</span><input type="text" data-cn-bind="customApiUrl" value="${esc(curUrl)}" placeholder="https://api.openai.com/v1"></label>
             <label class="cn-field"><span>密钥</span><input type="password" data-cn-bind="customApiKey" value="${esc(curKey)}" placeholder="sk-..."></label>
@@ -4896,23 +4625,19 @@ function renderSettingsTab() {
                   ${models.map(m => `<option value="${esc(m)}" ${curModel === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
                 </select>
               </label>` : ''}
-            <div class="cn-chk-grid2">
-              <label class="cn-chk"><input type="checkbox" data-cn-bind="apiStream" ${s.apiStream !== false ? 'checked' : ''}> 流式传输</label>
-              <label class="cn-chk"><input type="checkbox" data-cn-bind="apiAntiTruncate" ${s.apiAntiTruncate !== false ? 'checked' : ''}> 抗截断续写</label>
-              <label class="cn-chk"><input type="checkbox" data-cn-bind="apiSafeFrame" ${s.apiSafeFrame !== false ? 'checked' : ''}> 客观归档防误审</label>
-              <label class="cn-chk"><input type="checkbox" data-cn-bind="apiAutoRetry" ${s.apiAutoRetry !== false ? 'checked' : ''}> 失败自动重试</label>
-            </div>
-            <div class="cn-grid2">
-              <label class="cn-field"><span>思考强度（Gemini）</span>
-                <select data-cn-bind="thinkingEffort">
-                  <option value="auto" ${(s.thinkingEffort || 'auto') === 'auto' ? 'selected' : ''}>跟随模型默认</option>
-                  <option value="none" ${s.thinkingEffort === 'none' || s.disableThinking ? 'selected' : ''}>关闭思考</option>
-                  <option value="low" ${s.thinkingEffort === 'low' ? 'selected' : ''}>低思考</option>
-                  <option value="medium" ${s.thinkingEffort === 'medium' ? 'selected' : ''}>中思考</option>
-                </select>
-              </label>
-              <label class="cn-field"><span>最大输出上限（0=不限）</span><input type="number" min="0" max="65536" step="1024" data-cn-bind="customMaxTokens" value="${s.customMaxTokens ?? 16384}"></label>
-              <label class="cn-field"><span>温度</span><input type="number" min="0" max="1.5" step="0.1" data-cn-bind="customTemp" value="${s.customTemp ?? 0.3}"></label>
+            <div class="cn-set-list">
+              ${swRow('apiStream', '流式传输', s.apiStream !== false)}
+              ${swRow('apiAntiTruncate', '抗截断续写', s.apiAntiTruncate !== false)}
+              ${swRow('apiSafeFrame', '客观归档防误审', s.apiSafeFrame !== false)}
+              ${swRow('apiAutoRetry', '失败自动重试', s.apiAutoRetry !== false)}
+              ${selRow('thinkingEffort', '思考强度（Gemini）', `
+                <option value="auto" ${(s.thinkingEffort || 'auto') === 'auto' ? 'selected' : ''}>跟随模型默认</option>
+                <option value="none" ${s.thinkingEffort === 'none' || s.disableThinking ? 'selected' : ''}>关闭思考</option>
+                <option value="low" ${s.thinkingEffort === 'low' ? 'selected' : ''}>低思考</option>
+                <option value="medium" ${s.thinkingEffort === 'medium' ? 'selected' : ''}>中思考</option>
+              `)}
+              ${numRow('customMaxTokens', '最大输出上限', s.customMaxTokens ?? 16384, { min: 0, max: 65536, step: 1024, sub: '0 表示不限' })}
+              ${numRow('customTemp', '温度', s.customTemp ?? 0.3, { min: 0, max: 1.5, step: 0.1 })}
             </div>
           ` : ''}
           <div class="cn-actions">
@@ -4922,43 +4647,41 @@ function renderSettingsTab() {
         </div>
       </details>
 
-      <details class="cn-card cn-fold-card" data-cn-det="set_vec" ${openDetailsSet.has('set_vec') ? 'open' : ''}>
+      <details class="cn-card cn-fold-card cn-set-card" data-cn-det="set_vec" ${openDetailsSet.has('set_vec') ? 'open' : ''}>
         <summary class="cn-fold-hd"><span>向量召回设置</span><span class="cn-pill-soft">${esc(vecBadge)}</span></summary>
         <div class="cn-fold-body">
-          <div class="cn-chk-grid2">
-            <label class="cn-chk"><input type="checkbox" data-cn-bind="vectorEnabled" ${s.vectorEnabled ? 'checked' : ''}> 启用向量召回</label>
-            <label class="cn-chk"><input type="checkbox" data-cn-bind="vectorAutoIndex" ${s.vectorAutoIndex ? 'checked' : ''}> 自动更新索引</label>
-          </div>
-          <label class="cn-field"><span>Embedding 方式</span>
-            <select data-cn-bind="vectorMode">
+          <div class="cn-set-list">
+            ${swRow('vectorEnabled', '启用向量召回', s.vectorEnabled)}
+            ${swRow('vectorAutoIndex', '自动更新索引', s.vectorAutoIndex)}
+            ${selRow('vectorMode', 'Embedding 方式', `
               <option value="lexical" ${s.vectorMode === 'lexical' ? 'selected' : ''}>本地语义</option>
               <option value="openai" ${s.vectorMode === 'openai' ? 'selected' : ''}>硅基流动 / 远程接口</option>
-            </select>
-          </label>
+            `)}
+          </div>
           ${s.vectorMode === 'openai' ? `
             <label class="cn-field"><span>Embedding 地址</span><input type="text" data-cn-bind="embedApiUrl" value="${esc(s.embedApiUrl || 'https://api.siliconflow.cn/v1')}"></label>
             <label class="cn-field"><span>Embedding 密钥</span><input type="password" data-cn-bind="embedApiKey" value="${esc(s.embedApiKey || '')}" placeholder="sk-..."></label>
             <label class="cn-field"><span>Embedding 模型</span><input type="text" data-cn-bind="embedModel" value="${esc(s.embedModel || 'BAAI/bge-m3')}"></label>
           ` : ''}
-          <label class="cn-chk"><input type="checkbox" data-cn-bind="rerankEnabled" ${s.rerankEnabled ? 'checked' : ''}> 启用 Rerank 重排</label>
+          <div class="cn-set-list">
+            ${swRow('rerankEnabled', '启用 Rerank 重排', s.rerankEnabled)}
+          </div>
           ${s.rerankEnabled ? `
             <label class="cn-field"><span>Rerank 地址</span><input type="text" data-cn-bind="rerankApiUrl" value="${esc(s.rerankApiUrl || 'https://api.siliconflow.cn/v1')}"></label>
             <label class="cn-field"><span>Rerank 密钥</span><input type="password" data-cn-bind="rerankApiKey" value="${esc(s.rerankApiKey || '')}" placeholder="留空复用 Embedding 密钥"></label>
             <label class="cn-field"><span>Rerank 模型</span><input type="text" data-cn-bind="rerankModel" value="${esc(s.rerankModel || 'BAAI/bge-reranker-v2-m3')}"></label>
           ` : ''}
-          <div class="cn-grid2">
-            <label class="cn-field"><span>Query 范围</span>
-              <select data-cn-bind="vectorQueryMode">
-                <option value="recent_2" ${(s.vectorQueryMode || 'recent_2') === 'recent_2' ? 'selected' : ''}>最近两轮</option>
-                <option value="recent_1" ${s.vectorQueryMode === 'recent_1' ? 'selected' : ''}>仅最新一轮</option>
-                <option value="user_only" ${s.vectorQueryMode === 'user_only' ? 'selected' : ''}>仅用户发言</option>
-              </select>
-            </label>
-            <label class="cn-field"><span>召回摘要条数</span><input type="number" min="0" max="12" data-cn-bind="recallTopSummaries" value="${s.recallTopSummaries ?? 4}"></label>
-            <label class="cn-field"><span>召回正文条数</span><input type="number" min="0" max="8" data-cn-bind="recallTopBodies" value="${s.recallTopBodies ?? 2}"></label>
-            <label class="cn-field"><span>摘要召回阈值</span><input type="number" step="0.05" min="0.05" max="0.95" data-cn-bind="vectorThreshold" value="${s.vectorThreshold ?? 0.38}"></label>
-            <label class="cn-field"><span>正文召回阈值</span><input type="number" step="0.05" min="0.05" max="0.95" data-cn-bind="bodyThreshold" value="${s.bodyThreshold ?? 0.56}"></label>
-            ${s.rerankEnabled ? `<label class="cn-field"><span>重排保留条数</span><input type="number" min="1" max="10" data-cn-bind="rerankTopN" value="${s.rerankTopN ?? 4}"></label>` : ''}
+          <div class="cn-set-list">
+            ${selRow('vectorQueryMode', 'Query 范围', `
+              <option value="recent_2" ${(s.vectorQueryMode || 'recent_2') === 'recent_2' ? 'selected' : ''}>最近两轮</option>
+              <option value="recent_1" ${s.vectorQueryMode === 'recent_1' ? 'selected' : ''}>仅最新一轮</option>
+              <option value="user_only" ${s.vectorQueryMode === 'user_only' ? 'selected' : ''}>仅用户发言</option>
+            `)}
+            ${numRow('recallTopSummaries', '召回摘要条数', s.recallTopSummaries ?? 4, { min: 0, max: 12 })}
+            ${numRow('recallTopBodies', '召回正文条数', s.recallTopBodies ?? 2, { min: 0, max: 8 })}
+            ${numRow('vectorThreshold', '摘要召回阈值', s.vectorThreshold ?? 0.38, { min: 0.05, max: 0.95, step: 0.05 })}
+            ${numRow('bodyThreshold', '正文召回阈值', s.bodyThreshold ?? 0.56, { min: 0.05, max: 0.95, step: 0.05 })}
+            ${s.rerankEnabled ? numRow('rerankTopN', '重排保留条数', s.rerankTopN ?? 4, { min: 1, max: 10 }) : ''}
           </div>
           <div class="cn-actions">
             <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="vec-preset-bge">一键套用硅基 BGE</button>
@@ -4972,13 +4695,11 @@ function renderSettingsTab() {
         </div>
       </details>
 
-      <details class="cn-card cn-fold-card" data-cn-det="set_adv" ${openDetailsSet.has('set_adv') ? 'open' : ''}>
+      <details class="cn-card cn-fold-card cn-set-card" data-cn-det="set_adv" ${openDetailsSet.has('set_adv') ? 'open' : ''}>
         <summary class="cn-fold-hd"><span>预算上限与各层提示词</span><span class="cn-pill-soft">进阶</span></summary>
         <div class="cn-fold-body">
-          <div class="cn-grid2">
-            <label class="cn-field"><span>时间线注入事件数</span><input type="number" min="0" max="100" data-cn-bind="timelineInjectEvents" value="${s.timelineInjectEvents ?? 15}"></label>
-            <label class="cn-field"><span>时间线注入约定数</span><input type="number" min="0" max="50" data-cn-bind="timelineInjectPlans" value="${s.timelineInjectPlans ?? 6}"></label>
-            <label class="cn-field" style="grid-column:1/-1;"><span>记忆注入上限</span><input type="number" min="1000" max="40000" step="500" data-cn-bind="maxMemoryTokens" value="${s.maxMemoryTokens ?? 6000}"></label>
+          <div class="cn-set-list">
+            ${numRow('maxMemoryTokens', '记忆注入上限', s.maxMemoryTokens ?? 6000, { min: 1000, max: 40000, step: 500 })}
           </div>
           <label class="cn-field"><span>L2 小结提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l2Prompt">${esc(s.prompts.l2Prompt)}</textarea></label>
           <label class="cn-field"><span>L3 章节提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l3Prompt">${esc(s.prompts.l3Prompt)}</textarea></label>
