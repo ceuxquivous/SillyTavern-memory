@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.9.5';
+const VERSION = '3.9.7';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -4046,7 +4046,7 @@ function renderOverviewTab() {
             
           </div>
           <div class="cn-tok-box">
-            <span>本插件记忆</span>
+            <span>本插件注入</span>
             <b>${memAndPromptTok.toLocaleString()}</b>
           </div>
         </div>
@@ -4062,11 +4062,11 @@ function renderOverviewTab() {
             const inspectMap = {
                 ratio: {
                     lbl: '本轮占比明细',
-                    meta: `本插件记忆占 ${memSharePct}%`,
+                    meta: `本插件注入占 ${memSharePct}%`,
                     isBreakdown: true,
                     pctOnly: true,
                     rows: [
-                        { name: '本插件记忆', tok: memAndPromptTok },
+                        { name: '本插件注入', tok: memAndPromptTok },
                         { name: '对话正文', tok: ctxTok },
                         ...(hasRealInput ? [{ name: '系统提示词', tok: otherPromptTok }] : []),
                     ],
@@ -5027,7 +5027,14 @@ function bindUIEvents() {
         if (el?.dataset?.cnDet) {
             if (el.open) openDetailsSet.add(el.dataset.cnDet);
             else openDetailsSet.delete(el.dataset.cnDet);
-            if (el.closest?.('#chat')) ev.stopPropagation();
+        }
+        if (el?.closest?.('.cn-inline-wrap')) {
+            ev.stopPropagation();
+            const chatEl = document.getElementById('chat');
+            if (chatEl) {
+                const top = chatEl.scrollTop;
+                requestAnimationFrame(() => { chatEl.scrollTop = top; });
+            }
         }
     }, true);
 

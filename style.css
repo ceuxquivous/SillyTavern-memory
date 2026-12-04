@@ -3700,3 +3700,28 @@
   border-radius: 8px !important;
   box-shadow: none !important;
 }
+
+/* v3.9.6: 消除 iOS WKWebView 点击 <summary> 摘要时的 300ms 停顿延迟，达到与时间线按钮同等的零延迟瞬开手感 */
+.cn-fm-det,
+.cn-fm-sum,
+.cn-tl-head,
+.cn-fold-hd,
+.cn-jn-row > summary,
+.cn-tl-past-fold > summary {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* v3.9.7: 热力图与图例统一为柔和微圆角小方格（3px）+ 全插件所有可点击控件全局消除 iOS 300ms 延迟 */
+.cn-bar span,
+.cn-bar-cell,
+.cn-legend i {
+  border-radius: 3px !important;
+}
+.cn-drawer,
+.cn-drawer *,
+.cn-inline-wrap,
+.cn-inline-wrap * {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
