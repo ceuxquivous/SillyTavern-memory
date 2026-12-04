@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '5.1.5';
+const VERSION = '5.3.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -1063,21 +1063,6 @@ const SOLAR_TERMS = {
     '9-7': '白露', '9-23': '秋分', '10-8': '寒露', '10-23': '霜降',
     '11-7': '立冬', '11-22': '小雪', '12-7': '大雪', '12-21': '冬至',
 };
-const MODERN_HOLIDAYS = {
-    '1-1': '元旦', '2-14': '情人节', '3-8': '妇女节', '5-1': '劳动节',
-    '6-1': '儿童节', '9-10': '教师节', '10-1': '国庆', '10-31': '万圣夜',
-    '12-24': '平安夜', '12-25': '圣诞',
-};
-function getLocalFestival(m, d, style = 'modern', customHolidays = null) {
-    const key = `${m}-${d}`;
-    // Once AI-generated or user-edited holidays exist, strictly use ONLY that list (zero duplicates!)
-    if (customHolidays && typeof customHolidays === 'object') {
-        return customHolidays[key] || '';
-    }
-    if (style === 'fantasy') return '';
-    if (style === 'ancient') return SOLAR_TERMS[key] || '';
-    return MODERN_HOLIDAYS[key] || SOLAR_TERMS[key] || '';
-}
 
 function renderPipeCardsHtml(text) {
     const raw = String(text || '').trim();
@@ -3281,9 +3266,7 @@ async function deleteCustomCalendarNote(id) {
 // ══════ src/ui.js ══════
 let activeTab = 'overview';     // 'overview' | 'summaries' | 'settings'
 let calMode = 'week';           // 'week' | 'month'
-let calendarYM = null;
 let weekOffset = 0;
-let calendarSelectedDay = null;
 let memoryView = 'desk';        // 'desk' | 'floors' | 'drafts'
 let summaryPage = 1;
 let unmergedL1Page = 1;
@@ -3313,9 +3296,6 @@ let manualScope = 'since_last'; // 'since_last' | 'count' | 'range'
 let inlineEditing = false;
 let lastRenderedTimeline = null;
 let busyStatus = '';
-let calAddingNote = false;
-let calNoteIsPlan = true;
-let calNoteColor = 'var(--cn-tone-1)';
 let bgTask = null; // { label, status: 'running'|'error'|'aborted', errorMsg, retryPayload }
 let bgAbortCtrl = null;
 
@@ -3391,9 +3371,6 @@ function formatIntervalLabel(diff) {
 
 let ledgerTab = '';
 let tlArchiveSpan = 'week';
-let calViewYear = 0;
-let calViewMonth = 0;
-let calSelectedIso = '';
 let ledgerMenuOpen = false;
 let memMenuOpen = false;
 let activePromptKey = '';
@@ -3823,6 +3800,42 @@ function renderLatestMemoryPeek(d) {
     </section>`;
 }
 
+function renderProgressCard(info, hier, d, s) {
+    const unmergedL1 = info.floors.filter(f => f.role === 'assistant' && f.hasSummary && !f.absorbedTier).length;
+    const l2Th = Math.max(2, Number(s.l2Threshold || 10));
+    const l3Th = Math.max(2, Number(s.l3Threshold || 6));
+    const l4Th = Math.max(2, Number(s.l4Threshold || 3));
+    const l5Th = Math.max(2, Number(s.l5Threshold || 3));
+
+    const rows = [
+        { lbl: 'L2 小结', cur: unmergedL1, max: l2Th, unit: '层' },
+    ];
+    if ((d.l2 || []).length > 0) rows.push({ lbl: 'L3 章节', cur: hier.activeL2.length, max: l3Th, unit: '段' });
+    if ((d.l3 || []).length > 0) rows.push({ lbl: 'L4 分卷', cur: hier.activeL3.length, max: l4Th, unit: '章' });
+    if ((d.l4 || []).length > 0) rows.push({ lbl: 'L5 总纲', cur: hier.activeL4.length, max: l5Th, unit: '卷' });
+
+    const modeHint = s.autoSummarize ? '满阈值自动' : '手动归纳';
+    return `<section class="cn-ios-sec">
+      <div class="cn-ios-hd">
+        <span>归纳进度</span>
+        <span class="cn-ios-hd-meta">${modeHint}</span>
+      </div>
+      <div class="cn-ios-group cn-prog-group">
+        ${rows.map(r => {
+            const pct = Math.min(100, Math.round((r.cur / r.max) * 100));
+            const ready = r.cur >= r.max;
+            return `<div class="cn-prog-row${ready ? ' ready' : ''}">
+              <div class="cn-prog-top">
+                <span class="cn-prog-lbl">${r.lbl}</span>
+                <span class="cn-prog-val">${ready ? '<em>已达阈值</em>' : ''}<b>${r.cur}</b><small>/ ${r.max} ${r.unit}</small></span>
+              </div>
+              <div class="cn-prog-track"><i style="width:${pct}%"></i></div>
+            </div>`;
+        }).join('')}
+      </div>
+    </section>`;
+}
+
 function renderOverviewTab() {
     const ctx = getCtx();
     const d = getChatData();
@@ -3994,6 +4007,8 @@ function renderOverviewTab() {
       ${renderTopMilestoneHeatmapCard(info, st, d, heatmap)}
 
       ${renderActiveLedgerCard(ledger)}
+
+      ${renderProgressCard(info, hier, d, getSettings())}
     `;
 }
 
@@ -4011,7 +4026,6 @@ function renderJournalL1Row(f, isFolded = false) {
             time = `${tm[1]}${wk} ${time}`;
         }
     }
-    const rawMesForTitle = String(getCtx()?.chat?.[f.index]?.mes || '');
     const floorTitle = (f.fields?.title && f.fields.title !== '无' ? f.fields.title : '');
     const scene = (f.fields?.scene && f.fields.scene !== '无') ? f.fields.scene : '';
     const weather = (f.fields?.weather && f.fields.weather !== '无') ? f.fields.weather : '';
@@ -4246,8 +4260,8 @@ function renderImportCarryOverSheet(s, d, info, hier) {
               </div>`;
           }).join('')}
         </div>
-        ${activeSnap.timelineManual?.text ? `<label class="cn-chk"><input type="checkbox" class="cn-co-imp-tl" checked> 载入继承包内时间线</label>` : '<div class="cn-muted">该继承包未包含时间线。</div>'}
-        ${activeSnap.customNotes?.length ? `<label class="cn-chk"><input type="checkbox" class="cn-co-imp-notes" checked> 载入日历事项（${activeSnap.customNotes.length} 条）</label>` : ''}
+        
+        
         <label class="cn-chk"><input type="checkbox" class="cn-co-imp-clear"> 载入前先清空当前档位已有记忆</label>
         <div class="cn-actions cn-actions-even">
           <button type="button" class="cn-btn primary cn-btn-xs" style="flex:1;" data-cn-act="co-import-confirm">确认载入当前档位</button>
@@ -4269,7 +4283,7 @@ function renderImportCarryOverSheet(s, d, info, hier) {
         ${saved.length ? `
           <div class="cn-inline-form" style="margin-top:4px;">
             <select class="cn-preset-sel cn-co-sel" style="flex:1;">
-              ${saved.map(x => `<option value="${esc(x.id)}" ${activeSnap?.id === x.id ? 'selected' : ''}>${esc(x.name)}（L5:${x.l5?.length||0} L4:${x.l4?.length||0} L3:${x.l3?.length||0} L2:${x.l2?.length||0}${x.timelineManual?.text ? ' · 含时间线' : ''}）</option>`).join('')}
+              ${saved.map(x => `<option value="${esc(x.id)}" ${activeSnap?.id === x.id ? 'selected' : ''}>${esc(x.name)}（L5:${x.l5?.length||0} L4:${x.l4?.length||0} L3:${x.l3?.length||0} L2:${x.l2?.length||0}）</option>`).join('')}
             </select>
             <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="co-mode:import">自选载入</button>
             <button type="button" class="cn-btn danger cn-btn-xs" data-cn-act="co-del">删</button>
@@ -4861,7 +4875,6 @@ function toggleDrawer() {
         memoryView = 'overview';
         activeInjKey = '';
         activeVecSub = 'body';
-        calAddingNote = false;
         editingLayer = null;
         deskPanel = '';
         for (const k of Array.from(openDetailsSet)) {
@@ -5061,7 +5074,6 @@ function bindUIEvents() {
                 return;
             }
             if (act.startsWith('cal-mode:')) { calMode = act.slice(9); renderDrawer(); return; }
-            if (act.startsWith('cal-day:')) { calendarSelectedDay = act.slice(8); renderDrawer(); return; }
             if (act.startsWith('mem-view:')) {
                 memMenuOpen = false;
                 memoryView = act.slice(9);
@@ -5210,13 +5222,6 @@ function bindUIEvents() {
             }
 
             // Calendar manual note actions
-            if (act.startsWith('cal-note-col:')) { calNoteColor = act.slice(13); renderDrawer(); return; }
-            if (act.startsWith('cal-note-del:')) {
-                await deleteCustomCalendarNote(act.slice(13));
-                renderChatDecorations(); renderDrawer();
-                toast('已删除记录', 'info');
-                return;
-            }
 
             // Visibility hide / show controls
             if (act === 'vis-hide-keep') {
@@ -5571,16 +5576,6 @@ function bindUIEvents() {
                 const cnt = await relinkManualMemory(lvl, id);
                 renderDrawer();
                 toast(cnt > 0 ? `已自动关联并收纳 ${cnt} 条下级记录` : '未匹配到该范围内的记录，请检查范围写法', cnt > 0 ? 'success' : 'warning');
-                return;
-            }
-            if (act.startsWith('hol-edit:')) {
-                const key = act.slice(9);
-                const cur = d.customHolidays?.[key] || '';
-                const next = prompt(`修改 ${key} 的名称：`, cur);
-                if (next === null || !next.trim()) return;
-                d.customHolidays[key] = next.trim().slice(0, 8);
-                await saveChatData(); await syncExtensionPrompts(); renderDrawer();
-                toast('已更新', 'success');
                 return;
             }
             if (act.startsWith('hol-del:')) {
