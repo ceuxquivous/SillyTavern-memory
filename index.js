@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '3.9.8';
+const VERSION = '4.0.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3506,7 +3506,6 @@ function renderInlineTimelineCard(st, fusedFields = null) {
       </span>
     </button>`;
 
-    if (!open) return `<div class="cn-tl">${head}</div>`;
     if (inlineEditing) {
         return `<div class="cn-tl open editing">${head}
           <div class="cn-tl-editor open">
@@ -3558,8 +3557,8 @@ function renderInlineTimelineCard(st, fusedFields = null) {
     }).join('');
     const maybeBlock = maybeOn ? `<div class="cn-tl-mhead">世界分岔</div><ol class="cn-tl-list cn-tl-maybe">${maybeRows}</ol>` : '';
 
-    return `<div class="cn-tl open">${head}
-      <div class="cn-tl-mb">
+    return `<div class="cn-tl${open ? ' open' : ''}">${head}
+      <div class="cn-tl-mb"${open ? '' : ' hidden'}>
         <div class="cn-tl-scroll">
           ${before.length ? `<div class="cn-tl-past-fold"><button type="button" class="cn-tl-past-btn" data-cn-act="tl-past-toggle" aria-expanded="false">已注入过往（${before.length} 条）</button><ol class="cn-tl-list cn-tl-past-list" hidden>${before.map(evRow).join('')}</ol></div>` : ''}
           <ol class="cn-tl-list">${onToday.map(evRow).join('')}${futRows || none}</ol>${maybeBlock}
@@ -3596,12 +3595,8 @@ function renderChatDecorations() {
         for (const el of mesText.querySelectorAll('时间线, meow_fm, meow_FM, .cn-inline-wrap')) {
             el.remove();
         }
-        // Strip raw/escaped <时间线> and <meow_FM> blocks AND any stripped-tag leftover paragraphs when old regex is off
-        if (/(?:&lt;|<)(?:时间线|meow_FM)(?:&gt;|>)/i.test(mesText.innerHTML)) {
-            mesText.innerHTML = mesText.innerHTML
-                .replace(/(?:<p>\s*)?(?:&lt;|<)时间线(?:&gt;|>)[\s\S]*?(?:&lt;|<)\/时间线(?:&gt;|>)(?:\s*<\/p>)?/gi, '')
-                .replace(/(?:<p>\s*)?(?:&lt;|<)meow_FM(?:&gt;|>)[\s\S]*?(?:&lt;|<)\/meow_FM\s*(?:&gt;|>)(?:\s*<\/p>)?/gi, '');
-        }
+        // Never rewrite mesText.innerHTML (preserves 100% of story paragraphs, blank lines & theme DOM);
+        // any escaped <时间线>/<meow_FM> text nodes are stripped cleanly below via TreeWalker.
         const fmForClean = extractMeowFM(raw);
         const tlBlocksForClean = [...raw.matchAll(/<时间线>([\s\S]*?)<\/时间线>/gi)].map(m => m[1]).join('\n');
         const hasHiddenMeta = !!(fmForClean || tlBlocksForClean.trim());
@@ -3616,7 +3611,7 @@ function renderChatDecorations() {
                 if (/^<\/?(?:时间线|meow_FM)\s*>$/i.test(t)) return true;
                 const tn = normLine(t);
                 return /^(?:serial|time|scene|canon|plot|bond|cast|seeds|secrets|anchor|echo):/i.test(tn)
-                    || /^(?:今天[|:]|[+＋>＞?？-]\d{3,4}[-./年]|[?？]日期未详)/.test(tn);
+                    || /^(?:今天\||[+＋>＞?？-]\d{3,4}[-./年]|[?？]日期未详)/.test(tn);
             };
             const isProtectedWidget = (el) => {
                 if (!el || el.nodeType !== 1) return false;
@@ -5431,31 +5426,26 @@ function bindUIEvents() {
                 return;
             }
 
-            // Inline timeline actions
+            // Inline timeline toggle: pure in-place hidden switch (zero DOM replace, zero scrollTop hijack)
             if (act === 'tl-toggle') {
-                if (inlineEditing) inlineEditing = false;
-                else setInlineOpen(!isInlineOpen());
-                const tlBox = btn.closest('.cn-tl');
-                const mesEl = btn.closest('.mes');
-                const mesIdx = mesEl ? Number(mesEl.getAttribute('mesid')) : -1;
-                if (tlBox && Number.isFinite(mesIdx) && mesIdx >= 0) {
-                    const ctx = getCtx();
-                    const chatEl = document.getElementById('chat');
-                    const prevScrollTop = chatEl ? chatEl.scrollTop : 0;
-                    const st = getCachedTimeline(ctx?.chat || [], d);
-                    const raw = String(ctx?.chat?.[mesIdx]?.mes || '');
-                    const fm = extractMeowFM(raw);
-                    const stored = d.storedSummaries?.[mesIdx];
-                    const sf = fm ? fm.fields : (stored?.text ? parseStructuredBlock(stored.text.replace(/<\/?meow_FM\s*>/gi, '')) : null);
-                    const tmp = document.createElement('div');
-                    tmp.innerHTML = renderInlineTimelineCard(st, sf ? { time: sf.time || '' } : null);
-                    if (tmp.firstElementChild) {
-                        tlBox.replaceWith(tmp.firstElementChild);
-                        if (chatEl) chatEl.scrollTop = prevScrollTop;
-                    }
+                if (inlineEditing) {
+                    inlineEditing = false;
+                    renderChatDecorations();
                     return;
                 }
-                renderChatDecorations(); return;
+                const tlBox = btn.closest('.cn-tl');
+                const body = tlBox?.querySelector('.cn-tl-mb');
+                if (tlBox && body) {
+                    const willOpen = body.hidden;
+                    body.hidden = !willOpen;
+                    tlBox.classList.toggle('open', willOpen);
+                    btn.setAttribute('aria-expanded', String(willOpen));
+                    setInlineOpen(willOpen);
+                    return;
+                }
+                setInlineOpen(!isInlineOpen());
+                renderChatDecorations();
+                return;
             }
             if (act === 'tl-edit') { inlineEditing = true; renderChatDecorations(); return; }
             if (act === 'tl-cancel') { inlineEditing = false; renderChatDecorations(); return; }
