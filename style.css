@@ -3281,25 +3281,25 @@
   box-shadow: 0 10px 28px color-mix(in srgb, var(--cn-fg) 16%, transparent) !important;
 }
 
-/* 3. Unified Frosted Glass-Wash Selected & Primary States */
-.cn-tabs button.on, .cn-ldg-seg button.on, .cn-seg button.on,
-.cn-btn.on, .cn-tier-grid6 button.on, .cn-opt-card.on {
-  background: var(--cn-acc-soft) !important;
+/* 3. Unified Selected / On / Primary State (Single Depth + Crisp 1px Accent Hairline Across Entire Plugin) */
+.cn-tabs button.on,
+.cn-ldg-seg button.on,
+.cn-seg button.on,
+.cn-btn.on,
+.cn-btn.primary,
+.cn-tier-grid6 button.on,
+.cn-opt-card.on {
+  background: color-mix(in srgb, var(--cn-acc) 15%, transparent) !important;
   color: var(--cn-acc) !important;
   font-weight: 600 !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-acc) 30%, transparent) !important;
 }
 .cn-tier-grid6 button.on span, .cn-tier-grid6 button.on b {
   color: var(--cn-acc) !important;
   opacity: 1 !important;
 }
-.cn-btn.primary {
-  background: color-mix(in srgb, var(--cn-acc) 18%, transparent) !important;
-  color: var(--cn-acc) !important;
-  font-weight: 600 !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-acc) 32%, transparent) !important;
-}
 .cn-btn.primary:hover, .cn-btn.primary:active {
-  background: color-mix(in srgb, var(--cn-acc) 24%, transparent) !important;
+  background: color-mix(in srgb, var(--cn-acc) 21%, transparent) !important;
 }
 
 /* 4. Strict 4-Step Typography Scale (15 / 13 / 12 / 11px) & Heatmap Micro-Squares */
@@ -3504,10 +3504,11 @@ button.cn-tl-past-btn {
   transition: background 0.14s ease, color 0.14s ease, opacity 0.14s ease !important;
 }
 #cn-drawer.cn-drawer label.cn-chk:has(> input[type="checkbox"]:checked) {
-  background: var(--cn-acc-soft) !important;
+  background: color-mix(in srgb, var(--cn-acc) 15%, transparent) !important;
   color: var(--cn-acc) !important;
   opacity: 1 !important;
   font-weight: 600 !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-acc) 30%, transparent) !important;
 }
 #cn-drawer.cn-drawer .cn-chk-grid2 {
   display: grid !important;
