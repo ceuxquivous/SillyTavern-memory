@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '5.0.2';
+const VERSION = '5.0.3';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -4121,35 +4121,44 @@ function renderManualSummarizeSheet(info, hier, s) {
     };
     const cur = tierMeta[manualTier] || tierMeta.L2;
 
+    const scopeBody = manualScope === 'since_last'
+        ? `<div class="cn-sheet-note">将归纳全部未归纳 ${cur.srcName}（当前共 ${cur.count} 条）。</div>`
+        : manualScope === 'count'
+            ? `<div class="cn-sheet-rows">
+                <label class="cn-set-row">
+                  <span class="cn-set-lbl">归纳最旧条数<small>未归纳 ${cur.src} 共 ${cur.count} 条</small></span>
+                  <input type="number" class="cn-set-num cn-manual-count" min="1" max="100" value="${Math.min(Math.max(1, cur.count), cur.def)}">
+                </label>
+              </div>`
+            : `<div class="cn-sheet-rows">
+                <label class="cn-set-row">
+                  <span class="cn-set-lbl">起始楼层</span>
+                  <input type="number" class="cn-set-num cn-range-start" min="1" value="1">
+                </label>
+                <label class="cn-set-row">
+                  <span class="cn-set-lbl">结束楼层</span>
+                  <input type="number" class="cn-set-num cn-range-end" min="1" value="${Math.max(1, info.totalFloors - 1)}">
+                </label>
+                ${manualTier === 'L2' ? `<label class="cn-set-row cn-set-tap">
+                  <span class="cn-set-lbl">直接从正文生成<small>跳过缺失摘要直接读正文</small></span>
+                  <span class="cn-ios-sw"><input type="checkbox" class="cn-manual-body"><i></i></span>
+                </label>` : ''}
+              </div>`;
+
     return `<section class="cn-card cn-sheet-panel">
-      <div class="cn-sec-hd">
+      <div class="cn-sheet-hd">
         <span style="display:inline-flex;align-items:center;gap:7px;">手动总结 <span class="cn-pill-soft">待归纳 ${cur.src} · ${cur.count} 条</span></span>
-        <button type="button" class="cn-del-link" data-cn-act="desk-panel:close">收起</button>
+        <button type="button" class="cn-ios-hd-btn" data-cn-act="desk-panel:close">完成</button>
       </div>
       <div class="cn-seg" style="width:100%;">
-        ${['L2', 'L3', 'L4', 'L5'].map(t => `<button type="button" style="flex:1;" class="${manualTier === t ? 'on' : ''}" data-cn-act="manual-tier:${t}">生成 ${t}</button>`).join('')}
+        ${['L2', 'L3', 'L4', 'L5'].map(t => `<button type="button" class="${manualTier === t ? 'on' : ''}" data-cn-act="manual-tier:${t}">生成 ${t}</button>`).join('')}
       </div>
-      <div class="cn-opt-list">
-        <label class="cn-opt-card${manualScope === 'since_last' ? ' on' : ''}">
-          <input type="radio" name="cn-m-scope" value="since_last" ${manualScope === 'since_last' ? 'checked' : ''} data-cn-scope="since_last">
-          <span>归纳全部未归纳 ${cur.srcName}（共 ${cur.count} 条）</span>
-        </label>
-        <label class="cn-opt-card${manualScope === 'count' ? ' on' : ''}">
-          <input type="radio" name="cn-m-scope" value="count" ${manualScope === 'count' ? 'checked' : ''} data-cn-scope="count">
-          <span>最旧的</span>
-          <input type="number" class="cn-mini-num cn-manual-count" min="1" max="100" value="${Math.min(Math.max(1, cur.count), cur.def)}">
-          <span>条未归纳 ${cur.src}</span>
-        </label>
-        <label class="cn-opt-card${manualScope === 'range' ? ' on' : ''}">
-          <input type="radio" name="cn-m-scope" value="range" ${manualScope === 'range' ? 'checked' : ''} data-cn-scope="range">
-          <span>指定楼层：第</span>
-          <input type="number" class="cn-mini-num cn-range-start" min="1" value="1">
-          <span>至</span>
-          <input type="number" class="cn-mini-num cn-range-end" min="1" value="${Math.max(1, info.totalFloors - 1)}">
-          <span>楼</span>
-        </label>
-        ${manualTier === 'L2' && manualScope === 'range' ? `<label class="cn-chk cn-opt-sub"><input type="checkbox" class="cn-manual-body"> 直接从正文生成（跳过缺失摘要）</label>` : ''}
+      <div class="cn-seg" style="width:100%;">
+        <button type="button" class="${manualScope === 'since_last' ? 'on' : ''}" data-cn-act="manual-scope:since_last">全部未归纳</button>
+        <button type="button" class="${manualScope === 'count' ? 'on' : ''}" data-cn-act="manual-scope:count">按条数</button>
+        <button type="button" class="${manualScope === 'range' ? 'on' : ''}" data-cn-act="manual-scope:range">指定楼层</button>
       </div>
+      ${scopeBody}
       <div class="cn-actions cn-actions-even">
         <button type="button" class="cn-btn primary cn-btn-xs" style="flex:1;" data-cn-act="manual-exec">开始生成 ${manualTier}</button>
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="desk-panel:close">取消</button>
@@ -4397,10 +4406,14 @@ function renderSummariesTab() {
         <button type="button" class="cn-btn ${showDrafts ? 'on' : ''} cn-btn-xs" data-cn-act="mem-view:${showDrafts ? 'desk' : 'drafts'}">草稿${d.drafts.length ? ` (${d.drafts.length})` : ''}</button>
       </div>
       ${bgBanner}
-      ${deskPanel === 'manual' ? renderManualSummarizeSheet(info, hier, s) : ''}
-      ${deskPanel === 'import' ? renderImportCarryOverSheet(s, d, info, hier) : ''}
-      ${deskPanel === 'visibility' ? renderVisibilitySheet(info, s) : ''}
-      ${editingLayer ? renderEditLayerSheet(d) : ''}`;
+      ${(() => {
+          const sheetHtml = editingLayer ? renderEditLayerSheet(d)
+              : deskPanel === 'manual' ? renderManualSummarizeSheet(info, hier, s)
+              : deskPanel === 'import' ? renderImportCarryOverSheet(s, d, info, hier)
+              : deskPanel === 'visibility' ? renderVisibilitySheet(info, s)
+              : '';
+          return sheetHtml ? `<div class="cn-sheet-overlay"><div class="cn-sheet-backdrop" data-cn-act="sheet-dismiss"></div><div class="cn-sheet-modal">${sheetHtml}</div></div>` : '';
+      })()}`;
 
     if (showDrafts) {
         return `${tierBar}${actionBar}
@@ -4490,13 +4503,13 @@ function renderSummariesTab() {
     const items = isFoldView ? curT.folded : curT.active;
 
     return `${tierBar}${actionBar}
-      <div class="cn-sub-bar">
-        <div class="cn-seg">
+      ${(tierFilter !== 'L5' || d.undoStack?.length) ? `<div class="cn-sub-bar">
+        ${tierFilter !== 'L5' ? `<div class="cn-seg">
           <button type="button" class="${!isFoldView ? 'on' : ''}" data-cn-act="sub-f:active">当前 (${curT.active.length})</button>
-          ${tierFilter !== 'L5' ? `<button type="button" class="${isFoldView ? 'on' : ''}" data-cn-act="sub-f:folded">已收纳 (${curT.folded.length})</button>` : ''}
-        </div>
+          <button type="button" class="${isFoldView ? 'on' : ''}" data-cn-act="sub-f:folded">已收纳 (${curT.folded.length})</button>
+        </div>` : '<span></span>'}
         ${d.undoStack?.length ? `<button type="button" class="cn-del-link" data-cn-act="undo">撤销</button>` : ''}
-      </div>
+      </div>` : ''}
       <div class="cn-jn-list">
         ${items.length ? items.map(x => curT.render(x, isFoldView)).join('') : `<div class="cn-muted" style="padding:12px 2px;">暂无${isFoldView ? '已收纳的' : ''}${curT.name}。</div>`}
       </div>`;
@@ -5023,6 +5036,18 @@ function bindUIEvents() {
                 deskPanel = target === 'close' || deskPanel === target ? '' : target;
                 if (deskPanel) memoryView = 'desk';
                 renderDrawer(); return;
+            }
+            if (act.startsWith('manual-scope:')) {
+                manualScope = act.slice(13) || 'since_last';
+                renderDrawer();
+                return;
+            }
+            if (act === 'sheet-dismiss') {
+                editingLayer = null;
+                deskPanel = '';
+                coPanelMode = '';
+                renderDrawer();
+                return;
             }
             if (act.startsWith('manual-tier:')) {
                 manualTier = act.slice(12);

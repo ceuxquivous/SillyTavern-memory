@@ -5329,3 +5329,47 @@ button.cn-tl-past-btn {
 #cn-drawer .cn-ios-seg.s4, #cn-drawer .cn-tok-dot.s4 {
   background: color-mix(in srgb, #4f8a6e 76%, var(--cn-acc) 24%) !important;
 }
+
+/* v5.0.3: 原生 iOS Modal Sheet 模态遮罩（严格上下级层级）与手动总结分段说明 */
+.cn-sheet-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
+}
+.cn-sheet-backdrop {
+  position: absolute !important;
+  inset: 0 !important;
+  background: rgba(0, 0, 0, 0.28) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+}
+#cn-drawer.cn-dark .cn-sheet-backdrop {
+  background: rgba(0, 0, 0, 0.52) !important;
+}
+.cn-sheet-modal {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  max-width: 400px !important;
+  max-height: 82vh !important;
+  overflow-y: auto !important;
+  border-radius: 16px !important;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+}
+.cn-sheet-modal > .cn-sheet-panel {
+  border-radius: 16px !important;
+  margin: 0 !important;
+}
+.cn-sheet-note {
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  background: var(--cn-ios-inner) !important;
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+  color: color-mix(in srgb, var(--cn-fg) 68%, transparent) !important;
+}
