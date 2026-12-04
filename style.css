@@ -5373,3 +5373,49 @@ button.cn-tl-past-btn {
   line-height: 1.45 !important;
   color: color-mix(in srgb, var(--cn-fg) 68%, transparent) !important;
 }
+
+/* v5.0.4: 记忆页四枚原生 iOS 快捷图标瓷砖（Quick Action Tiles） */
+#cn-drawer .cn-ios-tiles4 {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: -6px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+#cn-drawer .cn-ios-tiles4 > .cn-ios-tile {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 54px !important;
+  padding: 6px 4px !important;
+  margin: 0 !important;
+  border-radius: 12px !important;
+  background: var(--cn-ios-surface) !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+  box-shadow: var(--cn-ios-card-sh) !important;
+  color: var(--cn-fg) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease, background-color 0.15s ease !important;
+}
+#cn-drawer .cn-ios-tiles4 > .cn-ios-tile:active {
+  transform: scale(0.96) !important;
+}
+#cn-drawer .cn-ios-tiles4 > .cn-ios-tile .cn-tile-svg {
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--cn-acc) !important;
+}
+#cn-drawer .cn-ios-tiles4 > .cn-ios-tile.on {
+  background: color-mix(in srgb, var(--cn-acc) 12%, var(--cn-ios-surface)) !important;
+  border-color: color-mix(in srgb, var(--cn-acc) 26%, transparent) !important;
+  color: var(--cn-acc) !important;
+  font-weight: 600 !important;
+}

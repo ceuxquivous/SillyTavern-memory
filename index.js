@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '5.0.3';
+const VERSION = '5.0.4';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3306,6 +3306,10 @@ let tierSubFilter = 'active';   // 'active' | 'folded' | 'missing'
 const SVG_CHEV_R = '<svg class="cn-svg cn-svg-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5"/></svg>';
 const SVG_CHEV_UD = '<svg class="cn-svg cn-svg-ud" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 5L6 2.2L8.8 5M3.2 9L6 11.8L8.8 9"/></svg>';
 const SVG_REFRESH = '<svg class="cn-svg" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 7a4.6 4.6 0 1 1-1.2-3.1"/><path d="M11.6 2.4v2.4H9.2"/></svg>';
+const SVG_ACT_SUM = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2l1.3 3.3 3.3 1.3-3.3 1.3L8 11.4l-1.3-3.3-3.3-1.3 3.3-1.3z"/><path d="M12.5 11.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
+const SVG_ACT_IMP = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h9.5m-2.5-2.5l2.5 2.5-2.5 2.5"/><path d="M13 10.5H3.5m2.5-2.5l-2.5 2.5 2.5 2.5"/></svg>';
+const SVG_ACT_VIS = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 8s2.4-4 6.2-4 6.2 4 6.2 4-2.4 4-6.2 4-6.2-4-6.2-4z"/><circle cx="8" cy="8" r="1.8"/></svg>';
+const SVG_ACT_DRF = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V6l-3.5-3.5z"/><path d="M9.5 2.5V6H13"/><path d="M5.5 9h5M5.5 11.2h3.2"/></svg>';
 const SVG_CALIB = '<svg class="cn-svg" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.2h9M2.5 9.8h9"/><circle cx="5.2" cy="4.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.8" cy="9.8" r="1.4" fill="currentColor" stroke="none"/></svg>';
 
 let activeInjKey = '';
@@ -3439,12 +3443,12 @@ function computeStoryMetrics(info, st) {
 function renderTopMilestoneHeatmapCard(info, st, d, heatmap) {
     const metrics = computeStoryMetrics(info, st);
     const legItems = [
-        heatmap.fullCount > 0 ? `<span><i class="body"></i>发整楼（${heatmap.fullCount}）</span>` : '',
-        heatmap.bodyOnlyCount > 0 ? `<span><i class="bodyonly"></i>仅发正文（${heatmap.bodyOnlyCount}）</span>` : '',
-        heatmap.sumOnlyCount > 0 ? `<span><i class="sumonly"></i>仅发摘要（${heatmap.sumOnlyCount}）</span>` : '',
-        heatmap.hidCount > 0 ? `<span><i class="hid"></i>已隐藏（${heatmap.hidCount}）</span>` : '',
-        heatmap.visMissCount > 0 ? `<span><i class="miss"></i>无摘要（${heatmap.visMissCount}）</span>` : '',
-        heatmap.hidMissCount > 0 ? `<span><i class="hid-miss"></i>隐藏未摘（${heatmap.hidMissCount}）</span>` : '',
+        heatmap.fullCount > 0 ? `<span><i class="body"></i>发整楼 (${heatmap.fullCount})</span>` : '',
+        heatmap.bodyOnlyCount > 0 ? `<span><i class="bodyonly"></i>仅发正文 (${heatmap.bodyOnlyCount})</span>` : '',
+        heatmap.sumOnlyCount > 0 ? `<span><i class="sumonly"></i>仅发摘要 (${heatmap.sumOnlyCount})</span>` : '',
+        heatmap.hidCount > 0 ? `<span><i class="hid"></i>已隐藏 (${heatmap.hidCount})</span>` : '',
+        heatmap.visMissCount > 0 ? `<span><i class="miss"></i>无摘要 (${heatmap.visMissCount})</span>` : '',
+        heatmap.hidMissCount > 0 ? `<span><i class="hid-miss"></i>隐藏未摘 (${heatmap.hidMissCount})</span>` : '',
     ].filter(Boolean).join('');
     const note = `共 ${info.aiCount} 层 · 隐藏 ${heatmap.hidCount} 层${heatmap.bucketSize > 1 ? ` · 每格 ${heatmap.bucketSize} 层` : ''}`;
     return `<section class="cn-ios-sec">
@@ -3541,7 +3545,7 @@ function renderActiveLedgerCard(ledger) {
       <div class="cn-ios-group cn-ldg-group">
         <div class="cn-ldg-seg-wrap">
           <div class="cn-ldg-seg">
-            ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}"><span>${t.lbl}</span>${t.n ? `<i>${t.n}</i>` : ''}</button>`).join('')}
+            ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}"><span>${t.lbl}</span>${t.n ? `<i>(${t.n})</i>` : ''}</button>`).join('')}
           </div>
         </div>
         ${editBox}
@@ -3930,11 +3934,11 @@ function renderOverviewTab() {
                     lbl: '分级摘要',
                     isSumTabs: true,
                     tabs: [
-                        { k: 'l5', lbl: `L5 (${hier.activeL5.length})`, txt: headerSnap.l5Text || '本轮未注入 L5 总纲。' },
-                        { k: 'l4', lbl: `L4 (${hier.activeL4.length})`, txt: headerSnap.l4Text || '本轮未注入 L4 分卷。' },
-                        { k: 'l3', lbl: `L3 (${hier.activeL3.length})`, txt: headerSnap.l3Text || '本轮未注入 L3 章节。' },
-                        { k: 'l2', lbl: `L2 (${hier.activeL2.length})`, txt: headerSnap.l2Text || '本轮未注入 L2 小结。' },
                         { k: 'l1', lbl: `L1 (${activeL1Floors.length})`, txt: activeL1Text },
+                        { k: 'l2', lbl: `L2 (${hier.activeL2.length})`, txt: headerSnap.l2Text || '本轮未注入 L2 小结。' },
+                        { k: 'l3', lbl: `L3 (${hier.activeL3.length})`, txt: headerSnap.l3Text || '本轮未注入 L3 章节。' },
+                        { k: 'l4', lbl: `L4 (${hier.activeL4.length})`, txt: headerSnap.l4Text || '本轮未注入 L4 分卷。' },
+                        { k: 'l5', lbl: `L5 (${hier.activeL5.length})`, txt: headerSnap.l5Text || '本轮未注入 L5 总纲。' },
                     ],
                 },
                 ldg: { lbl: '当前脉络', txt: headerSnap.ledgerText || '本轮暂无活跃脉络条目。' },
@@ -4390,20 +4394,20 @@ function renderSummariesTab() {
     const tierBar = `
       <div class="cn-tier-grid6">
         <button type="button" class="${!showDrafts && tierFilter === 'overview' ? 'on' : ''}" data-cn-act="tier-f:overview"><span>总览</span><b>L1–5</b></button>
-        <button type="button" class="${!showDrafts && tierFilter === 'L1' ? 'on' : ''}" data-cn-act="tier-f:L1"><span>L1</span><b>${l1AllWithSum.length}</b></button>
-        <button type="button" class="${!showDrafts && tierFilter === 'L2' ? 'on' : ''}" data-cn-act="tier-f:L2"><span>L2</span><b>${(d.l2 || []).length}</b></button>
-        <button type="button" class="${!showDrafts && tierFilter === 'L3' ? 'on' : ''}" data-cn-act="tier-f:L3"><span>L3</span><b>${(d.l3 || []).length}</b></button>
-        <button type="button" class="${!showDrafts && tierFilter === 'L4' ? 'on' : ''}" data-cn-act="tier-f:L4"><span>L4</span><b>${(d.l4 || []).length}</b></button>
-        <button type="button" class="${!showDrafts && tierFilter === 'L5' ? 'on' : ''}" data-cn-act="tier-f:L5"><span>L5</span><b>${(d.l5 || []).length}</b></button>
+        <button type="button" class="${!showDrafts && tierFilter === 'L1' ? 'on' : ''}" data-cn-act="tier-f:L1"><span>L1</span><b>(${l1AllWithSum.length})</b></button>
+        <button type="button" class="${!showDrafts && tierFilter === 'L2' ? 'on' : ''}" data-cn-act="tier-f:L2"><span>L2</span><b>(${(d.l2 || []).length})</b></button>
+        <button type="button" class="${!showDrafts && tierFilter === 'L3' ? 'on' : ''}" data-cn-act="tier-f:L3"><span>L3</span><b>(${(d.l3 || []).length})</b></button>
+        <button type="button" class="${!showDrafts && tierFilter === 'L4' ? 'on' : ''}" data-cn-act="tier-f:L4"><span>L4</span><b>(${(d.l4 || []).length})</b></button>
+        <button type="button" class="${!showDrafts && tierFilter === 'L5' ? 'on' : ''}" data-cn-act="tier-f:L5"><span>L5</span><b>(${(d.l5 || []).length})</b></button>
       </div>`;
 
     // Row 2: Symmetrical 4-button action bar
     const actionBar = `
-      <div class="cn-act-grid4">
-        <button type="button" class="cn-btn ${!showDrafts && deskPanel === 'manual' ? 'on' : ''} cn-btn-xs" data-cn-act="desk-panel:manual">手动总结</button>
-        <button type="button" class="cn-btn ${!showDrafts && deskPanel === 'import' ? 'on' : ''} cn-btn-xs" data-cn-act="desk-panel:import">导入/继承</button>
-        <button type="button" class="cn-btn ${!showDrafts && deskPanel === 'visibility' ? 'on' : ''} cn-btn-xs" data-cn-act="desk-panel:visibility">隐藏/显示</button>
-        <button type="button" class="cn-btn ${showDrafts ? 'on' : ''} cn-btn-xs" data-cn-act="mem-view:${showDrafts ? 'desk' : 'drafts'}">草稿${d.drafts.length ? ` (${d.drafts.length})` : ''}</button>
+      <div class="cn-act-grid4 cn-ios-tiles4">
+        <button type="button" class="cn-ios-tile${!showDrafts && deskPanel === 'manual' ? ' on' : ''}" data-cn-act="desk-panel:manual">${SVG_ACT_SUM}<span>手动总结</span></button>
+        <button type="button" class="cn-ios-tile${!showDrafts && deskPanel === 'import' ? ' on' : ''}" data-cn-act="desk-panel:import">${SVG_ACT_IMP}<span>导入/继承</span></button>
+        <button type="button" class="cn-ios-tile${!showDrafts && deskPanel === 'visibility' ? ' on' : ''}" data-cn-act="desk-panel:visibility">${SVG_ACT_VIS}<span>隐藏/显示</span></button>
+        <button type="button" class="cn-ios-tile${showDrafts ? ' on' : ''}" data-cn-act="mem-view:${showDrafts ? 'desk' : 'drafts'}">${SVG_ACT_DRF}<span>草稿 (${d.drafts.length})</span></button>
       </div>
       ${bgBanner}
       ${(() => {
