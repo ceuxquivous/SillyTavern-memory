@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '5.3.0';
+const VERSION = '5.3.2';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3814,7 +3814,7 @@ function renderProgressCard(info, hier, d, s) {
     if ((d.l3 || []).length > 0) rows.push({ lbl: 'L4 分卷', cur: hier.activeL3.length, max: l4Th, unit: '章' });
     if ((d.l4 || []).length > 0) rows.push({ lbl: 'L5 总纲', cur: hier.activeL4.length, max: l5Th, unit: '卷' });
 
-    const modeHint = s.autoSummarize ? '满阈值自动' : '手动归纳';
+    const modeHint = s.autoSummarize ? '自动总结' : '手动总结';
     return `<section class="cn-ios-sec">
       <div class="cn-ios-hd">
         <span>归纳进度</span>
@@ -4004,9 +4004,9 @@ function renderOverviewTab() {
         </div>
       </section>
 
-      ${renderTopMilestoneHeatmapCard(info, st, d, heatmap)}
-
       ${renderActiveLedgerCard(ledger)}
+
+      ${renderTopMilestoneHeatmapCard(info, st, d, heatmap)}
 
       ${renderProgressCard(info, hier, d, getSettings())}
     `;
@@ -4617,7 +4617,7 @@ function renderSettingsTab() {
       <section class="cn-ios-sec">
         <div class="cn-ios-hd"><span>分层自动总结</span></div>
         <div class="cn-ios-group">
-          ${swRow('autoSummarize', '满阈值自动总结', s.autoSummarize)}
+          ${swRow('autoSummarize', '自动总结', s.autoSummarize)}
           ${swRow('confirmBeforeSave', '先入草稿确认', s.confirmBeforeSave)}
           ${numRow('l2Threshold', 'L2 小结阈值', s.l2Threshold, { min: 2, max: 50 })}
           ${numRow('l3Threshold', 'L3 章节阈值', s.l3Threshold, { min: 2, max: 20 })}
