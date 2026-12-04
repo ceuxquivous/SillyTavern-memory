@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.2.0';
+const VERSION = '4.2.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -657,12 +657,11 @@ function replayTimeline(chat, { until, manual = null, picks = [], storedSummarie
                 if (fmHit?.fields) {
                     const f = fmHit.fields;
                     const tStr = String(f.time || '');
-                    const dm = /(\d{3,4}[.\-/年]\d{1,2}[.\-/月]\d{1,2})/.exec(tStr);
-                    const slotM = /(凌晨|清晨|早晨|上午|中午|午后|下午|傍晚|黄昏|晚上|夜晚|深夜|半夜)/.exec(tStr);
-                    const slotStr = slotM ? slotM[1] : '';
-                    if (dm) {
-                        const isoRaw = dm[1].replace(/[年./]/g, '-').replace(/月/g, '-');
-                        const parsed = parseDate(isoRaw);
+                    const tp = splitSummaryTimeParts(tStr);
+                    const slotMatches = [...tStr.matchAll(/(凌晨|清晨|早晨|上午|中午|午后|下午|傍晚|黄昏|晚上|夜晚|深夜|半夜)/g)].map(m => m[1]);
+                    const slotStr = slotMatches.length ? slotMatches[slotMatches.length - 1] : '';
+                    const parsed = tp.endDate || tp.startDate;
+                    if (parsed) {
                         if (parsed) {
                             st.today = parsed;
                             st.todayRaw = iso(parsed);

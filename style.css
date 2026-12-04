@@ -3877,3 +3877,67 @@ button.cn-tl-past-btn {
   color: var(--cn-acc) !important;
   flex-shrink: 0 !important;
 }
+
+/* v4.2.1: 修复热力月历首行高度、无缝跨天连带、柔和无硬框选中态与顶栏三钮统一 */
+.cn-cal-card .cn-arc-add {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--cn-fg) 6%, transparent) !important;
+  color: var(--cn-fg) !important;
+  font-size: 13px !important;
+  padding: 0 !important;
+}
+.cn-cal-empty {
+  height: 30px !important;
+  aspect-ratio: auto !important;
+}
+.cn-cal-grid {
+  gap: 4px 0 !important;
+}
+.cn-cal-day {
+  width: 100% !important;
+  height: 30px !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease !important;
+}
+.cn-cal-day.span-start {
+  background: color-mix(in srgb, var(--cn-acc) 10%, transparent) !important;
+  border-radius: 8px 0 0 8px !important;
+}
+.cn-cal-day.span-mid {
+  background: color-mix(in srgb, var(--cn-acc) 10%, transparent) !important;
+  border-radius: 0 !important;
+}
+.cn-cal-day.span-end {
+  border-radius: 0 8px 8px 0 !important;
+}
+.cn-cal-day.is-today {
+  box-shadow: none !important;
+  color: var(--cn-acc) !important;
+  font-weight: 700 !important;
+}
+.cn-cal-day.is-today::after {
+  content: "" !important;
+  position: absolute !important;
+  bottom: 3px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 12px !important;
+  height: 2px !important;
+  border-radius: 999px !important;
+  background: var(--cn-acc) !important;
+  opacity: 0.72 !important;
+}
+.cn-cal-day.is-sel {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-acc) 36%, transparent) !important;
+  background: color-mix(in srgb, var(--cn-acc) 18%, transparent) !important;
+}
+.cn-cal-day.heat-2.is-sel { background: color-mix(in srgb, var(--cn-acc) 30%, transparent) !important; }
+.cn-cal-day.heat-3.is-sel { background: color-mix(in srgb, var(--cn-acc) 44%, transparent) !important; }
+.cn-cal-day.heat-4.is-sel { background: color-mix(in srgb, var(--cn-acc) 58%, transparent) !important; }
