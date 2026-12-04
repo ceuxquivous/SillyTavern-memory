@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.7.1';
+const VERSION = '4.8.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3908,10 +3908,6 @@ function renderOverviewTab() {
     return `
       ${conflicts.length ? `<div class="cn-warn">当前预设启用了旧版条目（${esc(conflicts.join('、'))}），建议关闭以免重复输出。</div>` : ''}
 
-      ${renderTopMilestoneHeatmapCard(info, st, d, heatmap)}
-
-      ${renderActiveLedgerCard(ledger)}
-
       <section class="cn-ios-sec">
         <div class="cn-ios-hd">
           <span>本轮插件注入</span>
@@ -4025,6 +4021,10 @@ function renderOverviewTab() {
         })()}
         </div>
       </section>
+
+      ${renderTopMilestoneHeatmapCard(info, st, d, heatmap)}
+
+      ${renderActiveLedgerCard(ledger)}
     `;
 }
 
@@ -4538,7 +4538,7 @@ function renderSettingsTab() {
     const presets = Array.isArray(s.apiPresets) ? s.apiPresets : [];
     const models = Array.isArray(s.fetchedModels) ? s.fetchedModels : [];
     const hideMode = s.hideMode || 'keep_recent';
-    const apiBadge = isCustomApi ? (curModel ? curModel.slice(0, 16) : '独立副接口') : '跟随主接口';
+    const apiBadge = isCustomApi ? (curModel || '独立副接口') : '跟随主接口';
     const vecBadge = s.vectorEnabled ? (s.vectorMode === 'openai' ? (s.embedModel ? s.embedModel.split('/').pop() : '远程') : '本地') : '未开启';
 
     const swRow = (bind, label, checked, sub = '') => `
@@ -5028,7 +5028,6 @@ function bindUIEvents() {
             }
             if (act === 'close-drawer') { toggleDrawer(); return; }
             if (act.startsWith('tab:')) { activeTab = act.slice(4); renderDrawer(); return; }
-            if (act === 'open-calendar') { openDrawer('overview', { scrollToId: 'cn-calendar-card' }); return; }
             if (act === 'refresh-tokens') {
                 busyStatus = '正在刷新 Token…'; renderDrawer();
                 await syncExtensionPrompts();
@@ -5037,14 +5036,6 @@ function bindUIEvents() {
                 return;
             }
             if (act.startsWith('cal-mode:')) { calMode = act.slice(9); renderDrawer(); return; }
-            if (act === 'cal-prev' && calendarYM) {
-                calendarYM = calendarYM.m === 1 ? { y: calendarYM.y - 1, m: 12 } : { y: calendarYM.y, m: calendarYM.m - 1 };
-                renderDrawer(); return;
-            }
-            if (act === 'cal-next' && calendarYM) {
-                calendarYM = calendarYM.m === 12 ? { y: calendarYM.y + 1, m: 1 } : { y: calendarYM.y, m: calendarYM.m + 1 };
-                renderDrawer(); return;
-            }
             if (act.startsWith('cal-day:')) { calendarSelectedDay = act.slice(8); renderDrawer(); return; }
             if (act.startsWith('mem-view:')) {
                 memoryView = act.slice(9);
@@ -5180,33 +5171,7 @@ function bindUIEvents() {
             }
 
             // Calendar manual note actions
-            if (act === 'cal-add-toggle') { calAddingNote = !calAddingNote; renderDrawer(); return; }
-            if (act === 'cal-month-prev') {
-                if (calViewMonth <= 1) { calViewMonth = 12; calViewYear -= 1; } else calViewMonth -= 1;
-                renderDrawer(); return;
-            }
-            if (act === 'cal-month-next') {
-                if (calViewMonth >= 12) { calViewMonth = 1; calViewYear += 1; } else calViewMonth += 1;
-                renderDrawer(); return;
-            }
-            if (act.startsWith('cal-pick-day:')) {
-                const k = act.slice(13);
-                calSelectedIso = (calSelectedIso === k) ? '' : k;
-                renderDrawer(); return;
-            }
-            if (act.startsWith('cal-note-type:')) { calNoteIsPlan = act.slice(14) === 'plan'; renderDrawer(); return; }
             if (act.startsWith('cal-note-col:')) { calNoteColor = act.slice(13); renderDrawer(); return; }
-            if (act === 'cal-note-save') {
-                const date = document.querySelector('#cn-drawer .cn-cal-note-date')?.value?.trim() || calendarSelectedDay || '';
-                const category = document.querySelector('#cn-drawer .cn-cal-note-cat')?.value?.trim() || '自定义';
-                const text = document.querySelector('#cn-drawer .cn-cal-note-txt')?.value?.trim() || '';
-                await addCustomCalendarNote({ date, isPlan: calNoteIsPlan, category, color: calNoteColor, text });
-                calAddingNote = false;
-                calendarSelectedDay = date;
-                renderChatDecorations(); renderDrawer();
-                toast('已添加到日历并同步至时间线注入', 'success');
-                return;
-            }
             if (act.startsWith('cal-note-del:')) {
                 await deleteCustomCalendarNote(act.slice(13));
                 renderChatDecorations(); renderDrawer();
@@ -5501,19 +5466,6 @@ function bindUIEvents() {
                 toast('已删除记忆包', 'info');
                 return;
             }
-
-
-            if (act === 'cal-today') {
-                const stNow = getCachedTimeline(getCtx()?.chat || [], d);
-                if (stNow.today) {
-                    calendarYM = { y: stNow.today.y, m: stNow.today.m };
-                    calendarSelectedDay = iso(stNow.today);
-                } else {
-                    const now = new Date();
-                    calendarYM = { y: now.getFullYear(), m: now.getMonth() + 1 };
-                }
-                renderDrawer(); return;
-            }
             if (act.startsWith('vec-sub:')) {
                 activeVecSub = act.slice(8);
                 renderDrawer(); return;
@@ -5581,20 +5533,6 @@ function bindUIEvents() {
                 toast(cnt > 0 ? `已自动关联并收纳 ${cnt} 条下级记录` : '未匹配到该范围内的记录，请检查范围写法', cnt > 0 ? 'success' : 'warning');
                 return;
             }
-
-            if (act === 'hol-add') {
-                const rawMd = document.querySelector('#cn-drawer .cn-hol-md')?.value?.trim() || '';
-                const name = document.querySelector('#cn-drawer .cn-hol-name')?.value?.trim() || '';
-                const m = /^(\d{1,2})[-./月](\d{1,2})日?$/.exec(rawMd);
-                if (!m || !name) { toast('请输入格式如 6-17 及名称', 'warning'); return; }
-                const key = `${Number(m[1])}-${Number(m[2])}`;
-                d.customHolidays ||= {};
-                d.customHolidays[key] = name.slice(0, 8);
-                openDetailsSet.add('hol_list');
-                await saveChatData(); await syncExtensionPrompts(); renderDrawer();
-                toast(`已添加 ${key} · ${name}`, 'success');
-                return;
-            }
             if (act.startsWith('hol-edit:')) {
                 const key = act.slice(9);
                 const cur = d.customHolidays?.[key] || '';
@@ -5610,25 +5548,6 @@ function bindUIEvents() {
                 if (d.customHolidays) delete d.customHolidays[key];
                 await saveChatData(); await syncExtensionPrompts(); renderDrawer();
                 toast('已删除', 'info');
-                return;
-            }
-            if (act === 'hol-clear') {
-                d.customHolidays = null;
-                await saveChatData(); await syncExtensionPrompts(); renderDrawer();
-                toast('已清空自定义节日列表', 'info');
-                return;
-            }
-            if (act === 'gen-holidays') {
-                busyStatus = '正在根据世界观生成节假日…'; renderDrawer();
-                try {
-                    const hols = await generateWorldHolidays();
-                    openDetailsSet.add('hol_list');
-                    busyStatus = ''; renderDrawer();
-                    toast(`已生成 ${Object.keys(hols).length} 条，可在下方核对编辑`, 'success');
-                } catch (err) {
-                    busyStatus = ''; renderDrawer();
-                    toast(`节假日生成失败（不影响正常聊天）：${err?.message || err}`, 'warning');
-                }
                 return;
             }
             if (act.startsWith('edit-layer:')) {

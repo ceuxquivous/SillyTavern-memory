@@ -5114,16 +5114,6 @@ button.cn-tl-past-btn {
   color: var(--cn-acc) !important;
   font-weight: 550 !important;
 }
-#cn-drawer .cn-opt-card.on::before {
-  content: "✓" !important;
-  position: absolute !important;
-  right: 12px !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  color: var(--cn-acc) !important;
-}
 #cn-drawer .cn-fold-lite {
   border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
   padding-top: 8px !important;
@@ -5226,4 +5216,77 @@ button.cn-tl-past-btn {
 }
 #cn-drawer .cn-tok-audit-btn.on {
   color: var(--cn-acc) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v4.8.0: 最终校版 — 统一校准/刷新同色、完整模型名、1px 彩条缝隙、零打钩浮块单选
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 1. 统一「校准」与「刷新」完全同色同透明度（清除旧版 .cn-ldg-more 低透明度） */
+#cn-drawer .cn-ios-hd-btn,
+#cn-drawer .cn-ldg-more,
+#cn-drawer .cn-ldg-more:hover,
+#cn-drawer .cn-ldg-more.on {
+  opacity: 1 !important;
+  color: var(--cn-acc) !important;
+  background: transparent !important;
+}
+
+/* 2. 完整显示模型名称（绝不截断遮挡） */
+#cn-drawer .cn-ios-fold-hd > span:first-child {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+#cn-drawer .cn-ios-fold-val {
+  min-width: 0 !important;
+  justify-content: flex-end !important;
+  text-align: right !important;
+  word-break: break-all !important;
+  font-size: 12.5px !important;
+}
+
+/* 3. Token 分段彩条缝隙收窄为极细 1px 苹果质感 */
+#cn-drawer .cn-ios-bar {
+  gap: 1px !important;
+}
+
+/* 4. 手动总结单选列表：彻底移除打钩 ✓，统一为全站一致的「凹槽 + 立体浮块」选中语言 */
+#cn-drawer .cn-opt-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  padding: 3px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: var(--cn-ios-track) !important;
+}
+#cn-drawer .cn-opt-card {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  min-height: 38px !important;
+  padding: 7px 11px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 7.5px !important;
+  background: transparent !important;
+  color: color-mix(in srgb, var(--cn-fg) 64%, transparent) !important;
+  font-size: 13px !important;
+  font-weight: 450 !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
+}
+#cn-drawer .cn-opt-card::before,
+#cn-drawer .cn-opt-card::after {
+  display: none !important;
+  content: none !important;
+}
+#cn-drawer .cn-opt-card.on {
+  border: 0 !important;
+  background: var(--cn-ios-thumb) !important;
+  color: var(--cn-fg) !important;
+  font-weight: 600 !important;
+  box-shadow: var(--cn-ios-thumb-sh) !important;
 }
