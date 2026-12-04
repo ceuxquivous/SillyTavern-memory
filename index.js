@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.0.0';
+const VERSION = '4.0.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3740,7 +3740,7 @@ function renderChatDecorations() {
         for (let k = 0; k <= idx; k++) { if (chat[k] && !chat[k].is_user) aiSeq++; }
         const fallbackSerial = `No.${String(Math.max(1, aiSeq)).padStart(3, '0')}`;
         if (hasTlHere) {
-            html += renderInlineTimelineCard(st, hasSumHere ? { time: summaryFields?.time || '' } : null);
+            html += renderInlineTimelineCard(st, null);
         }
         if (hasSumHere) {
             const tmFloor = /今天[｜|](\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2})/.exec(raw);
@@ -3752,7 +3752,7 @@ function renderChatDecorations() {
             } else if (st.today) {
                 fallbackDatePrefix = `${st.today.y}.${String(st.today.m).padStart(2, '0')}.${String(st.today.d).padStart(2, '0')} 星期${weekday(st.today)}`;
             }
-            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, hasSiblingTimeline: hasTlHere, fallbackDatePrefix, fallbackSerial });
+            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, hasSiblingTimeline: false, fallbackDatePrefix, fallbackSerial });
         }
         if (html) {
             wrap.innerHTML = html;

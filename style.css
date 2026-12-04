@@ -3351,10 +3351,37 @@
 
 /* 6. In-Chat Seamless 2-Row Footer & Unified Rail+Dot Timeline */
 .cn-inline-wrap {
-  contain: layout style;
-  overflow-anchor: none;
-  gap: 2px !important;
-  padding-top: 6px !important;
+  gap: 8px !important;
+  padding-top: 8px !important;
+}
+.cn-inline-wrap .cn-fm-ed-top {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 7px !important;
+  flex-wrap: wrap !important;
+}
+.cn-inline-wrap .cn-fm-ed-top .cn-tier-pill {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--cn-acc) !important;
+  line-height: 1.5 !important;
+}
+.cn-inline-wrap .cn-fm-ed-time {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.72 !important;
+  line-height: 1.5 !important;
+}
+.cn-inline-wrap .cn-fm-ed-scene {
+  font-size: 12px !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.68 !important;
+  line-height: 1.5 !important;
+  margin-top: 1px !important;
 }
 .cn-inline-wrap .cn-tl-head, .cn-inline-wrap .cn-fm-sum { padding: 2px 0 !important; }
 .cn-inline-wrap .cn-tl-d1 { font-size: 14px !important; font-weight: 700 !important; color: var(--cn-acc) !important; }
