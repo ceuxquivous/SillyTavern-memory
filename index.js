@@ -1,47 +1,51 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.8.0';
+const VERSION = '5.0.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
+const TITLE_RULE_LINE = `Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题`;
+
 const DEFAULT_PROMPTS = {
-seedsRule: `- 伏笔（Seeds）与秘密（Secrets）实行状态增量管理：对照头部“当前脉络”仅记录本轮新增、状态推进或兑现/揭晓的条目；无变化写“无”。只作客观记录，后续剧情不必刻意回收。`,
+    seedsRule: `- 伏笔（Seeds）与秘密（Secrets）实行状态增量管理：对照头部“当前脉络”仅记录本轮新增、状态推进或兑现/揭晓的条目；无变化写“无”。仅作客观记录，后续剧情不必刻意回收。`,
 
-    summaryHeader: `正文结束后，附加客观纪实的阶段摘要（只记录正文已发生之事，绝不干扰正文文风；人设与角色卡档案里原本写死的设定不重复记录；说法注明来源，计划承诺与已发生结果分开写；亲密或敏感剧情概括写，不丢核心，重点写它给关系带来的质变）：`,
+    summaryHeader: `正文结束后，须附加客观纪实的阶段摘要（仅记录正文已发生之事，绝不干扰正文文风；人设与角色卡档案中既有设定不重复记录；说法注明来源，计划承诺与已发生结果分开记录；亲密或敏感剧情概括记录，不丢核心，重点记录对关系带来的质变）：`,
 
-    l2Prompt: `你是长篇叙事的记忆整理员。请将以下连续多楼的 L1 摘要凝缩为一份客观、纪实、无重复的“小结（L2）”。
+    l2Prompt: `角色：长篇叙事记忆整理员。任务：将以下连续多楼的 L1 摘要凝缩为一份客观、纪实、无重复的小结（L2）。
 规则：
-- 只记录历史故事与剧情中确立的新变化，人设和档案原有设定不重复写；每项内容只出现一次。
-- 第三人称全知视角，按时间顺序直陈事实，提到用户一律写“{{user}}”；不评价、不修饰、不升华、不剧透；不回避敏感或亲密剧情，概括写并重点记录给关系带来的质变及累计亲密次数。
-- 说法注明来源；计划、承诺与已经发生的结果分开写；秘密写明谁知道、谁不知道。
-- 仅输出 <chronos_L2>...</chronos_L2>，不要输出任何解释或客套。
+- 仅记录历史故事与剧情中确立的新变化，人设和档案原有设定不重复记录；每项内容仅出现一次。
+- 第三人称全知视角，按时间顺序直陈事实，涉及用户统一写“{{user}}”；不评价、不修饰、不升华、不剧透；不回避敏感或亲密剧情，概括记录并重点写明对关系带来的质变及累计亲密次数。
+- 说法注明来源；计划、承诺与已发生结果分开记录；秘密写明知情方与不知情方。
+- 仅输出 <chronos_L2>...</chronos_L2>，不输出任何解释或客套。
 
 输出格式：
 <chronos_L2>
 Range:No.起始–No.结束
+Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
 Time:起止日期与时段
 Plot:按时间顺序客观梳理本阶段事件脉络与情感发展，保留因果、关键转折与重要细节。
 Echo:
 说话人｜“本阶段最关键的1至3句原句台词”（每句一行，严禁使用破折号；无则写“无”）
 Cast:
-姓名｜一句话客观交代身份、截至阶段末的最新状态与{{user}}关系及新确立设定（不含{{user}}与路人；用自然句；无则写“无”）
+姓名｜一句话客观交代身份、截至阶段末的最新状态、与{{user}}关系及新确立设定（不含{{user}}与路人；用自然句；无则写“无”）
 Seeds:
 状态｜一句话客观写清截至本阶段仍未解决的伏笔与剧情张力（状态从“待解/推进”二选一；已兑现或失效者移除；无则写“无”）
 Secrets:
-状态｜一句话客观写清仍未揭晓的秘密、谁知情与谁不知情（状态从“未知/生疑”二选一；已公开者移除；无则写“无”）
+状态｜一句话客观写清仍未揭晓的秘密、知情方与不知情方（状态从“未知/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
 分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </chronos_L2>`,
 
-    l3Prompt: `你是长篇叙事的记忆整理员。请将以下多段“小结（L2）”合并压缩为高度凝练、客观纪实的“章节（L3）”。
+    l3Prompt: `角色：长篇叙事记忆整理员。任务：将以下多段小结（L2）合并压缩为高度凝练、客观纪实的章节（L3）。
 规则：
-- 详略得当，越久远越精简合并；人设档案原有设定不重复写；每项内容只出现一次。
-- 第三人称全知视角，提到用户一律写“{{user}}”；直陈事实，不评价、不抒情、不剧透；说法注明来源，计划承诺与结果分开写；亲密剧情概括写并记关系质变。
-- 仅输出 <chronos_L3>...</chronos_L3>。
+- 详略得当，越久远越精简合并；人设档案原有设定不重复记录；每项内容仅出现一次。
+- 第三人称全知视角，涉及用户统一写“{{user}}”；直陈事实，不评价、不抒情、不剧透；说法注明来源，计划承诺与结果分开记录；亲密剧情概括记录并写明关系质变。
+- 仅输出 <chronos_L3>...</chronos_L3>，不输出任何解释或客套。
 
 输出格式：
 <chronos_L3>
 Range:No.起始–No.结束
+Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
 Time:起止日期
 Plot:高度凝练本章核心因果链、关键转折、关系质变与不可逆后果（200～450字）。
 Bond:
@@ -58,15 +62,16 @@ Anchor:
 分类｜一句话客观写清事实与现状（分类固定从“关系/物品/约定/地点/事实”五选一；已失效约定与久远次要项可淘汰；无则写“无”）
 </chronos_L3>`,
 
-    l4Prompt: `你是长篇叙事的记忆整理员。请将以下多段“章节（L3）”合并压缩为高密度、客观纪实的“分卷（L4）”。
+    l4Prompt: `角色：长篇叙事记忆整理员。任务：将以下多段章节（L3）合并压缩为高密度、客观纪实的分卷（L4）。
 规则：
-- 越久远越精简合并，保留对后续仍有影响的事件、人物、伏笔与核心锚点；每项内容只出现一次。
-- 第三人称全知视角，提到用户一律写“{{user}}”；直陈事实，不评价、不抒情、不剧透。
-- 仅输出 <chronos_L4>...</chronos_L4>。
+- 越久远越精简合并，保留对后续仍有影响的事件、人物、伏笔与核心锚点；每项内容仅出现一次。
+- 第三人称全知视角，涉及用户统一写“{{user}}”；直陈事实，不评价、不抒情、不剧透。
+- 仅输出 <chronos_L4>...</chronos_L4>，不输出任何解释或客套。
 
 输出格式：
 <chronos_L4>
 Range:No.起始–No.结束
+Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
 Time:起止时间跨度
 Plot:精炼梳理本卷核心主线推进、重大格局变动与关键转折（250～500字）。
 Bond:
@@ -81,15 +86,16 @@ Anchor:
 分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/约定/地点/事实”五选一；无则写“无”）
 </chronos_L4>`,
 
-    l5Prompt: `你是长篇叙事的记忆整理员。请将以下多段“分卷（L4）”提炼为千楼级最高密度的长期记忆“总纲（L5）”。
+    l5Prompt: `角色：长篇叙事记忆整理员。任务：将以下多段分卷（L4）提炼为千楼级最高密度的长期记忆总纲（L5）。
 规则：
-- 仅保留塑造全局命运的里程碑事件、不可逆世界与关系铁律、核心角色最新格局与仍在生效的伏笔锚点；每项只出现一次。
-- 第三人称全知视角，提到用户一律写“{{user}}”；客观纪实，不评价、不抒情、不剧透。
-- 仅输出 <chronos_L5>...</chronos_L5>。
+- 仅保留塑造全局命运的里程碑事件、不可逆世界与关系铁律、核心角色最新格局与仍在生效的伏笔锚点；每项仅出现一次。
+- 第三人称全知视角，涉及用户统一写“{{user}}”；客观纪实，不评价、不抒情、不剧透。
+- 仅输出 <chronos_L5>...</chronos_L5>，不输出任何解释或客套。
 
 输出格式：
 <chronos_L5>
 Range:No.起始–No.结束
+Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
 Time:横跨时间跨度
 Canon:
 核心铁律｜至今不可逆的重大历史既定事实、世界观变动或生死存亡结局
@@ -106,22 +112,22 @@ Anchor:
 分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/约定/地点/事实”五选一；无则写“无”）
 </chronos_L5>`,
 
-    backfillPrompt: `请为以下单楼正文补写客观纪实的阶段摘要（仅输出 <meow_FM>...</meow_FM>，不写正文或解释；第三人称全知视角，提到用户写“{{user}}”，人设原有设定不重复写）。
+    backfillPrompt: `任务：为以下单楼正文补写客观纪实的阶段摘要（仅输出 <meow_FM>...</meow_FM>，不输出正文或解释；第三人称全知视角，涉及用户统一写“{{user}}”，人设原有设定不重复记录）。
 <meow_FM>
 Serial:No.{{serial}}
-Title:短标题（4～12字，贴合本轮意象或转折，避免“论x的y/x与y/第x章”等陈词滥调）
-Time:yyyy.MM.dd 星期X 时段 HH:mm-HH:mm（沿用上下文历法，绝不写“未知”）
+Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
+Time:yyyy.MM.dd 周X 时段 HH:mm-HH:mm（沿用上下文历法，绝不写“未知”）
 Scene:简短大地点 · 简短小地点（亲密场景在后空一格写“亲密进度n/10”）
 Weather:简短天气词 · 摄氏度（如 晴 · 16℃）
-Plot:3至4句话客观梳理本轮经过、因果与转折，不抒情、不拔高；亲密剧情概括写并记关系质变。
+Plot:3至4句话客观梳理本轮经过、因果与转折，不抒情、不拔高；亲密剧情概括记录并写明关系质变。
 Echo:
 说话人｜“本轮最关键的1至2句原句台词”（严禁使用破折号；无则写“无”）
 Cast:
-姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复写；用自然句，不用符号拆栏；无变化写“无”）
+姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复记录；用自然句，不用符号拆栏；无变化写“无”）
 Seeds:
 状态｜一句话客观写清未解伏笔或剧情张力及现状（状态固定从“待解/推进/兑现”三选一：待解=刚埋下或悬而未决，推进=正在发酵或临近引爆，兑现=本轮已解决或失效；对照头部“当前脉络”仅写本楼新增或变化项，不用编号或标题，用自然句；无变化写“无”）
 Secrets:
-状态｜一句话客观写清秘密内容、谁知情与谁不知情（状态固定从“未知/生疑/揭晓”三选一：未知=不知情方尚未知晓，生疑=已察觉异常但未挑明，揭晓=本轮已公开或看穿；对照头部“当前脉络”仅写本楼新增或变化项，用自然句，不用括号圆点拼接；无变化写“无”）
+状态｜一句话客观写清秘密内容、知情方与不知情方（状态固定从“未知/生疑/揭晓”三选一：未知=不知情方尚未知晓，生疑=已察觉异常但未挑明，揭晓=本轮已公开或看穿；对照头部“当前脉络”仅写本楼新增或变化项，用自然句，不用括号圆点拼接；无变化写“无”）
 Anchor:
 分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`,
@@ -231,9 +237,11 @@ function getSettings() {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
+        const needV5PromptSync = Number(s.promptsVersion || 0) < 5;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
-            if (s.prompts[pk] === undefined) s.prompts[pk] = pv;
+            if (needV5PromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
+        if (needV5PromptSync) s.promptsVersion = 5;
         // Seamless v3.3.1 migration: upgrade legacy prompts to Cast/Seeds/Anchor structure & strip Title/Koan/极/—/「」
         if ((s.promptSchemaVersion || 0) < 360) {
             for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) s.prompts[pk] = pv;
@@ -642,7 +650,7 @@ function replayTimeline(chat, { until, manual = null, picks = [], storedSummarie
                             st.today = parsed;
                             st.todayRaw = iso(parsed);
                             if (slotStr) st.note = slotStr;
-                            const evTitle = (f.title || extractMessageTitle(rawText) || f.scene || String(f.plot || '').split(/[。！？!?\n]/)[0] || '').trim().slice(0, 36);
+                            const evTitle = (f.title || f.scene || String(f.plot || '').split(/[。！？!?\n]/)[0] || '').trim().slice(0, 36);
                             if (evTitle) {
                                 const exists = st.events.some(x => x.date?.n === parsed.n && sameText(x.text, evTitle));
                                 if (!exists) st.events.push({ raw: iso(parsed), date: parsed, slot: slotStr, text: evTitle });
@@ -874,56 +882,6 @@ function stripLedgerFields(text) {
 }
 
 
-function extractMessageTitle(rawText) {
-    const src = String(rawText || '');
-    if (!src) return '';
-    // Step 1: Strip story body & non-status-bar blocks so prose words like "title:" can never match
-    const cleaned = src
-        .replace(/<(?:content|thinking|think|时间线|meow_FM|completion_check|details)\b[^>]*>[\s\S]*?<\/(?:content|thinking|think|时间线|meow_FM|completion_check|details)\s*>/gi, '')
-        .replace(/<!--[\s\S]*?-->/g, '');
-
-    const cleanVal = (v) => {
-        const s = String(v || '').trim().replace(/^[\[\(（《「『"'`]+|[\]\)）》」』"'`]+$/g, '').trim();
-        if (!s || s.length > 42 || /[。！？!?]$/.test(s)) return '';
-        return s;
-    };
-    const titleLineRe = /^\s*(?:title|标题)\s*[:：]\s*([^\n\r]+)$/i;
-    const neighborKeyRe = /^\s*(?:date|time|place|location|loc|weather|sub|subtitle|chap|chapter|cp|tags|preface|日期|时间|地点|天气|副标题|章节号|卷|题记|心声)\s*[:：]/i;
-
-    // Step 2: Check inside ANY non-story custom XML tag block (e.g. <titlebar>, <status_bar>, <header>, etc.)
-    const tagBlockRe = /<([a-zA-Z_][\w-]{1,24})\b[^>]*>([\s\S]{1,1200}?)<\/\1\s*>/g;
-    let tm;
-    while ((tm = tagBlockRe.exec(cleaned))) {
-        const lines = tm[2].split(/\r?\n/);
-        for (const line of lines) {
-            const m = titleLineRe.exec(line);
-            if (m) {
-                const val = cleanVal(m[1]);
-                if (val) return val;
-            }
-        }
-    }
-
-    // Step 3: Fallback for tag-less status bars — require a standalone title: line accompanied by at least one sibling status-bar key within ±6 lines
-    const lines = cleaned.split(/\r?\n/);
-    for (let i = 0; i < lines.length; i++) {
-        const m = titleLineRe.exec(lines[i]);
-        if (!m) continue;
-        const val = cleanVal(m[1]);
-        if (!val) continue;
-        const lo = Math.max(0, i - 6);
-        const hi = Math.min(lines.length - 1, i + 6);
-        let hasNeighbor = false;
-        for (let j = lo; j <= hi; j++) {
-            if (j !== i && neighborKeyRe.test(lines[j])) {
-                hasNeighbor = true;
-                break;
-            }
-        }
-        if (hasNeighbor) return val;
-    }
-    return '';
-}
 
 function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
     let raw = cleanDisplayTime(rawTime || '');
@@ -1155,6 +1113,23 @@ function renderPipeCardsHtml(text) {
 }
 
 // ══════ src/api.js ══════
+function expandRandomMacros(text) {
+    let prevPick = '';
+    return String(text || '').replace(/\{\{random::([^}]+)\}\}/gi, (_, list) => {
+        const opts = list.split('::').map(x => x.trim()).filter(Boolean);
+        if (!opts.length) return '';
+        if (opts.length === 1) return opts[0];
+        let pick = opts[Math.floor(Math.random() * opts.length)];
+        if (pick === prevPick) {
+            const alt = opts.filter(x => x !== prevPick);
+            pick = alt[Math.floor(Math.random() * alt.length)];
+        }
+        prevPick = pick;
+        return pick;
+    });
+}
+
+
 function getRequestHeaders() {
     const ctx = getCtx();
     if (typeof ctx?.getRequestHeaders === 'function') return ctx.getRequestHeaders();
@@ -1968,7 +1943,7 @@ function buildOutputRulesPrompt() {
 
 <meow_FM>
 Serial:No.序号（从001起递增）
-Title:短标题（4～12字，贴合本轮核心意象或转折；禁止“论x的y/x与y/第x章”等陈词滥调）
+${TITLE_RULE_LINE}
 Time:YYYY.MM.DD 周X 时段 HH:mm-HH:mm（严格承接头部日期坐标自然推演，绝不写“未知”；若本轮跨天则写“起始YYYY.MM.DD 时段 HH:mm - 结束YYYY.MM.DD 周X 时段 HH:mm”）
 Scene:简短大地点 · 简短小地点（亲密场景可在后空一格写“亲密进度n/10”，不要加逗号）
 Weather:简短天气词 · 摄氏度（如 晴 · 16℃；室内或无明确描写则沿用当下大体气候）
@@ -2247,7 +2222,7 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
         const hasCarryOver = [...l5Items, ...l4Items, ...l3Items, ...l2Items].some(x => x?.isCarryOver);
         const aiTurnCount = chat.slice(0, until ?? chat.length).filter((m, idx) => m && !m.is_user && (idx > 0 || extractMeowFM(m.mes) || d.storedSummaries?.[0]?.text)).length;
         const carryHint = hasCarryOver && aiTurnCount <= 3
-            ? '【新档续写衔接】以下档案继承自前序存档的既定历史，故事已无缝承接至前档末尾：请直接沿用既有的人物关系、时间线与未解线索自然续写，勿重置关系或重演已发生桥段；摘要序号请顺接前档末尾递增。'
+            ? '【新档续写衔接】以下档案继承自前序存档的既定历史，故事已无缝承接至前档末尾：须直接沿用既有的人物关系、时间线与未解线索自然续写，勿重置关系或重演已发生桥段；摘要序号请顺接前档末尾递增。'
             : '';
         const parts = [carryHint, timelineText, l5Text, l4Text, l3Text, l2Text, ledgerText, curRecall].filter(Boolean);
         const fullText = parts.length ? `<chronos_memory_archive>\n${parts.join('\n\n')}\n</chronos_memory_archive>` : '';
@@ -2554,7 +2529,7 @@ async function generateLayer2({ floorIndices, directFromBody = false, signal = n
     }
     if (!materials.length) throw new Error('所选范围内没有可用的助手楼层内容');
 
-    const userPrompt = `以下为第 ${sorted[0]} 楼至第 ${sorted[sorted.length - 1]} 楼（共 ${materials.length} 轮）的原始材料，请严格按要求凝缩为 <chronos_L2>：\n\n${materials.join('\n\n')}`;
+    const userPrompt = `以下为第 ${sorted[0]} 楼至第 ${sorted[sorted.length - 1]} 楼（共 ${materials.length} 轮）的原始材料，须严格按要求凝缩为 <chronos_L2>：\n\n${materials.join('\n\n')}`;
     const rawOut = await callLLM({ systemPrompt: s.prompts.l2Prompt, userPrompt, expectTag: 'chronos_L2', signal });
     const match = L2_RE.exec(rawOut);
     const content = match ? match[0] : `<chronos_L2>\n${rawOut}\n</chronos_L2>`;
@@ -2601,7 +2576,7 @@ async function generateLayer3({ l2Ids, signal = null }) {
     const targets = (d.l2 || []).filter(x => l2Ids.includes(x.id)).sort((a, b) => a.floorStart - b.floorStart);
     if (!targets.length) throw new Error('没有可合并的 L2 小结');
 
-    const userPrompt = `以下为 ${targets.length} 段待合并的“小结（L2）”（涵盖第 ${targets[0].floorStart} 至 ${targets[targets.length - 1].floorEnd} 楼），请按要求合并为第 ${d.l3.length + 1} 份 <chronos_L3>：\n\n${targets.map((t, i) => `### L2-${i + 1}：${t.title}（${t.range}）\n${t.content}`).join('\n\n')}`;
+    const userPrompt = `以下为 ${targets.length} 段待合并的“小结（L2）”（涵盖第 ${targets[0].floorStart} 至 ${targets[targets.length - 1].floorEnd} 楼），须按要求合并为第 ${d.l3.length + 1} 份 <chronos_L3>：\n\n${targets.map((t, i) => `### L2-${i + 1}：${t.title}（${t.range}）\n${t.content}`).join('\n\n')}`;
     const rawOut = await callLLM({ systemPrompt: s.prompts.l3Prompt, userPrompt, expectTag: 'chronos_L3', signal });
     const match = L3_RE.exec(rawOut);
     const content = match ? match[0] : `<chronos_L3>\n${rawOut}\n</chronos_L3>`;
@@ -3744,7 +3719,7 @@ function renderChatDecorations() {
             } else if (st.today) {
                 fallbackDatePrefix = `${st.today.y}.${String(st.today.m).padStart(2, '0')}.${String(st.today.d).padStart(2, '0')} 星期${weekday(st.today)}`;
             }
-            const floorTitle = extractMessageTitle(raw);
+            const floorTitle = '';
             html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, hasSiblingTimeline: false, fallbackDatePrefix, fallbackSerial, floorTitle });
         }
         if (html) {
@@ -4043,7 +4018,7 @@ function renderJournalL1Row(f, isFolded = false) {
         }
     }
     const rawMesForTitle = String(getCtx()?.chat?.[f.index]?.mes || '');
-    const floorTitle = (f.fields?.title && f.fields.title !== '无' ? f.fields.title : '') || extractMessageTitle(rawMesForTitle);
+    const floorTitle = (f.fields?.title && f.fields.title !== '无' ? f.fields.title : '');
     const scene = (f.fields?.scene && f.fields.scene !== '无') ? f.fields.scene : '';
     const weather = (f.fields?.weather && f.fields.weather !== '无') ? f.fields.weather : '';
     const { dateLine, clockText, daySpan } = splitSummaryTimeParts(time || f.fields?.time || '');
@@ -4115,10 +4090,11 @@ function renderTierEntry(level, item, { childItems = [], childLabel = '', render
         <summary>
           <div class="cn-jn-line1">
             <span class="cn-tier-pill ${level.toLowerCase()}">${esc(pillText)}</span>
-            ${item.time ? `<span class="cn-jn-time-main">${esc(cleanDisplayTime(item.time))}</span>` : ''}
+            ${(fields.title || item.title) ? `<span class="cn-tier-title">${esc(fields.title || item.title)}</span>` : ''}
             <span class="cn-jn-floor">${tok} tok</span>
             ${statusBadge}
           </div>
+          ${item.time ? `<div class="cn-tier-time">${esc(cleanDisplayTime(item.time))}</div>` : ''}
           ${(fields.plot || fields.scene) ? `<div class="cn-jn-preview">${esc(String(fields.plot || fields.scene).replace(/\s+/g, ' ').trim())}</div>` : ''}
         </summary>
         <div class="cn-jn-expand">${renderJournalSummaryBody(fields, item.content)}</div>
