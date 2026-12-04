@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.0.10';
+const VERSION = '4.1.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -126,8 +126,10 @@ Anchor:
     backfillPrompt: `请为以下单楼正文补写客观纪实的阶段摘要（仅输出 <meow_FM>...</meow_FM>，不写正文或解释；第三人称全知视角，提到用户写“{{user}}”，人设原有设定不重复写）。
 <meow_FM>
 Serial:No.{{serial}}
-Time:yyyy.MM.dd 星期X HH:mm-HH:mm（沿用上下文历法）
-Scene:一句话交代当前地点（亲密场景在地点后空一格写“亲密进度n/10”）
+Title:短标题（4～12字，贴合本轮意象或转折，避免“论x的y/x与y/第x章”等陈词滥调）
+Time:yyyy.MM.dd 星期X 时段 HH:mm-HH:mm（沿用上下文历法，绝不写“未知”）
+Scene:简短大地点 · 简短小地点（亲密场景在后空一格写“亲密进度n/10”）
+Weather:简短天气词 · 摄氏度（如 晴 · 16℃）
 Plot:3至4句话客观梳理本轮经过、因果与转折，不抒情、不拔高；亲密剧情概括写并记关系质变。
 Echo:
 说话人｜“本轮最关键的1至2句原句台词”（严禁使用破折号；无则写“无”）
@@ -649,6 +651,46 @@ function replayTimeline(chat, { until, manual = null, picks = [], storedSummarie
                 st.maybe = []; st.maybeAt = i;
                 for (const hit of hits) { applyTimeline(st, hit[1]); at = i; blocks++; }
                 pickAt = i;
+            } else {
+                // v4.1.0: Auto-derive timeline date, event headline, and 约定 plans directly from <meow_FM>
+                const fmHit = extractMeowFM(rawText) || (storedSummaries[i]?.text ? { fields: parseStructuredBlock(String(storedSummaries[i].text).replace(/<\/?meow_FM\s*>/gi, '')) } : null);
+                if (fmHit?.fields) {
+                    const f = fmHit.fields;
+                    const tStr = String(f.time || '');
+                    const dm = /(\d{3,4}[.\-/年]\d{1,2}[.\-/月]\d{1,2})/.exec(tStr);
+                    const slotM = /(凌晨|清晨|早晨|上午|中午|午后|下午|傍晚|黄昏|晚上|夜晚|深夜|半夜)/.exec(tStr);
+                    const slotStr = slotM ? slotM[1] : '';
+                    if (dm) {
+                        const isoRaw = dm[1].replace(/[年./]/g, '-').replace(/月/g, '-');
+                        const parsed = parseDate(isoRaw);
+                        if (parsed) {
+                            st.today = parsed;
+                            st.todayRaw = iso(parsed);
+                            if (slotStr) st.note = slotStr;
+                            const evTitle = (f.title || extractMessageTitle(rawText) || f.scene || String(f.plot || '').split(/[。！？!?\n]/)[0] || '').trim().slice(0, 36);
+                            if (evTitle) {
+                                const exists = st.events.some(x => x.date?.n === parsed.n && sameText(x.text, evTitle));
+                                if (!exists) st.events.push({ raw: iso(parsed), date: parsed, slot: slotStr, text: evTitle });
+                            }
+                            at = i; blocks++;
+                        }
+                    }
+                    // Extract 约定｜YYYY-MM-DD｜安排 from Seeds into st.plans
+                    if (f.seeds && f.seeds !== '无') {
+                        for (const ln of String(f.seeds).split(/\r?\n/).map(x => x.trim()).filter(Boolean)) {
+                            const pm = /^(?:约定|计划|安排)\s*[｜|]\s*([^｜|]+?)\s*[｜|]\s*(.+)$/.exec(ln);
+                            if (pm) {
+                                const pdRaw = pm[1].trim();
+                                const pText = pm[2].trim();
+                                const pDate = parseDate(pdRaw.replace(/[年./]/g, '-').replace(/月/g, '-'));
+                                if (pText && !st.plans.some(x => sameText(x.text, pText))) {
+                                    st.plans.push({ raw: pDate ? iso(pDate) : pdRaw, date: pDate || null, slot: '', text: pText });
+                                }
+                            }
+                        }
+                    }
+                    tidyTimeline(st);
+                }
             }
         }
         if (manual && !used && i === manual.i) useManual();
@@ -691,11 +733,11 @@ function snapshotTimelineText(st) {
 }
 
 // ── Parse <meow_FM> / <chronos_L2> / <chronos_L3> unified schema ──
-const FIELD_KEYS = ['range', 'serial', 'time', 'scene', 'canon', 'plot', 'bond', 'cast', 'seeds', 'secrets', 'anchor', 'echo'];
+const FIELD_KEYS = ['range', 'serial', 'title', 'time', 'scene', 'weather', 'canon', 'plot', 'bond', 'cast', 'seeds', 'secrets', 'anchor', 'echo'];
 const FIELD_HEAD_RE = new RegExp(`^[ \\t]*(${FIELD_KEYS.join('|')})[:：][ \\t]*(.*)$`, 'i');
 
 function parseStructuredBlock(rawInner) {
-    const fields = { range: '', serial: '', time: '', scene: '', canon: '', plot: '', bond: '', cast: '', seeds: '', secrets: '', anchor: '', echo: '' };
+    const fields = { range: '', serial: '', title: '', time: '', scene: '', weather: '', canon: '', plot: '', bond: '', cast: '', seeds: '', secrets: '', anchor: '', echo: '' };
     let cur = null;
     for (const line of String(rawInner || '').split(/\r?\n/)) {
         const m = FIELD_HEAD_RE.exec(line);
@@ -778,7 +820,7 @@ function stitchDateIntoMeowFM(fmRaw, datePrefix) {
 
 function stripSummaryMetaFields(fmBlock) {
     return String(fmBlock || '').replace(
-        /^(?=[ \t]*(?:seeds|secrets)[:：])[ \t]*(?:seeds|secrets)[:：][\s\S]*?(?=^[ \t]*(?:seeds|enigma|koan|arc|cast|anchor|echo|bond|canon|plot|scene|time|title|serial)[:：]|<\/meow_FM)/gim,
+        /^(?=[ \t]*(?:seeds|secrets|weather)[:：])[ \t]*(?:seeds|secrets|weather)[:：][\s\S]*?(?=^[ \t]*(?:seeds|secrets|weather|enigma|koan|arc|cast|anchor|echo|bond|canon|plot|scene|time|title|serial)[:：]|<\/meow_FM)/gim,
         ''
     ).replace(/\n{3,}/g, '\n');
 }
@@ -908,33 +950,78 @@ function extractMessageTitle(rawText) {
     return '';
 }
 
-function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, hasSiblingTimeline = false, fallbackDatePrefix = '', fallbackSerial = '', floorTitle = '' } = {}) {
-    const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
-    const serial = fields.serial || fields.range || fallbackSerial || '';
-    const rawTime = cleanDisplayTime(fields.time || '');
-    const hasFullDate = /\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}/.test(rawTime);
-    const displayTime = (!hasFullDate && fallbackDatePrefix)
-        ? `${fallbackDatePrefix}${rawTime ? ` ${rawTime}` : ''}`.trim()
-        : (rawTime || fallbackDatePrefix);
-    const scene = fields.scene || '';
-    const echoHtml = isEmpty(fields.echo) ? '' : `<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>`;
-    const outerKey = detKey ? `fm_${detKey}` : '';
-    const isOpen = Boolean(outerKey && openSet?.has(outerKey));
+function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
+    let t = cleanDisplayTime(rawTime || '');
+    if (t && !/\d{3,4}[.\-/年]\d{1,2}/.test(t) && fallbackDatePrefix) {
+        t = `${fallbackDatePrefix} ${t}`;
+    } else if (!t && fallbackDatePrefix) {
+        t = fallbackDatePrefix;
+    }
+    if (!t) return { dateLine: '', duration: '' };
 
-    return `<div class="cn-fm${compact ? ' compact' : ''}">
+    // Extract clock range / duration (e.g. 00:30-10:30 or 15:30–16:20 or 约两小时)
+    let duration = '';
+    const durRe = /[（(]?\s*(\d{1,2}:\d{2}\s*[-–—~至]\s*\d{1,2}:\d{2})\s*[）)]?/;
+    const dm = durRe.exec(t);
+    if (dm) {
+        duration = dm[1].replace(/\s+/g, '');
+        t = (t.slice(0, dm.index) + ' ' + t.slice(dm.index + dm[0].length)).trim();
+    } else {
+        const singleClock = /[（(]?\s*(\d{1,2}:\d{2})\s*[）)]?/.exec(t);
+        if (singleClock) {
+            duration = singleClock[1];
+            t = (t.slice(0, singleClock.index) + ' ' + t.slice(singleClock.index + singleClock[0].length)).trim();
+        }
+    }
+
+    // Format YYYY.MM.DD / YYYY-MM-DD cleanly into YYYY年M月D日
+    t = t.replace(/(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/, (_, y, m, d) => `${y}年${Number(m)}月${Number(d)}日`);
+    // Normalize 星期X -> 周X and add middle dot between date & weekday
+    t = t.replace(/星期([一二三四五六日天])/g, '周$1');
+    t = t.replace(/(日)\s+(周[一二三四五六日天])/, '$1 · $2');
+    t = t.replace(/\s{2,}/g, ' ').trim();
+    return { dateLine: t, duration };
+}
+
+function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, hasSiblingTimeline = false, fallbackDatePrefix = '', fallbackSerial = '', floorTitle = '' } = {}) {
+    if (!fields) return '';
+    const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
+    const serial = !isEmpty(fields.serial) ? fields.serial : (fallbackSerial || '');
+    const title = !isEmpty(fields.title) ? fields.title : (floorTitle || '');
+    const scene = !isEmpty(fields.scene) ? fields.scene : '';
+    const weather = !isEmpty(fields.weather) ? fields.weather : '';
+    const { dateLine, duration } = splitSummaryTimeParts(fields.time, fallbackDatePrefix);
+    const echoHtml = !isEmpty(fields.echo) ? `<div class="cn-jn-sec"><div class="cn-jn-lbl">Echo</div>${renderEchoHtml(fields.echo)}</div>` : '';
+    const outerKey = detKey ? `fm_${detKey}` : '';
+    const isOpen = outerKey && openSet ? openSet.has(outerKey) : !compact;
+
+    const metaRow3 = (scene || weather)
+        ? `<div class="cn-fm-ed-meta3">${scene ? `<span class="cn-fm-ed-scene">${esc(scene)}</span>` : ''}${weather ? `<span class="cn-fm-ed-weather">${esc(weather)}</span>` : ''}</div>`
+        : '';
+
+    const headHtml = title
+        ? `<div class="cn-fm-ed-top">
+            <span class="cn-fm-ed-top-l">
+              ${serial ? `<span class="cn-tier-pill l1">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
+              <span class="cn-fm-ed-title">${esc(title)}</span>
+            </span>
+            ${duration ? `<span class="cn-fm-ed-dur">${esc(duration)}</span>` : ''}
+          </div>
+          ${dateLine ? `<div class="cn-fm-ed-date2">${esc(dateLine)}</div>` : ''}
+          ${metaRow3}`
+        : `<div class="cn-fm-ed-top">
+            <span class="cn-fm-ed-top-l">
+              ${serial ? `<span class="cn-tier-pill l1">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
+              ${dateLine ? `<span class="cn-fm-ed-time">${esc(dateLine)}</span>` : ''}
+            </span>
+            ${duration ? `<span class="cn-fm-ed-dur">${esc(duration)}</span>` : ''}
+          </div>
+          ${metaRow3}`;
+
+    return `<div class="cn-fm-card">
   <div class="cn-fm-det${isOpen ? ' open' : ''}"${outerKey ? ` data-cn-det="${outerKey}"` : ''}>
     <button type="button" class="cn-fm-sum" data-cn-act="fm-toggle" aria-expanded="${isOpen}">
-      ${hasSiblingTimeline
-        ? `<div class="cn-fm-ed-top cn-fm-ed-inline">
-            ${serial ? `<span class="cn-tier-pill l1">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
-            <span class="cn-fm-ed-scene-inline">${esc(scene || '本楼摘要')}</span>
-          </div>`
-        : `<div class="cn-fm-ed-top">
-            ${serial ? `<span class="cn-tier-pill l1">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
-            ${displayTime ? `<span class="cn-fm-ed-time">${esc(displayTime)}</span>` : ''}
-          </div>
-          ${floorTitle ? `<div class="cn-fm-ed-title-wrap"><span class="cn-fm-ed-title">${esc(floorTitle)}</span></div>` : ''}
-          ${scene ? `<div class="cn-fm-ed-scene${floorTitle ? ' has-title' : ''}">${esc(scene)}</div>` : ''}`}
+      ${headHtml}
     </button>
     <div class="cn-fm-body"${isOpen ? '' : ' hidden'}>
       <div class="cn-jn">
@@ -1860,13 +1947,6 @@ function detectPresetConflicts() {
 function buildOutputRulesPrompt() {
     const s = getSettings();
     if (!s.enabled || !s.injectOutputRules) return '';
-    const blocks = [];
-
-    if (s.enableTimeline) {
-        blocks.push(s.prompts.timelineRule);
-        if (s.enableTimelineBranches) blocks.push(s.prompts.timelineBranchRule);
-    }
-
     const extraRules = [];
     if (s.enableSeeds !== false) extraRules.push(s.prompts.seedsRule);
 
@@ -1874,23 +1954,24 @@ function buildOutputRulesPrompt() {
 
 <meow_FM>
 Serial:No.序号（从001起递增）
-${s.enableTimeline ? 'Time:HH:mm-HH:mm（仅写本轮具体起止钟点，年月日由时间线同步，不重复抄日期）' : 'Time:yyyy.MM.dd 星期X HH:mm-HH:mm（沿用世界观历法）'}
-Scene:一句话交代当前地点（若为亲密场景，则在地点后空一格写“亲密进度n/10”，不要加逗号）
+Title:短标题（4～12字，贴合本轮核心意象或转折；禁止“论x的y/x与y/第x章”等陈词滥调）
+Time:YYYY.MM.DD 周X 时段 HH:mm-HH:mm（严格承接头部“历史时间线”日期坐标自然推演，绝不写“未知”；异世界历法先写数字年.月.日再附原称）
+Scene:简短大地点 · 简短小地点（亲密场景可在后空一格写“亲密进度n/10”，不要加逗号）
+Weather:简短天气词 · 摄氏度（如 晴 · 16℃；室内或无明确描写则沿用当下大体气候）
 Plot:3至4句话客观梳理本轮经过、因果与关键转折，不抒情、不拔高；亲密或敏感剧情概括写，重点写给关系带来的质变。
 Echo:
 说话人｜“本轮最关键、有潜台词或牵动后续的1至3句原句台词”（每句一行，用竖线分隔说话人与双引号原句，严禁使用破折号；无则写“无”）
 Cast:
 姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复写；用自然句，不用符号拆栏；无变化写“无”）
 ${s.enableSeeds !== false ? `Seeds:
-状态｜一句话客观写清未解伏笔或剧情张力及现状（状态固定从“待解/推进/兑现”三选一：待解=刚埋下或悬而未决，推进=正在发酵或临近引爆，兑现=本轮已解决或失效；对照头部“当前脉络”仅写本楼新增或变化项，不用编号或标题，用自然句；无变化写“无”）
+状态｜一句话客观写清未解伏笔、剧情张力或未来约定（状态固定从“待解/推进/兑现/约定”四选一：若为定下日子的未来约定，写成“约定｜YYYY-MM-DD｜具体安排”；对照头部“当前脉络”仅写本楼新增或变化项，不用编号；无变化写“无”）
 ` : ''}${s.enableSecrets !== false ? `Secrets:
-状态｜一句话客观写清秘密内容、谁知情与谁不知情（状态固定从“未知/生疑/揭晓”三选一：未知=不知情方尚未知晓，生疑=已察觉异常但未挑明，揭晓=本轮已公开或看穿；对照头部“当前脉络”仅写本楼新增或变化项，用自然句，不用括号圆点拼接；无变化写“无”）
+状态｜一句话客观写清秘密内容、谁知情与谁不知情（状态固定从“未知/生疑/揭晓”三选一；对照头部“当前脉络”仅写本楼新增或变化项，用自然句；无变化写“无”）
 ` : ''}Anchor:
 分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`;
 
-    blocks.push(summaryBlock);
-    return `<chronos_output_protocol>\n（以下仅约束正文结束后的附加记忆块，绝不干扰原有文风、人设、世界书与叙事指令）\n${blocks.join('\n\n')}\n</chronos_output_protocol>`;
+    return `<chronos_output_protocol>\n（以下仅约束正文结束后的附加记忆块，绝不干扰原有文风、人设、世界书与叙事指令）\n${summaryBlock}\n</chronos_output_protocol>`;
 }
 
 // ── Dynamic State Ledger ("当前脉络"): Cast / Seeds / Secrets / Anchor (4 Clean Pillars) ──
@@ -3657,7 +3738,7 @@ function renderChatDecorations() {
         wrap.className = 'cn-inline-wrap';
 
         let html = '';
-        const hasTlHere = Boolean(s.enableTimeline && st.at === idx);
+        const hasTlHere = false; // v4.1.0: 楼底统一单卡片（日期/时间/标题/地点/天气一体化，总览日历自动从摘要剥离）
         const hasSumBody = Boolean(summaryFields && (
             (summaryFields.plot && summaryFields.plot.trim() && summaryFields.plot.trim() !== '无') ||
             (summaryFields.echo && summaryFields.echo.trim() && summaryFields.echo.trim() !== '无')
@@ -4119,7 +4200,7 @@ function renderJournalL1Row(f, isFolded = false) {
         }
     }
     const rawMesForTitle = String(getCtx()?.chat?.[f.index]?.mes || '');
-    const floorTitle = extractMessageTitle(rawMesForTitle);
+    const floorTitle = (f.fields?.title && f.fields.title !== '无' ? f.fields.title : '') || extractMessageTitle(rawMesForTitle);
     const scene = f.fields?.scene || '';
     const isAbsorbed = Boolean(isFolded || f.absorbedTier);
     return `<details class="cn-jn-row${isAbsorbed ? ' folded' : ''}${f.isHidden ? ' is-hidden' : ''}" data-cn-det="l1_${f.index}" ${openDetailsSet.has(`l1_${f.index}`) ? 'open' : ''}>
