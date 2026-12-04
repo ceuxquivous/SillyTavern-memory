@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.0.5';
+const VERSION = '4.0.6';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3589,7 +3589,7 @@ function renderChatDecorations() {
         if (!mesText) continue;
 
         const raw = String(chat[idx].mes || '');
-        const msgSig = sig(raw) + '|' + (st.at === idx ? sig(snapshotTimelineText(st)) + '|' + isInlineOpen() + '|' + inlineEditing + '|' + sig(JSON.stringify(d.timelinePicks || [])) : 'old');
+        const msgSig = sig(raw) + '|' + (st.at === idx ? sig(snapshotTimelineText(st)) + '|' + inlineEditing + '|' + sig(JSON.stringify(d.timelinePicks || [])) : 'old');
         if (mesText.dataset.cnRenderedSig === msgSig) continue;
 
         for (const el of mesText.querySelectorAll('时间线, meow_fm, meow_FM, .cn-inline-wrap')) {
@@ -5980,8 +5980,12 @@ function initChronosNote() {
     const chatEl = document.getElementById('chat');
     if (chatEl && typeof MutationObserver !== 'undefined') {
         let pending = false;
-        const ob = new MutationObserver(() => {
+        const ob = new MutationObserver((records) => {
             if (pending) return;
+            const hasNewMes = records.some(r =>
+                Array.from(r.addedNodes || []).some(n => n.nodeType === 1 && n.classList?.contains('mes'))
+            );
+            if (!hasNewMes) return;
             pending = true;
             setTimeout(() => { pending = false; renderChatDecorations(); }, 150);
         });
