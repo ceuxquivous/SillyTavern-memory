@@ -3394,7 +3394,7 @@
 .cn-inline-wrap .cn-fm-ed-scene-inline { font-size: 12px !important; opacity: 0.68 !important; line-height: 1.5 !important; }
 
 .cn-inline-wrap .cn-tl-mb { margin: 4px 0 !important; padding: 2px 0 0 !important; border-left: 0 !important; }
-.cn-inline-wrap .cn-tl-mb[hidden], .cn-fm-body[hidden], .cn-tl-past-list[hidden] { display: none !important; }
+.cn-inline-wrap .cn-tl-scroll { max-height: none !important; overflow: visible !important; -webkit-overflow-scrolling: auto !important; }
 .cn-inline-wrap .cn-tl-list::before { display: none !important; content: none !important; }
 .cn-inline-wrap .cn-tl-list {
   list-style: none !important;
@@ -3404,6 +3404,12 @@
   display: flex !important;
   flex-direction: column !important;
   gap: 10px !important;
+}
+.cn-inline-wrap .cn-tl-mb[hidden],
+.cn-inline-wrap .cn-fm-body[hidden],
+.cn-inline-wrap .cn-tl-list[hidden],
+.cn-inline-wrap .cn-tl-past-list[hidden] {
+  display: none !important;
 }
 .cn-inline-wrap .cn-tl-b { position: relative !important; border: 0 !important; padding: 0 !important; margin: 0 !important; background: transparent !important; }
 .cn-inline-wrap .cn-tl-b.today::before,
