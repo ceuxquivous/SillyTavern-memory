@@ -5419,3 +5419,78 @@ button.cn-tl-past-btn {
   color: var(--cn-acc) !important;
   font-weight: 600 !important;
 }
+
+/* v5.1.0: 记忆页单行纯分段栏 + 右上角「管理」菜单 + 舒展提示词编辑间距 */
+#cn-drawer .cn-mem-top {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+#cn-drawer .cn-mem-top-hd {
+  padding: 0 2px 6px !important;
+}
+#cn-drawer .cn-tier-grid6.cn-tier-single {
+  display: grid !important;
+  grid-template-columns: repeat(6, 1fr) !important;
+  gap: 2px !important;
+  padding: 2.5px !important;
+  border-radius: 10px !important;
+  background: var(--cn-ios-track) !important;
+}
+#cn-drawer .cn-tier-grid6.cn-tier-single > button {
+  min-height: 29px !important;
+  height: 29px !important;
+  padding: 0 4px !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  border-radius: 7.5px !important;
+}
+#cn-drawer .cn-tier-grid6.cn-tier-single > button.on {
+  font-weight: 600 !important;
+}
+#cn-drawer .cn-draft-banner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 10px 14px !important;
+  margin-top: -6px !important;
+  border-radius: 12px !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-acc) 22%, transparent) !important;
+  background: color-mix(in srgb, var(--cn-acc) 9%, var(--cn-ios-surface)) !important;
+  color: var(--cn-fg) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+}
+#cn-drawer .cn-draft-banner-r {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  color: var(--cn-acc) !important;
+  font-size: 12.5px !important;
+  font-weight: 550 !important;
+}
+/* 舒展「各层提示词」与「副接口/向量」表单间距 */
+#cn-drawer .cn-ios-pad {
+  padding: 14px 14px 16px !important;
+}
+#cn-drawer .cn-ios-stack {
+  gap: 16px !important;
+}
+#cn-drawer .cn-ios-stack .cn-field {
+  gap: 6px !important;
+}
+#cn-drawer .cn-ios-stack .cn-field > span {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding-left: 2px !important;
+}
+#cn-drawer textarea.cn-prompt {
+  padding: 11px 12px !important;
+  line-height: 1.58 !important;
+  min-height: 112px !important;
+}
+#cn-drawer .cn-ios-stack > .cn-actions {
+  margin-top: 4px !important;
+}

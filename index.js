@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '5.0.4';
+const VERSION = '5.1.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3407,6 +3407,7 @@ let calViewYear = 0;
 let calViewMonth = 0;
 let calSelectedIso = '';
 let ledgerMenuOpen = false;
+let memMenuOpen = false;
 let ledgerEditOpen = false;
 function computeStoryMetrics(info, st) {
     const chat = getCtx()?.chat || [];
@@ -4390,25 +4391,41 @@ function renderSummariesTab() {
 
 
     const l1AllWithSum = aiFloors.filter(f => f.hasSummary).reverse();
-    // Row 1: Symmetrical 6-column bar: 总览 + L1 → L5
+    // Clean single-row iOS Segmented Control: 全部 | L1–L5 +右上角「管理」iOS 弹出菜单
+    const memMenuPop = memMenuOpen ? `<div class="cn-calib-pop cn-mem-pop">
+      <button type="button" data-cn-act="desk-panel:manual">手动总结</button>
+      <button type="button" data-cn-act="desk-panel:import">导入/继承</button>
+      <button type="button" data-cn-act="desk-panel:visibility">隐藏/显示</button>
+      <button type="button" data-cn-act="mem-view:${showDrafts ? 'desk' : 'drafts'}">${showDrafts ? '返回记忆列表' : `待审草稿 (${d.drafts.length})`}</button>
+    </div>` : '';
+
     const tierBar = `
-      <div class="cn-tier-grid6">
-        <button type="button" class="${!showDrafts && tierFilter === 'overview' ? 'on' : ''}" data-cn-act="tier-f:overview"><span>总览</span><b>L1–5</b></button>
-        <button type="button" class="${!showDrafts && tierFilter === 'L1' ? 'on' : ''}" data-cn-act="tier-f:L1"><span>L1</span><b>(${l1AllWithSum.length})</b></button>
-        <button type="button" class="${!showDrafts && tierFilter === 'L2' ? 'on' : ''}" data-cn-act="tier-f:L2"><span>L2</span><b>(${(d.l2 || []).length})</b></button>
-        <button type="button" class="${!showDrafts && tierFilter === 'L3' ? 'on' : ''}" data-cn-act="tier-f:L3"><span>L3</span><b>(${(d.l3 || []).length})</b></button>
-        <button type="button" class="${!showDrafts && tierFilter === 'L4' ? 'on' : ''}" data-cn-act="tier-f:L4"><span>L4</span><b>(${(d.l4 || []).length})</b></button>
-        <button type="button" class="${!showDrafts && tierFilter === 'L5' ? 'on' : ''}" data-cn-act="tier-f:L5"><span>L5</span><b>(${(d.l5 || []).length})</b></button>
+      <div class="cn-mem-top">
+        <div class="cn-ios-hd cn-mem-top-hd">
+          <span>${showDrafts ? `待审草稿 (${d.drafts.length})` : '记忆层级'}</span>
+          <div class="cn-ldg-more-wrap">
+            <button type="button" class="cn-ios-hd-btn${memMenuOpen ? ' on' : ''}" data-cn-act="mem-menu-toggle">${SVG_CALIB}<span>管理</span></button>
+            ${memMenuPop}
+          </div>
+        </div>
+        <div class="cn-tier-grid6 cn-tier-single">
+          <button type="button" class="${!showDrafts && tierFilter === 'overview' ? 'on' : ''}" data-cn-act="tier-f:overview">全部</button>
+          <button type="button" class="${!showDrafts && tierFilter === 'L1' ? 'on' : ''}" data-cn-act="tier-f:L1">L1</button>
+          <button type="button" class="${!showDrafts && tierFilter === 'L2' ? 'on' : ''}" data-cn-act="tier-f:L2">L2</button>
+          <button type="button" class="${!showDrafts && tierFilter === 'L3' ? 'on' : ''}" data-cn-act="tier-f:L3">L3</button>
+          <button type="button" class="${!showDrafts && tierFilter === 'L4' ? 'on' : ''}" data-cn-act="tier-f:L4">L4</button>
+          <button type="button" class="${!showDrafts && tierFilter === 'L5' ? 'on' : ''}" data-cn-act="tier-f:L5">L5</button>
+        </div>
       </div>`;
 
-    // Row 2: Symmetrical 4-button action bar
+    const draftAlert = (!showDrafts && d.drafts.length > 0) ? `
+      <button type="button" class="cn-draft-banner" data-cn-act="mem-view:drafts">
+        <span>有 ${d.drafts.length} 条待确认总结草稿</span>
+        <span class="cn-draft-banner-r">查看 ${SVG_CHEV_R}</span>
+      </button>` : '';
+
     const actionBar = `
-      <div class="cn-act-grid4 cn-ios-tiles4">
-        <button type="button" class="cn-ios-tile${!showDrafts && deskPanel === 'manual' ? ' on' : ''}" data-cn-act="desk-panel:manual">${SVG_ACT_SUM}<span>手动总结</span></button>
-        <button type="button" class="cn-ios-tile${!showDrafts && deskPanel === 'import' ? ' on' : ''}" data-cn-act="desk-panel:import">${SVG_ACT_IMP}<span>导入/继承</span></button>
-        <button type="button" class="cn-ios-tile${!showDrafts && deskPanel === 'visibility' ? ' on' : ''}" data-cn-act="desk-panel:visibility">${SVG_ACT_VIS}<span>隐藏/显示</span></button>
-        <button type="button" class="cn-ios-tile${showDrafts ? ' on' : ''}" data-cn-act="mem-view:${showDrafts ? 'desk' : 'drafts'}">${SVG_ACT_DRF}<span>草稿 (${d.drafts.length})</span></button>
-      </div>
+      ${draftAlert}
       ${bgBanner}
       ${(() => {
           const sheetHtml = editingLayer ? renderEditLayerSheet(d)
@@ -4507,7 +4524,8 @@ function renderSummariesTab() {
     const items = isFoldView ? curT.folded : curT.active;
 
     return `${tierBar}${actionBar}
-      ${(tierFilter !== 'L5' || d.undoStack?.length) ? `<div class="cn-sub-bar">
+      ${tierFilter === 'L5' ? `<div class="cn-ios-hd" style="margin-bottom:-10px;"><span>L5 总纲 (${curT.active.length})</span>${d.undoStack?.length ? `<button type="button" class="cn-ios-hd-btn" data-cn-act="undo">撤销</button>` : ''}</div>` : ''}
+      ${tierFilter !== 'L5' ? `<div class="cn-sub-bar">
         ${tierFilter !== 'L5' ? `<div class="cn-seg">
           <button type="button" class="${!isFoldView ? 'on' : ''}" data-cn-act="sub-f:active">当前 (${curT.active.length})</button>
           <button type="button" class="${isFoldView ? 'on' : ''}" data-cn-act="sub-f:folded">已收纳 (${curT.folded.length})</button>
@@ -4726,11 +4744,11 @@ function renderSettingsTab() {
                 ${numRow('maxMemoryTokens', '记忆注入上限', s.maxMemoryTokens ?? 6000, { min: 1000, max: 40000, step: 500 })}
               </div>
               <div class="cn-ios-pad cn-ios-stack">
-                <label class="cn-field"><span>L2 小结提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l2Prompt">${esc(s.prompts.l2Prompt)}</textarea></label>
-                <label class="cn-field"><span>L3 章节提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l3Prompt">${esc(s.prompts.l3Prompt)}</textarea></label>
-                <label class="cn-field"><span>L4 分卷提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l4Prompt">${esc(s.prompts.l4Prompt || DEFAULT_PROMPTS.l4Prompt)}</textarea></label>
-                <label class="cn-field"><span>L5 总纲提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="l5Prompt">${esc(s.prompts.l5Prompt || DEFAULT_PROMPTS.l5Prompt)}</textarea></label>
-                <label class="cn-field"><span>单楼补摘提示词</span><textarea class="cn-prompt" rows="4" data-cn-prompt="backfillPrompt">${esc(s.prompts.backfillPrompt)}</textarea></label>
+                <label class="cn-field"><span>L2 小结提示词</span><textarea class="cn-prompt" rows="5" data-cn-prompt="l2Prompt">${esc(s.prompts.l2Prompt)}</textarea></label>
+                <label class="cn-field"><span>L3 章节提示词</span><textarea class="cn-prompt" rows="5" data-cn-prompt="l3Prompt">${esc(s.prompts.l3Prompt)}</textarea></label>
+                <label class="cn-field"><span>L4 分卷提示词</span><textarea class="cn-prompt" rows="5" data-cn-prompt="l4Prompt">${esc(s.prompts.l4Prompt || DEFAULT_PROMPTS.l4Prompt)}</textarea></label>
+                <label class="cn-field"><span>L5 总纲提示词</span><textarea class="cn-prompt" rows="5" data-cn-prompt="l5Prompt">${esc(s.prompts.l5Prompt || DEFAULT_PROMPTS.l5Prompt)}</textarea></label>
+                <label class="cn-field"><span>单楼补摘提示词</span><textarea class="cn-prompt" rows="5" data-cn-prompt="backfillPrompt">${esc(s.prompts.backfillPrompt)}</textarea></label>
                 <div class="cn-actions">
                   <button type="button" class="cn-btn cn-btn-xs" data-cn-act="reset-prompts">恢复默认提示词</button>
                 </div>
@@ -4964,6 +4982,12 @@ function bindUIEvents() {
                 renderDrawer();
                 return;
             }
+            if (act === 'mem-menu-toggle') {
+                memMenuOpen = !memMenuOpen;
+                ledgerMenuOpen = false;
+                renderDrawer();
+                return;
+            }
             if (act === 'ledger-menu-toggle') {
                 ledgerMenuOpen = !ledgerMenuOpen;
                 if (!ledgerMenuOpen) ledgerEditOpen = false;
@@ -5031,11 +5055,13 @@ function bindUIEvents() {
             if (act.startsWith('cal-mode:')) { calMode = act.slice(9); renderDrawer(); return; }
             if (act.startsWith('cal-day:')) { calendarSelectedDay = act.slice(8); renderDrawer(); return; }
             if (act.startsWith('mem-view:')) {
+                memMenuOpen = false;
                 memoryView = act.slice(9);
                 if (memoryView === 'drafts') deskPanel = '';
                 renderDrawer(); return;
             }
             if (act.startsWith('desk-panel:')) {
+                memMenuOpen = false;
                 const target = act.slice(11);
                 deskPanel = target === 'close' || deskPanel === target ? '' : target;
                 if (deskPanel) memoryView = 'desk';
@@ -5517,6 +5543,7 @@ function bindUIEvents() {
                 renderDrawer(); return;
             }
             if (act.startsWith('tier-f:')) {
+                memMenuOpen = false;
                 tierFilter = act.slice(7);
                 memoryView = 'desk';
                 unmergedL1Page = 1;
