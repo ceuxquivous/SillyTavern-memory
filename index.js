@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '4.0.7';
+const VERSION = '4.0.10';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -856,7 +856,59 @@ function stripLedgerFields(text) {
         .trim();
 }
 
-function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, hasSiblingTimeline = false, fallbackDatePrefix = '', fallbackSerial = '' } = {}) {
+
+function extractMessageTitle(rawText) {
+    const src = String(rawText || '');
+    if (!src) return '';
+    // Step 1: Strip story body & non-status-bar blocks so prose words like "title:" can never match
+    const cleaned = src
+        .replace(/<(?:content|thinking|think|时间线|meow_FM|completion_check|details)\b[^>]*>[\s\S]*?<\/(?:content|thinking|think|时间线|meow_FM|completion_check|details)\s*>/gi, '')
+        .replace(/<!--[\s\S]*?-->/g, '');
+
+    const cleanVal = (v) => {
+        const s = String(v || '').trim().replace(/^[\[\(（《「『"'`]+|[\]\)）》」』"'`]+$/g, '').trim();
+        if (!s || s.length > 42 || /[。！？!?]$/.test(s)) return '';
+        return s;
+    };
+    const titleLineRe = /^\s*(?:title|标题)\s*[:：]\s*([^\n\r]+)$/i;
+    const neighborKeyRe = /^\s*(?:date|time|place|location|loc|weather|sub|subtitle|chap|chapter|cp|tags|preface|日期|时间|地点|天气|副标题|章节号|卷|题记|心声)\s*[:：]/i;
+
+    // Step 2: Check inside ANY non-story custom XML tag block (e.g. <titlebar>, <status_bar>, <header>, etc.)
+    const tagBlockRe = /<([a-zA-Z_][\w-]{1,24})\b[^>]*>([\s\S]{1,1200}?)<\/\1\s*>/g;
+    let tm;
+    while ((tm = tagBlockRe.exec(cleaned))) {
+        const lines = tm[2].split(/\r?\n/);
+        for (const line of lines) {
+            const m = titleLineRe.exec(line);
+            if (m) {
+                const val = cleanVal(m[1]);
+                if (val) return val;
+            }
+        }
+    }
+
+    // Step 3: Fallback for tag-less status bars — require a standalone title: line accompanied by at least one sibling status-bar key within ±6 lines
+    const lines = cleaned.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+        const m = titleLineRe.exec(lines[i]);
+        if (!m) continue;
+        const val = cleanVal(m[1]);
+        if (!val) continue;
+        const lo = Math.max(0, i - 6);
+        const hi = Math.min(lines.length - 1, i + 6);
+        let hasNeighbor = false;
+        for (let j = lo; j <= hi; j++) {
+            if (j !== i && neighborKeyRe.test(lines[j])) {
+                hasNeighbor = true;
+                break;
+            }
+        }
+        if (hasNeighbor) return val;
+    }
+    return '';
+}
+
+function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, hasSiblingTimeline = false, fallbackDatePrefix = '', fallbackSerial = '', floorTitle = '' } = {}) {
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
     const serial = fields.serial || fields.range || fallbackSerial || '';
     const rawTime = cleanDisplayTime(fields.time || '');
@@ -881,7 +933,8 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
             ${serial ? `<span class="cn-tier-pill l1">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
             ${displayTime ? `<span class="cn-fm-ed-time">${esc(displayTime)}</span>` : ''}
           </div>
-          ${scene ? `<div class="cn-fm-ed-scene">${esc(scene)}</div>` : ''}`}
+          ${floorTitle ? `<div class="cn-fm-ed-title-wrap"><span class="cn-fm-ed-title">${esc(floorTitle)}</span></div>` : ''}
+          ${scene ? `<div class="cn-fm-ed-scene${floorTitle ? ' has-title' : ''}">${esc(scene)}</div>` : ''}`}
     </button>
     <div class="cn-fm-body"${isOpen ? '' : ' hidden'}>
       <div class="cn-jn">
@@ -3626,7 +3679,8 @@ function renderChatDecorations() {
             } else if (st.today) {
                 fallbackDatePrefix = `${st.today.y}.${String(st.today.m).padStart(2, '0')}.${String(st.today.d).padStart(2, '0')} 星期${weekday(st.today)}`;
             }
-            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, hasSiblingTimeline: false, fallbackDatePrefix, fallbackSerial });
+            const floorTitle = extractMessageTitle(raw);
+            html += renderSummaryCardHtml(summaryFields, { compact: chat.length - 1 - idx > 5, detKey: String(idx), openSet: openDetailsSet, hasSiblingTimeline: false, fallbackDatePrefix, fallbackSerial, floorTitle });
         }
         if (html) {
             wrap.innerHTML = html;
@@ -4064,6 +4118,8 @@ function renderJournalL1Row(f, isFolded = false) {
             time = `${tm[1]}${wk} ${time}`;
         }
     }
+    const rawMesForTitle = String(getCtx()?.chat?.[f.index]?.mes || '');
+    const floorTitle = extractMessageTitle(rawMesForTitle);
     const scene = f.fields?.scene || '';
     const isAbsorbed = Boolean(isFolded || f.absorbedTier);
     return `<details class="cn-jn-row${isAbsorbed ? ' folded' : ''}${f.isHidden ? ' is-hidden' : ''}" data-cn-det="l1_${f.index}" ${openDetailsSet.has(`l1_${f.index}`) ? 'open' : ''}>
@@ -4075,6 +4131,7 @@ function renderJournalL1Row(f, isFolded = false) {
           ${isAbsorbed ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}
           ${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}
         </div>
+        ${floorTitle ? `<div class="cn-fm-ed-title-wrap cn-jn-title-wrap"><span class="cn-fm-ed-title">${esc(floorTitle)}</span></div>` : ''}
         ${scene ? `<div class="cn-jn-line2-sub"><span class="cn-jn-loc">${esc(scene)}</span></div>` : ''}
       </summary>
       <div class="cn-jn-expand">

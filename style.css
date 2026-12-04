@@ -3530,3 +3530,52 @@ button.cn-tl-past-btn {
   color: var(--cn-acc) !important;
   font-weight: 600 !important;
 }
+
+/* v4.0.8: 自动复用状态栏 title/sub 的摘要标题美学（全主题自适应） */
+.cn-fm-ed-title-wrap {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 2px 8px !important;
+  margin-top: 3px !important;
+  line-height: 1.38 !important;
+}
+.cn-fm-ed-title {
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  color: var(--cn-fg) !important;
+}
+.cn-fm-ed-sub {
+  font-size: 11px !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.52 !important;
+}
+.cn-fm-ed-scene.has-title {
+  margin-top: 2px !important;
+  font-size: 11.2px !important;
+  opacity: 0.62 !important;
+}
+.cn-jn-title-wrap {
+  margin-top: 4px !important;
+  margin-bottom: 1px !important;
+}
+
+/* v4.0.10: 彻底防止 No.001 序号在窄屏下断行成 No.00 / 1 */
+.cn-tier-pill,
+.cn-inline-wrap .cn-tier-pill,
+.cn-jn-row .cn-tier-pill {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+}
+.cn-fm-ed-top {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 2px 8px !important;
+}
