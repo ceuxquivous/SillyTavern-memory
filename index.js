@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '5.0.0';
+const VERSION = '5.0.2';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3930,11 +3930,11 @@ function renderOverviewTab() {
                     lbl: '分级摘要',
                     isSumTabs: true,
                     tabs: [
-                        { k: 'l1', lbl: `L1 (${l1Tok.toLocaleString()})`, txt: activeL1Text },
-                        { k: 'l2', lbl: `L2 (${l2Tok.toLocaleString()})`, txt: headerSnap.l2Text || '本轮未注入 L2 小结。' },
-                        { k: 'l3', lbl: `L3 (${l3Tok.toLocaleString()})`, txt: headerSnap.l3Text || '本轮未注入 L3 章节。' },
-                        { k: 'l4', lbl: `L4 (${l4Tok.toLocaleString()})`, txt: headerSnap.l4Text || '本轮未注入 L4 分卷。' },
-                        { k: 'l5', lbl: `L5 (${l5Tok.toLocaleString()})`, txt: headerSnap.l5Text || '本轮未注入 L5 总纲。' },
+                        { k: 'l5', lbl: `L5 (${hier.activeL5.length})`, txt: headerSnap.l5Text || '本轮未注入 L5 总纲。' },
+                        { k: 'l4', lbl: `L4 (${hier.activeL4.length})`, txt: headerSnap.l4Text || '本轮未注入 L4 分卷。' },
+                        { k: 'l3', lbl: `L3 (${hier.activeL3.length})`, txt: headerSnap.l3Text || '本轮未注入 L3 章节。' },
+                        { k: 'l2', lbl: `L2 (${hier.activeL2.length})`, txt: headerSnap.l2Text || '本轮未注入 L2 小结。' },
+                        { k: 'l1', lbl: `L1 (${activeL1Floors.length})`, txt: activeL1Text },
                     ],
                 },
                 ldg: { lbl: '当前脉络', txt: headerSnap.ledgerText || '本轮暂无活跃脉络条目。' },
@@ -3950,8 +3950,8 @@ function renderOverviewTab() {
             const segs = [
                 { k: 'sum', cls: 's1', lbl: '分级摘要', tok: sumAllTok },
                 { k: 'ldg', cls: 's2', lbl: '当前脉络', tok: ledgerTok },
-                { k: 'out', cls: 's3', lbl: '规则提示词', tok: outTok },
                 { k: 'vec', cls: 's4', lbl: '向量召回', tok: recTok },
+                { k: 'out', cls: 's3', lbl: '规则提示词', tok: outTok },
             ];
 
             return `
@@ -3965,7 +3965,7 @@ function renderOverviewTab() {
           <div class="cn-tok-leg2">
             ${segs.map(x => `<div class="cn-tok-leg-it">
               <span class="cn-tok-leg-l"><i class="cn-tok-dot ${x.cls}"></i>${x.lbl}</span>
-              <span class="cn-tok-leg-r"><b>${x.tok.toLocaleString()}</b><small>${shareOf(x.tok)}%</small></span>
+              <span class="cn-tok-leg-r"><b>${x.tok.toLocaleString()}</b></span>
             </div>`).join('')}
           </div>
           ${rawRecItems.length ? `

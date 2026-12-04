@@ -5309,3 +5309,23 @@ button.cn-tl-past-btn {
   font-size: 11.5px !important;
   color: color-mix(in srgb, var(--cn-fg) 54%, transparent) !important;
 }
+
+/* v5.0.1: 还原原生 iPhone 储存空间色带比例（18px 饱满高度 + 5px 微圆角 + 清晰四色层次） */
+#cn-drawer .cn-ios-bar {
+  height: 18px !important;
+  border-radius: 5px !important;
+  gap: 1.5px !important;
+  background: color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+}
+#cn-drawer .cn-ios-seg.s1, #cn-drawer .cn-tok-dot.s1 {
+  background: var(--cn-acc) !important;
+}
+#cn-drawer .cn-ios-seg.s2, #cn-drawer .cn-tok-dot.s2 {
+  background: color-mix(in srgb, #c87b42 74%, var(--cn-acc) 26%) !important;
+}
+#cn-drawer .cn-ios-seg.s3, #cn-drawer .cn-tok-dot.s3 {
+  background: color-mix(in srgb, var(--cn-fg) 36%, var(--cn-bg) 64%) !important;
+}
+#cn-drawer .cn-ios-seg.s4, #cn-drawer .cn-tok-dot.s4 {
+  background: color-mix(in srgb, #4f8a6e 76%, var(--cn-acc) 24%) !important;
+}
