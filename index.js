@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.3.4';
+const VERSION = '6.4.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -2823,8 +2823,21 @@ async function syncLocalHiddenFloors({ reload = false } = {}) {
         const skippedAbsorbed = s.skipSummarizedFloors && absorbedL1Floors.has(idx) && !protectedSet.has(idx) && hasHigherMemory;
         if (!outOfWindow && !skippedAbsorbed) continue;
         markHidden(idx);
-        for (let u = idx - 1; u >= 0 && chat[u]?.is_user; u--) {
-            markHidden(u);
+    }
+
+    // 严格保证：只要隐藏了某 AI 楼层，该楼层之前的所有 User 发言也一定全部隐藏
+    let maxHiddenAiIdx = -1;
+    for (let i = chat.length - 1; i >= 0; i--) {
+        if (chat[i] && !chat[i].is_user && chat[i].is_system) {
+            maxHiddenAiIdx = i;
+            break;
+        }
+    }
+    if (maxHiddenAiIdx > 0) {
+        for (let u = 0; u < maxHiddenAiIdx; u++) {
+            if (chat[u]?.is_user && !chat[u].is_system) {
+                markHidden(u);
+            }
         }
     }
 
@@ -2866,8 +2879,14 @@ async function applyHideSummarizedFloors({ mode, count } = {}) {
             hiddenCount++;
             hiddenAi++;
         }
-        for (let u = idx - 1; u >= 0 && chat[u]?.is_user; u--) {
-            if (!chat[u].is_system) {
+    }
+    let maxHidAi = -1;
+    for (let i = chat.length - 1; i >= 0; i--) {
+        if (chat[i] && !chat[i].is_user && chat[i].is_system) { maxHidAi = i; break; }
+    }
+    if (maxHidAi > 0) {
+        for (let u = 0; u < maxHidAi; u++) {
+            if (chat[u]?.is_user && !chat[u].is_system) {
                 chat[u].is_system = true;
                 hiddenCount++;
             }
@@ -3494,17 +3513,15 @@ function computeStoryMetrics(info, st) {
 function renderTopMilestoneHeatmapCard(info, st, d, heatmap) {
     const metrics = computeStoryMetrics(info, st);
     const legItems = [
-        heatmap.fullCount > 0 ? `<span><i class="hm-sw body"></i><em>AI 发整楼 (${heatmap.fullCount})</em></span>` : '',
-        heatmap.sumOnlyCount > 0 ? `<span><i class="hm-sw sumonly"></i><em>AI 仅发摘要 (${heatmap.sumOnlyCount})</em></span>` : '',
-        heatmap.visMissCount > 0 ? `<span><i class="hm-sw miss"></i><em>AI 无摘要 (${heatmap.visMissCount})</em></span>` : '',
-        heatmap.skipCount > 0 ? `<span><i class="hm-sw skip"></i><em>拦截不发 (${heatmap.skipCount})</em></span>` : '',
-        heatmap.sysHidCount > 0 ? `<span><i class="hm-sw syshid"></i><em>酒馆隐藏 (${heatmap.sysHidCount})</em></span>` : '',
-        heatmap.userCount > 0 ? `<span><i class="hm-sw user-dot"></i><em>User (${heatmap.userCount})</em></span>` : '',
+        heatmap.fullCount > 0 ? `<span><i class="hm-sw body"></i><em>发整楼 (${heatmap.fullCount})</em></span>` : '',
+        heatmap.sumOnlyCount > 0 ? `<span><i class="hm-sw sumonly"></i><em>仅发摘要 (${heatmap.sumOnlyCount})</em></span>` : '',
+        heatmap.hidCount > 0 ? `<span><i class="hm-sw hid"></i><em>已隐藏 (${heatmap.hidCount})</em></span>` : '',
+        heatmap.visMissCount > 0 ? `<span><i class="hm-sw miss"></i><em>无摘要 (${heatmap.visMissCount})</em></span>` : '',
     ].filter(Boolean).join('');
-    const note = `AI ${info.aiCount} · User ${heatmap.userCount}${heatmap.skipCount ? ` · 拦截跳过 ${heatmap.skipCount}` : ''}${heatmap.sysHidCount ? ` · 隐藏 ${heatmap.sysHidCount}` : ''}${heatmap.bucketSize > 1 ? ` · 每格 ${heatmap.bucketSize} 层` : ''}`;
+    const note = `共 ${info.aiCount} 层 · 隐藏 ${heatmap.hidCount} 层${heatmap.bucketSize > 1 ? ` · 每格 ${heatmap.bucketSize} 层` : ''}`;
     return `<section class="cn-ios-sec">
       <div class="cn-ios-hd">
-        <span>楼层分布</span>
+        <span>AI 楼层分布</span>
         <span class="cn-ios-hd-meta">${esc(note)}</span>
       </div>
       <div class="cn-ios-group cn-hm-group">
@@ -3870,11 +3887,10 @@ function renderChatDecorations() {
 // ═══════════════════════════════════════════════════════════════════════
 function renderAdaptiveHeatmap(info, d) {
     const s = getSettings();
-    const allFloors = info.floors.filter(f => f.role === 'assistant' || f.role === 'user');
-    const aiFloors = allFloors.filter(f => f.role === 'assistant');
-    const userFloors = allFloors.filter(f => f.role === 'user');
-    if (!allFloors.length) {
-        return { html: '<span class="cn-muted">暂无楼层</span>', bucketSize: 1, fullCount: 0, sumOnlyCount: 0, skipCount: 0, sysHidCount: 0, visMissCount: 0, userCount: 0 };
+    const aiFloors = info.floors.filter(f => f.role === 'assistant');
+    const total = aiFloors.length;
+    if (!total) {
+        return { html: '<span class="cn-muted">暂无楼层</span>', bucketSize: 1, fullCount: 0, sumOnlyCount: 0, hidCount: 0, visMissCount: 0 };
     }
 
     const visAi = aiFloors.filter(f => !f.isHidden);
@@ -3887,85 +3903,49 @@ function renderAdaptiveHeatmap(info, d) {
     const maxSendSet = maxSendCount > 0 ? new Set(visAi.slice(-maxSendCount).map(f => f.index)) : null;
     const keepBodySet = keepBodyCount > 0 ? new Set(visAi.slice(-keepBodyCount).map(f => f.index)) : new Set();
 
-    // Determine which AI floors are runtime-skipped by runGenerateInterceptor (without mutating msg.is_system)
-    const skippedAiIdx = new Set();
-    const classifyAi = (f) => {
-        if (f.isHidden) return 'syshid';
-        if (maxSendSet && !maxSendSet.has(f.index)) { skippedAiIdx.add(f.index); return 'skip'; }
-        if (s.skipSummarizedFloors && f.absorbedTier && !protectedSet.has(f.index) && hasHigherMemory) {
-            skippedAiIdx.add(f.index);
-            return 'skip';
-        }
+    const classify = (f) => {
+        if (f.isHidden) return 'hid';
+        if (maxSendSet && !maxSendSet.has(f.index)) return 'hid';
+        if (s.skipSummarizedFloors && f.absorbedTier && !protectedSet.has(f.index) && hasHigherMemory) return 'hid';
         if (!f.hasSummary && !f.absorbedTier) return 'miss';
         if (keepBodySet.has(f.index)) return 'body';
         return 'sumonly';
     };
 
-    const aiKindByIdx = new Map();
-    for (const f of aiFloors) aiKindByIdx.set(f.index, classifyAi(f));
+    const kinds = aiFloors.map(f => ({ f, kind: classify(f) }));
+    const fullCount = kinds.filter(x => x.kind === 'body').length;
+    const sumOnlyCount = kinds.filter(x => x.kind === 'sumonly').length;
+    const hidCount = kinds.filter(x => x.kind === 'hid').length;
+    const visMissCount = kinds.filter(x => x.kind === 'miss').length;
 
-    // Mirror runGenerateInterceptor: user messages immediately preceding a skipped AI floor are also skipped
-    const skippedUserIdx = new Set();
-    for (let i = 0; i < allFloors.length; i++) {
-        const f = allFloors[i];
-        if (f.role === 'assistant' && skippedAiIdx.has(f.index)) {
-            for (let u = i - 1; u >= 0 && allFloors[u].role === 'user'; u--) {
-                skippedUserIdx.add(allFloors[u].index);
-            }
-        }
-    }
-
-    const fullCount = [...aiKindByIdx.values()].filter(k => k === 'body').length;
-    const sumOnlyCount = [...aiKindByIdx.values()].filter(k => k === 'sumonly').length;
-    const skipCount = [...aiKindByIdx.values()].filter(k => k === 'skip').length;
-    const sysHidCount = [...aiKindByIdx.values()].filter(k => k === 'syshid').length;
-    const visMissCount = [...aiKindByIdx.values()].filter(k => k === 'miss').length;
-    const userCount = userFloors.length;
-
-    const lblMap = {
-        body: 'AI · 发整楼（正文+摘要）',
-        sumonly: 'AI · 仅发摘要（拦截器已裁正文）',
-        skip: 'AI · 拦截器运行时跳过不发',
-        syshid: 'AI · 酒馆已隐藏 (is_system)',
-        miss: 'AI · 暂无摘要',
-        'user-sent': 'User · 正常发送',
-        'user-skip': 'User · 随旧楼层跳过不发',
-        'user-hid': 'User · 酒馆已隐藏 (is_system)',
-    };
-
-    const total = allFloors.length;
     let bucketSize = 1;
-    if (total > 240) bucketSize = 10;
+    if (total > 1200) bucketSize = 20;
+    else if (total > 500) bucketSize = 10;
     else if (total > 120) bucketSize = 5;
 
+    const lblMap = {
+        body: '发整楼（正文+摘要）',
+        sumonly: '仅发摘要（正文已裁）',
+        hid: '已隐藏（本地同步）',
+        miss: '无摘要',
+    };
+
     const cells = [];
-    if (bucketSize === 1) {
-        for (const f of allFloors) {
-            let cls = '';
-            if (f.role === 'user') {
-                cls = f.isHidden ? 'user-hid' : (skippedUserIdx.has(f.index) ? 'user-skip' : 'user-sent');
-            } else {
-                cls = aiKindByIdx.get(f.index) || 'miss';
-            }
-            const title = `第 ${f.index} 楼 · ${lblMap[cls] || cls}`;
-            cells.push(`<span class="cn-bar-cell-v633 ${cls}" title="${esc(title)}" data-cn-act="jump-floor:${f.index}"></span>`);
-        }
-    } else {
-        for (let i = 0; i < aiFloors.length; i += bucketSize) {
-            const group = aiFloors.slice(i, i + bucketSize);
-            const first = group[0];
-            const last = group[group.length - 1];
-            const ks = group.map(f => aiKindByIdx.get(f.index));
-            const cls = ks.includes('body') ? 'body'
-                : ks.includes('sumonly') ? 'sumonly'
-                : ks.includes('miss') ? 'miss'
-                : ks.includes('skip') ? 'skip'
-                : 'syshid';
-            const title = `第 ${first.index}–${last.index} 楼 · AI ${group.length} 层`;
-            cells.push(`<span class="cn-bar-cell-v633 ${cls}" title="${esc(title)}" data-cn-act="jump-floor:${first.index}"></span>`);
-        }
+    for (let i = 0; i < total; i += bucketSize) {
+        const group = kinds.slice(i, i + bucketSize);
+        const first = group[0].f;
+        const last = group[group.length - 1].f;
+        const ks = group.map(x => x.kind);
+        const cls = ks.includes('body') ? 'body'
+            : ks.includes('sumonly') ? 'sumonly'
+            : ks.includes('miss') ? 'miss'
+            : 'hid';
+        const title = bucketSize === 1
+            ? `第 ${first.index} 楼 · ${lblMap[group[0].kind]}`
+            : `第 ${first.index}–${last.index} 楼 · 共 ${group.length} 层`;
+        cells.push(`<span class="cn-bar-cell-v633 ${cls}" title="${esc(title)}" data-cn-act="jump-floor:${first.index}"></span>`);
     }
-    return { html: cells.join(''), bucketSize, fullCount, sumOnlyCount, skipCount, sysHidCount, visMissCount, userCount };
+    return { html: cells.join(''), bucketSize, fullCount, sumOnlyCount, hidCount, visMissCount };
 }
 
 function renderLatestMemoryPeek(d) {
@@ -4113,9 +4093,16 @@ function renderOverviewTab() {
                 const tit = fl?.fields?.title || fl?.fields?.scene || '';
                 const isBody = it.mode === 'body';
                 const heading = `第 ${it.floor} 楼${ser ? ` · ${ser}` : ''}${tit ? ` ${tit}` : ''}`;
-                const fullTxt = it.fullText
-                    || (isBody ? (fl?.bodyText || fl?.raw || it.preview || '') : (fl?.summaryRaw || it.preview || ''));
-                const cleanPrev = String(it.preview || fullTxt || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+                const rawFull = isBody
+                    ? (fl?.bodyText || it.fullText || fl?.raw || it.preview || '')
+                    : (fl?.summaryRaw || it.fullText || it.preview || '');
+                const stripPromptShell = (txt) => String(txt || '')
+                    .replace(/^\s*【第\s*\d+\s*楼[^】]*】\s*/gm, '')
+                    .replace(/<时间线>[\s\S]*?<\/时间线>/gi, '')
+                    .replace(/<\/?meow_FM\s*>/gi, '')
+                    .trim();
+                const fullTxt = stripPromptShell(rawFull);
+                const cleanPrev = stripPromptShell(it.preview || fullTxt).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
                 const isOpen = activeRecallIdx === idx;
                 return `<div class="cn-rec-item${isOpen ? ' open' : ''}">
                   <button type="button" class="cn-rec-btn" data-cn-act="rec-open:${idx}">
@@ -4161,7 +4148,6 @@ function renderOverviewTab() {
             return `
           <div class="cn-tok-top">
             <div class="cn-tok-hero-num"><b>${pluginTotalTok.toLocaleString()}</b><span>/ ${headerSnap.budget.toLocaleString()} Tokens</span></div>
-            <button type="button" class="cn-tok-audit-btn${activeInjKey ? ' on' : ''}" data-cn-act="inj-toggle">${activeInjKey ? '收起原文' : '查看原文'}</button>
           </div>
           <div class="cn-ios-bar" aria-label="插件注入占比">
             ${segs.filter(x => x.tok > 0).map(x => `<span class="cn-ios-seg ${x.cls}" style="width:${rawPct(x.tok)}%" title="${x.lbl} ${x.tok.toLocaleString()} (${shareOf(x.tok)}%)"></span>`).join('')}
@@ -4179,25 +4165,7 @@ function renderOverviewTab() {
               <div class="cn-rec-list">${recallCards}</div>
             </div>
           ` : ''}
-          ${cur ? `
-            <div class="cn-tok-audit-box">
-              <div class="cn-seg" style="margin-bottom:8px;">
-                ${segs.map(x => `<button type="button" class="${activeInjKey === x.k ? 'on' : ''}" data-cn-act="inj-sel:${x.k}">${x.lbl}</button>`).join('')}
-              </div>
-              ${cur.isSumTabs ? `
-                <div class="cn-seg cn-seg-sum" style="margin-bottom:8px;">
-                  ${cur.tabs.map(t => `<button type="button" class="${activeSumSub === t.k ? 'on' : ''}" data-cn-act="sum-sub:${t.k}">${esc(t.lbl)}</button>`).join('')}
-                </div>
-                <pre class="cn-inj-pre">${esc((cur.tabs.find(t => t.k === activeSumSub) || cur.tabs[0]).txt)}</pre>
-              ` : cur.isVec ? `
-                <div class="cn-seg" style="margin-bottom:8px;">
-                  <button type="button" class="${activeVecSub !== 'sum' ? 'on' : ''}" data-cn-act="vec-sub:body">正文召回 (${recBodyCount}条)</button>
-                  <button type="button" class="${activeVecSub === 'sum' ? 'on' : ''}" data-cn-act="vec-sub:sum">摘要召回 (${recSumCount}条)</button>
-                </div>
-                <pre class="cn-inj-pre">${esc(activeVecSub === 'sum' ? cur.sumTxt : cur.bodyTxt)}</pre>
-              ` : `<pre class="cn-inj-pre">${esc(cur.txt)}</pre>`}
-            </div>
-          ` : ''}`;
+          `;
         })()}
         </div>
       </section>
@@ -4287,7 +4255,7 @@ function renderTierEntry(level, item, { childItems = [], childLabel = '', render
 
     const statusBadge = isFolded
         ? `<span class="cn-status-pill folded">已收纳</span>`
-        : `<button type="button" class="cn-status-pill ${isDisabled ? 'folded' : 'live'} cn-status-btn" data-cn-act="toggle-dis:${level}:${item.id}">${isDisabled ? '已停用' : '注入中'}</button>`;
+        : (isDisabled ? `<span class="cn-status-pill folded">已停用</span>` : '');
 
     return `<div class="cn-jn-row cn-tier-row ${isFolded || isDisabled ? 'folded' : ''}">
       <details data-cn-det="${bodyKey}" ${bodyOpen ? 'open' : ''}>
@@ -4295,7 +4263,6 @@ function renderTierEntry(level, item, { childItems = [], childLabel = '', render
           <div class="cn-jn-line1">
             <span class="cn-tier-pill ${level.toLowerCase()}">${esc(pillText)}</span>
             ${(fields.title || item.title) ? `<span class="cn-tier-title">${esc(fields.title || item.title)}</span>` : ''}
-            <span class="cn-jn-floor">${tok} tok</span>
             ${statusBadge}
           </div>
           ${item.time ? `<div class="cn-tier-time">${esc(cleanDisplayTime(item.time))}</div>` : ''}
@@ -4665,10 +4632,10 @@ function renderMemoryTab() {
             <div class="cn-sec-hd"><span>L1 摘要 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L1">全部 (${l1AllWithSum.length}) ${SVG_CHEV_R}</button></div>
             <div class="cn-ios-group cn-mem-group cn-jn-rows">${latestL1.length ? latestL1.map(f => renderJournalL1Row(f, Boolean(f.absorbedTier))).join('') : '<div class="cn-ldg-empty">暂无摘要</div>'}</div>
           </section>
-          ${latestL2 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L2 小结 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L2">全部 (${d.l2.length})</button></div>${buildL2(latestL2, Boolean(latestL2.mergedIntoL3))}</section>` : ''}
-          ${latestL3 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L3 章节 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L3">全部 (${d.l3.length})</button></div>${buildL3(latestL3, Boolean(latestL3.mergedIntoL4))}</section>` : ''}
-          ${latestL4 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L4 分卷 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L4">全部 (${d.l4.length})</button></div>${buildL4(latestL4, Boolean(latestL4.mergedIntoL5))}</section>` : ''}
-          ${latestL5 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L5 总纲 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L5">全部 (${d.l5.length})</button></div>${buildL5(latestL5)}</section>` : ''}`;
+          ${latestL2 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L2 小结 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L2">全部 (${d.l2.length}) ${SVG_CHEV_R}</button></div><div class="cn-ios-group cn-mem-group">${buildL2(latestL2, Boolean(latestL2.mergedIntoL3))}</div></section>` : ''}
+          ${latestL3 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L3 章节 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L3">全部 (${d.l3.length}) ${SVG_CHEV_R}</button></div><div class="cn-ios-group cn-mem-group">${buildL3(latestL3, Boolean(latestL3.mergedIntoL4))}</div></section>` : ''}
+          ${latestL4 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L4 分卷 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L4">全部 (${d.l4.length}) ${SVG_CHEV_R}</button></div><div class="cn-ios-group cn-mem-group">${buildL4(latestL4, Boolean(latestL4.mergedIntoL5))}</div></section>` : ''}
+          ${latestL5 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L5 总纲 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L5">全部 (${d.l5.length}) ${SVG_CHEV_R}</button></div><div class="cn-ios-group cn-mem-group">${buildL5(latestL5)}</div></section>` : ''}`;
     }
 
     // L1 View: Active / Folded (已收纳) / Missing (未摘) cleanly separated with pagination!
@@ -4732,7 +4699,7 @@ function renderMemoryTab() {
         ${d.undoStack?.length ? `<button type="button" class="cn-del-link" data-cn-act="undo">撤销</button>` : ''}
       </div>` : ''}
       <div class="cn-jn-list">
-        ${items.length ? items.map(x => curT.render(x, isFoldView)).join('') : `<div class="cn-ios-group cn-mem-group"><div class="cn-ldg-empty">暂无${isFoldView ? '已收纳的' : ''}${curT.name}</div></div>`}
+        ${items.length ? `<div class="cn-ios-group cn-mem-group">${items.map(x => curT.render(x, isFoldView)).join('')}</div>` : `<div class="cn-ios-group cn-mem-group"><div class="cn-ldg-empty">暂无${isFoldView ? '已收纳的' : ''}${curT.name}</div></div>`}
       </div>`;
 }
 
