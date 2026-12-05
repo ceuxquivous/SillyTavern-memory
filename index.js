@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '7.0.2';
+const VERSION = '7.0.3';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -2107,8 +2107,8 @@ async function syncExtensionPrompts({ until, recallText = null } = {}) {
             charCardTokens: charTok,
             personaTokens: personaTok,
             otherExtTokens: otherExtTok,
-            memoryTokens: tlTok + l5Tok + l4Tok + l3Tok + l2Tok + ledgerTok + recTok + outTok,
-            totalTokens: ctxStats.contextTokens + tlTok + l5Tok + l4Tok + l3Tok + l2Tok + ledgerTok + recTok + outTok,
+            memoryTokens: l5Tok + l4Tok + l3Tok + l2Tok + ledgerTok + recTok + outTok,
+            totalTokens: ctxStats.contextTokens + l5Tok + l4Tok + l3Tok + l2Tok + ledgerTok + recTok + outTok,
         },
     };
 }
