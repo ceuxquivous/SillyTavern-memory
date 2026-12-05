@@ -6092,3 +6092,83 @@ button.cn-tl-past-btn {
   background: transparent !important;
   border: 1.4px solid color-mix(in srgb, var(--cn-acc) 68%, transparent) !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v6.5.0：L1–L5 卡片外观完全统一 + 召回纯标题行与美化正文/摘要展开 + 动态脉络导航去框
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 1. 统一 L1 与 L2–L5 视觉尺度：No.XXX 序号统一为 5px 偏方小标签，标题统一 13.2px 粗体 */
+#cn-drawer .cn-jn-row .cn-tier-pill.cn-hero-ser,
+.cn-inline-wrap .cn-tier-pill.cn-hero-ser {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 19px !important;
+  padding: 0 6px !important;
+  border-radius: 5px !important;
+  background: color-mix(in srgb, var(--cn-acc) 13%, transparent) !important;
+  color: var(--cn-acc) !important;
+  font-size: 10.6px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  line-height: 1 !important;
+}
+#cn-drawer .cn-jn-row .cn-fm-ed-hero {
+  align-items: center !important;
+  gap: 6px !important;
+}
+#cn-drawer .cn-jn-row .cn-fm-ed-title,
+#cn-drawer .cn-tier-title {
+  font-size: 13.2px !important;
+  font-weight: 700 !important;
+  line-height: 1.38 !important;
+  color: var(--cn-acc) !important;
+  letter-spacing: 0.02em !important;
+}
+.cn-inline-wrap .cn-fm-ed-hero {
+  align-items: center !important;
+  gap: 7px !important;
+}
+
+/* 2. 正文「动态脉络」顶部分类切换去掉底色方块，改为纯文字 + 细底线，与下方内容标签层次分明 */
+.cn-inline-wrap .cn-in-ldg-tabs {
+  gap: 10px !important;
+}
+.cn-inline-wrap .cn-in-ldg-tabs button {
+  padding: 2px 0 3px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border-bottom: 1.5px solid transparent !important;
+}
+.cn-inline-wrap .cn-in-ldg-tabs button.on {
+  background: transparent !important;
+  color: var(--cn-acc) !important;
+  font-weight: 700 !important;
+  border-bottom-color: var(--cn-acc) !important;
+}
+
+/* 3. 总览「本轮召回」极简加粗标题行 + 展开后正文自然排版 / 摘要美化视图 */
+#cn-drawer .cn-rec-btn {
+  padding: 9px 10px !important;
+}
+#cn-drawer .cn-rec-title {
+  font-size: 12.6px !important;
+  font-weight: 700 !important;
+  color: var(--cn-fg) !important;
+}
+#cn-drawer .cn-rec-prose {
+  padding: 6px 12px 12px !important;
+  font-size: 12.2px !important;
+  line-height: 1.72 !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.86 !important;
+}
+#cn-drawer .cn-rec-prose p {
+  margin: 0 0 8px !important;
+}
+#cn-drawer .cn-rec-prose p:last-child {
+  margin-bottom: 0 !important;
+}
+#cn-drawer .cn-rec-sum-body {
+  padding: 6px 12px 12px !important;
+}

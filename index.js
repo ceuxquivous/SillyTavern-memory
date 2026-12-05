@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.4.0';
+const VERSION = '6.5.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -1596,6 +1596,7 @@ async function recallRelevantMemories({ chat, excludeFloors = new Set(), hiddenO
     }
 
     const picked = [];
+    const seenFloors = new Set();
     let bodyCount = 0;
     let sumCount = 0;
     let charUsed = 0;
@@ -1606,12 +1607,13 @@ async function recallRelevantMemories({ chat, excludeFloors = new Set(), hiddenO
 
     for (const cand of scored) {
         if (bodyCount >= maxBodies && sumCount >= maxSums) break;
+        if (seenFloors.has(cand.floor)) continue;
         const wantBody = cand.score >= bodyThr && bodyCount < maxBodies && Boolean(cand.entry.bodyText);
         if (wantBody) {
             const cleanBody = extractBodyWithoutTags(cand.entry.bodyText) || cand.entry.bodyText;
             const chunk = `【第 ${cand.floor} 楼历史原文回溯（过往事件）】\n${cleanBody}`;
             if (charUsed + chunk.length <= maxChars) {
-                picked.push({ floor: cand.floor, mode: 'body', score: cand.score, text: chunk });
+                picked.push({ floor: cand.floor, mode: 'body', score: cand.score, text: chunk }); seenFloors.add(cand.floor);
                 charUsed += chunk.length;
                 bodyCount++;
                 continue;
@@ -1630,7 +1632,7 @@ async function recallRelevantMemories({ chat, excludeFloors = new Set(), hiddenO
             const cleanSum = cleanLines.length ? `<meow_FM>\n${cleanLines.join('\n')}\n</meow_FM>` : rawSum;
             const chunk = `【第 ${cand.floor} 楼历史摘要回溯（过往事件）】\n${cleanSum}`;
             if (charUsed + chunk.length <= maxChars) {
-                picked.push({ floor: cand.floor, mode: 'summary', score: cand.score, text: chunk });
+                picked.push({ floor: cand.floor, mode: 'summary', score: cand.score, text: chunk }); seenFloors.add(cand.floor);
                 charUsed += chunk.length;
                 sumCount++;
             }
@@ -3368,7 +3370,6 @@ async function deleteCustomCalendarNote(id) {
 let activeTab = 'overview';     // 'overview' | 'ledger' | 'memory' | 'settings'
 let inlineLedgerTab = '';
 let inlineLedgerOpen = true;
-let calMode = 'week';           // 'week' | 'month'
 let weekOffset = 0;
 let memoryView = 'desk';        // 'desk' | 'floors' | 'drafts'
 let summaryPage = 1;
@@ -3386,10 +3387,7 @@ const SVG_ACT_VIS = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="n
 const SVG_ACT_DRF = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V6l-3.5-3.5z"/><path d="M9.5 2.5V6H13"/><path d="M5.5 9h5M5.5 11.2h3.2"/></svg>';
 const SVG_CALIB = '<svg class="cn-svg" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><circle cx="3" cy="7" r="1.15"/><circle cx="7" cy="7" r="1.15"/><circle cx="11" cy="7" r="1.15"/></svg>';
 
-let activeInjKey = '';
 let activeRecallIdx = -1;
-let activeVecSub = 'body';
-let activeSumSub = 'l1';
 let coPanelMode = ''; // '' | 'export' | 'import'
 let coSelectedSnapId = '';
 const nestedPageMap = {};
@@ -3473,7 +3471,6 @@ function formatIntervalLabel(diff) {
 }
 
 let ledgerTab = '';
-let tlArchiveSpan = 'week';
 let ledgerMenuOpen = false;
 let memMenuOpen = false;
 let activePromptKey = '';
@@ -3692,118 +3689,6 @@ function renderActiveLedgerCard(ledger) {
 // ═══════════════════════════════════════════════════════════════════════
 // 1. In-Chat Borderless Compact Timeline & Summary (Respects User Regex)
 // ═══════════════════════════════════════════════════════════════════════
-function renderInlineTimelineCard(st, fusedFields = null) {
-    const s = getSettings();
-    const open = isInlineOpen() || inlineEditing;
-    const fut = st.plans.map((it, k) => ({ it, k, diff: diffOf(st, it) })).filter(x => !(x.it.picked && x.it.from === st.maybeAt));
-    const maybeOn = s.enableTimelineBranches && st.maybe.length > 0 && st.maybeAt === st.at;
-    const next = fut.find(x => x.diff == null || x.diff >= 0);
-
-    const dateMain = st.today ? md(st.today) : esc(st.todayRaw || '时间线');
-    const showWk = (s.calendarStyle || 'modern') === 'modern';
-    const clockMatch = fusedFields?.time ? /\b\d{1,2}:\d{2}(?:\s*[-–~]\s*\d{1,2}:\d{2})?/.exec(String(fusedFields.time)) : null;
-    const exactClock = clockMatch ? clockMatch[0].replace(/\s+/g, '') : '';
-    const slotNote = st.note ? esc(st.note) : '';
-    const subParts = [
-        st.today ? String(st.today.y) : '',
-        st.today && showWk ? `周${weekday(st.today)}` : '',
-        slotNote,
-        exactClock,
-    ].filter(Boolean);
-    const dateSub = subParts.join(' · ');
-
-    let festTag = '';
-    if (st.today) {
-        const notes = Array.isArray(getChatData().customNotes) ? getChatData().customNotes : [];
-        for (const n of notes) {
-            if (n.isPlan) continue;
-            const dn = parseIsoDayNum(n.date);
-            if (dn == null) continue;
-            const diff = dn - st.today.n;
-            if (diff >= 0 && diff <= 7) {
-                festTag = diff === 0 ? `${n.category || ''} · ${n.text}`.replace(/^ · /, '') : `${diff}天后 · ${n.text}`;
-                break;
-            }
-        }
-    }
-
-    const head = `<button type="button" class="cn-tl-head" data-cn-act="tl-toggle" aria-expanded="${open}">
-      <span class="cn-tl-day-inline">
-        ${fusedFields?.serial ? `<span class="cn-tl-ser-plain">${esc(fusedFields.serial)}</span>` : ''}<span class="cn-tl-d1">${dateMain}</span>
-        ${dateSub ? `<span class="cn-tl-d2">${dateSub}</span>` : ''}
-        ${festTag ? `<span class="cn-tl-fest-pill">${esc(festTag)}</span>` : ''}
-      </span>
-      <span class="cn-tl-meta-r">
-        <span class="cn-tl-counts">事件 ${st.events.length} · 约定 ${st.plans.length}</span>
-      </span>
-    </button>`;
-
-    if (inlineEditing) {
-        return `<div class="cn-tl open editing">${head}
-          <div class="cn-tl-editor open">
-            <textarea class="cn-tl-ta" rows="8" spellcheck="false">${esc(snapshotTimelineText(st))}</textarea>
-            <div class="cn-tl-eh">一行一条：<code>今天|日期|时段</code>　<code>日期|事件</code>　<code>&gt;日期|约定</code></div>
-            <div class="cn-tl-eacts">
-              <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="tl-save">保存</button>
-              <button type="button" class="cn-btn cn-btn-xs" data-cn-act="tl-cancel">取消</button>
-              ${st.manual ? '<button type="button" class="cn-btn cn-btn-xs" data-cn-act="tl-unedit">撤销手改</button>' : ''}
-            </div>
-          </div>
-        </div>`;
-    }
-
-    const otherYear = it => it.date && st.today && it.date.y !== st.today.y;
-    const dateSmall = it => (it.date ? md(it.date, otherYear(it)) : esc(it.raw));
-    const evRow = it => {
-        const d = diffOf(st, it), today = d === 0;
-        const kickerParts = [d != null ? shortRel(d) : '', today ? (it.slot || '') : dateSmall(it), !today ? (it.slot || '') : ''].filter(Boolean);
-        return `<li class="cn-tl-it cn-tl-b ${today ? 'today' : 'past'}">
-          <div class="cn-tl-bk">${esc(kickerParts.join(' · ') || '事件')}</div>
-          <div class="cn-tl-bt">${esc(it.text)}</div>
-        </li>`;
-    };
-    const maxEv = Number(s.timelineInjectEvents ?? 15);
-    const injectedEvs = maxEv > 0 ? st.events.slice(-maxEv) : st.events;
-    const onToday = injectedEvs.filter(it => diffOf(st, it) === 0);
-    const before = injectedEvs.filter(it => diffOf(st, it) !== 0);
-    const futRows = fut.map(({ it, k, diff }) => {
-        const kParts = [diff != null ? shortRel(diff) : '', dateSmall(it)].filter(Boolean);
-        return `<li class="cn-tl-it cn-tl-b fut">
-          <button type="button" class="cn-tl-fb cn-tl-b-btn" data-cn-act="tl-pick:${k}">
-            <div class="cn-tl-bk plan">${esc(kParts.join(' · '))}</div>
-            <div class="cn-tl-bt">${esc(it.text)}</div>
-          </button>
-          <span class="cn-tl-acts" hidden><button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="tl-around:${k}">围绕它展开</button><button type="button" class="cn-btn cn-btn-xs" data-cn-act="tl-jump:${k}">跳到那天</button></span>
-        </li>`;
-    }).join('');
-    const none = `<li class="cn-tl-it cn-tl-b empty"><div class="cn-tl-bt" style="opacity:.48;">暂无未来约定</div></li>`;
-    const maybeRows = st.maybe.map((it, k) => {
-        const d = diffOf(st, it);
-        const kParts = [d != null ? shortRel(d) : '可能', it.date ? dateSmall(it) : ''].filter(Boolean);
-        return `<li class="cn-tl-it cn-tl-b maybe${it.picked ? ' picked' : ''}">
-          <button type="button" class="cn-tl-fb cn-tl-mbtn cn-tl-b-btn" data-cn-act="tl-maybe:${k}">
-            <div class="cn-tl-bk plan">${esc(kParts.join(' · '))}</div>
-            <div class="cn-tl-bt">${esc(it.text)}</div>
-          </button>
-        </li>`;
-    }).join('');
-    const maybeBlock = maybeOn ? `<div class="cn-tl-mhead">世界分岔</div><ol class="cn-tl-list cn-tl-maybe">${maybeRows}</ol>` : '';
-
-    return `<div class="cn-tl${open ? ' open' : ''}">${head}
-      <div class="cn-tl-mb"${open ? '' : ' hidden'}>
-        <div class="cn-tl-scroll">
-          ${before.length ? `<div class="cn-tl-past-fold"><button type="button" class="cn-tl-past-btn" data-cn-act="tl-past-toggle" aria-expanded="false">已注入过往（${before.length} 条）</button><ol class="cn-tl-list cn-tl-past-list" hidden>${before.map(evRow).join('')}</ol></div>` : ''}
-          <ol class="cn-tl-list">${onToday.map(evRow).join('')}${futRows || none}</ol>${maybeBlock}
-        </div>
-        <div class="cn-tl-foot">
-          <span class="cn-tl-fbtns">
-            <button type="button" class="cn-tl-ghost-edit" data-cn-act="tl-edit">编辑</button>
-          </span>
-        </div>
-      </div>
-    </div>`;
-}
-
 function renderChatDecorations() {
     const ctx = getCtx();
     const s = getSettings();
@@ -3846,7 +3731,6 @@ function renderChatDecorations() {
         wrap.className = 'cn-inline-wrap';
 
         let html = '';
-        const hasTlHere = false; // v4.1.0: 楼底统一单卡片（日期/时间/标题/地点/天气一体化，总览日历自动从摘要剥离）
         const hasSumBody = Boolean(summaryFields && (
             (summaryFields.plot && summaryFields.plot.trim() && summaryFields.plot.trim() !== '无') ||
             (summaryFields.echo && summaryFields.echo.trim() && summaryFields.echo.trim() !== '无')
@@ -3855,9 +3739,6 @@ function renderChatDecorations() {
         let aiSeq = 0;
         for (let k = 0; k <= idx; k++) { if (chat[k] && !chat[k].is_user) aiSeq++; }
         const fallbackSerial = `No.${String(Math.max(1, aiSeq)).padStart(3, '0')}`;
-        if (hasTlHere) {
-            html += renderInlineTimelineCard(st, null);
-        }
         if (hasSumHere) {
             const tmFloor = /今天[｜|](\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2})/.exec(raw);
             let fallbackDatePrefix = '';
@@ -3946,23 +3827,6 @@ function renderAdaptiveHeatmap(info, d) {
         cells.push(`<span class="cn-bar-cell-v633 ${cls}" title="${esc(title)}" data-cn-act="jump-floor:${first.index}"></span>`);
     }
     return { html: cells.join(''), bucketSize, fullCount, sumOnlyCount, hidCount, visMissCount };
-}
-
-function renderLatestMemoryPeek(d) {
-    const pick = (arr, label) => (arr?.length ? { item: arr[arr.length - 1], label } : null);
-    const latest = pick(d.l5, 'L5 总纲') || pick(d.l4, 'L4 分卷') || pick(d.l3, 'L3 章节') || pick(d.l2, 'L2 小结');
-    if (!latest) return '';
-    return `<section class="cn-card cn-peek">
-      <div class="cn-sec-hd">
-        <span>最近高层总结</span>
-        <button type="button" class="cn-link-floor" data-cn-act="tab:memory">前往记忆 ›</button>
-      </div>
-      <div class="cn-peek-row">
-        <span class="cn-tier-pill">${latest.label}</span>
-        <strong class="cn-peek-title">${esc(latest.item.time ? cleanDisplayTime(latest.item.time) : (latest.item.range || latest.item.title || ""))}</strong>
-        <span class="cn-muted">${esc(latest.item.range)}</span>
-      </div>
-    </section>`;
 }
 
 function renderProgressCard(info, hier, d, s) {
@@ -4074,11 +3938,6 @@ function renderOverviewTab() {
         </div>
         <div class="cn-ios-group cn-tok-group">
         ${(() => {
-            const outPrompt = buildOutputRulesPrompt();
-            const activeL1Floors = info.floors.filter(f => f.role === 'assistant' && !f.isHidden && f.hasSummary && !f.absorbedTier);
-            const activeL1Text = activeL1Floors.length
-                ? activeL1Floors.map(f => `【第 ${f.index} 楼 ${f.fields?.serial || ''}】\n${f.summaryRaw}`).join('\n\n')
-                : '当前上下文中暂无未收纳的 L1 摘要。';
             const sumAllTok = l1Tok + l2Tok + l3Tok + l4Tok + l5Tok;
             const pluginTotalTok = sumAllTok + ledgerTok + recTok + outTok;
             const shareOf = n => (pluginTotalTok > 0 ? Math.round((Number(n || 0) / pluginTotalTok) * 100) : 0);
@@ -4102,42 +3961,28 @@ function renderOverviewTab() {
                     .replace(/<\/?meow_FM\s*>/gi, '')
                     .trim();
                 const fullTxt = stripPromptShell(rawFull);
-                const cleanPrev = stripPromptShell(it.preview || fullTxt).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
                 const isOpen = activeRecallIdx === idx;
+                let expandedHtml = '';
+                if (isOpen) {
+                    if (!isBody) {
+                        const sumFields = fl?.fields || parseStructuredBlock(fullTxt);
+                        expandedHtml = `<div class="cn-rec-full cn-rec-sum-body">${renderJournalSummaryBody(sumFields, fullTxt)}</div>`;
+                    } else {
+                        const paras = String(fullTxt || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
+                        expandedHtml = `<div class="cn-rec-full cn-rec-prose">${paras.length ? paras.map(p => `<p>${esc(p)}</p>`).join('') : `<p>${esc(fullTxt)}</p>`}</div>`;
+                    }
+                }
                 return `<div class="cn-rec-item${isOpen ? ' open' : ''}">
                   <button type="button" class="cn-rec-btn" data-cn-act="rec-open:${idx}">
                     <div class="cn-rec-hd">
                       <span class="cn-rec-title">${esc(heading)}</span>
                       <span class="cn-rec-meta"><em>${isBody ? '正文' : '摘要'}</em>${SVG_CHEV_R}</span>
                     </div>
-                    ${!isOpen ? `<div class="cn-rec-prev">${esc(cleanPrev || '点击查看召回内容')}</div>` : ''}
                   </button>
-                  ${isOpen ? `<div class="cn-rec-full"><pre class="cn-inj-pre">${esc(fullTxt || cleanPrev)}</pre></div>` : ''}
+                  ${expandedHtml}
                 </div>`;
             }).join('');
 
-            const inspectMap = {
-                sum: {
-                    lbl: '分级摘要',
-                    isSumTabs: true,
-                    tabs: [
-                        { k: 'l1', lbl: `L1 (${activeL1Floors.length})`, txt: activeL1Text },
-                        { k: 'l2', lbl: `L2 (${hier.activeL2.length})`, txt: headerSnap.l2Text || '本轮未注入 L2 小结。' },
-                        { k: 'l3', lbl: `L3 (${hier.activeL3.length})`, txt: headerSnap.l3Text || '本轮未注入 L3 章节。' },
-                        { k: 'l4', lbl: `L4 (${hier.activeL4.length})`, txt: headerSnap.l4Text || '本轮未注入 L4 分卷。' },
-                        { k: 'l5', lbl: `L5 (${hier.activeL5.length})`, txt: headerSnap.l5Text || '本轮未注入 L5 总纲。' },
-                    ],
-                },
-                ldg: { lbl: '当前脉络', txt: headerSnap.ledgerText || '本轮暂无活跃脉络条目。' },
-                out: { lbl: '规则提示词', txt: outPrompt || '未启用规则提示词。' },
-                vec: {
-                    lbl: '向量召回',
-                    isVec: true,
-                    bodyTxt: recBodyTxt.trim() || '本轮未命中已隐藏楼层的正文召回。',
-                    sumTxt: recSumTxt.trim() || '本轮未命中已隐藏楼层的摘要召回。',
-                },
-            };
-            const cur = activeInjKey ? (inspectMap[activeInjKey] || inspectMap.sum) : null;
             const segs = [
                 { k: 'sum', cls: 's1', lbl: '分级摘要', tok: sumAllTok },
                 { k: 'ldg', cls: 's2', lbl: '当前脉络', tok: ledgerTok },
@@ -5039,8 +4884,6 @@ function toggleDrawer() {
         // 关闭抽屉后默认回到总览并折叠所有抽屉内可折叠项
         activeTab = 'overview';
         memoryView = 'overview';
-        activeInjKey = '';
-        activeVecSub = 'body';
         editingLayer = null;
         deskPanel = '';
         for (const k of Array.from(openDetailsSet)) {
@@ -5180,11 +5023,6 @@ function bindUIEvents() {
                 renderDrawer();
                 return;
             }
-            if (act.startsWith('tl-span:')) {
-                tlArchiveSpan = act.slice(8);
-                renderDrawer();
-                return;
-            }
             if (act === 'mem-menu-toggle') {
                 memMenuOpen = !memMenuOpen;
                 ledgerMenuOpen = false;
@@ -5260,7 +5098,6 @@ function bindUIEvents() {
                 toast('Token 已刷新', 'info');
                 return;
             }
-            if (act.startsWith('cal-mode:')) { calMode = act.slice(9); renderDrawer(); return; }
             if (act.startsWith('mem-view:')) {
                 memMenuOpen = false;
                 memoryView = act.slice(9);
@@ -5697,26 +5534,11 @@ function bindUIEvents() {
                 toast('已删除记忆包', 'info');
                 return;
             }
-            if (act.startsWith('vec-sub:')) {
-                activeVecSub = act.slice(8);
-                renderDrawer(); return;
-            }
-            if (act.startsWith('sum-sub:')) { activeSumSub = act.slice(8); renderDrawer(); return; }
             if (act.startsWith('rec-open:')) {
                 const idx = Number(act.slice(9));
                 activeRecallIdx = activeRecallIdx === idx ? -1 : idx;
                 renderDrawer();
                 return;
-            }
-            if (act === 'inj-toggle') {
-                activeInjKey = activeInjKey ? '' : 'sum';
-                renderDrawer();
-                return;
-            }
-            if (act.startsWith('inj-sel:')) {
-                const k = act.slice(8);
-                activeInjKey = activeInjKey === k ? '' : k;
-                renderDrawer(); return;
             }
             if (act.startsWith('toggle-child:')) {
                 const id = act.slice(13);
