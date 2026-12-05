@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.1.0';
+const VERSION = '6.2.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -33,7 +33,7 @@ Seeds:
 Secrets:
 状态｜一句话客观写清仍未揭晓的秘密、知情方与不知情方（状态从“未知/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
-分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
+分类｜一句话客观写清事实与当前状态（分类固定四选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。同项变化直接覆盖，已失效写“失效｜原锚点简述”；单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </chronos_L2>`,
 
     l3Prompt: `角色：长篇叙事记忆整理员。任务：将以下多段小结（L2）合并压缩为高度凝练、客观纪实的章节（L3）。
@@ -59,7 +59,7 @@ Seeds:
 Secrets:
 状态｜一句话客观写清仍未揭晓的关键秘密及知情与不知情方（状态从“未知/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
-分类｜一句话客观写清事实与现状（分类固定从“关系/物品/约定/地点/事实”五选一；已失效约定与久远次要项可淘汰；无则写“无”）
+分类｜一句话客观写清事实与现状（分类固定从“关系/物品/地点/事实”四选一；久远次要项可淘汰；无则写“无”）
 </chronos_L3>`,
 
     l4Prompt: `角色：长篇叙事记忆整理员。任务：将以下多段章节（L3）合并压缩为高密度、客观纪实的分卷（L4）。
@@ -83,7 +83,7 @@ Seeds:
 Secrets:
 状态｜一句话客观写清仍未揭晓的核心秘密及知情范围（状态从“未知/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
-分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/约定/地点/事实”五选一；无则写“无”）
+分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/地点/事实”四选一；无则写“无”）
 </chronos_L4>`,
 
     l5Prompt: `角色：长篇叙事记忆整理员。任务：将以下多段分卷（L4）提炼为千楼级最高密度的长期记忆总纲（L5）。
@@ -109,7 +109,7 @@ Seeds:
 Secrets:
 状态｜一句话客观写清至今未揭晓的长期秘密及知情范围（状态从“未知/生疑”二选一；无则写“无”）
 Anchor:
-分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/约定/地点/事实”五选一；无则写“无”）
+分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/地点/事实”四选一；无则写“无”）
 </chronos_L5>`,
 
     backfillPrompt: `任务：为以下单楼正文补写客观纪实的阶段摘要（仅输出 <meow_FM>...</meow_FM>，不输出正文或解释；第三人称全知视角，涉及用户统一写“{{user}}”，人设原有设定不重复记录）。
@@ -129,7 +129,7 @@ Seeds:
 Secrets:
 状态｜一句话客观写清秘密内容、知情方与不知情方（状态固定从“未知/生疑/揭晓”三选一：未知=不知情方尚未知晓，生疑=已察觉异常但未挑明，揭晓=本轮已公开或看穿；对照头部“当前脉络”仅写本楼新增或变化项，用自然句，不用括号圆点拼接；无变化写“无”）
 Anchor:
-分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
+分类｜一句话客观写清事实与当前状态（分类固定四选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。同项变化直接覆盖，已失效写“失效｜原锚点简述”；单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`,
 };
 
@@ -237,12 +237,12 @@ function getSettings() {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needV5PromptSync = Number(s.promptsVersion || 0) < 6;
+        const needV5PromptSync = Number(s.promptsVersion || 0) < 8;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needV5PromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needV5PromptSync) {
-            s.promptsVersion = 6;
+            s.promptsVersion = 8;
             s.promptSchemaVersion = 515;
         }
     }
@@ -1925,11 +1925,11 @@ Echo:
 Cast:
 姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（仅写本楼有变化或新登场的重要角色，不含{{user}}与路人，人设原有设定不重复写；用自然句，不用符号拆栏；无变化写“无”）
 ${s.enableSeeds !== false ? `Seeds:
-状态｜一句话客观写清未解伏笔、剧情张力或未来约定（状态固定从“待解/推进/兑现/约定”四选一：若为定下日子的未来约定，写成“约定｜YYYY-MM-DD｜具体安排”；对照头部“当前脉络”仅写本楼新增或变化项，不用编号；无变化写“无”）
+状态｜一句话客观写清未解伏笔或剧情张力（状态固定从“待解/推进/兑现”三选一；若有明确日期直接写在句子里即可；对照头部“当前脉络”仅写本楼新增或变化项，不用编号；无变化写“无”）
 ` : ''}${s.enableSecrets !== false ? `Secrets:
 状态｜一句话客观写清秘密内容、谁知情与谁不知情（状态固定从“未知/生疑/揭晓”三选一；对照头部“当前脉络”仅写本楼新增或变化项，用自然句；无变化写“无”）
 ` : ''}Anchor:
-分类｜一句话客观写清事实与当前状态（分类固定五选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；约定=明面有效承诺或底线规矩；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
+分类｜一句话客观写清事实与当前状态（分类固定四选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。同项变化直接覆盖，已失效写“失效｜原锚点简述”；单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </meow_FM>`;
 
     return `<chronos_output_protocol>\n（以下仅约束正文结束后的附加记忆块，绝不干扰原有文风、人设、世界书与叙事指令）\n${summaryBlock}\n</chronos_output_protocol>`;
@@ -2029,13 +2029,28 @@ function computeActiveLedger({ until } = {}) {
 
     const applyAnchorText = (txt, srcLabel) => {
         if (!txt || txt.trim() === '无') return;
+        const anchorOverlap = (a, b) => {
+            const na = normKey(a), nb = normKey(b);
+            if (!na || !nb) return false;
+            if (na === nb) return true;
+            const minL = Math.min(na.length, nb.length);
+            if (minL >= 4 && (na.includes(nb) || nb.includes(na))) return true;
+            if (minL >= 5 && na.slice(0, 5) === nb.slice(0, 5)) return true;
+            const bg = s => { const st = new Set(); for (let i = 0; i < s.length - 1; i++) st.add(s.slice(i, i + 2)); return st; };
+            const sa = bg(na), sb = bg(nb);
+            if (!sa.size || !sb.size) return false;
+            let hit = 0;
+            for (const g of sa) if (sb.has(g)) hit++;
+            return hit / Math.min(sa.size, sb.size) >= 0.55;
+        };
         for (const ln of String(txt).split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无')) {
             const parts = ln.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
             if (!parts.length) continue;
             if (parts.length >= 2 && /^(?:移除|删除|失效|清除|结束)$/.test(parts[0])) {
-                const target = normKey(parts.slice(1).join(''));
-                for (const k of [...anchors.keys()]) {
-                    if (k === target || k.includes(target)) anchors.delete(k);
+                const targetRaw = parts.slice(1).join('');
+                const target = normKey(targetRaw);
+                for (const [k, v] of [...anchors.entries()]) {
+                    if (k === target || k.includes(target) || anchorOverlap(v.text, targetRaw)) anchors.delete(k);
                 }
                 continue;
             }
@@ -2050,7 +2065,12 @@ function computeActiveLedger({ until } = {}) {
                 name = '事实';
                 body = parts[0];
             }
-            const isFixedCat = /^(?:关系|物品|约定|地点|事实)$/.test(name);
+            const isFixedCat = /^(?:关系|物品|地点|事实)$/.test(name);
+            if (isFixedCat) {
+                for (const [k, v] of [...anchors.entries()]) {
+                    if (v.name === name && anchorOverlap(v.text, body)) anchors.delete(k);
+                }
+            }
             const key = isFixedCat ? `${name}:${normKey(body.slice(0, 14))}` : normKey(name);
             if (key) anchors.set(key, { key, name, text: body, src: srcLabel });
         }
@@ -2152,7 +2172,7 @@ Seeds:
 Secrets:
 简短名目｜一句话客观写清尚未揭晓的秘密、谁知情与谁不知情
 Anchor:
-分类｜一句话客观写清事实与现状（分类固定从“关系/物品/约定/地点/事实”五选一）`;
+分类｜一句话客观写清事实与现状（分类固定从“关系/物品/地点/事实”四选一）`;
     const usr = `请整理校准以下当前脉络：\n\n${rawText}`;
     const res = await callSummaryAPI({ systemPrompt: sys, userPrompt: usr });
     const cleaned = String(res || '').replace(/```[\s\S]*?```/g, m => m.replace(/```[a-z]*\n?|```/g, '')).trim();
@@ -3883,31 +3903,6 @@ function renderLatestMemoryPeek(d) {
     </section>`;
 }
 
-function renderInlineProgressHint(info, hier, d, s) {
-    const unmergedL1 = info.floors.filter(f => f.role === 'assistant' && f.hasSummary && !f.absorbedTier).length;
-    const l2Th = Math.max(2, Number(s.l2Threshold || 10));
-    const l3Th = Math.max(2, Number(s.l3Threshold || 6));
-    const l4Th = Math.max(2, Number(s.l4Threshold || 3));
-    const l5Th = Math.max(2, Number(s.l5Threshold || 3));
-
-    const items = [{ lbl: 'L2 小结', cur: unmergedL1, max: l2Th, unit: '层' }];
-    if ((d.l2 || []).length > 0) items.push({ lbl: 'L3 章节', cur: hier.activeL2.length, max: l3Th, unit: '段' });
-    if ((d.l3 || []).length > 0) items.push({ lbl: 'L4 分卷', cur: hier.activeL3.length, max: l4Th, unit: '章' });
-    if ((d.l4 || []).length > 0) items.push({ lbl: 'L5 总纲', cur: hier.activeL4.length, max: l5Th, unit: '卷' });
-
-    const anyReady = items.some(x => x.cur >= x.max);
-    const modeHint = s.autoSummarize ? '自动总结' : '手动总结';
-    const summaryText = items.map(x => {
-        const ready = x.cur >= x.max;
-        return `<span class="cn-prog-chip${ready ? ' ready' : ''}">${x.lbl} <b>${x.cur}/${x.max}</b>${x.unit}${ready ? ' · 可归纳' : ''}</span>`;
-    }).join('<i class="cn-prog-sep">·</i>');
-
-    return `<div class="cn-prog-inline${anyReady ? ' ready' : ''}">
-      <div class="cn-prog-inline-l">${summaryText}</div>
-      <span class="cn-prog-inline-r">${modeHint}</span>
-    </div>`;
-}
-
 function renderMemoryTopOverview(info, hier, d, s) {
     const ctx = getCtx();
     const conflicts = detectPresetConflicts();
@@ -4031,7 +4026,7 @@ function renderMemoryTopOverview(info, hier, d, s) {
 
             return `
           <div class="cn-tok-top">
-            <div class="cn-tok-hero-num"><b>${pluginTotalTok.toLocaleString()}</b><span>Tokens</span></div>
+            <div class="cn-tok-hero-num"><b>${pluginTotalTok.toLocaleString()}</b><span>/ ${headerSnap.budget.toLocaleString()} Tokens</span></div>
             <button type="button" class="cn-tok-audit-btn${activeInjKey ? ' on' : ''}" data-cn-act="inj-toggle">${activeInjKey ? '收起原文' : '查看原文'}</button>
           </div>
           <div class="cn-ios-bar" aria-label="插件注入占比">
@@ -4043,6 +4038,7 @@ function renderMemoryTopOverview(info, hier, d, s) {
               <span class="cn-tok-leg-r"><b>${x.tok.toLocaleString()}</b></span>
             </div>`).join('')}
           </div>
+          ${headerSnap.trimmed ? `<div class="cn-tok-trim-note">已触发上限保护，部分较早记忆已按优先级整条退让</div>` : ''}
           ${rawRecItems.length ? `
             <div class="cn-rec-sec">
               <div class="cn-rec-sec-hd">本轮召回 · ${rawRecItems.length} 条</div>
@@ -4485,7 +4481,6 @@ function renderMemoryTab() {
           <button type="button" class="${!showDrafts && tierFilter === 'L4' ? 'on' : ''}" data-cn-act="tier-f:L4">L4</button>
           <button type="button" class="${!showDrafts && tierFilter === 'L5' ? 'on' : ''}" data-cn-act="tier-f:L5">L5</button>
         </div>
-        ${!showDrafts ? renderInlineProgressHint(info, hier, d, s) : ''}
       </div>`;
 
     const draftAlert = (!showDrafts && d.drafts.length > 0) ? `
@@ -4814,6 +4809,7 @@ function renderSettingsTab() {
             <div class="cn-ios-fold-body">
               <div class="cn-set-list">
                 ${numRow('maxMemoryTokens', '记忆注入上限', s.maxMemoryTokens ?? 6000, { min: 1000, max: 40000, step: 500 })}
+                <div class="cn-set-cap">实际生效上限 ${buildHeaderMemoryPrompt().budget.toLocaleString()} Tokens（取设定值与模型上下文 20% 的较小值）；超限时自动按「向量召回 → 最旧 L2 → L3 → L4」整条退让，不截断单条记录。</div>
               </div>
               <div class="cn-prompt-list">
                 ${[

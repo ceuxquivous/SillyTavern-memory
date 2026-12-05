@@ -5646,47 +5646,6 @@ button.cn-tl-past-btn {
   grid-template-columns: repeat(2, 1fr) !important;
 }
 
-/* 记忆层级内的极轻 1 行归纳进度提示 */
-#cn-drawer .cn-prog-inline {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  margin-top: 8px !important;
-  padding: 2px 4px 0 !important;
-  font-size: 11.2px !important;
-  line-height: 1.4 !important;
-  color: var(--cn-fg) !important;
-  opacity: 0.54 !important;
-}
-#cn-drawer .cn-prog-inline.ready {
-  opacity: 0.9 !important;
-}
-#cn-drawer .cn-prog-inline-l {
-  display: flex !important;
-  align-items: center !important;
-  flex-wrap: wrap !important;
-  gap: 4px 6px !important;
-  min-width: 0 !important;
-}
-#cn-drawer .cn-prog-chip b {
-  font-weight: 600 !important;
-  font-variant-numeric: tabular-nums !important;
-}
-#cn-drawer .cn-prog-chip.ready {
-  color: var(--cn-acc) !important;
-  font-weight: 600 !important;
-}
-#cn-drawer .cn-prog-sep {
-  font-style: normal !important;
-  opacity: 0.45 !important;
-}
-#cn-drawer .cn-prog-inline-r {
-  flex-shrink: 0 !important;
-  font-size: 11px !important;
-  opacity: 0.85 !important;
-}
-
 /* 正文最新 AI 楼层：与单楼摘要同源的无分割线、左齐平「动态脉络」 */
 .cn-inline-wrap .cn-in-ldg {
   margin-top: 14px !important;
@@ -5788,4 +5747,22 @@ button.cn-tl-past-btn {
   font-size: 11.4px !important;
   opacity: 0.45 !important;
   padding: 2px 0 !important;
+}
+
+/* v6.2.1: Token 上限保护提示与设置说明 */
+#cn-drawer .cn-tok-trim-note {
+  margin-top: 8px !important;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--cn-acc) 9%, transparent) !important;
+  color: var(--cn-acc) !important;
+  font-size: 11.2px !important;
+  line-height: 1.45 !important;
+}
+#cn-drawer .cn-set-cap {
+  padding: 6px 14px 10px !important;
+  font-size: 11.2px !important;
+  line-height: 1.55 !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.56 !important;
 }
