@@ -6365,11 +6365,36 @@ button.cn-tl-past-btn {
   gap: 3px !important;
   flex-shrink: 0 !important;
   font-size: calc(11px * var(--cn-fs, 1.08)) !important;
-  font-weight: 400 !important;
-  color: var(--cn-fg) !important;
-  opacity: 0.46 !important;
+  font-weight: 500 !important;
+  color: var(--cn-tone-3, #4a6b53) !important;
+  opacity: 0.92 !important;
 }
 #cn-drawer .cn-rec-meta-txt.is-body {
   color: var(--cn-acc) !important;
-  opacity: 0.82 !important;
+  opacity: 0.92 !important;
+}
+
+/* v6.7.1: 恢复正文楼底摘要卡片与动态脉络的舒展行距与呼吸感（适配 108% 偏大字号） */
+.cn-inline-wrap .cn-fm-ed-date2 {
+  margin-top: 6px !important;
+  line-height: 1.56 !important;
+}
+.cn-inline-wrap .cn-fm-ed-meta3 {
+  margin-top: 4px !important;
+  line-height: 1.56 !important;
+}
+.cn-inline-wrap .cn-fm-body {
+  padding: 8px 0 6px !important;
+  gap: 10px !important;
+  line-height: 1.76 !important;
+}
+.cn-inline-wrap .cn-in-ldg {
+  margin-top: 16px !important;
+  gap: 8px !important;
+}
+.cn-inline-wrap .cn-in-ldg-list {
+  gap: 8px !important;
+}
+.cn-inline-wrap .cn-in-ldg-row {
+  line-height: 1.72 !important;
 }
