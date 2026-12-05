@@ -6398,3 +6398,22 @@ button.cn-tl-past-btn {
 .cn-inline-wrap .cn-in-ldg-row {
   line-height: 1.72 !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v6.8.0：L1 收纳子项去除冗余「已收纳」标签 + 楼层号固定右上角 + 5px 方圆角统一
+   ═══════════════════════════════════════════════════════════════════════ */
+#cn-drawer .cn-jn-l1-badges {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex-shrink: 0 !important;
+}
+#cn-drawer .cn-jn-l1-badges .cn-jn-floor {
+  margin-left: 0 !important;
+  white-space: nowrap !important;
+}
+#cn-drawer .cn-status-pill {
+  border-radius: 5px !important;
+  padding: 1px 6px !important;
+  white-space: nowrap !important;
+}

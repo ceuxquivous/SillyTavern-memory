@@ -1,6 +1,6 @@
-// ══════ src/constants.js ══════
+// === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.7.1';
+const VERSION = '6.8.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -15,6 +15,7 @@ const DEFAULT_PROMPTS = {
 规则：
 - 仅记录历史故事与剧情中确立的新变化，人设和档案原有设定不重复记录；每项内容仅出现一次。
 - 第三人称全知视角，按时间顺序直陈事实，涉及用户统一写“{{user}}”；不评价、不修饰、不升华、不剧透；不回避敏感或亲密剧情，概括记录并重点写明对关系带来的质变及累计亲密次数。
+- 绝对时间硬约束：起止时间与正文事件必须明确写出“几月几日几点”（如“4月15日 01:15”），严禁使用“当天、次日、稍后、昨天、不久前、后来”等含糊的相对时间表达。
 - 说法注明来源；计划、承诺与已发生结果分开记录；秘密写明知情方与不知情方。
 - 仅输出 <chronos_L2>...</chronos_L2>，不输出任何解释或客套。
 
@@ -22,94 +23,97 @@ const DEFAULT_PROMPTS = {
 <chronos_L2>
 Range:No.起始–No.结束
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
-Time:起止日期与时段
-Plot:按时间顺序客观梳理本阶段事件脉络与情感发展，保留因果、关键转折与重要细节。
+Time:YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM（同一天可写 YYYY年M月D日 HH:MM → HH:MM，必须精确到具体月日与时刻）
+Plot:按时间顺序客观梳理本阶段事件脉络、情感发展与角色成长（{{user}}以外角色在内心或行为上的变化），保留因果、关键转折与重要细节；每个关键节点须标明具体“M月D日 HH:MM”以及谁做了什么，严禁使用含糊相对时间。
 Echo:
 说话人｜“本阶段最关键的1至3句原句台词”（每句一行，严禁使用破折号；无则写“无”）
 Cast:
-姓名｜一句话客观交代身份、截至阶段末的最新状态、与{{user}}关系及新确立设定（不含{{user}}与路人；用自然句；无则写“无”）
+姓名｜一句话客观交代身份、截至阶段末的最新状态、与{{user}}关系、新确立设定或伏笔记忆锚点（不含{{user}}，仅出现过一次的路人与龙套不列；用自然句；无则写“无”）
 Seeds:
-状态｜一句话客观写清截至本阶段仍未解决的伏笔与剧情张力（状态从“待解/推进”二选一；已兑现或失效者移除；无则写“无”）
+状态｜一句话客观写清截至本阶段仍未解决的伏笔与剧情张力（状态从“待解/推进”二选一；已兑现或失效者移除；仅作记录，后续剧情不必刻意回收；无则写“无”）
 Secrets:
 状态｜一句话客观写清仍未揭晓的秘密、知情方与不知情方（状态从“未知/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
-分类｜一句话客观写清事实与当前状态（分类固定四选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。同项变化直接覆盖，已失效写“失效｜原锚点简述”；单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
+分类｜一句话客观写清事实、发生日期与当前状态（分类固定四选一：关系=不可逆转折、纪念日、初次、誓言与累计亲密节点；物品=有意义物件及归属位置；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。同项变化直接覆盖，已失效写“失效｜原锚点简述”；单轮琐事、暗线秘密和人设卡原有设定不写；无新增或变更写“无”）
 </chronos_L2>`,
 
     l3Prompt: `角色：长篇叙事记忆整理员。任务：将以下多段小结（L2）合并压缩为高度凝练、客观纪实的章节（L3）。
 规则：
 - 详略得当，越久远越精简合并；人设档案原有设定不重复记录；每项内容仅出现一次。
-- 第三人称全知视角，涉及用户统一写“{{user}}”；直陈事实，不评价、不抒情、不剧透；说法注明来源，计划承诺与结果分开记录；亲密剧情概括记录并写明关系质变。
+- 第三人称全知视角，涉及用户统一写“{{user}}”；直陈事实，不评价、不抒情、不剧透；说法注明来源，计划承诺与结果分开记录；亲密剧情概括记录并写明关系质变及累计亲密次数。
+- 绝对时间硬约束：起止时间与关键节点必须写明具体“几月几日几点”（如“4月15日 11:50”），严禁使用“当天、次日、稍后、昨天、不久前”等模糊相对时间。
 - 仅输出 <chronos_L3>...</chronos_L3>，不输出任何解释或客套。
 
 输出格式：
 <chronos_L3>
 Range:No.起始–No.结束
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
-Time:起止日期
-Plot:高度凝练本章核心因果链、关键转折、关系质变与不可逆后果（200～450字）。
+Time:YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM（同一天可写 YYYY年M月D日 HH:MM → HH:MM，必须精确到具体月日与时刻）
+Plot:高度凝练本章核心因果链、关键转折、关系质变、角色成长与不可逆后果（200～450字）；关键节点须标明具体“M月D日 HH:MM”与当事人物行为，禁用模糊相对时间。
 Bond:
 角色名｜与{{user}}及彼此的核心关系格局、情感演进与当前定调
 Echo:
 说话人｜“贯穿本章最具分量的1至2句原句台词”（严禁使用破折号；无则写“无”）
 Cast:
-姓名｜一句话客观交代截至本章末的最新状态、关系与核心新设定（不含{{user}}与路人；无则写“无”）
+姓名｜一句话客观交代截至本章末的最新状态、关系、核心新设定或伏笔人物锚点（不含{{user}}，仅出现过一次的路人不列；无则写“无”）
 Seeds:
-状态｜一句话客观写清截至本章仍未了结的关键伏笔（状态从“待解/推进”二选一；已完结者移除；无则写“无”）
+状态｜一句话客观写清截至本章仍未了结的关键伏笔（状态从“待解/推进”二选一；已完结者移除；仅作记录，后续不必刻意回收；无则写“无”）
 Secrets:
 状态｜一句话客观写清仍未揭晓的关键秘密及知情与不知情方（状态从“未知/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
-分类｜一句话客观写清事实与现状（分类固定从“关系/物品/地点/事实”四选一；久远次要项可淘汰；无则写“无”）
+分类｜一句话客观写清事实、日期与现状（分类固定从“关系/物品/地点/事实”四选一，保留纪念日、初次、誓言、关键物件等长期锚点；久远次要项可淘汰；无则写“无”）
 </chronos_L3>`,
 
     l4Prompt: `角色：长篇叙事记忆整理员。任务：将以下多段章节（L3）合并压缩为高密度、客观纪实的分卷（L4）。
 规则：
 - 越久远越精简合并，保留对后续仍有影响的事件、人物、伏笔与核心锚点；每项内容仅出现一次。
 - 第三人称全知视角，涉及用户统一写“{{user}}”；直陈事实，不评价、不抒情、不剧透。
+- 绝对时间硬约束：起止时间与里程碑事件须写明具体日期与时刻（精确到几月几日几点），禁用“当天、次日、稍后、不久前”等含糊相对时间。
 - 仅输出 <chronos_L4>...</chronos_L4>，不输出任何解释或客套。
 
 输出格式：
 <chronos_L4>
 Range:No.起始–No.结束
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
-Time:起止时间跨度
-Plot:精炼梳理本卷核心主线推进、重大格局变动与关键转折（250～500字）。
+Time:YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM（必须包含确切起止日期与时刻）
+Plot:精炼梳理本卷核心主线推进、重大格局变动、角色成长与关键转折（250～500字）；关键节点须标明具体“YYYY年M月D日 HH:MM”或“M月D日 HH:MM”以及谁做了什么，严禁使用模糊相对时间。
 Bond:
 角色名｜跨越本卷后的核心关系定调、阵营或情感变化
 Cast:
-姓名｜一句话客观交代截至本卷末的最新状态、关系与核心设定（不含{{user}}与路人；无则写“无”）
+姓名｜一句话客观交代截至本卷末的最新状态、关系、核心设定或仍有影响的伏笔人物锚点（不含{{user}}与一次性路人；无则写“无”）
 Seeds:
-状态｜一句话客观写清截至本卷仍悬而未决的核心伏笔（状态从“待解/推进”二选一；已完结者移除；无则写“无”）
+状态｜一句话客观写清截至本卷仍悬而未决的核心伏笔（状态从“待解/推进”二选一；已完结者移除；仅作记录，后续不必刻意回收；无则写“无”）
 Secrets:
 状态｜一句话客观写清仍未揭晓的核心秘密及知情范围（状态从“未知/生疑”二选一；已公开者移除；无则写“无”）
 Anchor:
-分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/地点/事实”四选一；无则写“无”）
+分类｜一句话客观写清长期生效的客观事实锚点与日期（分类固定从“关系/物品/地点/事实”四选一；无则写“无”）
 </chronos_L4>`,
 
     l5Prompt: `角色：长篇叙事记忆整理员。任务：将以下多段分卷（L4）提炼为千楼级最高密度的长期记忆总纲（L5）。
 规则：
 - 仅保留塑造全局命运的里程碑事件、不可逆世界与关系铁律、核心角色最新格局与仍在生效的伏笔锚点；每项仅出现一次。
 - 第三人称全知视角，涉及用户统一写“{{user}}”；客观纪实，不评价、不抒情、不剧透。
+- 绝对时间硬约束：起止时间与关键里程碑须标明具体日期与时刻（几月几日几点），严禁使用含糊相对时间。
 - 仅输出 <chronos_L5>...</chronos_L5>，不输出任何解释或客套。
 
 输出格式：
 <chronos_L5>
 Range:No.起始–No.结束
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
-Time:横跨时间跨度
+Time:YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM（必须包含确切起止日期与时刻）
 Canon:
 核心铁律｜至今不可逆的重大历史既定事实、世界观变动或生死存亡结局
-Plot:全景式梳理至今为止的宏大主线脉络与阶段演进（300～600字）。
+Plot:全景式梳理至今为止的宏大主线脉络、关键里程碑与阶段演进（300～600字）；重大节点须标明具体日期与时刻，严禁模糊相对时间。
 Bond:
 核心人物｜与{{user}}及彼此的最终关系定调与深层羁绊
 Cast:
-姓名｜一句话客观交代最新状态、关系与核心设定（不含{{user}}与路人；无则写“无”）
+姓名｜一句话客观交代最新状态、关系与核心设定（不含{{user}}与一次性路人；无则写“无”）
 Seeds:
-状态｜一句话客观写清至今未解的核心伏笔（状态从“待解/推进”二选一；无则写“无”）
+状态｜一句话客观写清至今未解的核心伏笔（状态从“待解/推进”二选一；仅作记录，后续不必刻意回收；无则写“无”）
 Secrets:
 状态｜一句话客观写清至今未揭晓的长期秘密及知情范围（状态从“未知/生疑”二选一；无则写“无”）
 Anchor:
-分类｜一句话客观写清长期生效的客观事实锚点（分类固定从“关系/物品/地点/事实”四选一；无则写“无”）
+分类｜一句话客观写清长期生效的客观事实锚点与日期（分类固定从“关系/物品/地点/事实”四选一；无则写“无”）
 </chronos_L5>`,
 
     backfillPrompt: `任务：为以下单楼正文补写客观纪实的阶段摘要（仅输出 <meow_FM>...</meow_FM>，不输出正文或解释；第三人称全知视角，涉及用户统一写“{{user}}”，人设原有设定不重复记录）。
@@ -220,7 +224,9 @@ const NOTE_COLORS = [
     { id: 'body',  name: '正文色', hex: 'var(--cn-fg)' },
 ];
 
-// ══════ src/storage.js ══════
+
+// === src/storage.js ===
+
 function getCtx() {
     return globalThis.SillyTavern?.getContext?.() || null;
 }
@@ -237,12 +243,12 @@ function getSettings() {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needV5PromptSync = Number(s.promptsVersion || 0) < 8;
+        const needV5PromptSync = Number(s.promptsVersion || 0) < 9;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needV5PromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needV5PromptSync) {
-            s.promptsVersion = 8;
+            s.promptsVersion = 9;
             s.promptSchemaVersion = 515;
         }
     }
@@ -404,7 +410,8 @@ async function clearVectorIndex(chatId = getChatId()) {
     }
 }
 
-// ══════ src/parser.js ══════
+
+// === src/parser.js ===
 const TL_RE = /<时间线>([\s\S]*?)<\/时间线>/g;
 const FM_RE = /<meow_FM>([\s\S]*?)<\/meow_FM\s*>/i;
 const L2_RE = /<chronos_L2>([\s\S]*?)<\/chronos_L2\s*>/i;
@@ -1085,7 +1092,9 @@ function renderPipeCardsHtml(text) {
     return items ? `<div class="cn-mom-list">${items}</div>` : '';
 }
 
-// ══════ src/api.js ══════
+
+// === src/api.js ===
+
 function expandRandomMacros(text) {
     let prevPick = '';
     return String(text || '').replace(/\{\{random::([^}]+)\}\}/gi, (_, list) => {
@@ -1385,7 +1394,11 @@ function normalizeVec(v) {
     return v.map(x => x / norm);
 }
 
-// ══════ src/vector.js ══════
+
+// === src/vector.js ===
+
+
+
 // ── Local lightweight lexical/bigram fallback scorer (works with zero API cost) ──
 function tokenize(text) {
     const clean = String(text || '').toLowerCase().replace(/[^\u4e00-\u9fa5a-z0-9]+/g, ' ').trim();
@@ -1659,7 +1672,13 @@ async function recallRelevantMemories({ chat, excludeFloors = new Set(), hiddenO
     };
 }
 
-// ══════ src/engine.js ══════
+
+// === src/engine.js ===
+
+
+
+
+
 // ── Accurate Token Estimation & Native ST Token Counter ──
 function estimateTokens(text) {
     const s = String(text || '');
@@ -3366,7 +3385,14 @@ async function deleteCustomCalendarNote(id) {
     await syncExtensionPrompts();
 }
 
-// ══════ src/ui.js ══════
+
+// === src/ui.js ===
+
+
+
+
+
+
 let activeTab = 'overview';     // 'overview' | 'ledger' | 'memory' | 'settings'
 let inlineLedgerTab = '';
 let inlineLedgerOpen = true;
@@ -4034,7 +4060,7 @@ function renderOverviewTab() {
     `;
 }
 
-function renderJournalL1Row(f, isFolded = false) {
+function renderJournalL1Row(f, isFolded = false, { hideAbsorbedPill = false } = {}) {
     const serial = f.fields?.serial || `#${f.index}`;
     let time = cleanDisplayTime(f.fields?.time || '');
     if (time && !/\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}/.test(time)) {
@@ -4054,7 +4080,8 @@ function renderJournalL1Row(f, isFolded = false) {
     const { dateLine, clockText, daySpan } = splitSummaryTimeParts(time || f.fields?.time || '');
     const clockHtml = renderClockBadgeHtml(clockText, daySpan);
     const isAbsorbed = Boolean(isFolded || f.absorbedTier);
-    const statusTags = `<span class="cn-jn-floor">${f.index}楼</span>${isAbsorbed ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}`;
+    const showAbsorbedPill = isAbsorbed && !hideAbsorbedPill;
+    const statusTags = `${showAbsorbedPill ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}<span class="cn-jn-floor">${f.index}楼</span>`;
     const metaRow3 = (scene || weather)
         ? `<div class="cn-fm-ed-row cn-fm-ed-meta3"><span class="cn-fm-ed-scene">${esc(scene)}</span>${weather ? `<span class="cn-fm-ed-weather">${esc(weather)}</span>` : ''}</div>`
         : '';
@@ -4080,7 +4107,7 @@ function renderJournalL1Row(f, isFolded = false) {
 }
 
 // Unified 2-line header for L2 / L3 / L4 / L5 matching L1's exact aesthetic!
-function renderTierEntry(level, item, { childItems = [], childLabel = '', renderChild = null, isFolded = false }) {
+function renderTierEntry(level, item, { childItems = [], childLabel = '', renderChild = null, isFolded = false, hideFoldedPill = false }) {
     const labelMap = { L2: 'L2', L3: 'L3', L4: 'L4', L5: 'L5' };
     const tagRe = new RegExp(`</?chronos_${level}\\s*>`, 'gi');
     const fields = parseStructuredBlock(String(item.content || '').replace(tagRe, ''));
@@ -4111,7 +4138,7 @@ function renderTierEntry(level, item, { childItems = [], childLabel = '', render
           </div>`
         : '';
 
-    const statusBadge = isFolded
+    const statusBadge = (isFolded && !hideFoldedPill)
         ? `<span class="cn-status-pill folded">已收纳</span>`
         : (isDisabled ? `<span class="cn-status-pill folded">已停用</span>` : '');
 
@@ -4369,21 +4396,21 @@ function renderMemoryTab() {
     const l3ById = new Map((d.l3 || []).map(x => [x.id, x]));
     const l4ById = new Map((d.l4 || []).map(x => [x.id, x]));
 
-    const buildL2 = (x, folded) => {
+    const buildL2 = (x, folded, hideFoldedPill = false) => {
         const ch = [...(x.floors || [])].reverse().map(idx => floorByIdx.get(idx)).filter(Boolean);
-        return renderTierEntry('L2', x, { childItems: ch, childLabel: '摘要', renderChild: f => renderJournalL1Row(f, true), isFolded: folded });
+        return renderTierEntry('L2', x, { childItems: ch, childLabel: '摘要', renderChild: f => renderJournalL1Row(f, true, { hideAbsorbedPill: true }), isFolded: folded, hideFoldedPill });
     };
-    const buildL3 = (x, folded) => {
+    const buildL3 = (x, folded, hideFoldedPill = false) => {
         const ch = [...(x.sourceL2Ids || [])].reverse().map(id => l2ById.get(id)).filter(Boolean);
-        return renderTierEntry('L3', x, { childItems: ch, childLabel: '小结', renderChild: c => buildL2(c, true), isFolded: folded });
+        return renderTierEntry('L3', x, { childItems: ch, childLabel: '小结', renderChild: c => buildL2(c, true, true), isFolded: folded, hideFoldedPill });
     };
-    const buildL4 = (x, folded) => {
+    const buildL4 = (x, folded, hideFoldedPill = false) => {
         const ch = [...(x.sourceL3Ids || [])].reverse().map(id => l3ById.get(id)).filter(Boolean);
-        return renderTierEntry('L4', x, { childItems: ch, childLabel: '章节', renderChild: c => buildL3(c, true), isFolded: folded });
+        return renderTierEntry('L4', x, { childItems: ch, childLabel: '章节', renderChild: c => buildL3(c, true, true), isFolded: folded, hideFoldedPill });
     };
     const buildL5 = (x) => {
         const ch = [...(x.sourceL4Ids || [])].reverse().map(id => l4ById.get(id)).filter(Boolean);
-        return renderTierEntry('L5', x, { childItems: ch, childLabel: '分卷', renderChild: c => buildL4(c, true), isFolded: false });
+        return renderTierEntry('L5', x, { childItems: ch, childLabel: '分卷', renderChild: c => buildL4(c, true, true), isFolded: false });
     };
 
     const aiFloors = info.floors.filter(f => f.role === 'assistant');
@@ -4533,7 +4560,7 @@ function renderMemoryTab() {
           </div>
           ${tierSubFilter === 'missing'
               ? `<div class="cn-miss-grid">${slice.length ? slice.map(f => `<button type="button" class="cn-miss-chip" data-cn-act="jump-floor:${f.index}"><b>#${f.index}</b><span>${f.isHidden ? '隐藏' : '可见'}</span></button>`).join('') : '<div class="cn-ios-group cn-mem-group" style="width:100%;"><div class="cn-ldg-empty">暂无未摘楼层</div></div>'}</div>`
-              : `<div class="cn-ios-group cn-mem-group cn-jn-rows">${slice.length ? slice.map(f => renderJournalL1Row(f, tierSubFilter === 'folded')).join('') : '<div class="cn-ldg-empty">该分类暂无记录</div>'}</div>`}`;
+              : `<div class="cn-ios-group cn-mem-group cn-jn-rows">${slice.length ? slice.map(f => renderJournalL1Row(f, tierSubFilter === 'folded', { hideAbsorbedPill: tierSubFilter === 'folded' })).join('') : '<div class="cn-ldg-empty">该分类暂无记录</div>'}</div>`}`;
     }
 
     // L2 / L3 / L4 / L5 Views: each with its own 当前 / 已收纳 switch!
@@ -5807,7 +5834,12 @@ function mountWandMenuEntry() {
     menu.appendChild(item);
 }
 
-// ══════ index.js ══════
+
+// === index.js ===
+
+
+
+
 globalThis.chronosNoteInterceptor = async function (chat, contextSize, abort, type) {
     try {
         await runGenerateInterceptor(chat, contextSize, abort, type);
