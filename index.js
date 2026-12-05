@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '7.0.1';
+const VERSION = '7.0.2';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -400,7 +400,6 @@ async function clearVectorIndex(chatId = getChatId()) {
 
 
 // === src/parser.js ===
-const TL_RE = /<时间线>([\s\S]*?)<\/时间线>/g;
 const FM_RE = /<meow_FM>([\s\S]*?)<\/meow_FM\s*>/i;
 const L2_RE = /<chronos_L2>([\s\S]*?)<\/chronos_L2\s*>/i;
 const L3_RE = /<chronos_L3>([\s\S]*?)<\/chronos_L3\s*>/i;
@@ -493,183 +492,6 @@ const sameText = (a, b) => {
     return Boolean(x) && (x === y || (Math.min(x.length, y.length) >= 4 && (x.includes(y) || y.includes(x))));
 };
 
-function parseTimelineLines(body) {
-    const out = [];
-    for (let l of String(body || '').split('\n')) {
-        l = l.replace(/^\s*[•*·]\s*/, '').trim();
-        if (!l) continue;
-        let m = /^今天\s*[|｜:：]\s*([^|｜]+?)\s*(?:[|｜]\s*(.*))?$/.exec(l);
-        if (m) { out.push({ op: 'today', raw: m[1].trim(), note: (m[2] || '').trim() }); continue; }
-        m = /^([+＋>＞》\-－−?？])?\s*(.+)$/.exec(l);
-        const sign = m[1] || '', rest = m[2];
-        const op = /[>＞》]/.test(sign) ? 'plan' : /[\-－−]/.test(sign) ? 'del' : /[?？]/.test(sign) ? 'maybe' : 'add';
-        const segs = rest.split(/\s*[|｜]\s*/).map(x => x.trim()).filter(Boolean);
-        if (op === 'del') {
-            const txt = segs.length >= 3 && SLOT_RE.test(segs[1]) ? segs.slice(2).join(' ') : (segs.length >= 2 ? segs.slice(1).join(' ') : rest.trim());
-            out.push({ op, raw: segs.length >= 2 ? segs[0] : '', text: txt.trim() });
-            continue;
-        }
-        if (op === 'maybe' && segs.length < 2) {
-            out.push({ op, raw: '', text: rest.trim() });
-            continue;
-        }
-        if (segs.length < 2) continue;
-        let slot = '';
-        let text = '';
-        if (segs.length >= 3 && SLOT_RE.test(segs[1])) {
-            slot = segs[1];
-            text = segs.slice(2).join(' ').trim();
-        } else {
-            text = segs.slice(1).join(' ').trim();
-        }
-        if (text) out.push({ op, raw: segs[0], slot, text });
-    }
-    return out;
-}
-
-const emptyTimeline = () => ({ today: null, todayRaw: '', note: '', events: [], plans: [], maybe: [], maybeAt: -1 });
-
-function tidyTimeline(st) {
-    const byDate = (a, b) => ((a.date ? a.date.n : 1e9) - (b.date ? b.date.n : 1e9)) || (slotRank(a.slot) - slotRank(b.slot));
-    if (st.today) st.plans = st.plans.filter(it => !it.date || it.date.n >= st.today.n);
-    st.events.sort(byDate);
-    st.plans.sort(byDate);
-    if (st.events.length > MAX_EVENTS) st.events.splice(0, st.events.length - MAX_EVENTS);
-    if (st.plans.length > MAX_PLANS) st.plans.length = MAX_PLANS;
-}
-
-function applyTimeline(st, body, snapshot = false) {
-    if (snapshot) Object.assign(st, emptyTimeline());
-    for (const ln of parseTimelineLines(body)) {
-        const year = st.today?.y;
-        if (ln.op === 'today') {
-            const d = parseDate(ln.raw, year);
-            st.today = d; st.todayRaw = ln.raw; st.note = ln.note;
-            continue;
-        }
-        const date = ln.raw ? parseDate(ln.raw, year) : null;
-        const hit = it => sameText(it.text, ln.text) && (!date || !it.date || it.date.n === date.n);
-        if (ln.op === 'del') {
-            st.events = st.events.filter(it => !hit(it));
-            st.plans = st.plans.filter(it => !hit(it));
-            continue;
-        }
-        if (ln.op === 'maybe') {
-            if (ln.text && st.maybe.length < MAX_MAYBE && !st.maybe.some(it => sameText(it.text, ln.text))) {
-                st.maybe.push({ raw: ln.raw, date, text: ln.text });
-            }
-            continue;
-        }
-        const item = { raw: ln.raw, date, slot: ln.slot || '', text: ln.text };
-        const list = ln.op === 'plan' ? st.plans : st.events;
-        const old = list.findIndex(it => sameText(it.text, item.text) && (ln.op === 'plan' || !it.date || !date || it.date.n === date.n));
-        if (old >= 0) list[old] = item; else list.push(item);
-        if (ln.op === 'add') {
-            st.plans = st.plans.filter(it => !(sameText(it.text, item.text) || (date && it.date && it.date.n === date.n && (sameText(it.text.slice(0, 4), item.text.slice(0, 4)) || close(it.text, item.text) >= 0.4))));
-        }
-    }
-    tidyTimeline(st);
-    return st;
-}
-
-function replayTimeline(chat, { until, manual = null, picks = [], storedSummaries = {} } = {}) {
-    const end = Math.min(until ?? chat.length, chat.length);
-    const st = emptyTimeline();
-    let at = -1, blocks = 0, used = false, pickAt = -1;
-    const useManual = () => {
-        const keep = { maybe: st.maybe, maybeAt: st.maybeAt };
-        applyTimeline(st, manual.text, true);
-        if (!st.maybe.length) Object.assign(st, keep);
-        used = true;
-    };
-    const applyPicks = (i, m) => {
-        let hit = false;
-        for (const p of picks) {
-            if ((p.i ?? p.at) !== i) continue;
-            if (p.swipe != null && p.swipe !== (m?.swipe_id ?? 0)) continue;
-            const it = st.maybe.find(x => sameText(x.text, p.text));
-            if (!it) continue;
-            it.picked = true; hit = true;
-            const item = { raw: it.raw, date: it.date, text: it.text, picked: true, from: i };
-            const old = st.plans.findIndex(x => sameText(x.text, item.text));
-            if (old >= 0) st.plans[old] = item; else st.plans.push(item);
-        }
-        if (hit) tidyTimeline(st);
-    };
-    for (let i = 0; i < end; i++) {
-        const m = chat[i];
-        if (manual && !used && i === manual.i && sig(m?.mes) !== manual.sig) useManual();
-        if (m && !m.is_user) {
-            const rawText = String(m.mes || '');
-            let hits = rawText.includes('<时间线>') ? [...rawText.matchAll(TL_RE)] : [];
-            if (!hits.length && storedSummaries[i]?.timelineText) {
-                const stText = String(storedSummaries[i].timelineText);
-                hits = stText.includes('<时间线>') ? [...stText.matchAll(TL_RE)] : [[stText, stText]];
-            }
-            if (hits.length) {
-                st.maybe = []; st.maybeAt = i;
-                for (const hit of hits) { applyTimeline(st, hit[1]); at = i; blocks++; }
-                pickAt = i;
-            } else {
-                // v4.1.0: Auto-derive timeline date, event headline, and 约定 plans directly from <meow_FM>
-                const fmHit = extractMeowFM(rawText) || (storedSummaries[i]?.text ? { fields: parseStructuredBlock(String(storedSummaries[i].text).replace(/<\/?meow_FM\s*>/gi, '')) } : null);
-                if (fmHit?.fields) {
-                    const f = fmHit.fields;
-                    const tStr = String(f.time || '');
-                    const tp = splitSummaryTimeParts(tStr);
-                    const slotMatches = [...tStr.matchAll(/(凌晨|清晨|早晨|上午|中午|午后|下午|傍晚|黄昏|晚上|夜晚|深夜|半夜)/g)].map(m => m[1]);
-                    const slotStr = slotMatches.length ? slotMatches[slotMatches.length - 1] : '';
-                    const parsed = tp.endDate || tp.startDate;
-                    if (parsed) {
-                        if (parsed) {
-                            st.today = parsed;
-                            st.todayRaw = iso(parsed);
-                            if (slotStr) st.note = slotStr;
-                            const evTitle = (f.title || f.scene || String(f.plot || '').split(/[。！？!?\n]/)[0] || '').trim().slice(0, 36);
-                            if (evTitle) {
-                                const exists = st.events.some(x => x.date?.n === parsed.n && sameText(x.text, evTitle));
-                                if (!exists) st.events.push({ raw: iso(parsed), date: parsed, slot: slotStr, text: evTitle });
-                            }
-                            at = i; blocks++;
-                        }
-                    }
-                    // Extract 约定｜YYYY-MM-DD｜安排 from Seeds into st.plans
-                    if (f.seeds && f.seeds !== '无') {
-                        for (const ln of String(f.seeds).split(/\r?\n/).map(x => x.trim()).filter(Boolean)) {
-                            const pm = /^(?:约定|计划|安排)\s*[｜|]\s*([^｜|]+?)\s*[｜|]\s*(.+)$/.exec(ln);
-                            if (pm) {
-                                const pdRaw = pm[1].trim();
-                                const pText = pm[2].trim();
-                                const pDate = parseDate(pdRaw.replace(/[年./]/g, '-').replace(/月/g, '-'));
-                                if (pText && !st.plans.some(x => sameText(x.text, pText))) {
-                                    st.plans.push({ raw: pDate ? iso(pDate) : pdRaw, date: pDate || null, slot: '', text: pText });
-                                }
-                            }
-                        }
-                    }
-                    tidyTimeline(st);
-                }
-            }
-        }
-        if (manual && !used && i === manual.i) useManual();
-        if (pickAt === i && picks.length) applyPicks(i, m);
-    }
-    if (manual && !used) useManual();
-    return { ...st, at, blocks, manual: used };
-}
-
-const diffOf = (st, it) => (it.date && st.today ? it.date.n - st.today.n : null);
-
-function snapshotTimelineText(st) {
-    const d = it => (it.date ? iso(it.date) : it.raw);
-    return [
-        `今天|${st.today ? iso(st.today) : st.todayRaw}${st.note ? '|' + st.note : ''}`,
-        ...st.events.map(it => `${d(it)}|${it.text}`),
-        ...st.plans.map(it => `>${d(it)}|${it.text}`),
-    ].join('\n');
-}
-
-// ── Parse <meow_FM> / <chronos_L2> / <chronos_L3> unified schema ──
 const FIELD_KEYS = ['range', 'serial', 'title', 'time', 'scene', 'weather', 'canon', 'plot', 'bond', 'cast', 'seeds', 'secrets', 'anchor', 'echo'];
 const FIELD_HEAD_RE = new RegExp(`^[ \\t]*(${FIELD_KEYS.join('|')})[:：][ \\t]*(.*)$`, 'i');
 
@@ -716,7 +538,6 @@ function extractBodyWithoutTags(text) {
         s = contentHits.join('\n\n');
     }
     s = s.replace(/<(?:thinking|think|completion_check|status|disclaimer|system_note|ooc)>[\s\S]*?<\/(?:thinking|think|completion_check|status|disclaimer|system_note|ooc)\s*>/gi, '');
-    s = s.replace(/<时间线>[\s\S]*?<\/时间线>/gi, '');
     s = s.replace(/<meow_FM>[\s\S]*?<\/meow_FM\s*>/gi, '');
     s = s.replace(/<我的续写>[\s\S]*?<\/我的续写>/gi, '');
     s = s.replace(/<!--[\s\S]*?-->/g, '');
@@ -728,22 +549,8 @@ function extractBodyWithoutTags(text) {
 
 
 function extractFloorDatePrefix(rawMes, storedSummary = null) {
-    const src = `${String(rawMes || '')}\n${String(storedSummary?.timelineText || '')}`;
-    if (!src.includes('今天|')) return '';
-    let m, lastBody = '';
-    TL_RE.lastIndex = 0;
-    while ((m = TL_RE.exec(src))) lastBody = m[1] || '';
-    const scan = lastBody || src;
-    for (const rawLine of scan.split(/\r?\n/)) {
-        const ln = rawLine.trim();
-        if (!ln.startsWith('今天|')) continue;
-        const parts = ln.split('|').map(x => x.trim());
-        if (!parts[1]) continue;
-        const d = parseDate(parts[1]);
-        if (d) return `${d.y}.${pad(d.m)}.${pad(d.d)} 星期${weekday(d)}`;
-        return parts[1];
-    }
-    return '';
+    const m = /Time\s*[:：]\s*(\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}(?:\s*(?:星期|周)[日一二三四五六])?)/i.exec(String(rawMes || '') + '\n' + String(storedSummary?.text || ''));
+    return m ? m[1].replace(/[\-/]/g, '.').trim() : '';
 }
 
 function stitchDateIntoMeowFM(fmRaw, datePrefix) {
@@ -992,7 +799,7 @@ function cleanDisplayTime(t) {
 
 function stripDisplayXml(text) {
     return String(text || '')
-        .replace(/<\/?(?:chronos_L[2-5]|meow_FM|时间线|details|summary)[^>]*>/gi, '')
+        .replace(/<\/?(?:chronos_L[2-5]|meow_FM|details|summary)[^>]*>/gi, '')
         .trim();
 }
 
@@ -1665,7 +1472,7 @@ function computeContextTokenStats() {
             if (fp) lastDatePrefix = fp;
             if (maxSendSet && !maxSendSet.has(i)) continue;
             if (s.skipSummarizedFloors && absorbedL1Floors.has(i) && !protectedSet.has(i) && hasHigher) continue;
-            let sentMes = String(m.mes || '').replace(/\s*<时间线>[\s\S]*?<\/时间线>/gi, '');
+            let sentMes = String(m.mes || '');
             const fm = extractMeowFM(sentMes);
             const rawSum = stitchDateIntoMeowFM(fm ? fm.raw : (d.storedSummaries?.[i]?.text || ''), lastDatePrefix);
             if (!keepBodySet.has(i) && rawSum) {
@@ -1785,7 +1592,6 @@ function inspectChatFloors() {
             summarySource,
             summaryRaw,
             fields: hasSum ? parseStructuredBlock(summaryRaw.replace(/<\/?meow_FM\s*>/gi, '')) : null,
-            hasTimeline: Boolean(String(m.mes || '').includes('<时间线>') || stored?.timelineText),
             l2Id: l2FloorMap.get(i)?.id || null,
             absorbedTier: tier,
         });
@@ -2133,7 +1939,6 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
     const safeCeiling = Math.min(userBudget, Math.floor(maxCtx * 0.2));
 
     const hier = getActiveMemoryHierarchy(d);
-    const timelineText = '';
     let l5Items = [...hier.activeL5];
     let l4Items = [...hier.activeL4];
     let l3Items = [...hier.activeL3];
@@ -2153,7 +1958,7 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
         const carryHint = hasCarryOver && aiTurnCount <= 3
             ? '【新档续写衔接】以下档案继承自前序存档的既定历史，故事已无缝承接至前档末尾：须直接沿用既有的人物关系、时间线与未解线索自然续写，勿重置关系或重演已发生桥段；摘要序号请顺接前档末尾递增。'
             : '';
-        const parts = [carryHint, timelineText, l5Text, l4Text, l3Text, l2Text, ledgerText, curRecall].filter(Boolean);
+        const parts = [carryHint, l5Text, l4Text, l3Text, l2Text, ledgerText, curRecall].filter(Boolean);
         const fullText = parts.length ? `<chronos_memory_archive>\n${parts.join('\n\n')}\n</chronos_memory_archive>` : '';
         return { fullText, l5Text, l4Text, l3Text, l2Text, ledgerText };
     };
@@ -2185,7 +1990,6 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
 
     return {
         fullText: built.fullText,
-        timelineText,
         l5Text: built.l5Text,
         l4Text: built.l4Text,
         l3Text: built.l3Text,
@@ -2196,7 +2000,6 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
         budget: safeCeiling,
         modelContext: maxCtx,
         stats: {
-            timelineTokens: estimateTokens(timelineText),
             l5Tokens: estimateTokens(built.l5Text),
             l4Tokens: estimateTokens(built.l4Text),
             l3Tokens: estimateTokens(built.l3Text),
@@ -2263,8 +2066,7 @@ async function syncExtensionPrompts({ until, recallText = null } = {}) {
         .map(p => String(p.content))
         .join('\n');
 
-    const [tlTok, l5Tok, l4Tok, l3Tok, l2Tok, ledgerTok, recTok, recBodyTok, recSumTok, outTok, presetTok, charTok, personaTok, otherExtTok] = await Promise.all([
-        countTokens(header.timelineText),
+    const [l5Tok, l4Tok, l3Tok, l2Tok, ledgerTok, recTok, recBodyTok, recSumTok, outTok, presetTok, charTok, personaTok, otherExtTok] = await Promise.all([
         countTokens(header.l5Text),
         countTokens(header.l4Text),
         countTokens(header.l3Text),
@@ -2290,7 +2092,6 @@ async function syncExtensionPrompts({ until, recallText = null } = {}) {
         stats: {
             contextTokens: ctxStats.contextTokens,
             l1Tokens: ctxStats.l1Tokens,
-            timelineTokens: tlTok,
             l5Tokens: l5Tok,
             l4Tokens: l4Tok,
             l3Tokens: l3Tok,
@@ -2369,7 +2170,7 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
                     }
                 }
             }
-            let mes = String(msg.mes || '').replace(/\s*<时间线>[\s\S]*?<\/时间线>/gi, '');
+            let mes = String(msg.mes || '');
             const fm = extractMeowFM(mes);
             const fallbackStored = d.storedSummaries?.[origIdx]?.text || '';
             if (!keepBodyPos.has(i) && (fm || fallbackStored)) {
@@ -2699,18 +2500,14 @@ async function backfillFloors({ floorIndices, writeBackToMessage = false, onProg
 
         const rawOut = await callLLM({ systemPrompt: sysPrompt, userPrompt, maxTokens: 1500 });
         const fm = extractMeowFM(rawOut);
-        const tlMatch = [...rawOut.matchAll(TL_RE)][0];
         const summaryText = fm ? fm.raw : `<meow_FM>\nserial:No.${serial}\nplot:${rawOut.trim()}\n</meow_FM>`;
-        const timelineText = tlMatch ? tlMatch[0] : '';
 
         if (writeBackToMessage) {
-            const appendStr = [timelineText, summaryText].filter(Boolean).join('\n\n');
-            m.mes = `${String(m.mes || '').trim()}\n\n${appendStr}`;
+            m.mes = `${String(m.mes || '').trim()}\n\n${summaryText}`;
             await ctx?.saveChat?.();
         } else {
             d.storedSummaries[idx] = {
                 text: summaryText,
-                timelineText,
                 msgSig: sig(m.mes),
                 createdAt: Date.now(),
             };
@@ -3073,36 +2870,11 @@ function buildCarryOverSnapshot(name = '', opts = {}) {
         }
     }
 
-    // Selective timeline export: 'none' | 'today' | 'custom'
-    const tlMode = opts.tlMode || 'custom';
-    let tlSnap = null;
-    let customNotes = [];
-    if (tlMode !== 'none') {
-        const tl = replayTimeline(chat, {
-            manual: d.timelineManual,
-            picks: d.timelinePicks || [],
-            storedSummaries: d.storedSummaries || {},
-        });
-        if (tl.today || tl.events.length || tl.plans.length) {
-            const filtered = {
-                ...tl,
-                events: tlMode === 'today' ? [] : (opts.tlIncludeEvents === false ? [] : (Number(opts.tlRecentEvents || 0) > 0 ? tl.events.slice(-Number(opts.tlRecentEvents)) : tl.events)),
-                plans: tlMode === 'today' ? [] : (opts.tlIncludePlans === false ? [] : tl.plans),
-            };
-            tlSnap = { at: 0, text: snapshotTimelineText(filtered), mode: tlMode };
-        }
-        if (tlMode === 'custom' && opts.tlIncludeNotes !== false && Array.isArray(d.customNotes)) {
-            customNotes = structuredClone(d.customNotes);
-        }
-    }
-
     const charName = ctx?.name2 || '当前角色';
     return {
         id: `co_${Date.now()}`,
         name: String(name || '').trim() || `${charName} · ${new Date().toLocaleDateString()}`,
         createdAt: Date.now(),
-        timelineManual: tlSnap,
-        customNotes,
         l5,
         l4,
         l3,
@@ -3121,20 +2893,6 @@ async function applyCarryOverSnapshot(snap, opts = {}) {
         d.l4 = [];
         d.l5 = [];
         d.drafts = [];
-        d.timelineManual = null;
-        d.timelinePicks = [];
-        d.customNotes = [];
-    }
-
-    if (opts.includeTimeline !== false && snap.timelineManual?.text) {
-        d.timelineManual = { at: 0, text: snap.timelineManual.text };
-    }
-    if (opts.includeNotes !== false && Array.isArray(snap.customNotes) && snap.customNotes.length) {
-        d.customNotes ||= [];
-        const existingSig = new Set(d.customNotes.map(n => `${n.date}|${n.text}`));
-        for (const n of snap.customNotes) {
-            if (!existingSig.has(`${n.date}|${n.text}`)) d.customNotes.push(structuredClone(n));
-        }
     }
 
     const selectedSet = Array.isArray(opts.selectedIds) ? new Set(opts.selectedIds) : null;
@@ -3311,27 +3069,6 @@ let busyStatus = '';
 let bgTask = null; // { label, status: 'running'|'error'|'aborted', errorMsg, retryPayload }
 let bgAbortCtrl = null;
 
-// High-floor memoized timeline replay cache
-let _tlCacheKey = '';
-let _tlCacheVal = null;
-function getCachedTimeline(chat, d) {
-    const last = chat.length ? chat[chat.length - 1] : null;
-    const key = `${chat.length}|${sig(last?.mes)}|${sig(d.timelineManual?.text)}|${d.timelineManual?.at ?? ''}|${(d.timelinePicks || []).length}|${Object.keys(d.storedSummaries || {}).length}`;
-    if (key === _tlCacheKey && _tlCacheVal) return _tlCacheVal;
-    _tlCacheKey = key;
-    _tlCacheVal = replayTimeline(chat, {
-        manual: d.timelineManual,
-        picks: d.timelinePicks || [],
-        storedSummaries: d.storedSummaries || {},
-    });
-    return _tlCacheVal;
-}
-
-const OPEN_KEY = 'cn-inline-tl-open';
-const isInlineOpen = () => { try { return localStorage.getItem(OPEN_KEY) === '1'; } catch (_) { return false; } };
-const setInlineOpen = v => { try { localStorage.setItem(OPEN_KEY, v ? '1' : '0'); } catch (_) { /* ignore */ } };
-
-let _toastTimer = null;
 function toast(msg, kind = 'info') {
     try {
         let el = document.getElementById('cn-toast');
@@ -3369,8 +3106,9 @@ let ledgerMenuOpen = false;
 let memMenuOpen = false;
 let activePromptKey = '';
 let ledgerEditOpen = false;
-function computeStoryMetrics(info, st) {
-    const chat = getCtx()?.chat || [];
+function computeStoryMetrics(info) {
+    const ctx = getCtx();
+    const chat = ctx?.chat || [];
     let aiCount = 0;
     let bodyChars = 0;
     for (const msg of chat) {
@@ -3378,7 +3116,6 @@ function computeStoryMetrics(info, st) {
         if (!msg.is_user && !msg.is_system) aiCount++;
         const raw = String(msg.mes || '');
         const clean = raw
-            .replace(/<时间线>[\s\S]*?<\/时间线>/gi, '')
             .replace(/<meow_FM>[\s\S]*?<\/meow_FM>/gi, '')
             .replace(/<(?:thinking|thought|completion_check)[^>]*>[\s\S]*?<\/(?:thinking|thought|completion_check)>/gi, '')
             .replace(/<[^>]+>/g, '')
@@ -3387,9 +3124,13 @@ function computeStoryMetrics(info, st) {
     }
     let dayText = '';
     const dayNums = [];
-    if (st?.today?.n != null) dayNums.push(st.today.n);
-    for (const ev of (st?.events || [])) {
-        if (ev.date?.n != null) dayNums.push(ev.date.n);
+    for (const f of (info?.floors || [])) {
+        const tm = String(f.fields?.time || '');
+        const m = /(\d{4})[.\-/年](\d{1,2})[.\-/月](\d{1,2})/.exec(tm);
+        if (m) {
+            const dn = parseIsoDayNum(`${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`);
+            if (dn != null) dayNums.push(dn);
+        }
     }
     if (dayNums.length) {
         const span = Math.max(...dayNums) - Math.min(...dayNums) + 1;
@@ -3401,8 +3142,8 @@ function computeStoryMetrics(info, st) {
     return [dayText, `共 ${aiCount} 楼`, wordText].filter(Boolean);
 }
 
-function renderTopMilestoneHeatmapCard(info, st, d, heatmap) {
-    const metrics = computeStoryMetrics(info, st);
+function renderTopMilestoneHeatmapCard(info, d, heatmap) {
+    const metrics = computeStoryMetrics(info);
     const legItems = [
         heatmap.fullCount > 0 ? `<span><i class="hm-sw body"></i><em>发整楼 (${heatmap.fullCount})</em></span>` : '',
         heatmap.sumOnlyCount > 0 ? `<span><i class="hm-sw sumonly"></i><em>仅发摘要 (${heatmap.sumOnlyCount})</em></span>` : '',
@@ -3806,12 +3547,10 @@ function renderOverviewTab() {
     const hier = getActiveMemoryHierarchy(d);
     const ctx = getCtx();
     const conflicts = detectPresetConflicts();
-    const st = getCachedTimeline(ctx?.chat || [], d);
 
     const headerSnap = buildHeaderMemoryPrompt();
     const liveCtx = computeContextTokenStats();
     const saved = d.lastInjection?.stats || {};
-    const tlTok = Number(saved.timelineTokens ?? headerSnap.stats.timelineTokens ?? 0);
     const l5Tok = Number(saved.l5Tokens ?? headerSnap.stats.l5Tokens ?? 0);
     const l4Tok = Number(saved.l4Tokens ?? headerSnap.stats.l4Tokens ?? 0);
     const l3Tok = Number(saved.l3Tokens ?? headerSnap.stats.l3Tokens ?? 0);
@@ -3833,7 +3572,7 @@ function renderOverviewTab() {
     const l1Tok = Number(liveCtx.l1Tokens || 0);
 
     // Use real captured full prompt tokens (System + Preset + Char + WorldInfo + Chat + Memory) when available
-    const memAndPromptTok = tlTok + l5Tok + l4Tok + l3Tok + l2Tok + ledgerTok + recTok + outTok;
+    const memAndPromptTok = l5Tok + l4Tok + l3Tok + l2Tok + ledgerTok + recTok + outTok;
     const latestAiMsg = [...(ctx?.chat || [])].reverse().find(m => m && !m.is_user);
     const apiPromptTok = Number(
         latestAiMsg?.extra?.usage?.prompt_tokens
@@ -3906,7 +3645,6 @@ function renderOverviewTab() {
           const floorByIdx = new Map(info.floors.map(f => [f.index, f]));
           const stripPromptShell = (txt) => String(txt || '')
               .replace(/^\s*【第\s*\d+\s*楼[^】]*】\s*/gm, '')
-              .replace(/<时间线>[\s\S]*?<\/时间线>/gi, '')
               .replace(/<\/?meow_FM\s*>/gi, '')
               .trim();
           const rows = rawRecItems.map((it, idx) => {
@@ -3959,7 +3697,7 @@ function renderOverviewTab() {
           </section>`;
       })()}
 
-      ${renderTopMilestoneHeatmapCard(info, st, d, heatmap)}
+      ${renderTopMilestoneHeatmapCard(info, d, heatmap)}
 
       ${renderProgressCard(info, hier, d, s)}
     `;
@@ -5346,8 +5084,8 @@ function bindUIEvents() {
                     tlIncludeNotes,
                 });
                 const totalPicked = snap.l2.length + snap.l3.length + snap.l4.length + snap.l5.length;
-                if (!totalPicked && !snap.timelineManual?.text && !snap.customNotes?.length) {
-                    toast('请至少勾选一条记忆或时间线', 'warning');
+                if (!totalPicked) {
+                    toast('请至少勾选一条记忆', 'warning');
                     return;
                 }
                 s.savedCarryOvers ||= [];
