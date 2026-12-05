@@ -5928,3 +5928,98 @@ button.cn-tl-past-btn {
   font-size: 12.5px !important;
   opacity: 0.5 !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v6.3.2：修复记忆卡片无法滚动（禁止 flex 压缩裁剪）+ 全站统一 L2 同款 5px 偏方小标签
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 1. 修复记忆页 L1/L2–L5 列表在 flex 抽屉内被压缩裁剪导致无法滚动的 Bug */
+#cn-drawer .cn-drawer-body > *,
+#cn-drawer .cn-ios-sec,
+#cn-drawer .cn-ios-group,
+#cn-drawer .cn-mem-sec,
+#cn-drawer .cn-mem-group,
+#cn-drawer .cn-jn-rows,
+#cn-drawer .cn-jn-list {
+  flex-shrink: 0 !important;
+}
+#cn-drawer .cn-drawer-body {
+  padding-bottom: 28px !important;
+}
+
+/* 2. 全站强调小标签统一为 L2 同款「5px 偏方微圆角 + 13% 强调色浅底」 */
+#cn-drawer .cn-flow-kicker {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: flex-start !important;
+  width: fit-content !important;
+  height: 19px !important;
+  padding: 0 6px !important;
+  margin-bottom: 4px !important;
+  border-radius: 5px !important;
+  font-size: 10.6px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  line-height: 1 !important;
+  background: color-mix(in srgb, var(--cn-acc) 13%, transparent) !important;
+  color: var(--cn-acc) !important;
+}
+#cn-drawer .cn-flow-kicker.t2 {
+  background: color-mix(in srgb, var(--cn-tone-2, var(--cn-acc)) 14%, transparent) !important;
+  color: var(--cn-tone-2, var(--cn-acc)) !important;
+}
+#cn-drawer .cn-flow-kicker.t3 {
+  background: color-mix(in srgb, var(--cn-tone-3, var(--cn-acc)) 14%, transparent) !important;
+  color: var(--cn-tone-3, var(--cn-acc)) !important;
+}
+#cn-drawer .cn-flow-kicker.t4 {
+  background: color-mix(in srgb, var(--cn-tone-4, var(--cn-acc)) 14%, transparent) !important;
+  color: var(--cn-tone-4, var(--cn-acc)) !important;
+}
+
+/* 记忆页与正文展开内的层级徽章、Plot/Echo 标签、召回类型标统一为 5px 偏方小标签 */
+#cn-drawer .cn-tier-pill:not(.cn-hero-ser),
+#cn-drawer .cn-jn-lbl,
+#cn-drawer .cn-rec-meta em,
+.cn-inline-wrap .cn-jn-lbl {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 18px !important;
+  padding: 0 6px !important;
+  border-radius: 5px !important;
+  font-size: 10.2px !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  letter-spacing: 0.03em !important;
+  line-height: 1 !important;
+  background: color-mix(in srgb, var(--cn-acc) 13%, transparent) !important;
+  color: var(--cn-acc) !important;
+}
+
+/* 正文最新楼层「动态脉络」：行内人物/状态小标签与当前选中分类同款 5px 偏方小标签 */
+.cn-inline-wrap .cn-in-ldg-k {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 18px !important;
+  margin-right: 6px !important;
+  padding: 0 6px !important;
+  border-radius: 5px !important;
+  background: color-mix(in srgb, var(--cn-acc) 13%, transparent) !important;
+  color: var(--cn-acc) !important;
+  font-size: 10.4px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  line-height: 1 !important;
+  vertical-align: 1px !important;
+}
+.cn-inline-wrap .cn-in-ldg-tabs button {
+  border-radius: 5px !important;
+  padding: 2px 7px !important;
+}
+.cn-inline-wrap .cn-in-ldg-tabs button.on {
+  background: color-mix(in srgb, var(--cn-acc) 13%, transparent) !important;
+  color: var(--cn-acc) !important;
+  font-weight: 700 !important;
+}
