@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.0.0';
+const VERSION = '6.1.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3444,8 +3444,8 @@ function renderInlineLedgerBlock(ledger) {
 
     const tabs = [
         { k: 'casts', lbl: '人物', n: cCnt },
-        { k: 'seeds', lbl: '伏笔', n: sCnt },
-        { k: 'secrets', lbl: '秘密', n: xCnt },
+        { k: 'seeds', lbl: '伏笔', n: sCnt + rsCnt },
+        { k: 'secrets', lbl: '秘密', n: xCnt + rxCnt },
         { k: 'anchors', lbl: '锚点', n: aCnt },
     ];
     if (!inlineLedgerTab) {
@@ -3455,15 +3455,9 @@ function renderInlineLedgerBlock(ledger) {
         else inlineLedgerTab = 'anchors';
     }
 
-    const toneClass = (tag) => {
-        if (tag === '待解' || tag === '未知' || tag === '地点') return ' t2';
-        if (tag === '物品' || tag === '约定') return ' t3';
-        if (tag === '事实') return ' t4';
-        return '';
-    };
     const renderRow = (tag, body, { struck = false } = {}) =>
         `<div class="cn-in-ldg-row${struck ? ' struck' : ''}">` +
-        `<span class="cn-in-ldg-k${struck ? '' : toneClass(tag)}">${esc(tag)}</span>` +
+        `<span class="cn-in-ldg-k">${esc(tag)}</span>` +
         `<span class="cn-in-ldg-v">${esc(body)}</span>` +
         `</div>`;
 
@@ -3497,29 +3491,102 @@ function renderInlineLedgerBlock(ledger) {
     return `<div class="cn-in-ldg${inlineLedgerOpen ? ' open' : ''}">
       <div class="cn-in-ldg-hd">
         <button type="button" class="cn-in-ldg-title" data-cn-act="in-ldg-toggle" aria-expanded="${inlineLedgerOpen}">
-          <span>当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已校准">·</i>' : ''}</span>
-          <span class="cn-in-ldg-chev">${inlineLedgerOpen ? '▾' : '▸'}</span>
+          <span>动态脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已校准">·</i>' : ''}</span>
         </button>
         <div class="cn-in-ldg-tabs">
-          ${tabs.map(t => `<button type="button" class="${inlineLedgerTab === t.k && inlineLedgerOpen ? 'on' : ''}" data-cn-act="in-ldg-tab:${t.k}">${t.lbl}${t.n ? `(${t.n})` : ''}</button>`).join('')}
+          ${tabs.map(t => `<button type="button" class="${inlineLedgerTab === t.k && inlineLedgerOpen ? 'on' : ''}${t.n === 0 ? ' zero' : ''}" data-cn-act="in-ldg-tab:${t.k}">${t.lbl}</button>`).join('')}
         </div>
       </div>
       ${inlineLedgerOpen ? `<div class="cn-in-ldg-list">${rowsHtml}</div>` : ''}
     </div>`;
 }
 
-function renderLedgerCalibSheet(ledger) {
-    return `<section class="cn-card cn-sheet-card">
-      <div class="cn-sec-hd">
-        <span>校准当前脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已校准">·</i>' : ''}</span>
-        <button type="button" class="cn-del-link" data-cn-act="desk-panel:close">关闭</button>
-      </div>
-      <div class="cn-muted" style="margin-bottom:8px;">当前脉络已直接展示在最新 AI 楼层正文底部。可在此手动修改、用副 API 整理去重或恢复自动追踪。</div>
-      <textarea class="cn-calib-ta" rows="10" spellcheck="false" placeholder="Cast:\n姓名｜一句话状态...\n\nSeeds:\n待解｜一句话伏笔...\n\nSecrets:\n未知｜一句话秘密与知情范围...\n\nAnchor:\n关系｜一句话事实...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
-      <div class="cn-actions" style="margin-top:10px;flex-wrap:wrap;gap:6px;">
+function renderActiveLedgerCard(ledger) {
+    const cCnt = ledger.casts.length;
+    const sCnt = ledger.seeds.length;
+    const xCnt = ledger.secrets.length;
+    const aCnt = ledger.anchors.length;
+    if (!ledgerTab) {
+        if (cCnt > 0) ledgerTab = 'casts';
+        else if (sCnt > 0 || (ledger.resolvedSeeds?.length || 0) > 0) ledgerTab = 'seeds';
+        else if (xCnt > 0 || (ledger.resolvedSecrets?.length || 0) > 0) ledgerTab = 'secrets';
+        else if (aCnt > 0) ledgerTab = 'anchors';
+        else ledgerTab = 'casts';
+    }
+    const tabs = [
+        { k: 'casts', lbl: '人物', n: cCnt },
+        { k: 'seeds', lbl: '伏笔', n: sCnt },
+        { k: 'secrets', lbl: '秘密', n: xCnt },
+        { k: 'anchors', lbl: '锚点', n: aCnt },
+    ];
+    const toneClass = (tag) => {
+        if (tag === '待解' || tag === '未知' || tag === '地点') return ' t2';
+        if (tag === '物品' || tag === '约定') return ' t3';
+        if (tag === '事实') return ' t4';
+        return '';
+    };
+    const renderTagRow = (tag, body, { struck = false } = {}) => `<div class="cn-flow-row cn-kicker-row${struck ? ' struck' : ''}">
+        <div class="cn-flow-kicker${struck ? '' : toneClass(tag)}">${esc(tag)}</div>
+        <div class="cn-flow-txt">${esc(body)}</div>
+      </div>`;
+
+    let rowsHtml = '';
+    if (ledgerTab === 'casts') {
+        rowsHtml = cCnt
+            ? ledger.casts.map(it => renderTagRow(it.name, it.text)).join('')
+            : `<div class="cn-ldg-empty">暂无人物记录</div>`;
+    } else if (ledgerTab === 'seeds') {
+        const sortedSeeds = [...ledger.seeds].sort((a, b) => (a.tag === '推进' ? 0 : 1) - (b.tag === '推进' ? 0 : 1));
+        const activeRows = sortedSeeds.map(it => renderTagRow(it.tag || '待解', it.text));
+        const struckRows = (ledger.resolvedSeeds || []).map(it => renderTagRow(it.tag || '兑现', it.text, { struck: true }));
+        rowsHtml = (activeRows.length || struckRows.length)
+            ? [...activeRows, ...struckRows].join('')
+            : `<div class="cn-ldg-empty">暂无未结伏笔</div>`;
+    } else if (ledgerTab === 'secrets') {
+        const sortedSecrets = [...ledger.secrets].sort((a, b) => (a.tag === '生疑' ? 0 : 1) - (b.tag === '生疑' ? 0 : 1));
+        const activeRows = sortedSecrets.map(it => renderTagRow(it.tag || '未知', it.text));
+        const struckRows = (ledger.resolvedSecrets || []).map(it => renderTagRow(it.tag || '揭晓', it.text, { struck: true }));
+        rowsHtml = (activeRows.length || struckRows.length)
+            ? [...activeRows, ...struckRows].join('')
+            : `<div class="cn-ldg-empty">暂无未解秘密</div>`;
+    } else {
+        const catOrder = { '关系': 1, '物品': 2, '约定': 3, '地点': 4, '事实': 5 };
+        const sortedAnchors = [...ledger.anchors].sort((a, b) => (catOrder[a.name] || 9) - (catOrder[b.name] || 9));
+        rowsHtml = sortedAnchors.length
+            ? sortedAnchors.map(it => renderTagRow(it.name, it.text)).join('')
+            : `<div class="cn-ldg-empty">暂无记忆锚点</div>`;
+    }
+
+    const menuPop = ledgerMenuOpen ? `<div class="cn-calib-pop">
+      <button type="button" data-cn-act="ledger-open-edit">手动修改</button>
+      <button type="button" data-cn-act="ledger-calib-ai">AI 整理去重</button>
+      ${ledger.hasOverride ? `<button type="button" data-cn-act="ledger-calib-reset">恢复自动</button>` : ''}
+    </div>` : '';
+
+    const editBox = ledgerEditOpen ? `<div class="cn-calib-box">
+      <textarea class="cn-calib-ta" rows="8" spellcheck="false" placeholder="Cast:\n姓名｜一句话状态...\n\nSeeds:\n待解｜一句话伏笔...\n\nSecrets:\n未知｜一句话秘密与知情范围...\n\nAnchor:\n关系｜一句话事实...">${esc(formatActiveLedgerInjection(ledger, { rawEditable: true }))}</textarea>
+      <div class="cn-calib-acts">
         <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="ledger-calib-save">保存并注入</button>
-        <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-calib-ai">AI 整理去重</button>
-        ${ledger.hasOverride ? `<button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-calib-reset">恢复自动</button>` : ''}
+        <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-edit-cancel">取消</button>
+      </div>
+    </div>` : '';
+
+    return `<section class="cn-ios-sec cn-ldg-sec">
+      <div class="cn-ios-hd">
+        <span>动态脉络${ledger.hasOverride ? '<i class="cn-ldg-cal-dot" title="已校准">·</i>' : ''}</span>
+        <div class="cn-ldg-more-wrap">
+          <button type="button" class="cn-ios-hd-btn cn-hd-ico cn-ldg-more${ledgerMenuOpen || ledgerEditOpen ? ' on' : ''}" data-cn-act="ledger-menu-toggle" aria-label="管理" title="管理">${SVG_CALIB}</button>
+          ${menuPop}
+        </div>
+      </div>
+      <div class="cn-ios-group cn-ldg-group">
+        <div class="cn-ldg-seg-wrap">
+          <div class="cn-ldg-seg">
+            ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}"><span>${t.lbl}</span>${t.n ? `<i>(${t.n})</i>` : ''}</button>`).join('')}
+          </div>
+        </div>
+        ${editBox}
+        <div class="cn-flow-list">${rowsHtml}</div>
       </div>
     </section>`;
 }
@@ -3806,7 +3873,7 @@ function renderLatestMemoryPeek(d) {
     return `<section class="cn-card cn-peek">
       <div class="cn-sec-hd">
         <span>最近高层总结</span>
-        <button type="button" class="cn-link-floor" data-cn-act="tab:summaries">前往记忆 ›</button>
+        <button type="button" class="cn-link-floor" data-cn-act="tab:memory">前往记忆 ›</button>
       </div>
       <div class="cn-peek-row">
         <span class="cn-tier-pill">${latest.label}</span>
@@ -3816,40 +3883,29 @@ function renderLatestMemoryPeek(d) {
     </section>`;
 }
 
-function renderProgressCard(info, hier, d, s) {
+function renderInlineProgressHint(info, hier, d, s) {
     const unmergedL1 = info.floors.filter(f => f.role === 'assistant' && f.hasSummary && !f.absorbedTier).length;
     const l2Th = Math.max(2, Number(s.l2Threshold || 10));
     const l3Th = Math.max(2, Number(s.l3Threshold || 6));
     const l4Th = Math.max(2, Number(s.l4Threshold || 3));
     const l5Th = Math.max(2, Number(s.l5Threshold || 3));
 
-    const rows = [
-        { lbl: 'L2 小结', cur: unmergedL1, max: l2Th, unit: '层' },
-    ];
-    if ((d.l2 || []).length > 0) rows.push({ lbl: 'L3 章节', cur: hier.activeL2.length, max: l3Th, unit: '段' });
-    if ((d.l3 || []).length > 0) rows.push({ lbl: 'L4 分卷', cur: hier.activeL3.length, max: l4Th, unit: '章' });
-    if ((d.l4 || []).length > 0) rows.push({ lbl: 'L5 总纲', cur: hier.activeL4.length, max: l5Th, unit: '卷' });
+    const items = [{ lbl: 'L2 小结', cur: unmergedL1, max: l2Th, unit: '层' }];
+    if ((d.l2 || []).length > 0) items.push({ lbl: 'L3 章节', cur: hier.activeL2.length, max: l3Th, unit: '段' });
+    if ((d.l3 || []).length > 0) items.push({ lbl: 'L4 分卷', cur: hier.activeL3.length, max: l4Th, unit: '章' });
+    if ((d.l4 || []).length > 0) items.push({ lbl: 'L5 总纲', cur: hier.activeL4.length, max: l5Th, unit: '卷' });
 
+    const anyReady = items.some(x => x.cur >= x.max);
     const modeHint = s.autoSummarize ? '自动总结' : '手动总结';
-    return `<section class="cn-ios-sec">
-      <div class="cn-ios-hd">
-        <span>归纳进度</span>
-        <span class="cn-ios-hd-meta">${modeHint}</span>
-      </div>
-      <div class="cn-ios-group cn-prog-group">
-        ${rows.map(r => {
-            const pct = Math.min(100, Math.round((r.cur / r.max) * 100));
-            const ready = r.cur >= r.max;
-            return `<div class="cn-prog-row${ready ? ' ready' : ''}">
-              <div class="cn-prog-top">
-                <span class="cn-prog-lbl">${r.lbl}</span>
-                <span class="cn-prog-val">${ready ? '<em>已达阈值</em>' : ''}<b>${r.cur}</b><small>/ ${r.max} ${r.unit}</small></span>
-              </div>
-              <div class="cn-prog-track"><i style="width:${pct}%"></i></div>
-            </div>`;
-        }).join('')}
-      </div>
-    </section>`;
+    const summaryText = items.map(x => {
+        const ready = x.cur >= x.max;
+        return `<span class="cn-prog-chip${ready ? ' ready' : ''}">${x.lbl} <b>${x.cur}/${x.max}</b>${x.unit}${ready ? ' · 可归纳' : ''}</span>`;
+    }).join('<i class="cn-prog-sep">·</i>');
+
+    return `<div class="cn-prog-inline${anyReady ? ' ready' : ''}">
+      <div class="cn-prog-inline-l">${summaryText}</div>
+      <span class="cn-prog-inline-r">${modeHint}</span>
+    </div>`;
 }
 
 function renderMemoryTopOverview(info, hier, d, s) {
@@ -4018,7 +4074,7 @@ function renderMemoryTopOverview(info, hier, d, s) {
 
       ${renderTopMilestoneHeatmapCard(info, st, d, heatmap)}
 
-      ${renderProgressCard(info, hier, d, s)}
+      ${renderActiveLedgerCard(computeActiveLedger())}
     `;
 }
 
@@ -4407,7 +4463,6 @@ function renderMemoryTab() {
     // Clean single-row iOS Segmented Control: 全部 | L1–L5 +右上角「管理」iOS 弹出菜单
     const memMenuPop = memMenuOpen ? `<div class="cn-calib-pop cn-mem-pop">
       <button type="button" data-cn-act="desk-panel:manual">手动总结</button>
-      <button type="button" data-cn-act="desk-panel:ledger">校准当前脉络</button>
       <button type="button" data-cn-act="desk-panel:import">导入/继承</button>
       <button type="button" data-cn-act="desk-panel:visibility">隐藏/显示</button>
       <button type="button" data-cn-act="mem-view:${showDrafts ? 'desk' : 'drafts'}">${showDrafts ? '返回记忆列表' : `待审草稿 (${d.drafts.length})`}</button>
@@ -4430,6 +4485,7 @@ function renderMemoryTab() {
           <button type="button" class="${!showDrafts && tierFilter === 'L4' ? 'on' : ''}" data-cn-act="tier-f:L4">L4</button>
           <button type="button" class="${!showDrafts && tierFilter === 'L5' ? 'on' : ''}" data-cn-act="tier-f:L5">L5</button>
         </div>
+        ${!showDrafts ? renderInlineProgressHint(info, hier, d, s) : ''}
       </div>`;
 
     const draftAlert = (!showDrafts && d.drafts.length > 0) ? `
@@ -4446,7 +4502,6 @@ function renderMemoryTab() {
       ${(() => {
           const sheetHtml = editingLayer ? renderEditLayerSheet(d)
               : deskPanel === 'manual' ? renderManualSummarizeSheet(info, hier, s)
-              : deskPanel === 'ledger' ? renderLedgerCalibSheet(computeActiveLedger())
               : deskPanel === 'import' ? renderImportCarryOverSheet(s, d, info, hier)
               : deskPanel === 'visibility' ? renderVisibilitySheet(info, s)
               : '';
