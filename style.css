@@ -4019,3 +4019,19 @@ button.cn-fm-sum {
 #cn-drawer .cn-tier-row > details[open] > summary .cn-jn-preview {
   display: none !important;
 }
+
+/* v6.9.2：脉络页顶栏与记忆页视觉拉齐（左 5px 徽章 + 右上浅色来源号） */
+#cn-drawer .cn-ldg-row-hd {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+#cn-drawer .cn-ldg-src {
+  font-size: calc(10.8px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-body, 400) !important;
+  opacity: 0.42 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}

@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.9.1';
+const VERSION = '6.9.2';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -1643,11 +1643,10 @@ function computeContextTokenStats() {
     const keepBodyCount = Math.max(0, Number(s.trimToSummaryDepth ?? 4));
     const extraSumCount = Math.max(0, Number(s.extraSummaryFloors ?? 0));
     const maxSendCount = extraSumCount > 0 ? (keepBodyCount + extraSumCount) : 0;
-    const stripMetaDepth = Math.max(0, Number(s.stripMetaDepth ?? 2));
     const protectedSet = new Set(visAiIdx.slice(-keepRecentCount));
     const maxSendSet = maxSendCount > 0 ? new Set(visAiIdx.slice(-maxSendCount)) : null;
     const keepBodySet = keepBodyCount > 0 ? new Set(visAiIdx.slice(-keepBodyCount)) : new Set();
-    const keepMetaSet = stripMetaDepth > 0 ? new Set(visAiIdx.slice(-stripMetaDepth)) : new Set();
+    const keepMetaSet = new Set();
 
     let lastDatePrefix = '';
     for (let i = 0; i < chat.length; i++) {
@@ -2011,15 +2010,24 @@ function computeActiveLedger({ until } = {}) {
             ...hier.activeL4.map(x => ({ lvl: 'L4', item: x })),
             ...hier.activeL3.map(x => ({ lvl: 'L3', item: x })),
             ...hier.activeL2.map(x => ({ lvl: 'L2', item: x })),
-        ];
-        for (const { lvl, item } of tierStreams) {
-            if (Number.isFinite(item.floorEnd) && item.floorEnd > baseFloor) baseFloor = item.floorEnd;
-            const f = parseStructuredBlock(String(item.content || '').replace(/<\/?chronos_L\d\s*>/gi, ''));
-            const lbl = `${lvl}${item.range ? ` ${item.range}` : ''}`;
-            applyCastText(f.cast, lbl);
-            applyTrackText(seeds, resolvedSeeds, f.seeds, lbl, false);
-            applyTrackText(secrets, resolvedSecrets, f.secrets, lbl, false, 'secret');
-            applyAnchorText(f.anchor, lbl);
+        ].filter(x => !Number.isFinite(endIdx) || !Number.isFinite(x.item.floorEnd) || x.item.floorEnd < endIdx);
+        let latestSnap = null;
+        const isNonEmptyField = v => Boolean(v && v.trim() && v.trim() !== '无');
+        for (const entry of tierStreams) {
+            const f = parseStructuredBlock(String(entry.item.content || '').replace(/<\/?chronos_L\d\s*>/gi, ''));
+            if (!(isNonEmptyField(f.cast) || isNonEmptyField(f.seeds) || isNonEmptyField(f.secrets) || isNonEmptyField(f.anchor))) continue;
+            const fe = Number.isFinite(entry.item.floorEnd) ? entry.item.floorEnd : -1;
+            if (!latestSnap || fe >= latestSnap.fe) {
+                latestSnap = { lvl: entry.lvl, item: entry.item, f, fe };
+            }
+        }
+        if (latestSnap) {
+            baseFloor = latestSnap.fe;
+            const lbl = latestSnap.lvl;
+            applyCastText(latestSnap.f.cast, lbl);
+            applyTrackText(seeds, resolvedSeeds, latestSnap.f.seeds, lbl, false);
+            applyTrackText(secrets, resolvedSecrets, latestSnap.f.secrets, lbl, false, 'secret');
+            applyAnchorText(latestSnap.f.anchor, lbl);
         }
     }
 
@@ -2318,12 +2326,10 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
     const keepBodyCount = Math.max(0, Number(s.trimToSummaryDepth ?? 4));
     const extraSumCount = Math.max(0, Number(s.extraSummaryFloors ?? 0));
     const maxSendCount = extraSumCount > 0 ? (keepBodyCount + extraSumCount) : 0;
-    const stripMetaDepth = Math.max(0, Number(s.stripMetaDepth ?? 2));
-
     const protectedPos = new Set(recentAiIndices.slice(0, keepRecentCount));
     const maxSendPos = maxSendCount > 0 ? new Set(recentAiIndices.slice(0, maxSendCount)) : null;
     const keepBodyPos = keepBodyCount > 0 ? new Set(recentAiIndices.slice(0, keepBodyCount)) : new Set();
-    const keepMetaPos = stripMetaDepth > 0 ? new Set(recentAiIndices.slice(0, stripMetaDepth)) : new Set();
+    const keepMetaPos = new Set();
 
     const visibleOriginalFloors = new Set();
     const toRemove = new Set();
@@ -2439,14 +2445,18 @@ async function generateLayer2({ floorIndices, directFromBody = false, signal = n
             }
             const fm = extractMeowFM(m.mes);
             const rawSum = fm ? fm.raw : (d.storedSummaries?.[idx]?.text || '');
-            const sum = floorDatePrefix ? stitchDateIntoMeowFM(rawSum, floorDatePrefix) : rawSum;
+            const sumWithDate = floorDatePrefix ? stitchDateIntoMeowFM(rawSum, floorDatePrefix) : rawSum;
+            const sum = sumWithDate ? stripLedgerFields(sumWithDate) : '';
             if (sum) materials.push(`### 第 ${idx} 楼\n${sum}`);
             else materials.push(`### 第 ${idx} 楼（无摘要，取正文）\n${extractBodyWithoutTags(m.mes).slice(0, 1200)}`);
         }
     }
     if (!materials.length) throw new Error('所选范围内没有可用的助手楼层内容');
 
-    const userPrompt = `以下为第 ${sorted[0]} 楼至第 ${sorted[sorted.length - 1]} 楼（共 ${materials.length} 轮）的原始材料，须严格按要求凝缩为 <chronos_L2>：\n\n${materials.join('\n\n')}`;
+    const ledgerAtEnd = computeActiveLedger({ until: sorted[sorted.length - 1] + 1 });
+    const ledgerSnap = formatActiveLedgerInjection(ledgerAtEnd, { rawEditable: true });
+    const ledgerSec = ledgerSnap ? `\n\n### 截至第 ${sorted[sorted.length - 1]} 楼的最新脉络快照（已合并前序与本段变更，请结合以上事件做去重、精简与核销）\n${ledgerSnap}` : '';
+    const userPrompt = `以下为第 ${sorted[0]} 楼至第 ${sorted[sorted.length - 1]} 楼（共 ${materials.length} 轮）的纯事件摘要，须严格按要求凝缩为 <chronos_L2>：\n\n${materials.join('\n\n')}${ledgerSec}`;
     const rawOut = await callLLM({ systemPrompt: s.prompts.l2Prompt, userPrompt, expectTag: 'chronos_L2', signal });
     const match = L2_RE.exec(rawOut);
     const content = match ? match[0] : `<chronos_L2>\n${rawOut}\n</chronos_L2>`;
@@ -2493,7 +2503,9 @@ async function generateLayer3({ l2Ids, signal = null }) {
     const targets = (d.l2 || []).filter(x => l2Ids.includes(x.id)).sort((a, b) => a.floorStart - b.floorStart);
     if (!targets.length) throw new Error('没有可合并的 L2 小结');
 
-    const userPrompt = `以下为 ${targets.length} 段待合并的“小结（L2）”（涵盖第 ${targets[0].floorStart} 至 ${targets[targets.length - 1].floorEnd} 楼），须按要求合并为第 ${d.l3.length + 1} 份 <chronos_L3>：\n\n${targets.map((t, i) => `### L2-${i + 1}：${t.title}（${t.range}）\n${t.content}`).join('\n\n')}`;
+    const l3LedgerSnap = formatActiveLedgerInjection(computeActiveLedger({ until: targets[targets.length - 1].floorEnd + 1 }), { rawEditable: true });
+    const l3LedgerSec = l3LedgerSnap ? `\n\n### 截至第 ${targets[targets.length - 1].floorEnd} 楼的最新脉络快照（请结合以上章节做去重、精简与核销）\n${l3LedgerSnap}` : '';
+    const userPrompt = `以下为 ${targets.length} 段待合并的“小结（L2）”（涵盖第 ${targets[0].floorStart} 至 ${targets[targets.length - 1].floorEnd} 楼），须按要求合并为第 ${d.l3.length + 1} 份 <chronos_L3>：\n\n${targets.map((t, i) => `### L2-${i + 1}：${t.title}（${t.range}）\n${stripLedgerFields(t.content)}`).join('\n\n')}${l3LedgerSec}`;
     const rawOut = await callLLM({ systemPrompt: s.prompts.l3Prompt, userPrompt, expectTag: 'chronos_L3', signal });
     const match = L3_RE.exec(rawOut);
     const content = match ? match[0] : `<chronos_L3>\n${rawOut}\n</chronos_L3>`;
@@ -2543,7 +2555,9 @@ async function generateLayer4({ l3Ids, signal = null }) {
     const targets = (d.l3 || []).filter(x => l3Ids.includes(x.id)).sort((a, b) => a.floorStart - b.floorStart);
     if (!targets.length) throw new Error('没有可合并的 L3 章节');
 
-    const userPrompt = `以下为 ${targets.length} 段待合并的“章节（L3）”（涵盖第 ${targets[0].floorStart} 至 ${targets[targets.length - 1].floorEnd} 楼），请按要求合并压缩为第 ${(d.l4?.length || 0) + 1} 份 <chronos_L4>：\n\n${targets.map((t, i) => `### L3-${i + 1}：${t.title}（${t.range}）\n${t.content}`).join('\n\n')}`;
+    const l4LedgerSnap = formatActiveLedgerInjection(computeActiveLedger({ until: targets[targets.length - 1].floorEnd + 1 }), { rawEditable: true });
+    const l4LedgerSec = l4LedgerSnap ? `\n\n### 截至第 ${targets[targets.length - 1].floorEnd} 楼的最新脉络快照（请结合以上分卷做去重、精简与核销）\n${l4LedgerSnap}` : '';
+    const userPrompt = `以下为 ${targets.length} 段待合并的“章节（L3）”（涵盖第 ${targets[0].floorStart} 至 ${targets[targets.length - 1].floorEnd} 楼），请按要求合并压缩为第 ${(d.l4?.length || 0) + 1} 份 <chronos_L4>：\n\n${targets.map((t, i) => `### L3-${i + 1}：${t.title}（${t.range}）\n${stripLedgerFields(t.content)}`).join('\n\n')}${l4LedgerSec}`;
     const rawOut = await callLLM({ systemPrompt: s.prompts.l4Prompt, userPrompt, expectTag: 'chronos_L4', signal });
     const match = L4_RE.exec(rawOut);
     const content = match ? match[0] : `<chronos_L4>\n${rawOut}\n</chronos_L4>`;
@@ -2592,7 +2606,9 @@ async function generateLayer5({ l4Ids, signal = null }) {
     const targets = (d.l4 || []).filter(x => l4Ids.includes(x.id)).sort((a, b) => a.floorStart - b.floorStart);
     if (!targets.length) throw new Error('没有可合并的 L4 分卷');
 
-    const userPrompt = `以下为 ${targets.length} 段待合并的“分卷（L4）”（涵盖第 ${targets[0].floorStart} 至 ${targets[targets.length - 1].floorEnd} 楼），请按要求提炼为第 ${(d.l5?.length || 0) + 1} 份 <chronos_L5>：\n\n${targets.map((t, i) => `### L4-${i + 1}：${t.title}（${t.range}）\n${t.content}`).join('\n\n')}`;
+    const l5LedgerSnap = formatActiveLedgerInjection(computeActiveLedger({ until: targets[targets.length - 1].floorEnd + 1 }), { rawEditable: true });
+    const l5LedgerSec = l5LedgerSnap ? `\n\n### 截至第 ${targets[targets.length - 1].floorEnd} 楼的最新脉络快照（请结合以上总纲做去重、精简与核销）\n${l5LedgerSnap}` : '';
+    const userPrompt = `以下为 ${targets.length} 段待合并的“分卷（L4）”（涵盖第 ${targets[0].floorStart} 至 ${targets[targets.length - 1].floorEnd} 楼），请按要求提炼为第 ${(d.l5?.length || 0) + 1} 份 <chronos_L5>：\n\n${targets.map((t, i) => `### L4-${i + 1}：${t.title}（${t.range}）\n${stripLedgerFields(t.content)}`).join('\n\n')}${l5LedgerSec}`;
     const rawOut = await callLLM({ systemPrompt: s.prompts.l5Prompt, userPrompt, expectTag: 'chronos_L5', signal });
     const match = L5_RE.exec(rawOut);
     const content = match ? match[0] : `<chronos_L5>\n${rawOut}\n</chronos_L5>`;
@@ -3489,35 +3505,38 @@ function renderActiveLedgerCard(ledger) {
         if (tag === '事实') return ' t4';
         return '';
     };
-    const renderTagRow = (tag, body, { struck = false } = {}) => `<div class="cn-flow-row cn-kicker-row${struck ? ' struck' : ''}">
-        <div class="cn-flow-kicker${struck ? '' : toneClass(tag)}">${esc(tag)}</div>
+    const renderTagRow = (tag, body, { struck = false, src = '' } = {}) => `<div class="cn-flow-row cn-kicker-row${struck ? ' struck' : ''}">
+        <div class="cn-ldg-row-hd">
+          <div class="cn-flow-kicker${struck ? '' : toneClass(tag)}">${esc(tag)}</div>
+          ${src ? `<span class="cn-ldg-src">${esc(src)}</span>` : ''}
+        </div>
         <div class="cn-flow-txt">${esc(body)}</div>
       </div>`;
 
     let rowsHtml = '';
     if (ledgerTab === 'casts') {
         rowsHtml = cCnt
-            ? ledger.casts.map(it => renderTagRow(it.name, it.text)).join('')
+            ? ledger.casts.map(it => renderTagRow(it.name, it.text, { src: it.src })).join('')
             : `<div class="cn-ldg-empty">暂无人物记录</div>`;
     } else if (ledgerTab === 'seeds') {
         const sortedSeeds = [...ledger.seeds].sort((a, b) => (a.tag === '推进' ? 0 : 1) - (b.tag === '推进' ? 0 : 1));
-        const activeRows = sortedSeeds.map(it => renderTagRow(it.tag || '待解', it.text));
+        const activeRows = sortedSeeds.map(it => renderTagRow(it.tag || '待解', it.text, { src: it.src }));
         const struckRows = (ledger.resolvedSeeds || []).map(it => renderTagRow(it.tag || '兑现', it.text, { struck: true }));
         rowsHtml = (activeRows.length || struckRows.length)
             ? [...activeRows, ...struckRows].join('')
             : `<div class="cn-ldg-empty">暂无未结伏笔</div>`;
     } else if (ledgerTab === 'secrets') {
         const sortedSecrets = [...ledger.secrets].sort((a, b) => (a.tag === '生疑' ? 0 : 1) - (b.tag === '生疑' ? 0 : 1));
-        const activeRows = sortedSecrets.map(it => renderTagRow(it.tag || '未知', it.text));
+        const activeRows = sortedSecrets.map(it => renderTagRow(it.tag || '未知', it.text, { src: it.src }));
         const struckRows = (ledger.resolvedSecrets || []).map(it => renderTagRow(it.tag || '揭晓', it.text, { struck: true }));
         rowsHtml = (activeRows.length || struckRows.length)
             ? [...activeRows, ...struckRows].join('')
             : `<div class="cn-ldg-empty">暂无未解秘密</div>`;
     } else {
-        const catOrder = { '关系': 1, '物品': 2, '约定': 3, '地点': 4, '事实': 5 };
+        const catOrder = { '关系': 1, '物品': 2, '地点': 3, '事实': 4 };
         const sortedAnchors = [...ledger.anchors].sort((a, b) => (catOrder[a.name] || 9) - (catOrder[b.name] || 9));
         rowsHtml = sortedAnchors.length
-            ? sortedAnchors.map(it => renderTagRow(it.name, it.text)).join('')
+            ? sortedAnchors.map(it => renderTagRow(it.name, it.text, { src: it.src })).join('')
             : `<div class="cn-ldg-empty">暂无记忆锚点</div>`;
     }
 
