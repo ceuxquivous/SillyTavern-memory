@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.10.0';
+const VERSION = '6.10.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3928,7 +3928,8 @@ function renderOverviewTab() {
                       expandedHtml = `<div class="cn-rec-full cn-rec-sum-body">${renderJournalSummaryBody(sumFields, fullTxt)}</div>`;
                   } else {
                       const paras = String(fullTxt || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
-                      expandedHtml = `<div class="cn-rec-full cn-rec-prose">${paras.length ? paras.map(p => `<p>${esc(p)}</p>`).join('') : `<p>${esc(fullTxt)}</p>`}</div>`;
+                      const firstPara = paras[0] || fullTxt;
+                      expandedHtml = `<div class="cn-rec-full cn-rec-prose"><p>${esc(firstPara)}${paras.length > 1 ? '…' : ''}</p></div>`;
                   }
               }
               return `<div class="cn-rec-item${isOpen ? ' open' : ''}">

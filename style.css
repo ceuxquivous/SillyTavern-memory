@@ -4062,3 +4062,18 @@ button.cn-fm-sum {
   line-height: 1.4 !important;
   font-variant-numeric: tabular-nums !important;
 }
+
+/* v6.10.1：所有摘要卡片的 Plot / Echo / Bond / Canon 统一回归无底框粗斜体眉标 */
+#cn-drawer .cn-jn-lbl,
+.cn-inline-wrap .cn-jn-lbl {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  font-style: italic !important;
+  font-weight: 700 !important;
+  font-size: calc(11.6px * var(--cn-fs, 1)) !important;
+  line-height: 1.35 !important;
+  color: var(--cn-acc) !important;
+  letter-spacing: 0.04em !important;
+}
