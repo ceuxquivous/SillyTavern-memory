@@ -4078,8 +4078,19 @@ button.cn-fm-sum {
   letter-spacing: 0.04em !important;
 }
 
-/* v7.0.0：召回正文首段下方独立省略号段落 */
-#cn-drawer .cn-rec-prose .cn-rec-more {
-  opacity: 0.46 !important;
-  letter-spacing: 0.08em !important;
+
+/* v7.0.1：召回正文苹果书页式羽化渐隐预览（兼容 iOS WKWebView 日夜间主题） */
+#cn-drawer .cn-rec-prose-fade {
+  max-height: 148px !important;
+  overflow: hidden !important;
+  -webkit-mask-image: linear-gradient(to bottom, #000 56%, transparent 100%) !important;
+  mask-image: linear-gradient(to bottom, #000 56%, transparent 100%) !important;
+}
+#cn-drawer .cn-rec-prose-meta {
+  margin-top: 8px !important;
+  font-size: calc(10.8px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-body, 400) !important;
+  opacity: 0.44 !important;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums !important;
 }

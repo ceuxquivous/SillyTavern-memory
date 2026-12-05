@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '7.0.0';
+const VERSION = '7.0.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3928,8 +3928,13 @@ function renderOverviewTab() {
                       expandedHtml = `<div class="cn-rec-full cn-rec-sum-body">${renderJournalSummaryBody(sumFields, fullTxt)}</div>`;
                   } else {
                       const paras = String(fullTxt || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
-                      const firstPara = paras[0] || fullTxt;
-                      expandedHtml = `<div class="cn-rec-full cn-rec-prose"><p>${esc(firstPara)}</p>${paras.length > 1 ? '<p class="cn-rec-more">……</p>' : ''}</div>`;
+                      const previewParas = paras.slice(0, 6);
+                      const charCnt = String(fullTxt || '').replace(/\s+/g, '').length;
+                      const needFade = charCnt > 140 || paras.length > 2;
+                      expandedHtml = `<div class="cn-rec-full cn-rec-prose">
+                        <div class="${needFade ? 'cn-rec-prose-fade' : ''}">${previewParas.length ? previewParas.map(p => `<p>${esc(p)}</p>`).join('') : `<p>${esc(fullTxt)}</p>`}</div>
+                        <div class="cn-rec-prose-meta">已注入完整正文 · 约 ${charCnt.toLocaleString()} 字</div>
+                      </div>`;
                   }
               }
               return `<div class="cn-rec-item${isOpen ? ' open' : ''}">
