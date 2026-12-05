@@ -4094,3 +4094,9 @@ button.cn-fm-sum {
   text-align: center !important;
   font-variant-numeric: tabular-nums !important;
 }
+
+/* v7.0.6：时间线地点 **地点** 自动渲染为柔和加粗强调 */
+.cn-loc-em {
+  font-weight: 700 !important;
+  color: var(--cn-acc) !important;
+}
