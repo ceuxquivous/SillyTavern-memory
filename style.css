@@ -5643,7 +5643,7 @@ button.cn-tl-past-btn {
    v6.1.0：两页架构（记忆｜设置）+ 隐形归纳进度条 + 正文极简杂志感「动态脉络」
    ═══════════════════════════════════════════════════════════════════════ */
 #cn-drawer .cn-tabs {
-  grid-template-columns: repeat(2, 1fr) !important;
+  grid-template-columns: repeat(4, 1fr) !important;
 }
 
 /* 正文最新 AI 楼层：与单楼摘要同源的无分割线、左齐平「动态脉络」 */
@@ -5766,3 +5766,118 @@ button.cn-tl-past-btn {
   color: var(--cn-fg) !important;
   opacity: 0.56 !important;
 }
+
+/* v6.3.0: 四页分段栏 + 质感刻度胶囊「归纳进度」卡片 */
+#cn-drawer .cn-prog-group {
+  padding: 12px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+#cn-drawer .cn-prog-row {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+  padding: 0 !important;
+}
+#cn-drawer .cn-prog-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+#cn-drawer .cn-prog-l {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+#cn-drawer .cn-prog-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 18px !important;
+  padding: 0 6px !important;
+  border-radius: 5px !important;
+  font-size: 10.2px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  background: color-mix(in srgb, var(--cn-acc) 13%, transparent) !important;
+  color: var(--cn-acc) !important;
+}
+#cn-drawer .cn-prog-badge.t2 {
+  background: color-mix(in srgb, var(--cn-tone-2, var(--cn-acc)) 14%, transparent) !important;
+  color: var(--cn-tone-2, var(--cn-acc)) !important;
+}
+#cn-drawer .cn-prog-badge.t3 {
+  background: color-mix(in srgb, var(--cn-tone-3, var(--cn-acc)) 14%, transparent) !important;
+  color: var(--cn-tone-3, var(--cn-acc)) !important;
+}
+#cn-drawer .cn-prog-badge.t4 {
+  background: color-mix(in srgb, var(--cn-tone-4, var(--cn-acc)) 14%, transparent) !important;
+  color: var(--cn-tone-4, var(--cn-acc)) !important;
+}
+#cn-drawer .cn-prog-lbl {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--cn-fg) !important;
+}
+#cn-drawer .cn-prog-sub {
+  font-size: 11px !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.48 !important;
+}
+#cn-drawer .cn-prog-row.ready .cn-prog-sub {
+  opacity: 1 !important;
+  font-weight: 600 !important;
+  color: var(--cn-acc) !important;
+}
+#cn-drawer .cn-prog-val {
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 2px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#cn-drawer .cn-prog-val b {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--cn-fg) !important;
+}
+#cn-drawer .cn-prog-val small {
+  font-size: 11.2px !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.5 !important;
+}
+#cn-drawer .cn-prog-ticks {
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: 1fr !important;
+  gap: 4px !important;
+  height: 8px !important;
+}
+#cn-drawer .cn-prog-ticks > i {
+  display: block !important;
+  height: 100% !important;
+  border-radius: 3px !important;
+  background: color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+  transition: background-color 0.2s ease !important;
+}
+#cn-drawer .cn-prog-ticks.t1 > i.on { background: var(--cn-acc) !important; }
+#cn-drawer .cn-prog-ticks.t2 > i.on { background: var(--cn-tone-2, var(--cn-acc)) !important; }
+#cn-drawer .cn-prog-ticks.t3 > i.on { background: var(--cn-tone-3, var(--cn-acc)) !important; }
+#cn-drawer .cn-prog-ticks.t4 > i.on { background: var(--cn-tone-4, var(--cn-acc)) !important; }
+#cn-drawer .cn-prog-track {
+  height: 8px !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+  background: color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+}
+#cn-drawer .cn-prog-track > i {
+  display: block !important;
+  height: 100% !important;
+  border-radius: 999px !important;
+}
+#cn-drawer .cn-prog-track.t1 > i { background: var(--cn-acc) !important; }
+#cn-drawer .cn-prog-track.t2 > i { background: var(--cn-tone-2, var(--cn-acc)) !important; }
+#cn-drawer .cn-prog-track.t3 > i { background: var(--cn-tone-3, var(--cn-acc)) !important; }
+#cn-drawer .cn-prog-track.t4 > i { background: var(--cn-tone-4, var(--cn-acc)) !important; }

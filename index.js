@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.2.1';
+const VERSION = '6.3.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3283,7 +3283,7 @@ async function deleteCustomCalendarNote(id) {
 }
 
 // ══════ src/ui.js ══════
-let activeTab = 'memory';       // 'memory' | 'settings'
+let activeTab = 'overview';     // 'overview' | 'ledger' | 'memory' | 'settings'
 let inlineLedgerTab = '';
 let inlineLedgerOpen = true;
 let calMode = 'week';           // 'week' | 'month'
@@ -3903,7 +3903,59 @@ function renderLatestMemoryPeek(d) {
     </section>`;
 }
 
-function renderMemoryTopOverview(info, hier, d, s) {
+function renderProgressCard(info, hier, d, s) {
+    const unmergedL1 = info.floors.filter(f => f.role === 'assistant' && f.hasSummary && !f.absorbedTier).length;
+    const l2Th = Math.max(2, Number(s.l2Threshold || 10));
+    const l3Th = Math.max(2, Number(s.l3Threshold || 6));
+    const l4Th = Math.max(2, Number(s.l4Threshold || 3));
+    const l5Th = Math.max(2, Number(s.l5Threshold || 3));
+
+    const rows = [
+        { tag: 'L2', cls: 't1', lbl: '小结', cur: unmergedL1, max: l2Th, unit: '层' },
+    ];
+    if ((d.l2 || []).length > 0) rows.push({ tag: 'L3', cls: 't2', lbl: '章节', cur: hier.activeL2.length, max: l3Th, unit: '段' });
+    if ((d.l3 || []).length > 0) rows.push({ tag: 'L4', cls: 't3', lbl: '分卷', cur: hier.activeL3.length, max: l4Th, unit: '章' });
+    if ((d.l4 || []).length > 0) rows.push({ tag: 'L5', cls: 't4', lbl: '总纲', cur: hier.activeL4.length, max: l5Th, unit: '卷' });
+
+    const modeHint = s.autoSummarize ? '自动总结' : '手动总结';
+    return `<section class="cn-ios-sec">
+      <div class="cn-ios-hd">
+        <span>归纳进度</span>
+        <span class="cn-ios-hd-meta">${modeHint}</span>
+      </div>
+      <div class="cn-ios-group cn-prog-group">
+        ${rows.map(r => {
+            const pct = Math.min(100, Math.round((r.cur / r.max) * 100));
+            const ready = r.cur >= r.max;
+            const remain = Math.max(0, r.max - r.cur);
+            const barHtml = r.max <= 16
+                ? `<div class="cn-prog-ticks ${r.cls}">${Array.from({ length: r.max }, (_, i) => `<i class="${i < r.cur ? 'on' : ''}"></i>`).join('')}</div>`
+                : `<div class="cn-prog-track ${r.cls}"><i style="width:${pct}%"></i></div>`;
+            return `<div class="cn-prog-row${ready ? ' ready' : ''}">
+              <div class="cn-prog-top">
+                <span class="cn-prog-l">
+                  <span class="cn-prog-badge ${r.cls}">${r.tag}</span>
+                  <span class="cn-prog-lbl">${r.lbl}</span>
+                  <span class="cn-prog-sub">${ready ? '已达阈值' : `还差 ${remain} ${r.unit}`}</span>
+                </span>
+                <span class="cn-prog-val"><b>${r.cur}</b><small>/ ${r.max} ${r.unit}</small></span>
+              </div>
+              ${barHtml}
+            </div>`;
+        }).join('')}
+      </div>
+    </section>`;
+}
+
+function renderLedgerTab() {
+    return renderActiveLedgerCard(computeActiveLedger());
+}
+
+function renderOverviewTab() {
+    const s = getSettings();
+    const d = getChatData();
+    const info = inspectChatFloors();
+    const hier = getActiveMemoryHierarchy(d);
     const ctx = getCtx();
     const conflicts = detectPresetConflicts();
     const st = getCachedTimeline(ctx?.chat || [], d);
@@ -4070,7 +4122,7 @@ function renderMemoryTopOverview(info, hier, d, s) {
 
       ${renderTopMilestoneHeatmapCard(info, st, d, heatmap)}
 
-      ${renderActiveLedgerCard(computeActiveLedger())}
+      ${renderProgressCard(info, hier, d, s)}
     `;
 }
 
@@ -4489,8 +4541,6 @@ function renderMemoryTab() {
         <span class="cn-draft-banner-r">查看 ${SVG_CHEV_R}</span>
       </button>` : '';
 
-    const topOverview = renderMemoryTopOverview(info, hier, d, s);
-
     const actionBar = `
       ${draftAlert}
       ${bgBanner}
@@ -4504,7 +4554,7 @@ function renderMemoryTab() {
       })()}`;
 
     if (showDrafts) {
-        return `${actionBar}${topOverview}${tierBar}
+        return `${tierBar}${actionBar}
           ${d.drafts.length ? `<div class="cn-sub-bar"><span class="cn-muted">共 ${d.drafts.length} 条草稿</span><button type="button" class="cn-btn danger cn-btn-xs" data-cn-act="clear-all-drafts">清空全部草稿</button></div>` : ''}
           <div class="cn-jn-list">
             ${d.drafts.length ? d.drafts.map(dr => `
@@ -4528,7 +4578,7 @@ function renderMemoryTab() {
         const latestL3 = [...(d.l3 || [])].reverse()[0] || null;
         const latestL4 = [...(d.l4 || [])].reverse()[0] || null;
         const latestL5 = [...(d.l5 || [])].reverse()[0] || null;
-        return `${actionBar}${topOverview}${tierBar}
+        return `${tierBar}${actionBar}
           <section class="cn-mem-sec">
             <div class="cn-sec-hd"><span>L1 摘要 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L1">全部 (${l1AllWithSum.length}) ${SVG_CHEV_R}</button></div>
             <div class="cn-jn-rows">${latestL1.length ? latestL1.map(f => renderJournalL1Row(f, Boolean(f.absorbedTier))).join('') : '<div class="cn-muted">暂无摘要</div>'}</div>
@@ -4548,7 +4598,7 @@ function renderMemoryTab() {
         if (unmergedL1Page < 1) unmergedL1Page = 1;
         const slice = list.slice((unmergedL1Page - 1) * pageSize, unmergedL1Page * pageSize);
 
-        return `${actionBar}${topOverview}${tierBar}
+        return `${tierBar}${actionBar}
           <div class="cn-sub-bar">
             <div class="cn-seg">
               <button type="button" class="${tierSubFilter === 'active' ? 'on' : ''}" data-cn-act="sub-f:active">当前 (${l1Active.length})</button>
@@ -4590,7 +4640,7 @@ function renderMemoryTab() {
     const isFoldView = tierFilter !== 'L5' && tierSubFilter === 'folded';
     const items = isFoldView ? curT.folded : curT.active;
 
-    return `${actionBar}${topOverview}${tierBar}
+    return `${tierBar}${actionBar}
       ${tierFilter === 'L5' ? `<div class="cn-ios-hd" style="margin-bottom:-10px;"><span>L5 总纲 (${curT.active.length})</span>${d.undoStack?.length ? `<button type="button" class="cn-ios-hd-btn" data-cn-act="undo">撤销</button>` : ''}</div>` : ''}
       ${tierFilter !== 'L5' ? `<div class="cn-sub-bar">
         ${tierFilter !== 'L5' ? `<div class="cn-seg">
@@ -4881,8 +4931,10 @@ function renderDrawer({ resetScroll = false } = {}) {
 
     let body = '';
     try {
-        body = activeTab === 'settings' ? renderSettingsTab()
-            : renderMemoryTab();
+        body = activeTab === 'overview' ? renderOverviewTab()
+            : activeTab === 'ledger' ? renderLedgerTab()
+            : activeTab === 'memory' ? renderMemoryTab()
+            : renderSettingsTab();
     } catch (err) {
         console.error('[古法总结] renderDrawer error:', err);
         body = `<div class="cn-warn">面板加载异常：${esc(err?.message || String(err))}</div>`;
@@ -4897,7 +4949,9 @@ function renderDrawer({ resetScroll = false } = {}) {
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="close-drawer">✕</button>
       </div>
       <nav class="cn-tabs">
-        <button type="button" class="${activeTab !== 'settings' ? 'on' : ''}" data-cn-act="tab:memory">记忆</button>
+        <button type="button" class="${activeTab === 'overview' ? 'on' : ''}" data-cn-act="tab:overview">总览</button>
+        <button type="button" class="${activeTab === 'ledger' ? 'on' : ''}" data-cn-act="tab:ledger">脉络</button>
+        <button type="button" class="${activeTab === 'memory' ? 'on' : ''}" data-cn-act="tab:memory">记忆</button>
         <button type="button" class="${activeTab === 'settings' ? 'on' : ''}" data-cn-act="tab:settings">设置</button>
       </nav>
       ${busyStatus ? `<div class="cn-busy" style="margin:10px 14px 0;">⏳ ${esc(busyStatus)}</div>` : ''}
@@ -4908,7 +4962,7 @@ function renderDrawer({ resetScroll = false } = {}) {
 }
 
 function openDrawer(tab, { scrollToId = '' } = {}) {
-    if (tab) activeTab = tab === 'settings' ? 'settings' : 'memory';
+    if (tab) activeTab = tab === 'timeline' ? 'overview' : (tab === 'summaries' ? 'memory' : tab);
     let drawer = document.getElementById('cn-drawer');
     if (!drawer) {
         drawer = document.createElement('aside');
@@ -4934,7 +4988,7 @@ function toggleDrawer() {
         drawer.hidden = true;
         drawer.classList.remove('open');
         // 关闭抽屉后默认回到总览并折叠所有抽屉内可折叠项
-        activeTab = 'memory';
+        activeTab = 'overview';
         memoryView = 'overview';
         activeInjKey = '';
         activeVecSub = 'body';
