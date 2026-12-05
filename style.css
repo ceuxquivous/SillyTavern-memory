@@ -25,11 +25,6 @@
   --cn-dot-pl: var(--cn-tone-2);
 }
 
-.cn-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; vertical-align: middle; }
-.cn-dot.ev { background: var(--cn-dot-ev); }
-.cn-dot.pl { background: var(--cn-dot-pl); }
-.cn-dot.td { background: transparent; border: 1.5px solid var(--cn-acc); box-sizing: border-box; }
-
 /* ==========================================================================
    1. In-Chat Borderless Compact Rendering (Zero Box, Low Height, Inherits ST Font)
    ========================================================================== */
@@ -46,23 +41,9 @@
 .cn-fm { width: 100%; color: inherit; }
 .cn-fm-det { background: transparent; border: none; border-top: 1px solid color-mix(in srgb, currentColor 9%, transparent); border-radius: 0; }
 .cn-fm-sum { list-style: none; cursor: pointer; padding: 5px 0; display: flex; flex-direction: column; gap: 2px; user-select: none; }
-.cn-fm-sum::-webkit-details-marker, .cn-fm-memo > summary::-webkit-details-marker { display: none; }
-.cn-fm-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.cn-fm-pill { display: inline-flex; padding: 0 6px; border-radius: 999px; font-size: 10.5px; font-weight: 600; color: var(--cn-acc); background: var(--cn-acc-soft); }
-.cn-fm-time { font-size: 11.5px; font-weight: 600; color: var(--cn-acc); opacity: 0.9; }
-.cn-fm-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cn-fm-headline { font-size: 13px; font-weight: 600; line-height: 1.38; flex: 1; min-width: 0; opacity: 0.9; }
-.cn-fm-chev, .cn-tl-chev { display: inline-block; width: 5.5px; height: 5.5px; border-right: 1.4px solid currentColor; border-bottom: 1.4px solid currentColor; transform: rotate(45deg) translateY(-1px); opacity: 0.45; transition: transform 0.2s ease; flex-shrink: 0; margin-right: 2px; }
-.cn-fm-det[open] .cn-fm-chev, .cn-tl.open .cn-tl-chev { transform: rotate(-135deg) translateY(-1px); opacity: 0.88; border-color: var(--cn-acc); }
+.cn-fm-sum::-webkit-details-marker { display: none; }
+
 .cn-fm-body { padding: 4px 0 8px; display: flex; flex-direction: column; gap: 8px; font-size: 12.4px; line-height: 1.68; }
-.cn-fm-sec { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
-.cn-fm-kicker { font-size: 10.5px; font-weight: 600; color: var(--cn-acc); opacity: 0.85; }
-.cn-fm-plot { font-size: 12.5px; line-height: 1.7; opacity: 0.9; white-space: pre-wrap; }
-.cn-fm-memo { border-left: 1.5px solid var(--cn-acc-line); padding: 1px 0 1px 9px; display: flex; flex-direction: column; gap: 4px; }
-.cn-fm-memo > summary { list-style: none; cursor: pointer; font-size: 11px; font-weight: 600; color: var(--cn-acc); opacity: 0.85; }
-.cn-fm-memo-in, .cn-fm-plain { font-size: 12.2px; line-height: 1.65; opacity: 0.88; white-space: pre-wrap; }
-.cn-fm-echo { font-style: italic; }
-.cn-fm-koan { font-size: 12px; opacity: 0.8; }
 
 .cn-tb { width: 100%; border-collapse: collapse; font-size: 11.8px; line-height: 1.55; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
 .cn-tb th { text-align: left; font-weight: 600; font-size: 10.8px; padding: 5px 6px; opacity: 0.65; border-bottom: 1px solid color-mix(in srgb, currentColor 9%, transparent); }
@@ -73,38 +54,8 @@
 /* Borderless Compact In-Chat Timeline */
 .cn-tl { background: transparent; border: none; border-top: 1px solid color-mix(in srgb, currentColor 9%, transparent); border-radius: 0; }
 .cn-tl-head { width: 100%; background: transparent; border: none; color: inherit; padding: 5px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; font-family: inherit; }
-.cn-tl-day-inline { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; min-width: 0; }
-.cn-tl-d1 { font-size: 13.5px; font-weight: 700; color: var(--cn-acc); }
-.cn-tl-d2 { font-size: 11.2px; opacity: 0.62; }
-.cn-tl-meta-r { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-.cn-tl-next-pill { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; background: var(--cn-acc-soft); color: var(--cn-acc); }
-.cn-tl-counts { display: inline-flex; align-items: center; gap: 4px; font-size: 10.8px; opacity: 0.7; }
-.cn-tl-mb { padding: 6px 0 8px; }
-.cn-tl-scroll { max-height: 230px; overflow-y: auto; }
-.cn-tl-list { list-style: none; margin: 0; padding: 0 0 0 14px; position: relative; display: flex; flex-direction: column; gap: 6px; }
-.cn-tl-list::before { content: ""; position: absolute; left: 4px; top: 5px; bottom: 5px; width: 1px; background: color-mix(in srgb, currentColor 15%, transparent); }
-.cn-tl-it { position: relative; display: flex; align-items: baseline; gap: 6px; font-size: 12px; line-height: 1.5; flex-wrap: wrap; }
-.cn-tl-dot { position: absolute; left: -13px; top: 5.5px; width: 5.5px; height: 5.5px; border-radius: 50%; background: var(--cn-dot-ev); }
-.cn-tl-it.fut .cn-tl-dot { background: var(--cn-dot-pl); }
-.cn-tl-it.today .cn-tl-dot { box-shadow: 0 0 0 3px var(--cn-acc-soft); }
-.cn-tl-rel { font-size: 10.2px; padding: 0 5px; border-radius: 999px; background: var(--cn-tint); opacity: 0.76; flex-shrink: 0; }
-.cn-tl-date { font-size: 10.5px; opacity: 0.56; margin-left: 5px; }
-.cn-tl-now { font-size: 11.2px; color: var(--cn-acc); font-weight: 600; padding: 1px 0; }
+
 .cn-tl-fb { background: transparent; border: none; color: inherit; font-family: inherit; display: flex; align-items: baseline; gap: 6px; width: 100%; text-align: left; padding: 1px 0; cursor: pointer; }
-.cn-tl-go { margin-left: auto; opacity: 0.45; }
-.cn-tl-acts { display: flex; gap: 6px; padding: 3px 0 1px; width: 100%; }
-.cn-tl-acts[hidden] { display: none !important; }
-.cn-tl-mhead { font-size: 10.5px; font-weight: 600; opacity: 0.6; margin: 8px 0 4px; }
-.cn-tl-tag { font-size: 10px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--cn-line); opacity: 0.8; flex-shrink: 0; transition: all 0.15s ease; }
-.cn-tl-it.maybe.picked { background: var(--cn-acc-soft); border-radius: 10px; padding: 4px 6px; margin-left: -6px; }
-.cn-tl-it.maybe.picked .cn-tl-dot { background: var(--cn-acc); box-shadow: 0 0 0 3px var(--cn-acc-soft); }
-.cn-tl-it.maybe.picked .cn-tl-tag { background: var(--cn-acc); border-color: var(--cn-acc); color: var(--cn-bg); font-weight: 600; opacity: 1; }
-.cn-tl-foot { margin-top: 8px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, currentColor 7%, transparent); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cn-tl-fbtns { display: flex; gap: 6px; }
-.cn-tl-editor { padding: 8px 0; }
-.cn-tl-eh { font-size: 11px; opacity: 0.62; margin: 5px 0; }
-.cn-tl-ta { width: 100%; box-sizing: border-box; border: 1px solid var(--cn-line-strong); border-radius: 10px; background: color-mix(in srgb, var(--cn-bg) 75%, transparent); color: inherit; font-family: inherit; font-size: 12px; padding: 8px; }
-.cn-tl-eacts { display: flex; gap: 6px; justify-content: flex-end; }
 
 /* ==========================================================================
    2. Top Bar & Drawer (Inherits 100% SillyTavern Font & Theme)
@@ -130,7 +81,10 @@
   font-family: inherit;
   -webkit-font-smoothing: antialiased;
 }
-.cn-drawer button, .cn-drawer input, .cn-drawer select, .cn-drawer textarea { font-family: inherit; }
+.cn-drawer button,
+.cn-drawer input,
+.cn-drawer select,
+.cn-drawer textarea { font-family: inherit; }
 
 .cn-drawer-hd { padding: 14px 18px 11px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--cn-line); flex-shrink: 0; }
 .cn-drawer-title { display: flex; align-items: baseline; gap: 8px; }
@@ -157,22 +111,9 @@
   flex-direction: column;
   gap: 8px;
 }
-.cn-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
 .cn-kicker { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; opacity: 0.56; }
 .cn-pill-soft { font-size: 10.5px; padding: 2px 9px; border-radius: 999px; background: var(--cn-tint); border: 1px solid var(--cn-line); opacity: 0.85; }
-.cn-hero-date { display: flex; flex-direction: column; gap: 2px; }
-.cn-hero-d1 { font-size: 21px; font-weight: 700; line-height: 1.22; color: var(--cn-acc); }
-.cn-hero-d2 { font-size: 12px; opacity: 0.68; }
-.cn-hero-sub { padding-top: 8px; border-top: 1px solid var(--cn-line-soft); font-size: 12.4px; line-height: 1.5; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-.cn-koan-epigraph {
-  margin-top: 2px;
-  padding: 7px 10px;
-  border-left: 1.5px solid var(--cn-acc-line);
-  font-size: 12.2px;
-  font-style: italic;
-  line-height: 1.65;
-  opacity: 0.82;
-}
 
 .cn-card { padding: 14px 15px; border-radius: 16px; background: var(--cn-tint); border: 1px solid var(--cn-line); display: flex; flex-direction: column; gap: 10px; }
 .cn-sec-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 600; }
@@ -181,75 +122,8 @@
 .cn-warn { font-size: 11.8px; padding: 8px 11px; border-radius: 11px; background: var(--cn-acc-soft); border: 1px solid var(--cn-acc-line); color: var(--cn-acc); line-height: 1.5; }
 
 /* Balanced Square Week / Month Calendar */
-.cn-cal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cn-cal-nav-grp { display: flex; align-items: center; gap: 8px; }
-.cn-cal-ym { font-size: 14.5px; font-weight: 700; color: var(--cn-acc); }
-.cn-cal-legend { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 11px; opacity: 0.7; }
-.cn-cal-legend > span { display: inline-flex; align-items: center; gap: 5px; }
-.cn-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.cn-cal-wk { text-align: center; font-size: 10.5px; opacity: 0.5; padding-bottom: 2px; }
-.cn-cal-empty { aspect-ratio: 1; }
-.cn-cal-day {
-  aspect-ratio: 1;
-  border-radius: 11px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: inherit;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  font-size: 12.2px;
-  cursor: pointer;
-  transition: all 0.14s ease;
-  padding: 0;
-}
-.cn-cal-day:hover { background: var(--cn-tint-hover); }
-.cn-cal-day.has { background: color-mix(in srgb, var(--cn-fg) 3.5%, transparent); }
-.cn-cal-day.today { border-color: var(--cn-acc-line); color: var(--cn-acc); font-weight: 700; }
-.cn-cal-day.sel { background: var(--cn-acc-soft); border-color: var(--cn-acc); color: var(--cn-acc); font-weight: 700; }
-.cn-cal-dots { display: flex; gap: 3px; height: 5px; align-items: center; }
-.cn-cal-dots .cn-dot { width: 4.5px; height: 4.5px; }
-
-.cn-cal-next { display: flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 10px; background: color-mix(in srgb, var(--cn-dot-pl) 10%, transparent); border: 1px solid color-mix(in srgb, var(--cn-dot-pl) 24%, transparent); font-size: 12px; }
-.cn-cal-next > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.cn-interval-bar { display: flex; align-items: center; gap: 8px; padding-bottom: 4px; }
-.cn-interval-pill { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--cn-acc-soft); color: var(--cn-acc); flex-shrink: 0; }
-.cn-interval-pill.soft { background: color-mix(in srgb, var(--cn-dot-pl) 16%, transparent); color: var(--cn-dot-pl); }
-.cn-interval-track { flex: 1; height: 2px; background: var(--cn-line); border-radius: 999px; overflow: hidden; }
-.cn-interval-track i { display: block; height: 100%; background: var(--cn-acc); opacity: 0.65; border-radius: 999px; }
-
-.cn-cal-detail { padding-top: 8px; border-top: 1px solid var(--cn-line-soft); display: flex; flex-direction: column; gap: 6px; }
-.cn-cal-item { display: flex; align-items: baseline; gap: 8px; font-size: 12.4px; line-height: 1.55; }
-.cn-cal-item .cn-dot { transform: translateY(-1px); }
 
 /* Tokens & Heatmap */
-.cn-tok-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.cn-tok-box { padding: 9px 10px; border-radius: 12px; background: color-mix(in srgb, var(--cn-fg) 2.5%, transparent); border: 1px solid var(--cn-line-soft); display: flex; flex-direction: column; gap: 2px; }
-.cn-tok-box span { font-size: 11px; opacity: 0.65; }
-.cn-tok-box b { font-size: 16.5px; font-weight: 700; color: var(--cn-acc); line-height: 1.25; }
-.cn-tok-box small { font-size: 10.5px; opacity: 0.58; }
-
-.cn-tok-bar { height: 7px; border-radius: 999px; background: var(--cn-line); overflow: hidden; display: flex; }
-.cn-tok-bar > span { height: 100%; transition: width 0.25s ease; }
-.cn-tok-bar .t-ctx { background: color-mix(in srgb, var(--cn-fg) 38%, transparent); }
-.cn-tok-bar .t-tl { background: var(--cn-acc); }
-.cn-tok-bar .t-mem { background: var(--cn-dot-pl); }
-
-.cn-tok-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; font-size: 11.5px; }
-.cn-tok-grid > div { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px; border-radius: 8px; background: color-mix(in srgb, var(--cn-fg) 2.2%, transparent); }
-.cn-tok-grid > div span { opacity: 0.68; }
-.cn-tok-grid > div b { font-weight: 600; font-size: 11.5px; }
-
-.cn-peek-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.cn-peek-title { font-size: 13.6px; font-weight: 600; }
-
-.cn-kpis-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.cn-kpi { padding: 8px 4px; border-radius: 12px; background: var(--cn-tint); border: 1px solid var(--cn-line); display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
-.cn-kpi b { font-size: 13px; font-weight: 700; color: var(--cn-acc); }
-.cn-kpi span { font-size: 10px; opacity: 0.65; }
 
 .cn-bar { display: flex; flex-wrap: wrap; gap: 3px; }
 .cn-bar-cell { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--cn-line); cursor: pointer; }
@@ -267,20 +141,15 @@
 /* ==========================================================================
    4. Editing Desk: Harmonious Toolbar + Dedicated Manual Sheet + Unified L1-L5 Headers
    ========================================================================== */
-.cn-desk-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
 .cn-sheet-panel { background: color-mix(in srgb, var(--cn-acc) 4%, var(--cn-tint)); border-color: color-mix(in srgb, var(--cn-acc) 22%, var(--cn-line)); }
-.cn-radio-list { display: flex; flex-direction: column; gap: 8px; }
+
 .cn-mini-num { width: 54px; padding: 3px 6px; border-radius: 8px; border: 1px solid var(--cn-line-strong); background: color-mix(in srgb, var(--cn-bg) 75%, transparent); color: inherit; font-size: 12px; text-align: center; }
 
 .cn-jn-list { display: flex; flex-direction: column; gap: 6px; }
-.cn-jn-entry { padding: 12px 4px; border-bottom: 1px solid var(--cn-line-soft); display: flex; flex-direction: column; gap: 5px; }
-.cn-jn-entry.folded { padding: 9px 0 9px 10px; border-left: 1.5px dashed var(--cn-line-strong); }
-.cn-jn-entry-folds { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
-.cn-jn-fold > summary { cursor: pointer; font-size: 11.8px; font-weight: 500; color: var(--cn-acc); opacity: 0.85; padding: 2px 0; list-style: none; user-select: none; }
-.cn-jn-fold > summary::-webkit-details-marker { display: none; }
+
 .cn-jn-children { margin-top: 6px; padding-left: 10px; border-left: 1px solid var(--cn-line); display: flex; flex-direction: column; gap: 2px; }
 
-.cn-jn-sheet { display: flex; flex-direction: column; gap: 6px; }
 .cn-jn-rows { display: flex; flex-direction: column; }
 .cn-jn-row { padding: 12px 4px; border-bottom: 1px solid var(--cn-line-soft); }
 .cn-jn-row:last-child { border-bottom: none; }
@@ -288,17 +157,15 @@
 .cn-jn-row > summary::-webkit-details-marker { display: none; }
 
 .cn-jn-line1 { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.cn-jn-time { font-size: 12px; font-weight: 600; color: var(--cn-acc); opacity: 0.9; }
+
 .cn-jn-floor { margin-left: auto; font-size: 10.5px; opacity: 0.42; }
-.cn-jn-line2 { font-size: 14px; font-weight: 600; line-height: 1.48; word-break: break-word; }
 
 .cn-jn-expand { padding: 8px 0 4px 2px; }
 .cn-jn { display: flex; flex-direction: column; gap: 13px; font-size: 12.8px; line-height: 1.74; }
 .cn-jn-plot { opacity: 0.92; white-space: pre-wrap; word-break: break-word; }
 .cn-jn-sec { display: flex; flex-direction: column; gap: 7px; padding-top: 4px; }
 .cn-jn-lbl { display: inline-flex; align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: var(--cn-acc-soft); font-size: 10.8px; font-weight: 600; color: var(--cn-acc); letter-spacing: 0.03em; }
-.cn-jn-quote { font-style: italic; padding-left: 10px; border-left: 1.5px solid var(--cn-acc-line); opacity: 0.88; white-space: pre-wrap; }
-.cn-jn-koan { font-size: 12.2px; opacity: 0.8; }
+
 .cn-jn-txt { font-size: 12.4px; opacity: 0.88; white-space: pre-wrap; }
 
 .cn-tier-pill { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600; border: 1px solid var(--cn-acc-line); background: var(--cn-acc-soft); color: var(--cn-acc); flex-shrink: 0; }
@@ -318,15 +185,14 @@
 .cn-btn.danger { opacity: 0.75; }
 .cn-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .cn-btn-xs { padding: 4px 10px; font-size: 11px; }
-.cn-link-floor { background: none; border: none; padding: 0; color: inherit; font-size: 12px; font-weight: 600; cursor: pointer; opacity: 0.85; }
-.cn-link-floor:hover { color: var(--cn-acc); opacity: 1; }
 
 .cn-seg { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--cn-tint); border: 1px solid var(--cn-line); }
 .cn-seg button { border: none; background: transparent; color: inherit; font-size: 11.4px; padding: 4px 10px; border-radius: 999px; cursor: pointer; opacity: 0.65; }
 .cn-seg button.on { opacity: 1; color: var(--cn-acc); background: var(--cn-acc-soft); font-weight: 600; }
 
 .cn-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 4px 0; }
-.cn-pager-left, .cn-pager-right { display: flex; align-items: center; gap: 6px; }
+.cn-pager-left,
+.cn-pager-right { display: flex; align-items: center; gap: 6px; }
 .cn-sel-xs { border: 1px solid var(--cn-line-strong); border-radius: 999px; background: color-mix(in srgb, var(--cn-bg) 75%, transparent); color: inherit; font-size: 11px; padding: 3px 8px; }
 
 .cn-inline-form { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
@@ -334,19 +200,24 @@
 .cn-fold-lite { padding-top: 6px; border-top: 1px solid var(--cn-line-soft); }
 .cn-fold-lite > summary { cursor: pointer; font-size: 11.8px; opacity: 0.72; list-style: none; user-select: none; }
 .cn-fold-lite > summary::-webkit-details-marker { display: none; }
-.cn-draft-ta, .cn-prompt { width: 100%; box-sizing: border-box; border: 1px solid var(--cn-line-strong); border-radius: 10px; background: color-mix(in srgb, var(--cn-bg) 72%, transparent); color: inherit; font-size: 12px; line-height: 1.6; padding: 8px 10px; resize: vertical; }
+.cn-draft-ta,
+.cn-prompt { width: 100%; box-sizing: border-box; border: 1px solid var(--cn-line-strong); border-radius: 10px; background: color-mix(in srgb, var(--cn-bg) 72%, transparent); color: inherit; font-size: 12px; line-height: 1.6; padding: 8px 10px; resize: vertical; }
 
 .cn-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .cn-field { display: flex; flex-direction: column; gap: 4px; font-size: 11.8px; }
 .cn-field > span { opacity: 0.7; }
-.cn-field input[type="text"], .cn-field input[type="password"], .cn-field input[type="number"], .cn-field select { width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--cn-line-strong); background: color-mix(in srgb, var(--cn-bg) 72%, transparent); color: inherit; font-size: 12px; }
+.cn-field input[type="text"],
+.cn-field input[type="password"],
+.cn-field input[type="number"],
+.cn-field select { width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--cn-line-strong); background: color-mix(in srgb, var(--cn-bg) 72%, transparent); color: inherit; font-size: 12px; }
 .cn-chk { display: flex; align-items: center; gap: 7px; font-size: 12.2px; cursor: pointer; line-height: 1.45; flex-wrap: wrap; }
-.cn-chk input[type="checkbox"], .cn-chk input[type="radio"] { accent-color: var(--cn-acc); width: 14px; height: 14px; cursor: pointer; }
+.cn-chk input[type="checkbox"],
+.cn-chk input[type="radio"] { accent-color: var(--cn-acc); width: 14px; height: 14px; cursor: pointer; }
 .cn-vec-test-q { flex: 1; min-width: 140px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--cn-line-strong); background: color-mix(in srgb, var(--cn-bg) 72%, transparent); color: inherit; font-size: 12px; }
 
 @media (max-width: 480px) {
   .cn-drawer { width: 100vw; }
-  .cn-kpis-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  
 }
 
 /* Prevent 2-char status column wrapping in Seeds / MOM tables + subtle INS card separation */
@@ -361,7 +232,6 @@
   white-space: nowrap;
   opacity: 0.72;
 }
-.cn-fm-top .cn-fm-chev { margin-left: auto; }
 
 /* ==========================================================================
    v1.7.0 Polish: Uniform 3-Line Tables (Zero ST Vertical Borders), Tighter Content, Airier Time
@@ -399,36 +269,15 @@
 .cn-jn-sec { gap: 4px !important; padding-top: 2px !important; }
 .cn-fm-body { padding: 2px 0 6px !important; gap: 6px !important; }
 .cn-fm-sum { padding: 5px 0 !important; gap: 3px !important; }
-.cn-fm-time, .cn-jn-time { letter-spacing: 0.03em; padding: 1px 0; }
-.cn-tl-foot { justify-content: flex-end; }
 
 /* ==========================================================================
    v1.8.0 Polish: Calendar Heatmap + Festivals + Balanced Taller In-Chat Timeline
    ========================================================================== */
-.cn-cal-day.heat-1 { background: color-mix(in srgb, var(--cn-acc) 7%, transparent); }
-.cn-cal-day.heat-2 { background: color-mix(in srgb, var(--cn-acc) 14%, transparent); }
-.cn-cal-day.heat-3 { background: color-mix(in srgb, var(--cn-acc) 22%, transparent); }
-.cn-cal-num { line-height: 1.15; }
-.cn-cal-fest {
-  font-size: 8.5px;
-  line-height: 1.1;
-  opacity: 0.55;
-  letter-spacing: -0.02em;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cn-cal-day.today .cn-cal-fest,
-.cn-cal-day.sel .cn-cal-fest { color: var(--cn-acc); opacity: 0.85; }
 
 /* In-chat Timeline: uniform typography (override ST button font size) & taller breathing height */
 .cn-tl-head { padding: 8px 0 !important; }
-.cn-tl-scroll { max-height: 320px !important; padding: 4px 0 !important; }
-.cn-tl-list { gap: 8px !important; }
-.cn-tl-it,
-.cn-tl-fb,
-.cn-tl-txt {
+
+.cn-tl-fb {
   font-size: 12.4px !important;
   line-height: 1.58 !important;
   font-weight: 400 !important;
@@ -437,101 +286,10 @@
 /* ==========================================================================
    v1.9.0 Polish: Time-of-Day Slot Pill + Collapsible Past 7 Days in Chat Timeline
    ========================================================================== */
-.cn-slot-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 6px;
-  margin-right: 5px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 600;
-  background: var(--cn-acc-soft);
-  color: var(--cn-acc);
-  flex-shrink: 0;
-  vertical-align: baseline;
-}
-.cn-tl-past-fold {
-  margin-bottom: 8px;
-}
-.cn-tl-past-fold > summary {
-  list-style: none;
-  cursor: pointer;
-  font-size: 11.2px;
-  opacity: 0.62;
-  padding: 2px 0 4px;
-  user-select: none;
-}
-.cn-tl-past-fold > summary::-webkit-details-marker { display: none; }
-.cn-tl-past-fold > summary::before {
-  content: "▸ ";
-  opacity: 0.7;
-}
-.cn-tl-past-fold[open] > summary::before {
-  content: "▾ ";
-}
-.cn-tl-past-list {
-  margin-top: 4px !important;
-  margin-bottom: 6px !important;
-}
 
 /* ==========================================================================
    v2.0.0 Polish: Rebuilt Calendar Daily Slot Rail + Distinct Hidden-Unsummarized Cell
    ========================================================================== */
-.cn-cal-day {
-  padding: 2px 1px !important;
-  gap: 1px !important;
-}
-.cn-cal-sel-date {
-  font-size: 12.6px;
-  font-weight: 700;
-  color: var(--cn-acc);
-  flex-shrink: 0;
-}
-.cn-cal-rail {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0 0 0 13px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.cn-cal-rail::before {
-  content: "";
-  position: absolute;
-  left: 3.5px;
-  top: 6px;
-  bottom: 6px;
-  width: 1px;
-  background: var(--cn-line-strong);
-}
-.cn-cal-rail-it {
-  position: relative;
-  font-size: 12.4px;
-  line-height: 1.55;
-}
-.cn-cal-rail-dot {
-  position: absolute;
-  left: -12.5px;
-  top: 6px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cn-dot-ev);
-}
-.cn-cal-rail-it.pl .cn-cal-rail-dot {
-  background: var(--cn-dot-pl);
-}
-.cn-cal-rail-body {
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
-  flex-wrap: wrap;
-}
-.cn-slot-pill.pl {
-  background: color-mix(in srgb, var(--cn-dot-pl) 16%, transparent);
-  color: var(--cn-dot-pl);
-}
 
 /* 4th distinct heatmap state: Hidden AND Missing Summary (never masked!) */
 .cn-bar-cell.hid-miss,
@@ -544,22 +302,6 @@
 /* ==========================================================================
    v2.0.1 Polish: 100% Token Composition Bar, Smooth Solid Heatmap, Time-First Hierarchy
    ========================================================================== */
-.cn-tok-bar .t-mem-all { background: var(--cn-acc); }
-.cn-tok-bar .t-ctx { background: var(--cn-dot-pl); }
-.cn-tok-bar .t-other { background: color-mix(in srgb, var(--cn-fg) 22%, transparent); }
-
-.cn-tok-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 10.8px;
-  opacity: 0.72;
-}
-.cn-tok-legend > span { display: inline-flex; align-items: center; gap: 4px; }
-.cn-tok-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; }
-.cn-tok-legend i.t-mem-all { background: var(--cn-acc); }
-.cn-tok-legend i.t-ctx { background: var(--cn-dot-pl); }
-.cn-tok-legend i.t-other { background: color-mix(in srgb, var(--cn-fg) 24%, transparent); }
 
 /* Smooth solid heatmap squares — zero ugly dashed borders! */
 .cn-bar-cell.miss,
@@ -575,29 +317,6 @@
 }
 
 /* Time-first hierarchy in Editing Desk & In-Chat Summary */
-.cn-jn-time-main,
-.cn-fm-time {
-  font-size: 13.6px !important;
-  font-weight: 700 !important;
-  color: var(--cn-acc);
-  letter-spacing: 0.02em;
-}
-.cn-jn-line2-sub,
-.cn-fm-title-row {
-  font-size: 12.2px;
-  line-height: 1.48;
-  word-break: break-word;
-}
-.cn-jn-stitle,
-.cn-fm-stitle {
-  font-weight: 600;
-  opacity: 0.9;
-}
-.cn-jn-loc,
-.cn-fm-loc {
-  font-weight: 400;
-  opacity: 0.62;
-}
 
 /* ==========================================================================
    v2.1.0 Polish: Horizontal Tier Tabs, Theme-Adaptive Toast, Apple Font, Mobile Spacing
@@ -607,43 +326,8 @@
   font: -apple-system-body;
 }
 
-.cn-tier-tabs {
-  display: flex;
-  gap: 5px;
-  overflow-x: auto;
-  padding: 2px 0 4px;
-  -webkit-overflow-scrolling: touch;
-}
-.cn-tier-tabs button {
-  flex-shrink: 0;
-  white-space: nowrap;
-  border: 1px solid var(--cn-line);
-  background: transparent;
-  color: inherit;
-  font-size: 11.4px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  opacity: 0.7;
-  transition: all 0.15s ease;
-}
-.cn-tier-tabs button.on {
-  opacity: 1;
-  font-weight: 600;
-  color: var(--cn-acc);
-  background: var(--cn-acc-soft);
-  border-color: var(--cn-acc-line);
-}
-
 /* Fix mobile cramped Chinese badges like 选这条 / 已选 */
-.cn-tl-tag {
-  white-space: nowrap !important;
-  flex-shrink: 0 !important;
-  padding: 2px 8px !important;
-  font-size: 10.8px !important;
-  line-height: 1.35 !important;
-  margin-left: auto;
-}
+
 .cn-btn-xs {
   white-space: nowrap;
   padding: 4px 11px;
@@ -687,40 +371,9 @@
   border: none !important;
 }
 
-.cn-mom-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.cn-mom-item {
-  padding: 7px 10px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--cn-fg) 2.5%, transparent);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.cn-mom-head {
-  font-size: 12.6px;
-  font-weight: 600;
-  color: var(--cn-acc);
-  line-height: 1.45;
-  word-break: break-word;
-}
-.cn-mom-meta {
-  font-size: 12.2px;
-  line-height: 1.62;
-  opacity: 0.88;
-  word-break: break-word;
-}
-
 /* ==========================================================================
    v2.3.0 Polish: Wrapped Tier Tabs, Uniform Pager Sizing, Unified Timeline Columns, Injection Inspector
    ========================================================================== */
-.cn-tier-tabs {
-  flex-wrap: wrap !important;
-  overflow-x: visible !important;
-}
 
 /* Exact uniform height & typography for pager select & buttons (p3 fix) */
 .cn-sel-xs,
@@ -735,149 +388,14 @@
 }
 
 /* Unified 2-column alignment for ALL in-chat timeline items (today & future aligned identically!) */
-.cn-tl-it {
-  flex-wrap: nowrap !important;
-  align-items: baseline !important;
-}
-.cn-tl-it.fut {
-  flex-direction: column !important;
-}
-.cn-tl-rel {
-  min-width: 44px;
-  text-align: center;
-  flex-shrink: 0 !important;
-}
-.cn-tl-txt {
-  flex: 1;
-  min-width: 0;
-}
 
 /* Clickable Token box + Injection Inspector */
-.cn-tok-btn {
-  text-align: left;
-  cursor: pointer;
-  color: inherit;
-  transition: border-color 0.16s ease, background 0.16s ease;
-}
-.cn-tok-btn:hover {
-  border-color: var(--cn-acc-line);
-  background: var(--cn-acc-soft);
-}
-.cn-inj-inspector {
-  margin-top: 4px;
-  padding-top: 10px;
-  border-top: 1px solid var(--cn-line-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.cn-inj-sec {
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--cn-fg) 2.5%, transparent);
-  padding: 7px 10px;
-}
-.cn-inj-sec > summary {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  list-style: none;
-  user-select: none;
-}
-.cn-inj-sec > summary::-webkit-details-marker { display: none; }
-.cn-inj-pre {
-  margin: 8px 0 2px;
-  padding: 8px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--cn-bg) 70%, transparent);
-  font-family: inherit;
-  font-size: 11.6px;
-  line-height: 1.58;
-  white-space: pre-wrap;
-  word-break: break-word;
-  max-height: 240px;
-  overflow-y: auto;
-}
-.cn-status-btn {
-  border: 1px solid var(--cn-acc-line);
-  cursor: pointer;
-}
-.cn-mom-tag {
-  font-size: 10.5px;
-  color: var(--cn-acc);
-  opacity: 0.85;
-  margin-right: 4px;
-}
 
 /* ==========================================================================
    v2.4.0 Polish: Pixel-Perfect Calendar Rail Alignment + Symmetrical L1-L5 Memory Desk
    ========================================================================== */
-.cn-cal-rail {
-  padding-left: 16px !important;
-  gap: 8px !important;
-}
-.cn-cal-rail::before {
-  left: 4px !important;
-  top: 8px !important;
-  bottom: 8px !important;
-}
-.cn-cal-rail-dot {
-  left: -15px !important;
-  top: 6px !important;
-  width: 7px !important;
-  height: 7px !important;
-  box-sizing: border-box;
-}
-.cn-cal-rail-body {
-  display: grid !important;
-  grid-template-columns: auto 1fr !important;
-  align-items: baseline !important;
-  column-gap: 7px !important;
-  row-gap: 0 !important;
-}
-.cn-cal-rail-body .cn-slot-pill {
-  margin-right: 0 !important;
-  white-space: nowrap !important;
-}
 
 /* Symmetrical 5-col L1-L5 bar & 4-col action bar */
-.cn-tier-grid5 {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
-}
-.cn-tier-grid5 button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  padding: 6px 2px;
-  border-radius: 12px;
-  border: 1px solid var(--cn-line);
-  background: var(--cn-tint);
-  color: inherit;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.cn-tier-grid5 button span { font-size: 10.5px; opacity: 0.72; white-space: nowrap; }
-.cn-tier-grid5 button b { font-size: 12.5px; font-weight: 700; color: var(--cn-acc); line-height: 1.2; }
-.cn-tier-grid5 button.on {
-  background: var(--cn-acc-soft);
-  border-color: var(--cn-acc-line);
-}
-.cn-tier-grid5 button.on span { opacity: 1; font-weight: 600; color: var(--cn-acc); }
-
-.cn-act-grid4 {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-}
-.cn-act-grid4 .cn-btn-xs {
-  width: 100%;
-  padding: 5px 4px;
-  text-align: center;
-}
 
 .cn-sub-bar {
   display: flex;
@@ -887,42 +405,14 @@
 }
 
 /* Clean 3-row aligned L2-L5 cards */
-.cn-entry-r1 {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: nowrap;
-}
-.cn-jn-time-sm {
-  font-size: 11.6px;
-  font-weight: 600;
-  color: var(--cn-acc);
-  opacity: 0.88;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cn-entry-r2 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 2px;
-}
-.cn-entry-title {
-  font-size: 14.5px;
-  font-weight: 700;
-  line-height: 1.4;
-  min-width: 0;
-  word-break: break-word;
-}
+
 .cn-entry-r3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
-.cn-entry-r3-l, .cn-entry-r3-r {
+.cn-entry-r3-r {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -936,39 +426,31 @@
   --cn-r-ctrl: 8px;
 }
 
-.cn-hero, .cn-card, .cn-cal, .cn-tok-box, .cn-kpi, .cn-mom-item {
+.cn-hero,
+.cn-card,
+.cn-cal {
   border-radius: var(--cn-r-card) !important;
 }
-.cn-tabs button, .cn-btn, .cn-btn-xs, .cn-seg, .cn-seg button,
-.cn-tier-grid5 button, .cn-tier-pill, .cn-status-pill, .cn-pill-soft,
-.cn-interval-pill, .cn-slot-pill, .cn-sel-xs, .cn-cal-day,
-.cn-field input, .cn-field select, .cn-preset-sel, .cn-vec-test-q, .cn-toast {
+.cn-tabs button,
+.cn-btn,
+.cn-btn-xs,
+.cn-seg,
+.cn-seg button,
+.cn-tier-pill,
+.cn-status-pill,
+.cn-pill-soft,
+.cn-sel-xs,
+.cn-field input,
+.cn-field select,
+.cn-preset-sel,
+.cn-vec-test-q,
+.cn-toast {
   border-radius: var(--cn-r-ctrl) !important;
 }
 
 /* Dead-center 3-column calendar header */
-.cn-cal-top-3 {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 6px;
-}
-.cn-cal-side-l { display: flex; align-items: center; gap: 4px; justify-content: flex-start; }
-.cn-cal-side-r { display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
-.cn-cal-ym { text-align: center; white-space: nowrap; }
 
 /* Ultra-clean calendar rail without jumping */
-.cn-cal-rail-body {
-  display: flex !important;
-  align-items: baseline !important;
-  gap: 6px !important;
-  flex-wrap: nowrap !important;
-}
-.cn-cal-rail-body > span:last-child {
-  flex: 1;
-  min-width: 0;
-  word-break: break-word;
-}
 
 /* Unified L2-L5 row matching L1 */
 .cn-tier-row { padding: 11px 4px; border-bottom: 1px solid var(--cn-line-soft); }
@@ -1018,53 +500,29 @@
   --cn-r-card: 18px;
   --cn-r-ctrl: 12px;
 }
-.cn-tabs button, .cn-btn, .cn-btn-xs, .cn-seg, .cn-seg button,
-.cn-tier-pill, .cn-status-pill, .cn-pill-soft, .cn-interval-pill,
-.cn-slot-pill, .cn-sel-xs, .cn-vec-test-q, .cn-toast {
+.cn-tabs button,
+.cn-btn,
+.cn-btn-xs,
+.cn-seg,
+.cn-seg button,
+.cn-tier-pill,
+.cn-status-pill,
+.cn-pill-soft,
+.cn-sel-xs,
+.cn-vec-test-q,
+.cn-toast {
   border-radius: 999px !important;
 }
-.cn-tier-grid5 button, .cn-cal-day, .cn-field input, .cn-field select,
-.cn-preset-sel, .cn-miss-chip {
+.cn-field input,
+.cn-field select,
+.cn-preset-sel,
+.cn-miss-chip {
   border-radius: 12px !important;
 }
 
 /* ==========================================================================
    v2.5.2 Polish: Bidirectional Past/Today/Future Track + Mobile-Friendly Unified 3-Line Tables
    ========================================================================== */
-.cn-interval-track.cn-int-bi {
-  position: relative;
-  height: 3px;
-  overflow: visible;
-}
-.cn-int-mid {
-  position: absolute;
-  left: 50%;
-  top: -3px;
-  width: 1.5px;
-  height: 9px;
-  background: var(--cn-line-strong);
-  transform: translateX(-50%);
-  border-radius: 1px;
-}
-.cn-int-bi > i {
-  position: absolute;
-  top: 0;
-  height: 3px;
-  border-radius: 999px;
-}
-.cn-int-bi > i.past { background: var(--cn-dot-ev); opacity: 0.78; }
-.cn-int-bi > i.fut { background: var(--cn-dot-pl); opacity: 0.88; }
-.cn-int-now {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--cn-acc);
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 3px var(--cn-acc-soft);
-}
 
 /* Mobile-friendly MOM & Cast 3-line tables: clean wrapping, zero squished vertical strips */
 .cn-tb-mom td:first-child,
@@ -1083,137 +541,17 @@
 }
 
 /* v2.6.0 Polish: Koan line directly beneath location + clean folded anchor/seeds/enigma */
-.cn-fm-koan-line {
-  font-size: 11.4px;
-  font-style: italic;
-  line-height: 1.5;
-  opacity: 0.62;
-  margin-top: 1px;
-  word-break: break-word;
-}
-.cn-fm-memo {
-  border-left: none !important;
-  padding-left: 0 !important;
-  margin-top: 2px;
-}
-.cn-fm-memo > summary {
-  font-size: 11.2px;
-  opacity: 0.72;
-  padding: 2px 0;
-}
-.cn-fm-memo-in {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 4px;
-}
 
 /* ==========================================================================
    v2.6.1 Polish: Poetic Koan Epigraph + Immersive Transparent Timeline + Zero Outer Chevrons
    ========================================================================== */
-.cn-tl-pulse {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cn-acc);
-  box-shadow: 0 0 0 3px var(--cn-acc-soft);
-  flex-shrink: 0;
-  align-self: center;
-}
-.cn-tl-fest-pill {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--cn-dot-pl) 14%, transparent);
-  color: var(--cn-dot-pl);
-  white-space: nowrap;
-}
-.cn-fm-koan-line {
-  margin-top: 4px;
-  padding: 2px 0 2px 9px;
-  border-left: 1.5px solid color-mix(in srgb, var(--cn-acc) 40%, transparent);
-  font-size: 11.6px;
-  font-style: italic;
-  letter-spacing: 0.025em;
-  line-height: 1.6;
-  color: color-mix(in srgb, var(--cn-acc) 70%, currentColor);
-  opacity: 0.82;
-}
-.cn-fm-memo > summary::before {
-  content: "▸ ";
-  opacity: 0.7;
-}
-.cn-fm-memo[open] > summary::before {
-  content: "▾ ";
-}
 
 /* v2.8.0 Polish: Holiday & Birthday Manager List */
-.cn-hol-list {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin-top: 8px;
-  max-height: 220px;
-  overflow-y: auto;
-}
-.cn-hol-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--cn-fg) 2.2%, transparent);
-  font-size: 12px;
-}
-.cn-hol-txt {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 /* ==========================================================================
    v3.0.0 Polish: Calendar Custom Note Composer, Morandi Swatches & Background Task Card
    ========================================================================== */
-.cn-cal-add-box {
-  padding: 9px 10px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--cn-fg) 2.5%, transparent);
-  border: 1px solid var(--cn-line-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-bottom: 4px;
-}
-.cn-cal-add-box input[type="text"] {
-  padding: 5px 9px;
-  border-radius: 10px;
-  border: 1px solid var(--cn-line-strong);
-  background: color-mix(in srgb, var(--cn-bg) 75%, transparent);
-  color: inherit;
-  font-size: 12px;
-}
-.cn-swatches {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.cn-swatch {
-  width: 18px;
-  height: 18px;
-  border-radius: 50% !important;
-  border: 2px solid transparent;
-  padding: 0;
-  cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.14s ease;
-}
-.cn-swatch.on {
-  border-color: var(--cn-fg);
-  transform: scale(1.12);
-}
+
 .cn-bg-task {
   background: color-mix(in srgb, var(--cn-acc) 7%, var(--cn-tint));
   border-color: var(--cn-acc-line);
@@ -1224,9 +562,6 @@
 }
 
 /* v3.0.2 Polish: Natural inline flow for title + location in chat summary */
-.cn-fm-title-row {
-  display: block !important;
-}
 
 /* v3.0.3 Polish: 6-Col Tier Bar (总览 + L1-L5) & 3-Line Breathing Summary Layout */
 .cn-tier-grid6 {
@@ -1253,13 +588,6 @@
 .cn-tier-grid6 button.on { background: var(--cn-acc-soft); border-color: var(--cn-acc-line); }
 .cn-tier-grid6 button.on span { opacity: 1; font-weight: 600; color: var(--cn-acc); }
 
-.cn-fm-time-row, .cn-jn-time-line {
-  font-size: 12.2px;
-  font-weight: 600;
-  color: var(--cn-acc);
-  letter-spacing: 0.02em;
-  line-height: 1.4;
-}
 .cn-mem-sec {
   display: flex;
   flex-direction: column;
@@ -1272,120 +600,17 @@
 .cn-status-pill.hidden-fl { background: transparent; color: inherit; border: 1px dashed var(--cn-line-strong); opacity: 0.72; }
 .cn-jn-row.folded { opacity: 0.88; }
 .cn-jn-row.is-hidden { opacity: 0.48; transition: opacity 0.16s ease; }
-.cn-jn-row.is-hidden:hover, .cn-jn-row.is-hidden[open] { opacity: 0.72; }
-.cn-inj-meta { font-size: 11px; color: var(--cn-acc); opacity: 0.82; padding: 2px 2px 0; }
+.cn-jn-row.is-hidden:hover,
+.cn-jn-row.is-hidden[open] { opacity: 0.72; }
 
 /* Literary Book-Flyleaf / Poetry-Plate Hero */
-.cn-hero-book { padding: 14px 16px 13px; gap: 10px; }
-.cn-hero-plate {
-  padding: 10px 8px 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-}
-.cn-hero-title {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  line-height: 1.4;
-  color: var(--cn-acc);
-  padding: 0 4px;
-}
-.cn-hero-rule {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  width: 68%;
-  opacity: 0.45;
-}
-.cn-hero-rule span { flex: 1; height: 1px; background: var(--cn-acc-line); }
-.cn-hero-rule i { width: 4px; height: 4px; border-radius: 50%; background: var(--cn-acc); display: block; }
-.cn-hero-verse {
-  font-size: 12.6px;
-  line-height: 1.9;
-  letter-spacing: 0.05em;
-  opacity: 0.86;
-  max-width: 92%;
-  text-wrap: balance;
-}
-.cn-hero-meta {
-  padding-top: 9px;
-  border-top: 1px solid var(--cn-line-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 11.6px;
-  line-height: 1.5;
-  text-align: center;
-}
-.cn-hero-scene { opacity: 0.72; }
 
 /* Refined Letterpress Book-Plate Hero & Cohesive INS Option Cards */
-.cn-hero-book {
-  position: relative;
-  padding: 15px 17px 14px;
-  border-radius: 18px;
-  gap: 11px;
-  background: radial-gradient(110% 85% at 50% 24%, color-mix(in srgb, var(--cn-acc) 9%, transparent), transparent 72%), var(--cn-tint);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-acc) 8%, transparent);
-}
-.cn-hero-plate { padding: 12px 10px 10px; gap: 10px; }
-.cn-hero-title { font-size: 19px; letter-spacing: 0.16em; font-weight: 600; }
-.cn-hero-rule { width: 58%; opacity: 0.52; }
-.cn-hero-rule i { width: 5px; height: 5px; border-radius: 1px; transform: rotate(45deg); }
-.cn-hero-verse {
-  font-size: 12.6px;
-  line-height: 1.95;
-  letter-spacing: 0.05em;
-  opacity: 0.85;
-  max-width: 90%;
-  padding: 0 4px;
-}
-.cn-hero-meta {
-  padding-top: 10px;
-  gap: 4px;
-  font-size: 11.5px;
-  letter-spacing: 0.02em;
-}
-.cn-opt-list { display: flex; flex-direction: column; gap: 6px; }
-.cn-opt-card {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px 11px;
-  border-radius: 12px;
-  border: 1px solid var(--cn-line);
-  background: color-mix(in srgb, var(--cn-fg) 1.8%, transparent);
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.cn-opt-card.on {
-  border-color: var(--cn-acc-line);
-  background: var(--cn-acc-soft);
-}
-.cn-opt-card input[type="radio"] { accent-color: var(--cn-acc); margin: 0 2px 0 0; }
-.cn-opt-sub { padding: 2px 10px 0; font-size: 11.6px; opacity: 0.82; }
+
 .cn-actions-even { gap: 8px; }
 
 /* Compact Book Chapter-Opener Hero (Left-Aligned Editorial Style) */
-.cn-hero-chap {
-  padding: 13px 15px 12px;
-  border-radius: 18px;
-  gap: 8px;
-  background: linear-gradient(155deg, color-mix(in srgb, var(--cn-acc) 7%, transparent), color-mix(in srgb, var(--cn-fg) 2%, transparent));
-  border: 1px solid color-mix(in srgb, var(--cn-acc) 20%, var(--cn-line));
-}
-.cn-hero-chap-hd {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+
 .cn-hero-ser {
   font-size: 10.5px;
   font-weight: 600;
@@ -1395,165 +620,17 @@
   padding: 1px 8px;
   flex-shrink: 0;
 }
-.cn-hero-chap-title {
-  margin: 0;
-  font-size: 18.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.3;
-  color: inherit;
-}
-.cn-hero-epigraph {
-  margin: 2px 0 0;
-  text-indent: 2em;
-  font-size: 12.4px;
-  line-height: 1.78;
-  letter-spacing: 0.03em;
-  opacity: 0.84;
-}
-.cn-hero-chap-meta {
-  margin-top: 2px;
-  padding-top: 7px;
-  border-top: 1px solid var(--cn-line-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 11px;
-  line-height: 1.48;
-  opacity: 0.58;
-}
-.cn-hero-chap-time { font-weight: 500; }
 
 /* Editorial Chapter-Opener Hero v3.0.16 */
-.cn-hero-chap {
-  position: relative;
-  overflow: hidden;
-  padding: 15px 16px 13px;
-  border-radius: 18px;
-  gap: 9px;
-  background: linear-gradient(155deg, color-mix(in srgb, var(--cn-acc) 7.5%, transparent), color-mix(in srgb, var(--cn-fg) 2%, transparent));
-  border: 1px solid color-mix(in srgb, var(--cn-acc) 22%, var(--cn-line));
-}
-.cn-hero-mark {
-  position: absolute;
-  top: 8px;
-  right: 14px;
-  font-size: 34px;
-  line-height: 1;
-  font-family: Georgia, "Songti SC", "STSong", serif;
-  color: var(--cn-acc);
-  opacity: 0.13;
-  pointer-events: none;
-  user-select: none;
-}
-.cn-hero-chap-hd {
-  margin: 0;
-  padding-right: 26px;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  flex-wrap: wrap;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.32;
-  letter-spacing: 0.06em;
-}
-.cn-hero-ser-txt {
-  color: var(--cn-acc);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-.cn-hero-ser-sep {
-  color: var(--cn-acc);
-  opacity: 0.48;
-  font-weight: 400;
-}
-.cn-hero-chap-title {
-  margin: 0;
-  font-size: inherit;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: inherit;
-}
-.cn-hero-short-rule {
-  width: 28px;
-  height: 2px;
-  border-radius: 999px;
-  background: var(--cn-acc);
-  opacity: 0.42;
-}
-.cn-hero-epigraph {
-  margin: 1px 0 2px;
-  padding-left: 10px;
-  border-left: 1.5px solid var(--cn-acc-line);
-  text-indent: 0;
-  font-size: 12.4px;
-  line-height: 1.76;
-  letter-spacing: 0.03em;
-  opacity: 0.86;
-}
-.cn-hero-colophon {
-  margin-top: 2px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--cn-fg) 3.2%, transparent);
-  font-size: 11px;
-  line-height: 1.55;
-  color: inherit;
-  opacity: 0.72;
-}
-.cn-hero-colophon .cn-hero-chap-time {
-  color: var(--cn-acc);
-  font-weight: 600;
-}
-.cn-hero-col-dot {
-  margin: 0 5px;
-  opacity: 0.45;
-}
-.cn-hero-colophon .cn-hero-chap-loc {
-  opacity: 0.9;
-}
 
 /* Fix iOS Safari flex-shrink squish on Hero card + clean vertical bar epigraph (v3.0.17) */
-.cn-hero, .cn-hero-chap {
+.cn-hero {
   flex-shrink: 0;
   overflow: visible;
 }
-.cn-hero-chap {
-  padding: 14px 16px 13px;
-  gap: 9px;
-}
-.cn-hero-chap-hd {
-  padding-right: 0;
-  font-size: 18.5px;
-}
-.cn-hero-epigraph {
-  margin: 0;
-  padding: 2px 0 2px 11px;
-  border-left: 2.5px solid var(--cn-acc-line);
-  font-size: 12.4px;
-  line-height: 1.72;
-  opacity: 0.86;
-}
 
 /* Clean 2-Row Colophon Inside Rounded Bar + Crisp English Field Labels (v3.0.18) */
-.cn-hero-colophon {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 7px 11px;
-  border-radius: 10px;
-}
-.cn-hero-colophon .cn-hero-chap-time {
-  font-size: 11px;
-  line-height: 1.4;
-}
-.cn-hero-colophon .cn-hero-chap-loc {
-  font-size: 11.4px;
-  line-height: 1.5;
-  opacity: 0.88;
-  word-break: break-word;
-}
+
 .cn-jn-lbl {
   letter-spacing: 0.06em;
   text-transform: none;
@@ -1586,47 +663,6 @@
 }
 
 /* Unified Clickable Token Grid + Inline Injection Inspector (v3.0.21) */
-.cn-tok-grid > .cn-tok-cell {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5px 8px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: color-mix(in srgb, var(--cn-fg) 2.2%, transparent);
-  color: inherit;
-  font-size: 11.5px;
-  cursor: pointer;
-  transition: all 0.14s ease;
-  text-align: left;
-  width: 100%;
-}
-.cn-tok-grid > .cn-tok-cell:hover {
-  background: var(--cn-tint-hover);
-  border-color: var(--cn-line);
-}
-.cn-tok-grid > .cn-tok-cell.on {
-  background: var(--cn-acc-soft);
-  border-color: var(--cn-acc-line);
-  color: var(--cn-acc);
-}
-.cn-tok-grid > .cn-tok-cell span { opacity: 0.72; }
-.cn-tok-grid > .cn-tok-cell.on span { opacity: 0.95; font-weight: 600; }
-.cn-tok-grid > .cn-tok-cell b { font-weight: 600; font-size: 11.5px; }
-.cn-tok-inspect {
-  margin-top: 4px;
-  padding-top: 9px;
-  border-top: 1px solid var(--cn-line-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.cn-tok-inspect-hd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
 
 /* Selective Cross-Chat Carry-Over Builder (v3.0.22) */
 .cn-co-box {
@@ -1650,166 +686,68 @@
 .cn-co-grp { display: flex; flex-direction: column; gap: 4px; }
 .cn-co-grp-hd { font-size: 10.8px; font-weight: 600; color: var(--cn-acc); opacity: 0.85; }
 .cn-co-item { font-size: 11.8px; line-height: 1.45; }
-.cn-co-tl-opts {
-  padding-top: 7px;
-  border-top: 1px solid var(--cn-line-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.cn-co-tl-sub { display: flex; flex-direction: column; gap: 4px; padding-left: 4px; }
 
 /* 4-State Floor Heatmap: 发正文 / 仅发摘要 / 隐藏跳过 / 未摘 (v3.0.24) */
 .cn-bar-cell { width: 11px; height: 11px; border-radius: 3px; }
-.cn-bar-cell.body, .cn-legend i.body {
+.cn-bar-cell.body,
+.cn-legend i.body {
   background: var(--cn-acc);
   border-color: var(--cn-acc);
   opacity: 0.92;
 }
-.cn-bar-cell.sumonly, .cn-legend i.sumonly {
+.cn-bar-cell.sumonly,
+.cn-legend i.sumonly {
   background: var(--cn-tone-2);
   border-color: var(--cn-tone-2);
   opacity: 0.9;
 }
-.cn-bar-cell.hid, .cn-legend i.hid {
+.cn-bar-cell.hid,
+.cn-legend i.hid {
   background: color-mix(in srgb, var(--cn-fg) 18%, transparent);
   border-color: color-mix(in srgb, var(--cn-fg) 10%, transparent);
 }
 
 /* Base Prompt Token-Only Breakdown (v3.0.25) */
-.cn-bd-list { display: flex; flex-direction: column; gap: 7px; padding: 2px 0; }
-.cn-bd-row { display: flex; flex-direction: column; gap: 3px; }
-.cn-bd-top { display: flex; align-items: baseline; justify-content: space-between; font-size: 11.6px; }
-.cn-bd-top span { opacity: 0.78; }
-.cn-bd-top b { font-weight: 600; }
-.cn-bd-top small { font-weight: 400; opacity: 0.56; margin-left: 3px; font-size: 10.5px; }
-.cn-bd-bar { height: 5px; border-radius: 999px; background: var(--cn-line); overflow: hidden; }
-.cn-bd-bar i { display: block; height: 100%; border-radius: 999px; background: var(--cn-acc); opacity: 0.65; }
 
 /* Theme-Harmonious Monochromatic Heatmap Palette (v3.0.26) */
-.cn-bar-cell.body, .cn-legend i.body {
+.cn-bar-cell.body,
+.cn-legend i.body {
   background: var(--cn-acc);
   border-color: var(--cn-acc);
   opacity: 0.92;
 }
-.cn-bar-cell.sumonly, .cn-legend i.sumonly {
+.cn-bar-cell.sumonly,
+.cn-legend i.sumonly {
   background: color-mix(in srgb, var(--cn-acc) 36%, transparent);
   border: 1px solid color-mix(in srgb, var(--cn-acc) 62%, transparent);
   opacity: 1;
 }
-.cn-bar-cell.hid, .cn-legend i.hid {
+.cn-bar-cell.hid,
+.cn-legend i.hid {
   background: color-mix(in srgb, var(--cn-fg) 15%, transparent);
   border-color: transparent;
 }
-.cn-bar-cell.miss, .cn-legend i.miss {
+.cn-bar-cell.miss,
+.cn-legend i.miss {
   background: transparent;
   border: 1px dashed color-mix(in srgb, var(--cn-acc) 68%, transparent);
 }
 
 /* Subtle Quiet Calendar Legend Below Grid (v3.0.27) */
-.cn-cal-legend-quiet {
-  justify-content: flex-end;
-  gap: 10px;
-  font-size: 10px;
-  opacity: 0.42;
-  margin-top: -2px;
-  padding: 0 2px;
-}
-.cn-cal-legend-quiet .cn-dot { width: 4.5px; height: 4.5px; }
 
 /* v3.1.0: 仅发正文同色系样式 + 设置2列网格与折叠卡片 */
-.cn-bar-cell.bodyonly, .cn-legend i.bodyonly {
+.cn-bar-cell.bodyonly,
+.cn-legend i.bodyonly {
   background: color-mix(in srgb, var(--cn-acc) 68%, transparent);
   border: 1px solid var(--cn-acc);
   box-shadow: inset 0 0 0 1.5px var(--cn-bg);
 }
-.cn-chk-grid2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px 10px;
-}
-.cn-fold-card { padding: 0; overflow: visible; }
-.cn-fold-hd {
-  list-style: none;
-  cursor: pointer;
-  padding: 13px 15px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
-  user-select: none;
-}
-.cn-fold-hd::-webkit-details-marker { display: none; }
-.cn-fold-body {
-  padding: 0 15px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  border-top: 1px solid var(--cn-line-soft);
-  padding-top: 11px;
-}
 
 /* v3.1.5: Always bottom-align multi-column setting inputs + crisp 3-col send window */
 .cn-grid2 { align-items: end; }
-.cn-grid3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  align-items: end;
-}
-.cn-grid3 .cn-field span { white-space: nowrap; font-size: 11px; }
 
 /* v3.2.0: 无标题纪年档案风 UI 排版（当前坐标 / 楼底摘要 / L2-L5 两行剧情预览） */
-.cn-hero-chron {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 15px !important;
-}
-.cn-hero-chron-top {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.cn-hero-ser-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--cn-acc-soft);
-  border: 1px solid var(--cn-acc-line);
-  color: var(--cn-acc);
-  font-size: 11.2px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  flex-shrink: 0;
-}
-.cn-hero-chron-time {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--cn-fg);
-  letter-spacing: 0.01em;
-  line-height: 1.35;
-}
-.cn-hero-chron-loc {
-  font-size: 12.2px;
-  line-height: 1.5;
-  color: var(--cn-fg);
-  opacity: 0.68;
-  padding-left: 2px;
-}
-.cn-hero-chron .cn-hero-epigraph {
-  margin: 2px 0 0 !important;
-}
-.cn-fm-top {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 7px;
-}
+
 .cn-jn-preview {
   margin-top: 5px;
   font-size: 11.8px;
@@ -1823,12 +761,7 @@
 }
 
 /* v3.2.1: 总览顶部统一「故事手帐扉页」(计量条 + 余音台词 + 近期约定与活跃伏笔) */
-.cn-dossier {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 12px 14px !important;
-}
+
 .cn-dos-metrics {
   display: flex;
   align-items: center;
@@ -1844,134 +777,9 @@
   font-style: normal;
   opacity: 0.55;
 }
-.cn-dos-echo {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--cn-line-soft);
-}
-.cn-dos-echo-bar {
-  padding-left: 10px;
-  border-left: 2px solid var(--cn-acc);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.cn-dos-echo-q {
-  font-size: 12.6px;
-  line-height: 1.68;
-  font-style: italic;
-  color: var(--cn-fg);
-  opacity: 0.92;
-}
-.cn-dos-echo-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 10.8px;
-  color: var(--cn-fg);
-  opacity: 0.56;
-}
-.cn-dos-shuf {
-  border: 0;
-  background: transparent;
-  color: var(--cn-fg);
-  font-size: 12.5px;
-  line-height: 1;
-  padding: 2px 4px;
-  border-radius: 6px;
-  cursor: pointer;
-  opacity: 0.72;
-  transition: opacity 0.15s ease, color 0.15s ease;
-}
-.cn-dos-shuf:hover,
-.cn-dos-shuf:active {
-  opacity: 1;
-  color: var(--cn-acc);
-}
-.cn-dos-brief {
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px solid var(--cn-line-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.cn-dos-row {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  font-size: 11.6px;
-  line-height: 1.5;
-}
-.cn-dos-tag {
-  flex-shrink: 0;
-  font-size: 10px;
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: 999px;
-  letter-spacing: 0.02em;
-}
-.cn-dos-tag.pl {
-  background: color-mix(in srgb, var(--cn-tone-2) 15%, transparent);
-  color: var(--cn-tone-2);
-}
-.cn-dos-tag.sd {
-  background: var(--cn-acc-soft);
-  color: var(--cn-acc);
-}
-.cn-dos-val {
-  min-width: 0;
-  color: var(--cn-fg);
-  opacity: 0.8;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.cn-dos-val b {
-  font-weight: 600;
-  color: var(--cn-fg);
-  opacity: 0.96;
-}
 
 /* v3.3.0: 顶部里程碑+热力图联动看板 & 当前活跃账本卡片 */
-.cn-top-board {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px !important;
-}
-.cn-top-hm {
-  padding-top: 9px;
-  border-top: 1px solid var(--cn-line-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.cn-top-hm-hd {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 11.4px;
-  font-weight: 600;
-  color: var(--cn-fg);
-  opacity: 0.85;
-}
-.cn-ldg-card {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.cn-ldg-top {
-  margin-bottom: 0;
-}
-.cn-ldg-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
+
 .cn-ldg-cal-dot {
   font-style: normal;
   color: var(--cn-acc);
@@ -2121,18 +929,7 @@
   border-top: 0;
   padding-top: 2px;
 }
-.cn-flow-tag {
-  display: inline-block;
-  margin-right: 7px;
-  padding: 0 7px;
-  border-radius: 999px;
-  background: var(--cn-acc-soft);
-  color: var(--cn-acc);
-  font-size: 10.6px;
-  font-weight: 600;
-  line-height: 1.7;
-  vertical-align: 1px;
-}
+
 .cn-flow-txt {
   color: var(--cn-fg);
   opacity: 0.86;
@@ -2140,17 +937,11 @@
 .cn-flow-row.struck {
   opacity: 0.42;
 }
-.cn-flow-row.struck .cn-flow-tag,
 .cn-flow-row.struck .cn-flow-txt {
   text-decoration: line-through;
   text-decoration-thickness: 1px;
   color: var(--cn-fg);
   background: transparent;
-}
-.cn-ctx-grid2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
 }
 
 /* v3.4.0: 3-Tier Editorial Fused In-Chat Footer (Balanced, Airy, Zero Middle Divider) */
@@ -2168,233 +959,75 @@
 .cn-inline-wrap.fused .cn-fm-det {
   border-top: 0 !important;
 }
-.cn-tl-head.cn-tl-editorial {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-  padding: 0 0 6px !important;
-}
-.cn-tl-ed-r1 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.cn-inline-wrap.fused .cn-tl-d1 {
-  font-size: 15px !important;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-.cn-inline-wrap.fused .cn-tl-d2 {
-  font-size: 11.5px !important;
-  opacity: 0.56;
-}
-.cn-tl-ser {
-  flex-shrink: 0;
-  font-size: 10.5px;
-  padding: 1px 7px;
-}
-.cn-tl-ed-r2 {
-  font-size: 12.2px;
-  line-height: 1.48;
-  color: var(--cn-fg);
-  opacity: 0.78;
-}
+
 .cn-inline-wrap.fused .cn-fm-sum.fused {
   padding: 4px 0 4px !important;
 }
-.cn-fm-fused-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.cn-fm-fused-meta {
-  font-size: 11px;
-  color: var(--cn-fg);
-  opacity: 0.48;
-}
-.cn-fm-fused-hint {
-  flex-shrink: 0;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--cn-acc);
-  opacity: 0.82;
-}
-
 
 /* v3.5.0: 全局利落手帐同心圆角体系 (14 / 10 / 7 / 5px) + 四色系状态标签 + 独特竖脊时间轴档案 */
-.cn-drawer, .cn-inline-wrap {
+.cn-drawer,
+.cn-inline-wrap {
   --cn-r-card: 14px;
   --cn-r-ctrl: 10px;
   --cn-r-in: 7px;
   --cn-r-tag: 5px;
 }
 .cn-card { border-radius: var(--cn-r-card) !important; }
-.cn-btn, .cn-field input, .cn-field select, .cn-field textarea, .cn-preset-sel, .cn-calib-pop, .cn-calib-box, .cn-ldg-seg, .cn-ctx-kpi, .cn-ctx-cell, .cn-kpi {
+.cn-btn,
+.cn-field input,
+.cn-field select,
+.cn-field textarea,
+.cn-preset-sel,
+.cn-calib-pop,
+.cn-calib-box,
+.cn-ldg-seg {
   border-radius: var(--cn-r-ctrl) !important;
 }
-.cn-ldg-seg button, .cn-calib-pop button, .cn-btn-xs {
+.cn-ldg-seg button,
+.cn-calib-pop button,
+.cn-btn-xs {
   border-radius: var(--cn-r-in) !important;
 }
-.cn-flow-tag, .cn-fm-pill, .cn-slot-pill, .cn-tl-fest-pill, .cn-jn-lbl, .cn-pill-soft, .cn-arc-slot {
+.cn-jn-lbl,
+.cn-pill-soft {
   border-radius: var(--cn-r-tag) !important;
 }
 .cn-bar span { border-radius: 4px !important; }
 
-.cn-flow-tag.t2 {
-  background: color-mix(in srgb, var(--cn-tone-2) 14%, transparent);
-  color: var(--cn-tone-2);
-}
-.cn-flow-tag.t3 {
-  background: color-mix(in srgb, var(--cn-tone-3) 14%, transparent);
-  color: var(--cn-tone-3);
-}
-.cn-flow-tag.t4 {
-  background: color-mix(in srgb, var(--cn-tone-4) 15%, transparent);
-  color: var(--cn-tone-4);
-}
-
-.cn-arc-card { display: flex; flex-direction: column; gap: 8px; }
-.cn-arc-hd { align-items: center; margin-bottom: 0; }
-.cn-arc-title { display: inline-flex; align-items: baseline; gap: 7px; }
-.cn-arc-title small { font-size: 11px; font-weight: 400; opacity: 0.54; }
-.cn-arc-hd-r { display: inline-flex; align-items: center; gap: 8px; }
-.cn-arc-tabs { display: inline-flex; align-items: center; gap: 2px; }
-.cn-arc-tabs button {
-  position: relative; border: 0; background: transparent; color: var(--cn-fg); opacity: 0.5;
-  font-size: 11.4px; font-weight: 500; padding: 2px 6px 4px; cursor: pointer;
-  transition: opacity 0.14s ease, color 0.14s ease;
-}
-.cn-arc-tabs button.on { opacity: 1; font-weight: 600; color: var(--cn-acc); }
-.cn-arc-tabs button.on::after {
-  content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 1.8px;
-  border-radius: 2px; background: var(--cn-acc);
-}
-.cn-arc-add {
-  border: 1px solid var(--cn-line); background: transparent; color: var(--cn-fg); opacity: 0.65;
-  width: 22px; height: 22px; border-radius: var(--cn-r-in); font-size: 13px; line-height: 1;
-  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-}
-.cn-arc-add:hover, .cn-arc-add:active { opacity: 1; color: var(--cn-acc); border-color: var(--cn-acc-line); }
-.cn-arc-scroll { max-height: 268px; overflow-y: auto; padding: 2px 2px 2px 4px; -webkit-overflow-scrolling: touch; }
-.cn-arc-rail {
-  list-style: none; margin: 0; padding: 2px 0 2px 13px;
-  border-left: 1.5px solid var(--cn-line-strong);
-  display: flex; flex-direction: column; gap: 11px;
-}
-.cn-arc-ym {
-  margin-left: -13px; padding: 4px 0 0 13px; font-size: 10.5px; font-weight: 600;
-  letter-spacing: 0.04em; color: var(--cn-fg); opacity: 0.44;
-}
-.cn-arc-node { position: relative; display: flex; flex-direction: column; gap: 4px; }
-.cn-arc-node::before {
-  content: ""; position: absolute; left: -17.5px; top: 5px; width: 7px; height: 7px;
-  border-radius: 50%; background: var(--cn-bg); border: 1.6px solid var(--cn-acc); box-sizing: border-box;
-}
-.cn-arc-node.today::before { background: var(--cn-acc); }
-.cn-arc-node.plan::before { border-color: var(--cn-tone-2); }
-.cn-arc-date-row { display: flex; align-items: baseline; gap: 6px; }
-.cn-arc-date { font-size: 11.6px; font-weight: 600; color: var(--cn-acc); }
-.cn-arc-node.plan .cn-arc-date { color: var(--cn-tone-2); }
-.cn-arc-rel { font-size: 10.4px; color: var(--cn-fg); opacity: 0.48; }
-.cn-arc-entry { font-size: 12px; line-height: 1.56; color: var(--cn-fg); opacity: 0.86; overflow-wrap: anywhere; }
-.cn-arc-slot {
-  display: inline-block; margin-right: 6px; padding: 0 5px; font-size: 10.2px; font-weight: 600;
-  line-height: 1.65; color: var(--cn-acc); background: var(--cn-acc-soft); vertical-align: 1px;
-}
-
-
 /* v3.5.1: 隐形编辑链接 + 时间线与摘要职责清晰的融合尾注 */
-.cn-tl-ghost-edit {
-  border: 0;
-  background: transparent;
-  color: var(--cn-fg);
-  opacity: 0.36;
-  font-size: 11px;
-  padding: 2px 4px;
-  cursor: pointer;
-  transition: opacity 0.14s ease, color 0.14s ease;
-}
-.cn-tl-ghost-edit:hover, .cn-tl-ghost-edit:active {
-  opacity: 0.9;
-  color: var(--cn-acc);
-}
+
 .cn-inline-wrap.fused .cn-tl-head {
   padding: 2px 0 5px !important;
 }
-.cn-inline-wrap.fused .cn-tl-d1 {
-  font-size: 14px !important;
-  font-weight: 700;
-}
-.cn-inline-wrap.fused .cn-tl-d2,
-.cn-inline-wrap.fused .cn-tl-counts {
-  font-size: 11.2px !important;
-}
-.cn-fm-fused-l {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  flex: 1;
-}
-.cn-inline-wrap.fused .cn-fm-loc {
-  font-size: 12px !important;
-  opacity: 0.78 !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cn-inline-wrap.fused .cn-fm-fused-hint {
-  font-size: 11px !important;
-  opacity: 0.56 !important;
-  color: var(--cn-fg) !important;
-}
-
 
 /* v3.5.2: 时间轴约定标签与按月折叠样式 */
-.cn-arc-slot.plan {
-  background: color-mix(in srgb, var(--cn-tone-2) 15%, transparent);
-  color: var(--cn-tone-2);
-}
-.cn-arc-mfold {
-  margin-bottom: 6px;
-}
-.cn-arc-mfold:last-child { margin-bottom: 0; }
-.cn-arc-mhd {
-  list-style: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5px 4px;
-  font-size: 11.4px;
-  font-weight: 600;
-  color: var(--cn-fg);
-  opacity: 0.72;
-  user-select: none;
-}
-.cn-arc-mhd::-webkit-details-marker { display: none; }
-.cn-arc-mhd small { font-size: 10.5px; font-weight: 400; opacity: 0.65; }
-.cn-arc-mfold[open] > .cn-arc-mhd { opacity: 0.95; color: var(--cn-acc); margin-bottom: 4px; }
-
 
 /* v3.5.3: 全局温润圆润统一体系 + 无框加号 + 设置网格齐平 + 楼底不截断 */
-.cn-drawer, .cn-inline-wrap {
+.cn-drawer,
+.cn-inline-wrap {
   --cn-r-card: 18px;
   --cn-r-ctrl: 14px;
   --cn-r-in: 999px;
   --cn-r-tag: 999px;
 }
 .cn-card { border-radius: var(--cn-r-card) !important; }
-.cn-ldg-seg, .cn-seg { border-radius: 999px !important; padding: 3px !important; }
-.cn-ldg-seg button, .cn-seg button, .cn-btn, .cn-btn-xs { border-radius: 999px !important; }
-.cn-field input, .cn-field select, .cn-field textarea, .cn-preset-sel, .cn-calib-pop, .cn-calib-box, .cn-ctx-kpi, .cn-ctx-cell, .cn-kpi, .cn-tok-grid > *, .cn-tok-cell {
+.cn-ldg-seg,
+.cn-seg { border-radius: 999px !important; padding: 3px !important; }
+.cn-ldg-seg button,
+.cn-seg button,
+.cn-btn,
+.cn-btn-xs { border-radius: 999px !important; }
+.cn-field input,
+.cn-field select,
+.cn-field textarea,
+.cn-preset-sel,
+.cn-calib-pop,
+.cn-calib-box {
   border-radius: var(--cn-r-ctrl) !important;
 }
 .cn-calib-pop button { border-radius: 9px !important; }
-.cn-flow-tag, .cn-fm-pill, .cn-slot-pill, .cn-tl-fest-pill, .cn-jn-lbl, .cn-pill-soft, .cn-arc-slot {
+.cn-jn-lbl,
+.cn-pill-soft {
   border-radius: 999px !important;
   padding: 1px 8px !important;
   line-height: 1.65 !important;
@@ -2402,18 +1035,6 @@
 .cn-bar span { border-radius: 5px !important; }
 
 /* Borderless whisper-quiet + button matching ··· */
-.cn-arc-add {
-  border: 0 !important;
-  background: transparent !important;
-  opacity: 0.46;
-  font-size: 16px !important;
-  width: 24px;
-  height: 24px;
-}
-.cn-arc-add:hover, .cn-arc-add:active {
-  opacity: 1;
-  color: var(--cn-acc);
-}
 
 /* Pixel-aligned 2-column settings grid (select & input identical height/baseline) */
 .cn-grid2 {
@@ -2434,128 +1055,17 @@
 }
 
 /* In-chat fused footer: natural wrap on location (zero truncation!) + airy pill */
-.cn-inline-wrap.fused .cn-fm-fused-row {
-  align-items: flex-start !important;
-  gap: 8px;
-}
-.cn-inline-wrap.fused .cn-fm-fused-l {
-  align-items: baseline;
-  flex-wrap: wrap;
-  row-gap: 2px;
-}
-.cn-inline-wrap.fused .cn-fm-loc {
-  white-space: normal !important;
-  overflow: visible !important;
-  text-overflow: clip !important;
-  line-height: 1.5 !important;
-}
-.cn-inline-wrap.fused .cn-fm-fused-hint {
-  margin-top: 2px;
-}
-
 
 /* v3.5.4: 阅读区去胶囊化（同字号彩色加粗 + ·，基线齐平零臃肿）+ 分级摘要胶囊切换条 */
-.cn-flow-tag,
-.cn-slot-pill,
-.cn-arc-slot {
-  display: inline !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  padding: 0 !important;
-  margin-right: 5px !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  line-height: inherit !important;
-  vertical-align: baseline !important;
-  color: var(--cn-acc);
-}
-.cn-flow-tag::after,
-.cn-slot-pill::after,
-.cn-arc-slot::after {
-  content: " ·";
-  color: var(--cn-fg);
-  opacity: 0.38;
-  font-weight: 400;
-}
-.cn-flow-tag.t2,
-.cn-arc-slot.plan {
-  background: transparent !important;
-  color: var(--cn-tone-2) !important;
-}
-.cn-flow-tag.t3 {
-  background: transparent !important;
-  color: var(--cn-tone-3) !important;
-}
-.cn-flow-tag.t4 {
-  background: transparent !important;
-  color: var(--cn-tone-4) !important;
-}
-.cn-flow-row.struck .cn-flow-tag::after {
-  opacity: 0.25;
-}
-/* Compact 5-tier pill switcher inside Token Inspector */
-.cn-seg-sum {
-  display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  gap: 2px;
-  scrollbar-width: none;
-}
-.cn-seg-sum::-webkit-scrollbar { display: none; }
-.cn-seg-sum button {
-  flex: 1 0 auto;
-  font-size: 10.6px !important;
-  padding: 4px 7px !important;
-  white-space: nowrap;
-}
-/* Airy No.001 badge on Layer 1 top-left */
-.cn-inline-wrap.fused .cn-tl-ser {
-  margin-right: 6px !important;
-  padding: 1px 7px !important;
-  font-size: 10.5px !important;
-}
 
+/* Compact 5-tier pill switcher inside Token Inspector */
+
+/* Airy No.001 badge on Layer 1 top-left */
 
 /* v3.5.5: 同字号(12px)温润胶囊回归 + 设置项居中 + 楼底无胶囊同色序号 + 总览同款竖脊时间线 */
-.cn-flow-tag,
-.cn-slot-pill,
-.cn-arc-slot {
-  display: inline-block !important;
-  border-radius: 999px !important;
-  padding: 0 8px !important;
-  margin-right: 6px !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  line-height: 1.6 !important;
-  vertical-align: baseline !important;
-  background: var(--cn-acc-soft) !important;
-  color: var(--cn-acc) !important;
-}
-.cn-flow-tag::after,
-.cn-slot-pill::after,
-.cn-arc-slot::after {
-  content: none !important;
-}
-.cn-flow-tag.t2,
-.cn-arc-slot.plan {
-  background: color-mix(in srgb, var(--cn-tone-2) 14%, transparent) !important;
-  color: var(--cn-tone-2) !important;
-}
-.cn-flow-tag.t3 {
-  background: color-mix(in srgb, var(--cn-tone-3) 14%, transparent) !important;
-  color: var(--cn-tone-3) !important;
-}
-.cn-flow-tag.t4 {
-  background: color-mix(in srgb, var(--cn-tone-4) 15%, transparent) !important;
-  color: var(--cn-tone-4) !important;
-}
-.cn-flow-row.struck .cn-flow-tag {
-  background: transparent !important;
-  color: var(--cn-fg) !important;
-}
+
 /* Uniform 12px reading typography across flow & archive */
-.cn-flow-row, .cn-arc-entry, .cn-tl-txt {
+.cn-flow-row {
   font-size: 12px !important;
   line-height: 1.62 !important;
 }
@@ -2572,36 +1082,9 @@
 }
 
 /* In-chat Layer 1: No.001 plain text matching 5月14日 size & accent color */
-.cn-tl-ser-plain {
-  font-size: 13.5px !important;
-  font-weight: 700 !important;
-  color: var(--cn-acc) !important;
-  margin-right: 7px !important;
-  letter-spacing: 0.01em;
-}
-.cn-inline-wrap.fused .cn-tl-d1 {
-  font-size: 13.5px !important;
-  font-weight: 700 !important;
-  color: var(--cn-acc) !important;
-}
-.cn-inline-wrap.fused .cn-tl-d2 {
-  font-size: 12px !important;
-  opacity: 0.56 !important;
-}
-.cn-inline-wrap.fused .cn-tl-counts {
-  font-size: 11.5px !important;
-  opacity: 0.52 !important;
-}
-
 
 /* v3.5.6: 视觉字号光学齐平 + 设置折叠胶囊垂直居中 + 正文双块和谐独立 + 单竖线对齐 */
-.cn-flow-tag,
-.cn-arc-slot {
-  font-size: 11px !important;
-  font-weight: 500 !important;
-  padding: 0 7px !important;
-  line-height: 1.55 !important;
-}
+
 /* Unify No.001 (.cn-tier-pill) and Plot/Echo (.cn-jn-lbl) sizes in 记忆 tab */
 .cn-tier-pill,
 .cn-jn-lbl {
@@ -2614,17 +1097,7 @@
   align-items: center !important;
 }
 /* Settings fold-card right-side badge vertically centered with outer card */
-.cn-fold-card {
-  padding-top: 12px !important;
-  padding-bottom: 12px !important;
-}
-.cn-fold-hd {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  min-height: 24px !important;
-  line-height: 1.2 !important;
-}
+
 .cn-pill-soft {
   display: inline-flex !important;
   align-items: center !important;
@@ -2636,17 +1109,7 @@
   vertical-align: middle !important;
 }
 /* Clean inline slot text inside in-chat timeline (aligns all event & plan rows!) */
-.cn-tl-slot-txt {
-  color: var(--cn-acc);
-  font-weight: 600;
-  margin-right: 5px;
-}
-.cn-tl-slot-txt::after {
-  content: " ·";
-  color: var(--cn-fg);
-  opacity: 0.35;
-  font-weight: 400;
-}
+
 /* Separate harmonious in-chat Timeline + Summary rows */
 .cn-inline-wrap {
   display: flex;
@@ -2654,27 +1117,6 @@
   gap: 2px;
   margin-top: 10px;
 }
-.cn-fm-clean-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 3px 0;
-}
-.cn-fm-ser-plain {
-  flex-shrink: 0;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--cn-acc);
-  letter-spacing: 0.01em;
-}
-.cn-fm-clean-row .cn-fm-loc {
-  font-size: 12.2px !important;
-  line-height: 1.5 !important;
-  white-space: normal !important;
-  overflow: visible !important;
-  opacity: 0.82 !important;
-}
-
 
 /* v3.6.0: 全站 EP.01 无描边色块质感 + Route B 眉标上置 + 中轴双侧时间轴 (IMG_9524) + 摘要内外统一 */
 /* 1. EP.01-style borderless soft-wash surfaces & slim vertically-centered fold headers */
@@ -2682,12 +1124,7 @@
   border: 0 !important;
   background: color-mix(in srgb, var(--cn-fg) 3.8%, var(--cn-bg)) !important;
 }
-.cn-fold-card {
-  padding: 9px 14px !important;
-}
-.cn-fold-hd {
-  min-height: 22px !important;
-}
+
 .cn-pill-soft {
   border: 0 !important;
   background: color-mix(in srgb, var(--cn-fg) 6.5%, transparent) !important;
@@ -2739,109 +1176,6 @@
 }
 
 /* 3. IMG_9524-inspired Center-Spine Dual-Side Editorial Timeline */
-.cn-sp-rail {
-  list-style: none;
-  margin: 0;
-  padding: 4px 0;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.cn-sp-rail::before {
-  content: "";
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 50%;
-  width: 1px;
-  transform: translateX(-0.5px);
-  background: var(--cn-line-strong);
-  pointer-events: none;
-}
-.cn-sp-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
-  align-items: start;
-}
-.cn-sp-col {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 0;
-}
-.cn-sp-l {
-  text-align: right;
-  padding-right: 4px;
-}
-.cn-sp-r {
-  text-align: left;
-  padding-left: 4px;
-}
-.cn-sp-mid {
-  display: flex;
-  justify-content: center;
-  padding-top: 4px;
-  position: relative;
-  z-index: 1;
-}
-.cn-sp-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  box-sizing: border-box;
-  background: var(--cn-acc);
-}
-.cn-sp-dot.plan {
-  background: var(--cn-bg);
-  border: 1.8px solid var(--cn-tone-2);
-}
-.cn-sp-dot.both {
-  background: linear-gradient(90deg, var(--cn-acc) 50%, var(--cn-tone-2) 50%);
-}
-.cn-sp-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.cn-sp-kicker {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--cn-acc);
-  opacity: 0.85;
-}
-.cn-sp-kicker.plan {
-  color: var(--cn-tone-2);
-}
-.cn-sp-txt {
-  font-size: 11.8px;
-  line-height: 1.52;
-  color: var(--cn-fg);
-  opacity: 0.86;
-  overflow-wrap: anywhere;
-}
-.cn-sp-legend {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding-top: 4px;
-  font-size: 10.4px;
-  color: var(--cn-fg);
-  opacity: 0.52;
-}
-.cn-sp-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.cn-sp-legend .cn-sp-dot {
-  width: 6.5px;
-  height: 6.5px;
-}
 
 /* 4. Unified In-Chat Summary (IMG_9521 layout) & No-Wrap Dates in In-Chat Timeline */
 .cn-fm-ed-top {
@@ -2863,30 +1197,9 @@
   color: var(--cn-fg);
   opacity: 0.68;
 }
-.cn-tl-date {
-  white-space: nowrap !important;
-  display: inline-block;
-}
-.cn-tl-list {
-  gap: 7px !important;
-}
-
 
 /* v3.7.0: 全站 Route B 眉标大统一 + 修复设置折叠卡双层内边距 + 极简记忆占比条 + 取消正文左侧轴线 */
 /* 1. Fix double-stacked vertical padding on Settings fold cards -> crisp sleek 44px bar */
-.cn-fold-card {
-  padding: 0 !important;
-}
-.cn-fold-hd {
-  padding: 10px 14px !important;
-  min-height: 24px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-}
-.cn-fold-body {
-  padding: 0 14px 12px !important;
-}
 
 /* 2. Unify Plot / Echo / Bond / Canon in 记忆 & 正文摘要 to clean Route B kicker (no bulky pill!) */
 .cn-jn-lbl {
@@ -2901,167 +1214,12 @@
 }
 
 /* 3. In-chat expanded timeline: pure Route B kicker-above-prose (NO left vertical rail, NO clipped dots!) */
-.cn-inline-wrap .cn-tl-list {
-  list-style: none !important;
-  margin: 0 !important;
-  padding: 2px 0 !important;
-  border-left: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 0 !important;
-}
-.cn-inline-wrap .cn-tl-list::before {
-  display: none !important;
-  content: none !important;
-}
-.cn-tl-b {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 2px !important;
-  padding: 8px 2px !important;
-  border-top: 1px solid var(--cn-line-soft);
-  margin: 0 !important;
-}
-.cn-tl-b:first-child {
-  border-top: 0;
-  padding-top: 4px !important;
-}
-.cn-tl-b-btn {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 2px !important;
-  width: 100% !important;
-  padding: 0 !important;
-  text-align: left !important;
-  background: transparent !important;
-  border: 0 !important;
-}
-.cn-tl-b-hd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.cn-tl-bk {
-  font-size: 10.8px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  line-height: 1.3;
-  color: var(--cn-acc);
-}
-.cn-tl-bk.plan {
-  color: var(--cn-tone-2);
-}
-.cn-tl-bt {
-  font-size: 12.4px;
-  line-height: 1.62;
-  color: var(--cn-fg);
-  opacity: 0.88;
-  overflow-wrap: anywhere;
-}
-.cn-tl-b .cn-tl-tag {
-  flex-shrink: 0;
-  font-size: 10.5px;
-  padding: 1px 9px;
-  border-radius: 999px;
-  border: 0;
-  background: color-mix(in srgb, var(--cn-fg) 7%, transparent);
-  color: var(--cn-fg);
-  opacity: 0.78;
-}
-.cn-tl-b.picked .cn-tl-tag {
-  background: var(--cn-acc) !important;
-  color: var(--cn-bg) !important;
-  opacity: 1 !important;
-  font-weight: 600;
-}
-.cn-tl-mhead {
-  margin: 8px 0 2px !important;
-  padding: 0 2px !important;
-  font-size: 10.8px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.05em;
-  color: var(--cn-fg);
-  opacity: 0.45;
-}
 
 /* 4. Single-focus Memory Proportion Bar in Token Distribution */
-.cn-tok-bar-single {
-  height: 7px !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
-  overflow: hidden !important;
-}
-.cn-tok-bar-single .t-mem-all {
-  height: 100% !important;
-  border-radius: 999px !important;
-  min-width: 3px;
-}
-.cn-tok-legend-split {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  width: 100%;
-}
-.cn-tok-legend-split b {
-  font-weight: 700;
-  color: var(--cn-acc);
-  margin-left: 2px;
-}
-
 
 /* v3.7.1: 去掉楼底时间线滑动条与分割线 + 选这条舒展对齐 + 设置折叠条严格垂直居中 */
-.cn-tl-scroll {
-  max-height: none !important;
-  overflow: visible !important;
-  padding-right: 0 !important;
-  scrollbar-width: none !important;
-}
-.cn-tl-scroll::-webkit-scrollbar {
-  display: none !important;
-}
-.cn-tl-b {
-  border-top: 0 !important;
-  padding: 6px 0 !important;
-  gap: 3px !important;
-}
-.cn-tl-b-hd {
-  width: 100%;
-  box-sizing: border-box;
-  padding-right: 0 !important;
-}
-.cn-tl-b .cn-tl-tag {
-  padding: 2px 10px !important;
-  line-height: 1.4 !important;
-}
-/* Pixel-accurate vertical centering on Settings <details><summary class="cn-fold-hd"> */
-.cn-fold-card > summary.cn-fold-hd {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  padding: 0 14px !important;
-  margin: 0 !important;
-  box-sizing: border-box !important;
-}
-.cn-fold-card > summary.cn-fold-hd > span {
-  display: inline-flex !important;
-  align-items: center !important;
-  margin: 0 !important;
-  line-height: 1.2 !important;
-}
-.cn-fold-card > summary.cn-fold-hd > .cn-pill-soft {
-  height: 24px !important;
-  padding: 0 10px !important;
-  line-height: 24px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
 
+/* Pixel-accurate vertical centering on Settings <details><summary class="cn-fold-hd"> */
 
 /* v3.8.0: 全局零分割线 + 全局隐藏滚动条 + 世界分岔无字亮框 + IMG_9535 整合楼底 + 点击占比条 */
 .cn-flow-row,
@@ -3071,11 +1229,9 @@
 .cn-tl,
 .cn-fm,
 .cn-fold-lite,
-.cn-fold-body,
 .cn-sec-hd,
 .cn-mem-sec,
-.cn-jn-row,
-.cn-arc-card .cn-arc-mfold {
+.cn-jn-row {
   border-top: 0 !important;
   border-bottom: 0 !important;
 }
@@ -3093,108 +1249,29 @@
   width: 0 !important;
   height: 0 !important;
 }
-.cn-tok-bar-btn {
-  display: block;
-  width: 100%;
-  border: 0;
-  padding: 0;
-  margin: 2px 0 4px;
-  cursor: pointer;
-}
-.cn-tl-b.maybe {
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-  padding: 8px 11px !important;
-  margin: 4px 0 !important;
-  border-radius: 12px !important;
-  border: 1.5px solid transparent !important;
-  background: color-mix(in srgb, var(--cn-fg) 4%, transparent) !important;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-.cn-tl-b.maybe.picked {
-  border-color: var(--cn-acc) !important;
-  background: color-mix(in srgb, var(--cn-acc) 9%, transparent) !important;
-}
+
 .cn-inline-wrap {
   gap: 3px !important;
   padding-top: 6px !important;
 }
-.cn-fm-ed-inline {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: nowrap;
-}
-.cn-fm-ed-inline .cn-tier-pill {
-  flex-shrink: 0;
-}
-.cn-fm-ed-scene-inline {
-  font-size: 12.2px;
-  line-height: 1.5;
-  color: var(--cn-fg);
-  opacity: 0.72;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.cn-arc-rail {
-  padding-left: 14px !important;
-  gap: 12px !important;
-}
-.cn-arc-node::before {
-  left: -18px !important;
-  top: 4px !important;
-}
-
 
 /* v3.8.1: 进度条强调色显形 + 脉络与时间轴字号严格统一 + 世界分岔平时无底框 + 摘要眉标加粗斜体 */
-.cn-tok-bar-btn {
-  display: flex !important;
-  align-items: stretch !important;
-}
-.cn-tok-bar-single .t-mem-all {
-  display: block !important;
-  flex: 0 0 auto !important;
-  background: var(--cn-acc) !important;
-  height: 100% !important;
-  border-radius: 999px !important;
-}
-.cn-tok-inspect {
-  border-top: 0 !important;
-  margin-top: 8px !important;
-  padding-top: 4px !important;
-}
 
 /* Exact identical font size across 当前脉络 & 时间轴 */
 .cn-flow-txt,
-.cn-kicker-row .cn-flow-txt,
-.cn-arc-node .cn-flow-txt {
+.cn-kicker-row .cn-flow-txt {
   font-size: 12.2px !important;
   line-height: 1.62 !important;
   color: var(--cn-fg) !important;
   opacity: 0.88 !important;
 }
-.cn-flow-kicker,
-.cn-arc-node .cn-flow-kicker {
+.cn-flow-kicker {
   font-size: 10.8px !important;
   font-weight: 700 !important;
   line-height: 1.3 !important;
 }
 
 /* 世界分岔: 平时纯平面无底框，点选后才高亮外框 */
-.cn-tl-b.maybe {
-  padding: 6px 0 !important;
-  margin: 0 !important;
-  background: transparent !important;
-  border: 1.5px solid transparent !important;
-  border-radius: 12px !important;
-}
-.cn-tl-b.maybe.picked {
-  padding: 8px 11px !important;
-  margin: 4px 0 !important;
-  border-color: var(--cn-acc) !important;
-  background: color-mix(in srgb, var(--cn-acc) 9%, transparent) !important;
-}
 
 /* 摘要 Plot / Echo / Bond / Canon 眉标加粗斜体 */
 .cn-jn-lbl {
@@ -3215,7 +1292,8 @@
    ========================================================================== */
 
 /* 1. Surface Ladder & 8-Tone Theme-Native Analogous Palette */
-.cn-drawer, .cn-inline-wrap {
+.cn-drawer,
+.cn-inline-wrap {
   --cn-surf-1: color-mix(in srgb, var(--cn-fg) 4.2%, transparent);
   --cn-surf-2: color-mix(in srgb, var(--cn-fg) 5.5%, transparent);
   --cn-surf-ctrl: color-mix(in srgb, var(--cn-fg) 6.5%, transparent);
@@ -3225,7 +1303,8 @@
   --cn-tone-8: color-mix(in srgb, var(--cn-tone-2) 68%, var(--cn-fg));
 }
 @supports (color: oklch(from red l c h)) {
-  .cn-drawer, .cn-inline-wrap {
+  .cn-drawer,
+.cn-inline-wrap {
     --cn-tone-5: oklch(from var(--cn-tone-1) l c calc(h + 34));
     --cn-tone-6: oklch(from var(--cn-tone-1) l c calc(h - 34));
     --cn-tone-7: oklch(from var(--cn-tone-2) l c calc(h + 46));
@@ -3238,37 +1317,62 @@
 .cn-echo-line.c7 { border-left-color: var(--cn-tone-8); }
 
 /* 2. Global iOS Zero-Delay Touch & Borderless Tonal Surfaces */
-.cn-drawer, .cn-drawer *, .cn-inline-wrap, .cn-inline-wrap * {
+.cn-drawer,
+.cn-drawer *,
+.cn-inline-wrap,
+.cn-inline-wrap * {
   touch-action: manipulation !important;
   -webkit-tap-highlight-color: transparent !important;
 }
-.cn-hero, .cn-card, .cn-cal, .cn-fold-card {
+.cn-hero,
+.cn-card,
+.cn-cal {
   border: 0 !important;
   box-shadow: none !important;
   background: var(--cn-surf-1) !important;
   border-radius: 16px !important;
 }
-.cn-tok-box, .cn-kpi, .cn-tok-cell, .cn-tok-grid > *,
-.cn-calib-box, .cn-cal-add-box, .cn-ctx-kpi, .cn-ctx-cell,
-.cn-inj-pre, .cn-opt-card {
+.cn-calib-box {
   border: 0 !important;
   box-shadow: none !important;
   background: var(--cn-surf-2) !important;
   border-radius: 12px !important;
 }
-.cn-hd, .cn-tabs, .cn-hero > *, .cn-ms-top, .cn-ms-row, .cn-hd *,
-.cn-tabs button, .cn-close, .cn-btn, .cn-btn-xs, .cn-ldg-seg, .cn-seg,
-.cn-pill-soft, .cn-field input, .cn-field select, .cn-field textarea,
-.cn-preset-sel, .cn-calib-ta, .cn-draft-ta, .cn-prompt, .cn-calib-pop,
-.cn-tier-grid6 button, .cn-mini-num {
+.cn-hd,
+.cn-tabs,
+.cn-hero > *,
+.cn-hd *,
+.cn-tabs button,
+.cn-btn,
+.cn-btn-xs,
+.cn-ldg-seg,
+.cn-seg,
+.cn-pill-soft,
+.cn-field input,
+.cn-field select,
+.cn-field textarea,
+.cn-preset-sel,
+.cn-calib-ta,
+.cn-draft-ta,
+.cn-prompt,
+.cn-calib-pop,
+.cn-tier-grid6 button,
+.cn-mini-num {
   border: 0 !important;
   border-top: 0 !important;
   border-bottom: 0 !important;
   box-shadow: none !important;
 }
-.cn-close, .cn-btn, .cn-btn-xs, .cn-field input, .cn-field select,
-.cn-field textarea, .cn-preset-sel, .cn-calib-ta, .cn-draft-ta,
-.cn-prompt, .cn-mini-num {
+.cn-btn,
+.cn-btn-xs,
+.cn-field input,
+.cn-field select,
+.cn-field textarea,
+.cn-preset-sel,
+.cn-calib-ta,
+.cn-draft-ta,
+.cn-prompt,
+.cn-mini-num {
   background: var(--cn-surf-ctrl) !important;
 }
 .cn-mini-num { border-radius: 8px !important; }
@@ -3287,67 +1391,65 @@
 .cn-seg button.on,
 .cn-btn.on,
 .cn-btn.primary,
-.cn-tier-grid6 button.on,
-.cn-opt-card.on {
+.cn-tier-grid6 button.on {
   background: color-mix(in srgb, var(--cn-acc) 15%, transparent) !important;
   color: var(--cn-acc) !important;
   font-weight: 600 !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-acc) 30%, transparent) !important;
 }
-.cn-tier-grid6 button.on span, .cn-tier-grid6 button.on b {
+.cn-tier-grid6 button.on span,
+.cn-tier-grid6 button.on b {
   color: var(--cn-acc) !important;
   opacity: 1 !important;
 }
-.cn-btn.primary:hover, .cn-btn.primary:active {
+.cn-btn.primary:hover,
+.cn-btn.primary:active {
   background: color-mix(in srgb, var(--cn-acc) 21%, transparent) !important;
 }
 
 /* 4. Strict 4-Step Typography Scale (15 / 13 / 12 / 11px) & Heatmap Micro-Squares */
-.cn-title { font-size: 15px !important; font-weight: 700 !important; }
-.cn-sec-hd, .cn-sec-hd > span, .cn-fold-hd > span:first-child,
-.cn-tabs button, .cn-top-hm-hd > span:first-child {
+
+.cn-sec-hd,
+.cn-sec-hd > span,
+.cn-tabs button {
   font-size: 13px !important;
   font-weight: 600 !important;
 }
-.cn-top-hm-hd {
-  display: flex !important;
-  align-items: baseline !important;
-  justify-content: space-between !important;
-}
-.cn-top-hm-hd > span:first-child { color: var(--cn-fg) !important; opacity: 0.94 !important; }
-.cn-flow-txt, .cn-kicker-row .cn-flow-txt, .cn-arc-node .cn-flow-txt,
-.cn-tl-bt, .cn-jn-plot, .cn-jn-txt, .cn-field, .cn-field span,
-.cn-field input, .cn-field select, .cn-field textarea, .cn-chk,
-.cn-tok-grid > *, .cn-tok-cell, .cn-bd-top, .cn-muted {
+
+.cn-flow-txt,
+.cn-kicker-row .cn-flow-txt,
+.cn-jn-plot,
+.cn-jn-txt,
+.cn-field,
+.cn-field span,
+.cn-field input,
+.cn-field select,
+.cn-field textarea,
+.cn-chk,
+.cn-muted {
   font-size: 12px !important;
 }
-.cn-flow-kicker, .cn-arc-node .cn-flow-kicker, .cn-tl-bk, .cn-jn-lbl,
-.cn-tok-box span, .cn-kpi span, .cn-pill-soft, .cn-arc-title small,
-.cn-arc-mhd, .cn-ver, .cn-top-hm-hd > .cn-muted, .cn-dos-metrics,
-.cn-legend, .cn-sec-hd > .cn-muted {
+.cn-flow-kicker,
+.cn-jn-lbl,
+.cn-pill-soft,
+.cn-dos-metrics,
+.cn-legend,
+.cn-sec-hd > .cn-muted {
   font-size: 11px !important;
 }
-.cn-top-hm-hd > .cn-muted, .cn-dos-metrics, .cn-legend, .cn-sec-hd > .cn-muted {
+.cn-dos-metrics,
+.cn-legend,
+.cn-sec-hd > .cn-muted {
   font-weight: 400 !important;
   opacity: 0.54 !important;
 }
-.cn-bar span, .cn-bar-cell, .cn-legend i {
+.cn-bar span,
+.cn-bar-cell,
+.cn-legend i {
   border-radius: 3px !important;
 }
 
 /* 5. Overview 时间轴 Header Alignment (+ dead-level with 周 月 年) */
-.cn-arc-hd-r { display: inline-flex !important; align-items: center !important; gap: 6px !important; }
-.cn-arc-tabs { display: inline-flex !important; align-items: center !important; gap: 2px !important; }
-.cn-arc-tabs button {
-  height: 24px !important; line-height: 24px !important; padding: 0 6px !important;
-  display: inline-flex !important; align-items: center !important; justify-content: center !important;
-}
-.cn-arc-tabs button.on::after { bottom: 1px !important; }
-.cn-arc-add {
-  height: 24px !important; width: 24px !important; padding: 0 !important; margin: 0 !important;
-  line-height: 1 !important; display: inline-flex !important; align-items: center !important;
-  justify-content: center !important; transform: translateY(-0.5px);
-}
 
 /* 6. In-Chat Seamless 2-Row Footer & Unified Rail+Dot Timeline */
 .cn-inline-wrap {
@@ -3383,84 +1485,21 @@
   line-height: 1.5 !important;
   margin-top: 1px !important;
 }
-.cn-inline-wrap .cn-tl-head, .cn-inline-wrap .cn-fm-sum { padding: 2px 0 !important; }
-.cn-inline-wrap .cn-tl-d1 { font-size: 14px !important; font-weight: 700 !important; color: var(--cn-acc) !important; }
-.cn-inline-wrap .cn-tl-d2, .cn-inline-wrap .cn-tl-counts { font-size: 12px !important; font-weight: 400 !important; opacity: 0.62 !important; }
-.cn-inline-wrap .cn-fm-ed-inline { gap: 7px !important; align-items: baseline !important; }
-.cn-inline-wrap .cn-fm-ed-inline .cn-tier-pill {
-  background: transparent !important; padding: 0 !important; border-radius: 0 !important;
-  font-size: 12px !important; font-weight: 700 !important; color: var(--cn-acc) !important; line-height: 1.5 !important;
-}
-.cn-inline-wrap .cn-fm-ed-scene-inline { font-size: 12px !important; opacity: 0.68 !important; line-height: 1.5 !important; }
+.cn-inline-wrap .cn-tl-head,
+.cn-inline-wrap .cn-fm-sum { padding: 2px 0 !important; }
 
-.cn-inline-wrap .cn-tl-mb { margin: 4px 0 !important; padding: 2px 0 0 !important; border-left: 0 !important; }
-.cn-inline-wrap .cn-tl-scroll { max-height: none !important; overflow: visible !important; -webkit-overflow-scrolling: auto !important; }
-.cn-inline-wrap .cn-tl-list::before { display: none !important; content: none !important; }
-.cn-inline-wrap .cn-tl-list {
-  list-style: none !important;
-  margin: 2px 0 2px 4px !important;
-  padding: 2px 0 2px 14px !important;
-  border-left: 1.5px solid var(--cn-line-strong) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
-}
-.cn-inline-wrap .cn-tl-mb[hidden],
-.cn-inline-wrap .cn-fm-body[hidden],
-.cn-inline-wrap .cn-tl-list[hidden],
-.cn-inline-wrap .cn-tl-past-list[hidden] {
+.cn-inline-wrap .cn-fm-body[hidden] {
   display: none !important;
 }
-.cn-inline-wrap .cn-tl-b { position: relative !important; border: 0 !important; padding: 0 !important; margin: 0 !important; background: transparent !important; }
-.cn-inline-wrap .cn-tl-b.today::before,
-.cn-inline-wrap .cn-tl-b.past::before,
-.cn-inline-wrap .cn-tl-b.fut::before,
-.cn-inline-wrap .cn-tl-b.maybe::before {
-  content: "" !important; position: absolute !important; left: -18.25px !important; top: 4px !important;
-  width: 7px !important; height: 7px !important; border-radius: 50% !important; box-sizing: border-box !important;
-  transition: background 0.14s ease, border-color 0.14s ease !important;
-}
-.cn-inline-wrap .cn-tl-b.today::before { background: var(--cn-acc) !important; border: 1.6px solid var(--cn-acc) !important; }
-.cn-inline-wrap .cn-tl-b.past::before  { background: var(--cn-tone-3) !important; border: 1.6px solid var(--cn-tone-3) !important; }
-.cn-inline-wrap .cn-tl-b.fut::before   { background: var(--cn-bg) !important; border: 1.6px solid var(--cn-tone-2) !important; }
-.cn-inline-wrap .cn-tl-b.maybe::before { background: var(--cn-bg) !important; border: 1.6px solid var(--cn-tone-5) !important; }
-.cn-inline-wrap .cn-tl-b.maybe.picked::before { background: var(--cn-acc) !important; border: 1.6px solid var(--cn-acc) !important; }
-.cn-inline-wrap .cn-tl-b.empty::before { display: none !important; }
-
-.cn-inline-wrap .cn-tl-mhead {
-  margin: 10px 0 4px !important; padding: 0 !important;
-  font-style: italic !important; font-size: 11px !important; font-weight: 700 !important; opacity: 0.55 !important;
-}
-.cn-inline-wrap .cn-tl-b.maybe .cn-tl-bk { color: var(--cn-tone-5) !important; }
-.cn-inline-wrap .cn-tl-b.maybe.picked .cn-tl-bk { color: var(--cn-acc) !important; }
-.cn-inline-wrap .cn-tl-b.maybe .cn-tl-mbtn {
-  display: flex; flex-direction: column; gap: 1px; text-align: left; cursor: pointer; border: 0 !important;
-  padding: 4px 8px !important; margin: -4px 0 -4px -8px !important; width: calc(100% + 8px) !important;
-  border-radius: 8px !important; background: transparent !important; box-shadow: none !important;
-  transition: background 0.14s ease, box-shadow 0.14s ease !important;
-}
-.cn-inline-wrap .cn-tl-b.maybe.picked .cn-tl-mbtn {
-  background: color-mix(in srgb, var(--cn-acc) 7%, transparent) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-acc) 36%, transparent) !important;
-}
-.cn-inline-wrap .cn-tl-foot { border-top: 0 !important; margin-top: 2px !important; padding-top: 2px !important; }
 
 button.cn-fm-sum {
   width: 100% !important; margin: 0 !important; border: 0 !important; background: transparent !important;
   text-align: left !important; color: inherit !important; font: inherit !important;
   box-shadow: none !important; outline: none !important; cursor: pointer !important;
 }
-button.cn-tl-past-btn {
-  display: inline-flex !important; align-items: center !important; gap: 5px !important;
-  margin: 0 0 6px !important; padding: 2px 0 !important; border: 0 !important;
-  background: transparent !important; color: var(--cn-fg) !important; opacity: 0.52 !important;
-  font-size: 11px !important; font-weight: 500 !important; cursor: pointer !important; outline: none !important;
-}
-.cn-tl-past-fold.open > button.cn-tl-past-btn { opacity: 0.78 !important; color: var(--cn-acc) !important; }
 
 /* 7. Unified Borderless Frosted-Glass Pill Toggles & Selectable Cards (Zero Checkboxes, Zero Checkmarks, 100% Theme-Immune) */
-#cn-drawer.cn-drawer label.cn-chk > input[type="checkbox"],
-#cn-drawer.cn-drawer label.cn-opt-card > input[type="radio"] {
+#cn-drawer.cn-drawer label.cn-chk > input[type="checkbox"] {
   position: absolute !important;
   opacity: 0 !important;
   width: 0 !important;
@@ -3474,9 +1513,7 @@ button.cn-tl-past-btn {
   clip-path: none !important;
 }
 #cn-drawer.cn-drawer label.cn-chk > input[type="checkbox"]::before,
-#cn-drawer.cn-drawer label.cn-chk > input[type="checkbox"]::after,
-#cn-drawer.cn-drawer label.cn-opt-card > input[type="radio"]::before,
-#cn-drawer.cn-drawer label.cn-opt-card > input[type="radio"]::after {
+#cn-drawer.cn-drawer label.cn-chk > input[type="checkbox"]::after {
   content: none !important;
   display: none !important;
 }
@@ -3510,58 +1547,20 @@ button.cn-tl-past-btn {
   font-weight: 600 !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-acc) 30%, transparent) !important;
 }
-#cn-drawer.cn-drawer .cn-chk-grid2 {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-}
-#cn-drawer.cn-drawer .cn-chk-grid2 > label.cn-chk:last-child:nth-child(odd) {
-  grid-column: 1 / -1 !important;
-}
-#cn-drawer.cn-drawer label.cn-opt-card {
-  position: relative !important;
-  padding: 9px 14px !important;
-  color: var(--cn-fg) !important;
-  opacity: 0.72 !important;
-  transition: background 0.14s ease, color 0.14s ease, opacity 0.14s ease !important;
-}
-#cn-drawer.cn-drawer label.cn-opt-card.on {
-  opacity: 1 !important;
-  color: var(--cn-acc) !important;
-  font-weight: 600 !important;
-}
 
 /* v4.0.8: 自动复用状态栏 title/sub 的摘要标题美学（全主题自适应） */
-.cn-fm-ed-title-wrap {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: baseline !important;
-  gap: 2px 8px !important;
-  margin-top: 3px !important;
-  line-height: 1.38 !important;
-}
+
 .cn-fm-ed-title {
   font-size: 13.5px !important;
   font-weight: 700 !important;
   letter-spacing: 0.03em !important;
   color: var(--cn-fg) !important;
 }
-.cn-fm-ed-sub {
-  font-size: 11px !important;
-  font-style: italic !important;
-  font-weight: 400 !important;
-  letter-spacing: 0.02em !important;
-  color: var(--cn-fg) !important;
-  opacity: 0.52 !important;
-}
+
 .cn-fm-ed-scene.has-title {
   margin-top: 2px !important;
   font-size: 11.2px !important;
   opacity: 0.62 !important;
-}
-.cn-jn-title-wrap {
-  margin-top: 4px !important;
-  margin-bottom: 1px !important;
 }
 
 /* v4.0.10: 彻底防止 No.001 序号在窄屏下断行成 No.00 / 1 */
@@ -3855,9 +1854,7 @@ button.cn-tl-past-btn {
 .cn-ldg-group {
   overflow: visible !important;
 }
-.cn-ldg-seg-wrap {
-  padding: 10px 12px 4px !important;
-}
+
 .cn-ldg-group .cn-ldg-seg {
   display: grid !important;
   grid-template-columns: repeat(4, 1fr) !important;
@@ -3940,77 +1937,6 @@ button.cn-tl-past-btn {
   font-weight: 500 !important;
   opacity: 0.5 !important;
 }
-.cn-tok-list {
-  display: flex !important;
-  flex-direction: column !important;
-}
-.cn-tok-row {
-  position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  width: 100% !important;
-  min-height: 44px !important;
-  padding: 0 14px !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  color: var(--cn-fg) !important;
-  font-size: 13.5px !important;
-  text-align: left !important;
-  cursor: pointer !important;
-  touch-action: manipulation !important;
-  transition: background-color 0.14s ease !important;
-}
-.cn-tok-row:not(:last-child)::after {
-  content: "" !important;
-  position: absolute !important;
-  left: 14px !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  height: 0.5px !important;
-  background: color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
-}
-.cn-tok-row.on {
-  background: color-mix(in srgb, var(--cn-acc) 9%, transparent) !important;
-}
-.cn-tok-row-lbl {
-  font-weight: 450 !important;
-}
-.cn-tok-row-val {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  font-variant-numeric: tabular-nums !important;
-}
-.cn-tok-row-val b {
-  font-size: 13.5px !important;
-  font-weight: 600 !important;
-  color: var(--cn-fg) !important;
-}
-.cn-tok-row-val small {
-  min-width: 30px !important;
-  text-align: right !important;
-  font-size: 11.5px !important;
-  font-weight: 500 !important;
-  color: color-mix(in srgb, var(--cn-fg) 52%, transparent) !important;
-}
-.cn-ios-chev {
-  font-style: normal !important;
-  font-size: 15px !important;
-  line-height: 1 !important;
-  color: color-mix(in srgb, var(--cn-fg) 32%, transparent) !important;
-  margin-left: 2px !important;
-}
-.cn-tok-group .cn-tok-inspect {
-  margin: 0 !important;
-  padding: 10px 14px 12px !important;
-  border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
-  border-radius: 0 !important;
-  background: color-mix(in srgb, var(--cn-fg) 2.5%, transparent) !important;
-}
 
 /* 4. 记忆页：统一 iOS 分段层级栏 + 连体轻质感操作栏 + 12px 笔记卡片 */
 #cn-drawer .cn-tier-grid6 {
@@ -4054,42 +1980,7 @@ button.cn-tl-past-btn {
 #cn-drawer .cn-tier-grid6 > button.on b {
   color: var(--cn-acc) !important;
 }
-#cn-drawer .cn-act-grid4 {
-  display: grid !important;
-  grid-template-columns: repeat(4, 1fr) !important;
-  gap: 0 !important;
-  margin-top: -8px !important;
-  border-radius: 10px !important;
-  background: color-mix(in srgb, var(--cn-fg) 3.8%, var(--cn-bg)) !important;
-  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
-  overflow: hidden !important;
-}
-#cn-drawer .cn-act-grid4 > button {
-  position: relative !important;
-  height: 36px !important;
-  padding: 0 4px !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  color: var(--cn-acc) !important;
-  font-size: 12px !important;
-  font-weight: 500 !important;
-  box-shadow: none !important;
-}
-#cn-drawer .cn-act-grid4 > button:not(:last-child)::after {
-  content: "" !important;
-  position: absolute !important;
-  right: 0 !important;
-  top: 8px !important;
-  bottom: 8px !important;
-  width: 0.5px !important;
-  background: color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
-}
-#cn-drawer .cn-act-grid4 > button.on {
-  background: color-mix(in srgb, var(--cn-acc) 12%, transparent) !important;
-  font-weight: 600 !important;
-}
+
 #cn-drawer .cn-mem-sec > .cn-sec-hd {
   padding: 0 12px 6px !important;
   margin: 0 !important;
@@ -4097,7 +1988,6 @@ button.cn-tl-past-btn {
   font-weight: 500 !important;
   color: color-mix(in srgb, var(--cn-fg) 54%, transparent) !important;
 }
-#cn-drawer .cn-jn-item,
 #cn-drawer .cn-card {
   border-radius: 12px !important;
   background: color-mix(in srgb, var(--cn-fg) 3.8%, var(--cn-bg)) !important;
@@ -4324,44 +2214,7 @@ button.cn-tl-past-btn {
 }
 
 /* v4.4.1: 手风琴就地展开 + 箭头向下旋转 + 全局统一原生 iOS 分段控件 (.cn-seg) */
-.cn-tok-item {
-  position: relative !important;
-}
-.cn-tok-item:not(:last-child)::after {
-  content: "" !important;
-  position: absolute !important;
-  left: 14px !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  height: 0.5px !important;
-  background: color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
-  pointer-events: none !important;
-}
-.cn-tok-item .cn-tok-row::after {
-  display: none !important;
-  content: none !important;
-}
-.cn-ios-chev {
-  display: inline-block !important;
-  transition: transform 0.18s ease, color 0.18s ease !important;
-}
-.cn-tok-row.on .cn-ios-chev {
-  transform: rotate(90deg) !important;
-  color: var(--cn-acc) !important;
-}
-.cn-tok-item .cn-tok-inspect {
-  margin: 0 !important;
-  padding: 8px 14px 12px !important;
-  border-top: 0 !important;
-  border-radius: 0 !important;
-  background: color-mix(in srgb, var(--cn-fg) 2.2%, transparent) !important;
-}
-.cn-tok-item .cn-inj-pre {
-  border-radius: 9px !important;
-  background: color-mix(in srgb, var(--cn-bg) 82%, transparent) !important;
-  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
-  padding: 8px 10px !important;
-}
+
 /* 全局统一 .cn-seg 为原生 iOS 分段控件（替换旧版椭圆描边药丸） */
 #cn-drawer .cn-seg {
   display: flex !important;
@@ -4576,55 +2429,6 @@ button.cn-tl-past-btn {
 }
 
 /* 4. 手动总结单选列表：改为原生 iOS Grouped Inset Radio List */
-#cn-drawer .cn-opt-list {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 0 !important;
-  border-radius: 10px !important;
-  background: color-mix(in srgb, var(--cn-bg) 76%, transparent) !important;
-  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
-  overflow: hidden !important;
-}
-#cn-drawer .cn-opt-card {
-  position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  flex-wrap: wrap !important;
-  gap: 6px !important;
-  min-height: 42px !important;
-  padding: 8px 12px !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  font-size: 13px !important;
-  cursor: pointer !important;
-}
-#cn-drawer .cn-opt-card:not(:last-child)::after {
-  content: "" !important;
-  position: absolute !important;
-  left: 12px !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  height: 0.5px !important;
-  background: color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
-}
-#cn-drawer .cn-opt-card.on {
-  background: color-mix(in srgb, var(--cn-acc) 9%, transparent) !important;
-  color: var(--cn-fg) !important;
-}
-#cn-drawer .cn-opt-card input[type="radio"] {
-  accent-color: var(--cn-acc) !important;
-  margin: 0 2px 0 0 !important;
-}
-#cn-drawer .cn-opt-sub {
-  padding: 8px 12px !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-}
 
 /* 5. 全局子面板输入框 / 文本域 / 下拉框 / 复选框 统一原生 iOS 表单风格 */
 #cn-drawer .cn-field {
@@ -4754,7 +2558,6 @@ button.cn-tl-past-btn {
 
 /* 2. 手记/备忘录风格卡片与分段浮块（日夜双态自动切换） */
 #cn-drawer .cn-ios-group,
-#cn-drawer .cn-jn-item,
 #cn-drawer .cn-card,
 #cn-drawer .cn-sheet-panel {
   background: var(--cn-ios-surface) !important;
@@ -4777,26 +2580,6 @@ button.cn-tl-past-btn {
 }
 
 /* 3. Apple 备忘录折叠展开规范：展开行绝不涂色带，保持同一张纸面自然过渡 */
-#cn-drawer .cn-tok-row.on {
-  background: transparent !important;
-}
-#cn-drawer .cn-tok-row:active {
-  background: color-mix(in srgb, var(--cn-fg) 5%, transparent) !important;
-}
-#cn-drawer .cn-tok-row.on .cn-tok-row-lbl {
-  color: var(--cn-acc) !important;
-  font-weight: 500 !important;
-}
-#cn-drawer .cn-tok-item .cn-tok-inspect {
-  background: transparent !important;
-  padding: 2px 14px 12px !important;
-}
-#cn-drawer .cn-tok-item .cn-inj-pre {
-  background: var(--cn-ios-inner) !important;
-  border: 0 !important;
-  border-radius: 10px !important;
-  padding: 10px 12px !important;
-}
 
 /* 4. 统一「校准 ⌄」与「↻ 刷新」头部动作按钮 */
 #cn-drawer .cn-ldg-more {
@@ -4808,38 +2591,6 @@ button.cn-tl-past-btn {
 }
 
 /* 5. 记忆页工具栏（备忘录轻动作栏：去掉第三排灰框，告别三层叠罗汉） */
-#cn-drawer .cn-act-grid4 {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 4px !important;
-  margin-top: -10px !important;
-  padding: 0 2px !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-#cn-drawer .cn-act-grid4 > button {
-  flex: 1 1 0 !important;
-  height: 30px !important;
-  padding: 0 6px !important;
-  border: 0 !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  color: var(--cn-acc) !important;
-  font-size: 12.5px !important;
-  font-weight: 500 !important;
-}
-#cn-drawer .cn-act-grid4 > button::after {
-  display: none !important;
-  content: none !important;
-}
-#cn-drawer .cn-act-grid4 > button.on {
-  background: color-mix(in srgb, var(--cn-acc) 12%, transparent) !important;
-  color: var(--cn-acc) !important;
-  font-weight: 600 !important;
-}
 
 /* 6. 修复记忆页「当前 (0) | 已收纳 (0)」分段按钮被挤截断成省略号 */
 #cn-drawer .cn-sub-bar .cn-seg {
@@ -4859,7 +2610,6 @@ button.cn-tl-past-btn {
   background: var(--cn-ios-surface) !important;
 }
 #cn-drawer .cn-sheet-rows,
-#cn-drawer .cn-opt-list,
 #cn-drawer .cn-co-box {
   background: var(--cn-ios-inner) !important;
   border: 0 !important;
@@ -4909,25 +2659,7 @@ button.cn-tl-past-btn {
   font-weight: 500 !important;
   opacity: 0.5 !important;
 }
-.cn-tok-audit-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 2px !important;
-  border: 0 !important;
-  background: transparent !important;
-  padding: 2px 0 !important;
-  color: color-mix(in srgb, var(--cn-fg) 48%, transparent) !important;
-  font-size: 12px !important;
-  font-weight: 450 !important;
-  cursor: pointer !important;
-}
-.cn-tok-audit-btn.on {
-  color: var(--cn-acc) !important;
-}
-.cn-tok-audit-btn.on .cn-ios-chev {
-  transform: rotate(90deg) !important;
-  color: var(--cn-acc) !important;
-}
+
 .cn-ios-bar {
   display: flex !important;
   align-items: stretch !important;
@@ -4944,10 +2676,14 @@ button.cn-tl-past-btn {
   height: 100% !important;
   transition: width 0.25s ease !important;
 }
-.cn-ios-seg.s1, .cn-tok-dot.s1 { background: var(--cn-acc) !important; }
-.cn-ios-seg.s2, .cn-tok-dot.s2 { background: color-mix(in srgb, var(--cn-acc) 58%, var(--cn-fg) 18%) !important; }
-.cn-ios-seg.s3, .cn-tok-dot.s3 { background: color-mix(in srgb, var(--cn-acc) 32%, var(--cn-fg) 22%) !important; }
-.cn-ios-seg.s4, .cn-tok-dot.s4 { background: color-mix(in srgb, var(--cn-acc) 70%, #2e8b57 30%) !important; }
+.cn-ios-seg.s1,
+.cn-tok-dot.s1 { background: var(--cn-acc) !important; }
+.cn-ios-seg.s2,
+.cn-tok-dot.s2 { background: color-mix(in srgb, var(--cn-acc) 58%, var(--cn-fg) 18%) !important; }
+.cn-ios-seg.s3,
+.cn-tok-dot.s3 { background: color-mix(in srgb, var(--cn-acc) 32%, var(--cn-fg) 22%) !important; }
+.cn-ios-seg.s4,
+.cn-tok-dot.s4 { background: color-mix(in srgb, var(--cn-acc) 70%, #2e8b57 30%) !important; }
 .cn-tok-leg2 {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -4992,20 +2728,7 @@ button.cn-tl-past-btn {
   font-size: 10.8px !important;
   color: color-mix(in srgb, var(--cn-fg) 48%, transparent) !important;
 }
-.cn-rec-sec {
-  border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
-  padding-top: 8px !important;
-}
-.cn-rec-sec-hd {
-  padding: 0 14px 4px !important;
-  font-size: 11.5px !important;
-  font-weight: 500 !important;
-  color: color-mix(in srgb, var(--cn-fg) 52%, transparent) !important;
-}
-.cn-rec-list {
-  display: flex !important;
-  flex-direction: column !important;
-}
+
 .cn-rec-item {
   position: relative !important;
 }
@@ -5064,56 +2787,11 @@ button.cn-tl-past-btn {
   background: color-mix(in srgb, var(--cn-acc) 11%, transparent) !important;
   color: var(--cn-acc) !important;
 }
-.cn-rec-item.open .cn-rec-meta .cn-ios-chev {
-  transform: rotate(90deg) !important;
-  color: var(--cn-acc) !important;
-}
-.cn-rec-prev {
-  font-size: 12px !important;
-  line-height: 1.38 !important;
-  color: color-mix(in srgb, var(--cn-fg) 54%, transparent) !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-  width: 100% !important;
-}
+
 .cn-rec-full {
   padding: 0 14px 11px !important;
 }
-.cn-rec-full .cn-inj-pre {
-  background: var(--cn-ios-inner) !important;
-  border: 0 !important;
-  border-radius: 10px !important;
-  padding: 10px 12px !important;
-  max-height: 220px !important;
-}
-.cn-tok-audit-box {
-  border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
-  padding: 10px 14px 12px !important;
-}
-.cn-tok-audit-box .cn-inj-pre {
-  background: var(--cn-ios-inner) !important;
-  border: 0 !important;
-  border-radius: 10px !important;
-  padding: 10px 12px !important;
-}
-#cn-drawer .cn-opt-card {
-  border: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  border-radius: 0 !important;
-  padding-right: 34px !important;
-}
-#cn-drawer .cn-opt-card input[type="radio"] {
-  display: none !important;
-}
-#cn-drawer .cn-opt-card.on {
-  border: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  color: var(--cn-acc) !important;
-  font-weight: 550 !important;
-}
+
 #cn-drawer .cn-fold-lite {
   border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
   padding-top: 8px !important;
@@ -5131,10 +2809,6 @@ button.cn-tl-past-btn {
 }
 #cn-drawer .cn-fold-lite-hd::-webkit-details-marker {
   display: none !important;
-}
-#cn-drawer .cn-fold-lite[open] > .cn-fold-lite-hd .cn-ios-chev {
-  transform: rotate(90deg) !important;
-  color: var(--cn-acc) !important;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -5208,15 +2882,6 @@ button.cn-tl-past-btn {
   color: var(--cn-acc) !important;
 }
 /* 「查看原文」纯文字轻按钮 */
-#cn-drawer .cn-tok-audit-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  font-size: 12px !important;
-  color: color-mix(in srgb, var(--cn-fg) 48%, transparent) !important;
-}
-#cn-drawer .cn-tok-audit-btn.on {
-  color: var(--cn-acc) !important;
-}
 
 /* ═══════════════════════════════════════════════════════════════════════
    v4.8.0: 最终校版 — 统一校准/刷新同色、完整模型名、1px 彩条缝隙、零打钩浮块单选
@@ -5251,45 +2916,6 @@ button.cn-tl-past-btn {
 }
 
 /* 4. 手动总结单选列表：彻底移除打钩 ✓，统一为全站一致的「凹槽 + 立体浮块」选中语言 */
-#cn-drawer .cn-opt-list {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 2px !important;
-  padding: 3px !important;
-  border: 0 !important;
-  border-radius: 10px !important;
-  background: var(--cn-ios-track) !important;
-}
-#cn-drawer .cn-opt-card {
-  position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  flex-wrap: wrap !important;
-  gap: 6px !important;
-  min-height: 38px !important;
-  padding: 7px 11px !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 7.5px !important;
-  background: transparent !important;
-  color: color-mix(in srgb, var(--cn-fg) 64%, transparent) !important;
-  font-size: 13px !important;
-  font-weight: 450 !important;
-  box-shadow: none !important;
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
-}
-#cn-drawer .cn-opt-card::before,
-#cn-drawer .cn-opt-card::after {
-  display: none !important;
-  content: none !important;
-}
-#cn-drawer .cn-opt-card.on {
-  border: 0 !important;
-  background: var(--cn-ios-thumb) !important;
-  color: var(--cn-fg) !important;
-  font-weight: 600 !important;
-  box-shadow: var(--cn-ios-thumb-sh) !important;
-}
 
 /* v5.0.0: 彩条缝隙微缩至 0.5px + L2–L5 标题主次视觉同步 */
 #cn-drawer .cn-ios-bar {
@@ -5317,16 +2943,20 @@ button.cn-tl-past-btn {
   gap: 1.5px !important;
   background: color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
 }
-#cn-drawer .cn-ios-seg.s1, #cn-drawer .cn-tok-dot.s1 {
+#cn-drawer .cn-ios-seg.s1,
+#cn-drawer .cn-tok-dot.s1 {
   background: var(--cn-acc) !important;
 }
-#cn-drawer .cn-ios-seg.s2, #cn-drawer .cn-tok-dot.s2 {
+#cn-drawer .cn-ios-seg.s2,
+#cn-drawer .cn-tok-dot.s2 {
   background: color-mix(in srgb, #c87b42 74%, var(--cn-acc) 26%) !important;
 }
-#cn-drawer .cn-ios-seg.s3, #cn-drawer .cn-tok-dot.s3 {
+#cn-drawer .cn-ios-seg.s3,
+#cn-drawer .cn-tok-dot.s3 {
   background: color-mix(in srgb, var(--cn-fg) 36%, var(--cn-bg) 64%) !important;
 }
-#cn-drawer .cn-ios-seg.s4, #cn-drawer .cn-tok-dot.s4 {
+#cn-drawer .cn-ios-seg.s4,
+#cn-drawer .cn-tok-dot.s4 {
   background: color-mix(in srgb, #4f8a6e 76%, var(--cn-acc) 24%) !important;
 }
 
@@ -5375,50 +3005,6 @@ button.cn-tl-past-btn {
 }
 
 /* v5.0.4: 记忆页四枚原生 iOS 快捷图标瓷砖（Quick Action Tiles） */
-#cn-drawer .cn-ios-tiles4 {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  margin-top: -6px !important;
-  padding: 0 !important;
-  background: transparent !important;
-  border: 0 !important;
-}
-#cn-drawer .cn-ios-tiles4 > .cn-ios-tile {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 5px !important;
-  height: 54px !important;
-  padding: 6px 4px !important;
-  margin: 0 !important;
-  border-radius: 12px !important;
-  background: var(--cn-ios-surface) !important;
-  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
-  box-shadow: var(--cn-ios-card-sh) !important;
-  color: var(--cn-fg) !important;
-  font-size: 11px !important;
-  font-weight: 500 !important;
-  line-height: 1.1 !important;
-  white-space: nowrap !important;
-  cursor: pointer !important;
-  transition: transform 0.12s ease, background-color 0.15s ease !important;
-}
-#cn-drawer .cn-ios-tiles4 > .cn-ios-tile:active {
-  transform: scale(0.96) !important;
-}
-#cn-drawer .cn-ios-tiles4 > .cn-ios-tile .cn-tile-svg {
-  width: 16px !important;
-  height: 16px !important;
-  color: var(--cn-acc) !important;
-}
-#cn-drawer .cn-ios-tiles4 > .cn-ios-tile.on {
-  background: color-mix(in srgb, var(--cn-acc) 12%, var(--cn-ios-surface)) !important;
-  border-color: color-mix(in srgb, var(--cn-acc) 26%, transparent) !important;
-  color: var(--cn-acc) !important;
-  font-weight: 600 !important;
-}
 
 /* v5.1.0: 记忆页单行纯分段栏 + 右上角「管理」菜单 + 舒展提示词编辑间距 */
 #cn-drawer .cn-mem-top {
@@ -6249,8 +3835,7 @@ button.cn-tl-past-btn {
 #cn-drawer .cn-ios-hd,
 #cn-drawer .cn-ios-hd > span,
 #cn-drawer .cn-mem-sec > .cn-sec-hd,
-#cn-drawer .cn-mem-sec > .cn-sec-hd > span,
-#cn-drawer .cn-rec-sec-hd {
+#cn-drawer .cn-mem-sec > .cn-sec-hd > span {
   font-size: calc(11.8px * var(--cn-fs, 1)) !important;
   font-weight: var(--cn-fw-med, 500) !important;
   line-height: 1.35 !important;
@@ -6416,4 +4001,21 @@ button.cn-tl-past-btn {
   border-radius: 5px !important;
   padding: 1px 6px !important;
   white-space: nowrap !important;
+}
+
+/* v6.8.2：Plot 多行时间线自然换行与段落微间距 */
+.cn-jn-plot-lines {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  white-space: normal !important;
+}
+.cn-jn-plot-p {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* v6.8.3：高级摘要展开后自动隐藏顶部重复的 2 行预览 */
+#cn-drawer .cn-tier-row > details[open] > summary .cn-jn-preview {
+  display: none !important;
 }

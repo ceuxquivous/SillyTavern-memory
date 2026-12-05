@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.8.1';
+const VERSION = '6.9.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -25,7 +25,7 @@ Range:No.起始–No.结束
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
 Time:YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM（同一天可写 YYYY年M月D日 HH:MM → HH:MM，必须精确到具体月日与时刻）
 Plot:
-- M月D日 HH:MM（或 HH:MM–HH:MM）：按时间线逐条写明谁在何时做了什么、因果转折、关系变化与角色成长（{{user}}以外角色在内心或行为上的变化）；每条一行，必须以具体日期时刻开头，严禁“当天/次日/稍后/昨天/不久前/后来”等模糊相对时间。
+M月D日 HH:MM（或 HH:MM–HH:MM）：按时间线逐条写明谁在何时做了什么、因果转折、关系变化与角色成长（{{user}}以外角色在内心或行为上的变化）。每条直接换行，不加横杠或符号；同一天内仅首条（及跨天后的首条）写“M月D日”，同日后续条目直接以“HH:MM”或“HH:MM–HH:MM”开头；严禁“当天/次日/稍后/昨天/不久前/后来”等模糊相对时间。
 Echo:
 说话人｜“本阶段最关键的1至3句原句台词”（每句一行，严禁使用破折号；无则写“无”）
 Cast:
@@ -51,7 +51,7 @@ Range:No.起始–No.结束
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
 Time:YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM（同一天可写 YYYY年M月D日 HH:MM → HH:MM，必须精确到具体月日与时刻）
 Plot:
-- M月D日 HH:MM（或起止时刻）：按时间线逐条凝练本章核心因果链、关键转折、关系质变、角色成长与不可逆后果（总计200～450字；越远越概括合并，每条须以具体日期时刻开头，禁用模糊相对时间）。
+M月D日 HH:MM（或起止时刻）：按时间线逐条凝练本章核心因果链、关键转折、关系质变、角色成长与不可逆后果（总计200～450字；每条直接换行不加横杠；同一天内仅首条及换天首条写日期，同日后续直接写时刻；禁用模糊相对时间）。
 Bond:
 角色名｜与{{user}}及彼此的核心关系格局、情感演进与当前定调
 Echo:
@@ -79,7 +79,7 @@ Range:No.起始–No.结束
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
 Time:YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM（必须包含确切起止日期与时刻）
 Plot:
-- YYYY年M月D日 HH:MM（或 M月D日 HH:MM）：按时间线逐条精炼梳理本卷核心主线推进、重大格局变动、角色成长与关键转折（总计250～500字；每条须以具体日期时刻开头，严禁模糊相对时间）。
+YYYY年M月D日 HH:MM（或 M月D日 HH:MM）：按时间线逐条精炼梳理本卷核心主线推进、重大格局变动、角色成长与关键转折（总计250～500字；每条直接换行不加横杠；同日仅首条标日期，同日后续直接写时刻；严禁模糊相对时间）。
 Bond:
 角色名｜跨越本卷后的核心关系定调、阵营或情感变化
 Cast:
@@ -107,7 +107,7 @@ Time:YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM（必须包含确切起止�
 Canon:
 核心铁律｜至今不可逆的重大历史既定事实、世界观变动或生死存亡结局
 Plot:
-- YYYY年M月D日 HH:MM：按时间线逐条梳理至今为止的宏大主线里程碑与阶段演进（总计300～600字；每条须以具体日期时刻开头，严禁模糊相对时间）。
+YYYY年M月D日 HH:MM：按时间线逐条梳理至今为止的宏大主线里程碑与阶段演进（总计300～600字；每条直接换行不加横杠；同日仅首条标日期，同日后续直接写时刻；严禁模糊相对时间）。
 Bond:
 核心人物｜与{{user}}及彼此的最终关系定调与深层羁绊
 Cast:
@@ -157,17 +157,14 @@ const DEFAULT_SETTINGS = {
     skipSummarizedFloors: true, // skip floors already covered by L2/L3 in sent prompt
     keepRecentFloors: 4,        // always keep newest N AI floors intact
     extraSummaryFloors: 0,      // additional AI floors before full-body window sent as summary-only (0 = follow L2)
-    keepSummaryDepth: 0,        // newest M AI floors that include L1 summary (0 = all unskipped)
     autoHideSummarized: true,   // auto-hide summarized old floors in ST UI after saving L2
     hideKeepRecentFloors: 4,    // never hide the newest N AI floors (and their paired user messages)
     maxMemoryTokens: 6000,      // hard token ceiling for total injected memory (prevents overflow)
     summaryPageSize: 10,        // items per page in L1 summary list
 
     // Multi-layer summary thresholds
-    autoL2: false,
     l2Threshold: 10,            // trigger L2 when unsummarized summaries >= N
     l2SkipNewest: 2,            // skip newest N AI floors to avoid reroll churn
-    autoL3: false,
     l3Threshold: 6,
     l4Threshold: 3,
     l5Threshold: 3,
@@ -190,7 +187,6 @@ const DEFAULT_SETTINGS = {
     apiAutoRetry: true,
     thinkingEffort: 'auto',
     vectorQueryMode: 'recent_2',             // trigger L3 when unmerged L2 >= M
-    l3MergeCount: 4,            // merge earliest K L2s, keeping newest (M-K) intact
     confirmBeforeSave: true,    // show draft review before saving summaries
 
     // Summary API config (follow ST main API or dedicated secondary API)
@@ -220,13 +216,6 @@ const DEFAULT_SETTINGS = {
     prompts: { ...DEFAULT_PROMPTS },
 };
 
-const NOTE_COLORS = [
-    { id: 'quote', name: '引用色', hex: 'var(--cn-tone-1)' },
-    { id: 'em',    name: '斜体色', hex: 'var(--cn-tone-2)' },
-    { id: 'ul',    name: '下划线', hex: 'var(--cn-tone-3)' },
-    { id: 'mix',   name: '过渡色', hex: 'var(--cn-tone-4)' },
-    { id: 'body',  name: '正文色', hex: 'var(--cn-fg)' },
-];
 
 
 // === src/storage.js ===
@@ -247,13 +236,12 @@ function getSettings() {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needV5PromptSync = Number(s.promptsVersion || 0) < 10;
+        const needV5PromptSync = Number(s.promptsVersion || 0) < 11;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needV5PromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needV5PromptSync) {
-            s.promptsVersion = 10;
-            s.promptSchemaVersion = 515;
+            s.promptsVersion = 11;
         }
     }
     return root[EXT_NAME];
@@ -279,10 +267,6 @@ function createEmptyChatData() {
         l5: [],
         // Pending drafts awaiting user confirmation [{ id, level: 'L2'|'L3'|'backfill', payload, createdAt }]
         drafts: [],
-        // Timeline manual snapshot & branch picks (compatible with existing variables + synced to chat_metadata)
-        timelineManual: null,
-        timelinePicks: [],
-        customNotes: [],
         // Undo snapshots (last 10 mutations)
         undoStack: [],
         // Last runtime diagnostics (ephemeral or light)
@@ -491,14 +475,6 @@ function rel(diff) {
     return t + (past ? '前' : '后');
 }
 
-function shortRel(diff) {
-    const a = Math.abs(diff);
-    if (a <= 2) return rel(diff);
-    if (a < 60) return `${a} 天${diff < 0 ? '前' : '后'}`;
-    if (a < 365) return `${Math.round(a / 30.44)} 个月${diff < 0 ? '前' : '后'}`;
-    return `${Math.floor((a + 0.5) / 365.2425)} 年${diff < 0 ? '前' : '后'}`;
-}
-
 const norm = s => String(s || '').replace(/[\s，。、！？!?,.;；:：“”"'‘’「」『』（）()《》【】…—~～·-]/g, '').toLowerCase();
 const close = (a, b) => {
     const g = s => {
@@ -683,27 +659,6 @@ function replayTimeline(chat, { until, manual = null, picks = [], storedSummarie
 }
 
 const diffOf = (st, it) => (it.date && st.today ? it.date.n - st.today.n : null);
-
-function formatTimelineInjection(st, { maxEvents = 0, maxPlans = 0, holidayHint = '' } = {}) {
-    const dateOf = it => (it.date ? iso(it.date) : (it.raw || '日期未详'));
-    const relOf = it => { const d = diffOf(st, it); return d == null ? '' : `（${rel(d)}）`; };
-    const lines = [`今天：${st.today ? `${iso(st.today)} 星期${weekday(st.today)}` : (st.todayRaw || '尚未定下')}${st.note ? ` ${st.note}` : ''}${holidayHint ? `（${holidayHint}）` : ''}`];
-    const events = maxEvents > 0 && st.events.length > maxEvents ? st.events.slice(-maxEvents) : st.events;
-    const plans = maxPlans > 0 && st.plans.length > maxPlans ? st.plans.slice(0, maxPlans) : st.plans;
-    if (!events.length && !plans.length) {
-        lines.push('（尚无记录：本轮写完「今天」一行后，用 + 补上已发生的大事，用 > 补上已定下日子的约定。）');
-    }
-    if (events.length) {
-        lines.push(`已发生的大事（展示最近 ${events.length}/${st.events.length} 件，离今天越近越靠下）：`);
-        for (const it of events) lines.push(`- ${dateOf(it)}${relOf(it)} ${it.slot ? `${it.slot} · ` : ''}${it.text}`);
-    }
-    const pickNote = it => (!it.picked ? '' : it.from === st.maybeAt ? '（读者刚选定的走向，这一轮朝它推进）' : '（读者选定）');
-    if (plans.length) {
-        lines.push('约定与安排（到了日子必定发生）：');
-        for (const it of plans) lines.push(`- ${dateOf(it)}${relOf(it)} ${it.slot ? `${it.slot} · ` : ''}${it.text}${pickNote(it)}`);
-    }
-    return lines.join('\n');
-}
 
 function snapshotTimelineText(st) {
     const d = it => (it.date ? iso(it.date) : it.raw);
@@ -1014,7 +969,11 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
         parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Canon</div>${canonHtml}</div>`);
     }
     if (!isEmpty(fields.plot)) {
-        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Plot</div><div class="cn-jn-plot">${esc(fields.plot)}</div></div>`);
+        const plotLines = String(fields.plot).split(/\n+/).map(l => l.trim()).filter(Boolean);
+        const plotHtml = plotLines.length > 1
+            ? `<div class="cn-jn-plot cn-jn-plot-lines">${plotLines.map(l => `<p class="cn-jn-plot-p">${esc(l)}</p>`).join('')}</div>`
+            : `<div class="cn-jn-plot">${esc(plotLines[0] || fields.plot)}</div>`;
+        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">Plot</div>${plotHtml}</div>`);
     }
     if (!isEmpty(fields.bond)) {
         const bondHtml = fmTableHtml(fields.bond, 'cast', null) || `<div class="cn-jn-txt">${esc(fields.bond)}</div>`;
@@ -1029,34 +988,6 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
 
 function cleanDisplayTime(t) {
     return String(t || '').replace(/\s*[☆★✦✧]\s*/g, ' · ').trim();
-}
-
-function renderMomMarkdownHtml(raw) {
-    let text = stripDisplayXml(raw || '');
-    const sections = text.split(/^##\s+/m).map(s => s.trim()).filter(Boolean);
-    if (!sections.length) return `<div class="cn-jn-plot">${esc(text)}</div>`;
-    const parts = [];
-    for (const sec of sections) {
-        const lines = sec.split('\n');
-        const heading = lines.shift().trim();
-        const bodyLines = lines.map(l => l.trim()).filter(Boolean);
-        const pipeCount = bodyLines.filter(l => /[｜|]/.test(l)).length;
-        let innerHtml = '';
-        if (pipeCount >= 1 && pipeCount >= bodyLines.length * 0.4) {
-            // Merge 4+ pipe columns gracefully into 2 clean readable columns on mobile (Lead | Details)
-            const normalized = bodyLines.map(l => {
-                const clean = l.replace(/^[-•*]\s*/, '').trim();
-                const segs = clean.split(/\s*[｜|]\s*/).map(x => x.trim()).filter(Boolean);
-                if (segs.length >= 3) return `${segs[0]}｜${segs.slice(1).join('；')}`;
-                return clean;
-            }).join('\n');
-            innerHtml = fmTableHtml(normalized, 'mom', null) || `<div class="cn-jn-plot">${esc(bodyLines.join('\n'))}</div>`;
-        } else {
-            innerHtml = `<div class="cn-jn-plot">${esc(bodyLines.join('\n'))}</div>`;
-        }
-        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">${esc(heading)}</div>${innerHtml}</div>`);
-    }
-    return `<div class="cn-jn">${parts.join('')}</div>`;
 }
 
 function stripDisplayXml(text) {
@@ -1075,45 +1006,9 @@ const SOLAR_TERMS = {
     '11-7': '立冬', '11-22': '小雪', '12-7': '大雪', '12-21': '冬至',
 };
 
-function renderPipeCardsHtml(text) {
-    const raw = String(text || '').trim();
-    if (!raw || raw === '无') return '';
-    const lines = raw.split('\n').map(x => x.trim()).filter(Boolean);
-    const items = lines.map(l => {
-        const clean = l.replace(/^[-•*]\s*/, '').trim();
-        const segs = clean.split(/\s*[｜|]\s*/).map(x => x.trim()).filter(Boolean);
-        if (segs.length >= 2) {
-            // Skip header row if AI emitted one
-            if (/^事实|^秘密|^名称|^状态$/.test(segs[0]) && segs.length >= 3) return '';
-            const head = segs[0];
-            const sub = segs.length >= 3 && /^#\d+/.test(segs[1])
-                ? `<span class="cn-mom-tag">${esc(segs[1])}</span> ${esc(segs.slice(2).join(' · '))}`
-                : esc(segs.slice(1).join(' · '));
-            return `<div class="cn-mom-item"><div class="cn-mom-head">${esc(head)}</div><div class="cn-mom-meta">${sub}</div></div>`;
-        }
-        return `<div class="cn-mom-item"><div class="cn-mom-meta">${esc(clean)}</div></div>`;
-    }).filter(Boolean).join('');
-    return items ? `<div class="cn-mom-list">${items}</div>` : '';
-}
 
 
 // === src/api.js ===
-
-function expandRandomMacros(text) {
-    let prevPick = '';
-    return String(text || '').replace(/\{\{random::([^}]+)\}\}/gi, (_, list) => {
-        const opts = list.split('::').map(x => x.trim()).filter(Boolean);
-        if (!opts.length) return '';
-        if (opts.length === 1) return opts[0];
-        let pick = opts[Math.floor(Math.random() * opts.length)];
-        if (pick === prevPick) {
-            const alt = opts.filter(x => x !== prevPick);
-            pick = alt[Math.floor(Math.random() * alt.length)];
-        }
-        prevPick = pick;
-        return pick;
-    });
-}
 
 function getRequestHeaders() {
     const ctx = getCtx();
@@ -3351,43 +3246,6 @@ ${parentItem.content}`;
 }
 
 
-async function toggleLayerItemDisabled(level, id) {
-    const d = getChatData();
-    const key = String(level || '').toLowerCase();
-    const item = (d[key] || []).find(x => x.id === id);
-    if (!item) return null;
-    item.disabled = !item.disabled;
-    await saveChatData();
-    await syncExtensionPrompts();
-    return item.disabled;
-}
-
-async function addCustomCalendarNote({ date, isPlan = true, category = '约定', color = '#7b9e87', text }) {
-    const d = getChatData();
-    const cleanText = String(text || '').trim();
-    if (!date || !cleanText) throw new Error('请填写日期和内容');
-    d.customNotes ||= [];
-    const item = {
-        id: `cn_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-        date: String(date).trim(),
-        isPlan: Boolean(isPlan),
-        category: isPlan ? '约定' : (String(category || '自定义').trim().slice(0, 6) || '自定义'),
-        color: isPlan ? '#7b9e87' : (color || '#a67c52'),
-        text: cleanText,
-        createdAt: Date.now(),
-    };
-    d.customNotes.push(item);
-    await saveChatData();
-    await syncExtensionPrompts();
-    return item;
-}
-
-async function deleteCustomCalendarNote(id) {
-    const d = getChatData();
-    d.customNotes = (d.customNotes || []).filter(x => x.id !== id);
-    await saveChatData();
-    await syncExtensionPrompts();
-}
 
 
 // === src/ui.js ===
@@ -3424,8 +3282,6 @@ const nestedPageMap = {};
 const openDetailsSet = new Set();
 let manualTier = 'L2';          // 'L2' | 'L3' | 'L4' | 'L5'
 let manualScope = 'since_last'; // 'since_last' | 'count' | 'range'
-let inlineEditing = false;
-let lastRenderedTimeline = null;
 let busyStatus = '';
 let bgTask = null; // { label, status: 'running'|'error'|'aborted', errorMsg, retryPayload }
 let bgAbortCtrl = null;
@@ -3470,17 +3326,6 @@ function toast(msg, kind = 'info') {
     }
 }
 
-function insertIntoInput(text) {
-    const ta = document.getElementById('send_textarea');
-    if (!ta) return;
-    const cur = ta.value || '';
-    ta.value = cur + (cur && !/\n$/.test(cur) ? '\n' : '') + text;
-    ta.dispatchEvent(new Event('input', { bubbles: true }));
-    try { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (_) { /* ignore */ }
-}
-
-
-
 function parseIsoDayNum(isoStr) {
     const m = /^(\d+)-(\d+)-(\d+)$/.exec(String(isoStr || ''));
     if (!m) return null;
@@ -3490,14 +3335,6 @@ function parseIsoDayNum(isoStr) {
 function dayNumToDate(n) {
     const dt = new Date(n * 86400000);
     return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), n };
-}
-
-function formatIntervalLabel(diff) {
-    if (diff == null) return '';
-    if (diff === 0) return '今天';
-    if (diff === -1) return '昨天 · 间隔 1 天';
-    if (diff === 1) return '明天 · 间隔 1 天';
-    return diff < 0 ? `${Math.abs(diff)} 天前` : `${diff} 天后`;
 }
 
 let ledgerTab = '';
@@ -3732,8 +3569,7 @@ function renderChatDecorations() {
     const d = getChatData();
     if (!ctx || !s.enabled) return;
     const chat = ctx.chat || [];
-    const st = getCachedTimeline(chat, d);
-    lastRenderedTimeline = st;
+
 
     let latestAiIdx = -1;
     for (let k = chat.length - 1; k >= 0; k--) {
@@ -3752,7 +3588,6 @@ function renderChatDecorations() {
         const raw = String(chat[idx].mes || '');
         const isLatestAi = idx === latestAiIdx;
         const msgSig = sig(raw)
-            + '|' + (st.at === idx ? sig(snapshotTimelineText(st)) + '|' + inlineEditing + '|' + sig(JSON.stringify(d.timelinePicks || [])) : 'old')
             + '|' + (isLatestAi ? `latest:${inlineLedgerOpen ? 1 : 0}:${inlineLedgerTab}:${ledgerSig}` : 'hist');
         if (mesText.dataset.cnRenderedSig === msgSig) continue;
 
@@ -4067,17 +3902,6 @@ function renderOverviewTab() {
 function renderJournalL1Row(f, isFolded = false, { hideAbsorbedPill = false } = {}) {
     const serial = f.fields?.serial || `#${f.index}`;
     let time = cleanDisplayTime(f.fields?.time || '');
-    if (time && !/\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}/.test(time)) {
-        const ctx = getCtx();
-        const rawMes = String(ctx?.chat?.[f.index]?.mes || '');
-        const tm = /今天[｜|](\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2})/.exec(rawMes);
-        if (tm) {
-            const dn = parseIsoDayNum(tm[1].replace(/[.\/]/g, '-'));
-            const dObj = dn != null ? dayNumToDate(dn) : null;
-            const wk = dObj ? ` 星期${weekday(dObj)}` : '';
-            time = `${tm[1]}${wk} ${time}`;
-        }
-    }
     const floorTitle = (f.fields?.title && f.fields.title !== '无' ? f.fields.title : '');
     const scene = (f.fields?.scene && f.fields.scene !== '无') ? f.fields.scene : '';
     const weather = (f.fields?.weather && f.fields.weather !== '无') ? f.fields.weather : '';
@@ -5172,8 +4996,6 @@ function bindUIEvents() {
                 manualTier = act.slice(12);
                 renderDrawer(); return;
             }
-            if (act === 'page-prev') { summaryPage = Math.max(1, summaryPage - 1); renderDrawer(); return; }
-            if (act === 'page-next') { summaryPage += 1; renderDrawer(); return; }
             if (act === 'l1-prev') { unmergedL1Page = Math.max(1, unmergedL1Page - 1); renderDrawer(); return; }
             if (act === 'l1-next') { unmergedL1Page += 1; renderDrawer(); return; }
             if (act.startsWith('jump-floor:')) {
@@ -5384,110 +5206,6 @@ function bindUIEvents() {
                 }
                 return;
             }
-            if (act === 'tl-past-toggle') {
-                const fold = btn.closest('.cn-tl-past-fold');
-                const list = fold?.querySelector('.cn-tl-past-list');
-                if (list) {
-                    const willOpen = list.hidden;
-                    list.hidden = !willOpen;
-                    fold.classList.toggle('open', willOpen);
-                    btn.setAttribute('aria-expanded', String(willOpen));
-                }
-                return;
-            }
-
-            // Inline timeline toggle: pure in-place hidden switch (zero DOM replace, zero scrollTop hijack)
-            if (act === 'tl-toggle') {
-                if (inlineEditing) {
-                    inlineEditing = false;
-                    renderChatDecorations();
-                    return;
-                }
-                const tlBox = btn.closest('.cn-tl');
-                const body = tlBox?.querySelector('.cn-tl-mb');
-                if (tlBox && body) {
-                    const willOpen = body.hidden;
-                    body.hidden = !willOpen;
-                    tlBox.classList.toggle('open', willOpen);
-                    btn.setAttribute('aria-expanded', String(willOpen));
-                    setInlineOpen(willOpen);
-                    return;
-                }
-                setInlineOpen(!isInlineOpen());
-                renderChatDecorations();
-                return;
-            }
-            if (act === 'tl-edit') { inlineEditing = true; renderChatDecorations(); return; }
-            if (act === 'tl-cancel') { inlineEditing = false; renderChatDecorations(); return; }
-            if (act === 'tl-save') {
-                const ta = btn.closest('.cn-tl')?.querySelector('.cn-tl-ta');
-                if (ta && lastRenderedTimeline) {
-                    d.timelineManual = { at: lastRenderedTimeline.at, text: ta.value };
-                    inlineEditing = false;
-                    await saveChatData(); await syncExtensionPrompts();
-                    renderChatDecorations(); renderDrawer();
-                    toast('时间线已保存', 'success');
-                }
-                return;
-            }
-            if (act === 'tl-unedit') {
-                d.timelineManual = null; inlineEditing = false;
-                await saveChatData(); await syncExtensionPrompts();
-                renderChatDecorations(); renderDrawer();
-                toast('已撤销手改', 'info');
-                return;
-            }
-            if (act.startsWith('tl-pick:')) {
-                const li = btn.closest('.cn-tl-it');
-                const acts = li?.querySelector('.cn-tl-acts');
-                if (acts) acts.hidden = !acts.hidden;
-                return;
-            }
-            if ((act.startsWith('tl-around:') || act.startsWith('tl-jump:')) && lastRenderedTimeline) {
-                const k = Number(act.split(':')[1]);
-                const it = lastRenderedTimeline.plans[k];
-                if (it) {
-                    const df = diffOf(lastRenderedTimeline, it);
-                    const dateTxt = it.date ? md(it.date) : (it.raw || '');
-                    const phrase = act.startsWith('tl-jump:')
-                        ? `【时间跳转至 ${dateTxt}：${it.text}】`
-                        : `（围绕即将到来的「${it.text}」${df != null ? `（${shortRel(df)}）` : ''}展开剧情）`;
-                    insertIntoInput(phrase);
-                    toast('已填入输入框', 'info');
-                }
-                return;
-            }
-            if (act.startsWith('tl-maybe:') && lastRenderedTimeline) {
-                lockChatScroll(240);
-                const k = Number(act.split(':')[1]);
-                const it = lastRenderedTimeline.maybe[k];
-                if (it) {
-                    const at = lastRenderedTimeline.maybeAt;
-                    const swipe = getCtx()?.chat?.[at]?.swipe_id ?? 0;
-                    const idx = (d.timelinePicks || []).findIndex(p => (p.i ?? p.at) === at && sameText(p.text, it.text));
-                    let pickedNow = false;
-                    if (idx >= 0) {
-                        d.timelinePicks.splice(idx, 1);
-                    } else {
-                        (d.timelinePicks ||= []).push({ i: at, at, swipe, raw: it.raw, text: it.text });
-                        pickedNow = true;
-                    }
-                    // Update clicked branch DOM in place immediately to prevent iOS scroll jump
-                    const li = btn.closest('.cn-tl-it.maybe');
-                    if (li) {
-                        li.classList.toggle('picked', pickedNow);
-                        const tag = li.querySelector('.cn-tl-tag');
-                        if (tag) tag.textContent = pickedNow ? '已选' : '选这条';
-                    }
-                    await saveChatData(); await syncExtensionPrompts();
-                    renderChatDecorations(); renderDrawer();
-                    lockChatScroll(200);
-                    toast(pickedNow ? '已选定该走向，下轮将注入给 AI' : '已取消该分岔走向', 'info');
-                }
-                return;
-            }
-
-
             if (act === 'imp-save') {
                 const level = document.querySelector('#cn-drawer .cn-imp-level')?.value || 'L3';
                 const title = document.querySelector('#cn-drawer .cn-imp-title')?.value || '';
@@ -5592,13 +5310,6 @@ function bindUIEvents() {
                 else openDetailsSet.add(ck);
                 renderDrawer(); return;
             }
-            if (act.startsWith('toggle-dis:')) {
-                const [, lvl, id] = act.split(':');
-                const dis = await toggleLayerItemDisabled(lvl, id);
-                renderDrawer();
-                toast(dis ? `已停用该 ${lvl} 注入` : `已恢复该 ${lvl} 注入`, 'info');
-                return;
-            }
             if (act.startsWith('nest-prev:')) {
                 const id = act.slice(10);
                 nestedPageMap[id] = Math.max(1, Number(nestedPageMap[id] || 1) - 1);
@@ -5630,13 +5341,6 @@ function bindUIEvents() {
                 const cnt = await relinkManualMemory(lvl, id);
                 renderDrawer();
                 toast(cnt > 0 ? `已自动关联并收纳 ${cnt} 条下级记录` : '未匹配到该范围内的记录，请检查范围写法', cnt > 0 ? 'success' : 'warning');
-                return;
-            }
-            if (act.startsWith('hol-del:')) {
-                const key = act.slice(8);
-                if (d.customHolidays) delete d.customHolidays[key];
-                await saveChatData(); await syncExtensionPrompts(); renderDrawer();
-                toast('已删除', 'info');
                 return;
             }
             if (act.startsWith('edit-layer:')) {
