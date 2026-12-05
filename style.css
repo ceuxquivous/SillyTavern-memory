@@ -6023,3 +6023,101 @@ button.cn-tl-past-btn {
   color: var(--cn-acc) !important;
   font-weight: 700 !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v6.3.3：楼层分布颜色 1:1 严格对齐 + 区分 User（圆点）与 AI（方块）+ 区分「拦截不发」与「酒馆隐藏」
+   ═══════════════════════════════════════════════════════════════════════ */
+#cn-drawer .cn-bar-v633 {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 2px 0 !important;
+}
+#cn-drawer .cn-bar-cell-v633 {
+  display: inline-block !important;
+  width: 11px !important;
+  height: 11px !important;
+  border-radius: 3px !important;
+  box-sizing: border-box !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+}
+#cn-drawer .cn-bar-cell-v633.user-sent,
+#cn-drawer .cn-bar-cell-v633.user-skip,
+#cn-drawer .cn-bar-cell-v633.user-hid {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+}
+#cn-drawer .cn-legend-v633 {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px 12px !important;
+  opacity: 1 !important;
+  margin-top: 2px !important;
+}
+#cn-drawer .cn-legend-v633 > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  opacity: 1 !important;
+}
+#cn-drawer .cn-legend-v633 > span > em {
+  font-style: normal !important;
+  font-size: 11px !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.62 !important;
+}
+#cn-drawer .cn-legend-v633 i.hm-sw {
+  display: inline-block !important;
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 2.5px !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+  opacity: 1 !important;
+}
+#cn-drawer .cn-legend-v633 i.hm-sw.user-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+}
+
+/* 1:1 严格同色映射（方块与图例完全共享同一色值，绝不降透明导致色差） */
+#cn-drawer .cn-bar-cell-v633.body,
+#cn-drawer .cn-legend-v633 i.hm-sw.body {
+  background: var(--cn-acc) !important;
+  border: 0 !important;
+}
+#cn-drawer .cn-bar-cell-v633.sumonly,
+#cn-drawer .cn-legend-v633 i.hm-sw.sumonly {
+  background: var(--cn-tone-2, #b86f3d) !important;
+  border: 0 !important;
+}
+#cn-drawer .cn-bar-cell-v633.miss,
+#cn-drawer .cn-legend-v633 i.hm-sw.miss {
+  background: transparent !important;
+  border: 1.5px solid var(--cn-acc) !important;
+}
+#cn-drawer .cn-bar-cell-v633.skip,
+#cn-drawer .cn-legend-v633 i.hm-sw.skip {
+  background: color-mix(in srgb, var(--cn-fg) 16%, transparent) !important;
+  border: 0 !important;
+}
+#cn-drawer .cn-bar-cell-v633.syshid,
+#cn-drawer .cn-legend-v633 i.hm-sw.syshid {
+  background: transparent !important;
+  border: 1.2px dashed color-mix(in srgb, var(--cn-fg) 36%, transparent) !important;
+}
+#cn-drawer .cn-bar-cell-v633.user-sent,
+#cn-drawer .cn-legend-v633 i.hm-sw.user-dot {
+  background: color-mix(in srgb, var(--cn-fg) 42%, transparent) !important;
+  border: 0 !important;
+}
+#cn-drawer .cn-bar-cell-v633.user-skip,
+#cn-drawer .cn-bar-cell-v633.user-hid {
+  background: color-mix(in srgb, var(--cn-fg) 15%, transparent) !important;
+  border: 0 !important;
+}

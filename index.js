@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.3.2';
+const VERSION = '6.3.4';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -2456,6 +2456,11 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
         }
     }
 
+    // Sync local SillyTavern is_system hiding for out-of-window / absorbed floors so UI, 柏宝砚 & vector recall stay 100% in sync
+    if (s.autoHideSummarized) {
+        try { await syncLocalHiddenFloors(); } catch (_) { /* ignore */ }
+    }
+
     // Vector recall ALWAYS searches full history (including absorbed L1 + hidden floors)
     let recallText = '';
     if (s.vectorEnabled) {
@@ -2777,6 +2782,61 @@ async function backfillFloors({ floorIndices, writeBackToMessage = false, onProg
 }
 
 // ── Hide summarized floors while always keeping newest N AI floors visible ──
+async function syncLocalHiddenFloors({ reload = false } = {}) {
+    const ctx = getCtx();
+    const s = getSettings();
+    const d = getChatData();
+    if (!ctx || !s.enabled || !s.autoHideSummarized) return 0;
+    const chat = ctx.chat || [];
+    if (!chat.length) return 0;
+
+    const { absorbedL1Floors } = getActiveMemoryHierarchy(d);
+    const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) + (d.l4?.length || 0) + (d.l5?.length || 0) > 0;
+
+    const visAiIdx = [];
+    for (let i = 0; i < chat.length; i++) {
+        if (chat[i] && !chat[i].is_user && !chat[i].is_system) visAiIdx.push(i);
+    }
+    if (!visAiIdx.length) return 0;
+
+    const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 4));
+    const keepBodyCount = Math.max(0, Number(s.trimToSummaryDepth ?? 4));
+    const extraSumCount = Math.max(0, Number(s.extraSummaryFloors ?? 0));
+    const maxSendCount = extraSumCount > 0 ? (keepBodyCount + extraSumCount) : 0;
+
+    const protectedSet = new Set(visAiIdx.slice(-keepRecentCount));
+    const maxSendSet = maxSendCount > 0 ? new Set(visAiIdx.slice(-maxSendCount)) : null;
+
+    let hiddenCount = 0;
+    const markHidden = (idx) => {
+        if (!chat[idx] || chat[idx].is_system) return;
+        chat[idx].is_system = true;
+        hiddenCount++;
+        try {
+            const el = document.querySelector(`#chat .mes[mesid="${idx}"]`);
+            if (el) el.setAttribute('is_system', 'true');
+        } catch (_) { /* ignore */ }
+    };
+
+    for (const idx of visAiIdx) {
+        const outOfWindow = maxSendSet && !maxSendSet.has(idx);
+        const skippedAbsorbed = s.skipSummarizedFloors && absorbedL1Floors.has(idx) && !protectedSet.has(idx) && hasHigherMemory;
+        if (!outOfWindow && !skippedAbsorbed) continue;
+        markHidden(idx);
+        for (let u = idx - 1; u >= 0 && chat[u]?.is_user; u--) {
+            markHidden(u);
+        }
+    }
+
+    if (hiddenCount > 0) {
+        try { await ctx.saveChat?.(); } catch (_) { /* ignore */ }
+        if (reload) {
+            try { if (typeof ctx.reloadCurrentChat === 'function') await ctx.reloadCurrentChat(); } catch (_) { /* ignore */ }
+        }
+    }
+    return hiddenCount;
+}
+
 async function applyHideSummarizedFloors({ mode, count } = {}) {
     const ctx = getCtx();
     const s = getSettings();
@@ -2881,6 +2941,9 @@ async function maybeRunAutoTasks({ onNotify } = {}) {
     if (!s.enabled) return;
     _autoRunning = true;
     try {
+        if (s.autoHideSummarized) {
+            try { await syncLocalHiddenFloors(); } catch (e) { console.warn('[ChronosNote] auto hide sync:', e); }
+        }
         if (s.vectorEnabled && s.vectorAutoIndex) {
             try { await buildOrUpdateVectorIndex(); } catch (e) { console.warn('[ChronosNote] auto vector index:', e); }
         }
@@ -3431,23 +3494,23 @@ function computeStoryMetrics(info, st) {
 function renderTopMilestoneHeatmapCard(info, st, d, heatmap) {
     const metrics = computeStoryMetrics(info, st);
     const legItems = [
-        heatmap.fullCount > 0 ? `<span><i class="body"></i>发整楼 (${heatmap.fullCount})</span>` : '',
-        heatmap.bodyOnlyCount > 0 ? `<span><i class="bodyonly"></i>仅发正文 (${heatmap.bodyOnlyCount})</span>` : '',
-        heatmap.sumOnlyCount > 0 ? `<span><i class="sumonly"></i>仅发摘要 (${heatmap.sumOnlyCount})</span>` : '',
-        heatmap.hidCount > 0 ? `<span><i class="hid"></i>已隐藏 (${heatmap.hidCount})</span>` : '',
-        heatmap.visMissCount > 0 ? `<span><i class="miss"></i>无摘要 (${heatmap.visMissCount})</span>` : '',
-        heatmap.hidMissCount > 0 ? `<span><i class="hid-miss"></i>隐藏未摘 (${heatmap.hidMissCount})</span>` : '',
+        heatmap.fullCount > 0 ? `<span><i class="hm-sw body"></i><em>AI 发整楼 (${heatmap.fullCount})</em></span>` : '',
+        heatmap.sumOnlyCount > 0 ? `<span><i class="hm-sw sumonly"></i><em>AI 仅发摘要 (${heatmap.sumOnlyCount})</em></span>` : '',
+        heatmap.visMissCount > 0 ? `<span><i class="hm-sw miss"></i><em>AI 无摘要 (${heatmap.visMissCount})</em></span>` : '',
+        heatmap.skipCount > 0 ? `<span><i class="hm-sw skip"></i><em>拦截不发 (${heatmap.skipCount})</em></span>` : '',
+        heatmap.sysHidCount > 0 ? `<span><i class="hm-sw syshid"></i><em>酒馆隐藏 (${heatmap.sysHidCount})</em></span>` : '',
+        heatmap.userCount > 0 ? `<span><i class="hm-sw user-dot"></i><em>User (${heatmap.userCount})</em></span>` : '',
     ].filter(Boolean).join('');
-    const note = `共 ${info.aiCount} 层 · 隐藏 ${heatmap.hidCount} 层${heatmap.bucketSize > 1 ? ` · 每格 ${heatmap.bucketSize} 层` : ''}`;
+    const note = `AI ${info.aiCount} · User ${heatmap.userCount}${heatmap.skipCount ? ` · 拦截跳过 ${heatmap.skipCount}` : ''}${heatmap.sysHidCount ? ` · 隐藏 ${heatmap.sysHidCount}` : ''}${heatmap.bucketSize > 1 ? ` · 每格 ${heatmap.bucketSize} 层` : ''}`;
     return `<section class="cn-ios-sec">
       <div class="cn-ios-hd">
-        <span>AI 楼层分布</span>
+        <span>楼层分布</span>
         <span class="cn-ios-hd-meta">${esc(note)}</span>
       </div>
       <div class="cn-ios-group cn-hm-group">
         ${metrics.length ? `<div class="cn-dos-metrics">${metrics.map(m => `<span>${esc(m)}</span>`).join('<i class="cn-dos-sep" aria-hidden="true">·</i>')}</div>` : ''}
-        <div class="cn-bar">${heatmap.html}</div>
-        ${legItems ? `<div class="cn-legend">${legItems}</div>` : ''}
+        <div class="cn-bar cn-bar-v633">${heatmap.html}</div>
+        ${legItems ? `<div class="cn-legend cn-legend-v633">${legItems}</div>` : ''}
       </div>
     </section>`;
 }
@@ -3807,9 +3870,12 @@ function renderChatDecorations() {
 // ═══════════════════════════════════════════════════════════════════════
 function renderAdaptiveHeatmap(info, d) {
     const s = getSettings();
-    const aiFloors = info.floors.filter(f => f.role === 'assistant');
-    const total = aiFloors.length;
-    if (!total) return { html: '<span class="cn-muted">暂无楼层</span>', bucketSize: 1, fullCount: 0, bodyOnlyCount: 0, sumOnlyCount: 0, hidCount: 0, visMissCount: 0, hidMissCount: 0 };
+    const allFloors = info.floors.filter(f => f.role === 'assistant' || f.role === 'user');
+    const aiFloors = allFloors.filter(f => f.role === 'assistant');
+    const userFloors = allFloors.filter(f => f.role === 'user');
+    if (!allFloors.length) {
+        return { html: '<span class="cn-muted">暂无楼层</span>', bucketSize: 1, fullCount: 0, sumOnlyCount: 0, skipCount: 0, sysHidCount: 0, visMissCount: 0, userCount: 0 };
+    }
 
     const visAi = aiFloors.filter(f => !f.isHidden);
     const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 4));
@@ -3821,67 +3887,85 @@ function renderAdaptiveHeatmap(info, d) {
     const maxSendSet = maxSendCount > 0 ? new Set(visAi.slice(-maxSendCount).map(f => f.index)) : null;
     const keepBodySet = keepBodyCount > 0 ? new Set(visAi.slice(-keepBodyCount).map(f => f.index)) : new Set();
 
-    const classify = (f) => {
-        if (f.isHidden) {
-            return (!f.hasSummary && !f.absorbedTier) ? 'hid-miss' : 'hid';
-        }
-        if (maxSendSet && !maxSendSet.has(f.index)) return 'hid';
+    // Determine which AI floors are runtime-skipped by runGenerateInterceptor (without mutating msg.is_system)
+    const skippedAiIdx = new Set();
+    const classifyAi = (f) => {
+        if (f.isHidden) return 'syshid';
+        if (maxSendSet && !maxSendSet.has(f.index)) { skippedAiIdx.add(f.index); return 'skip'; }
         if (s.skipSummarizedFloors && f.absorbedTier && !protectedSet.has(f.index) && hasHigherMemory) {
-            return 'hid';
+            skippedAiIdx.add(f.index);
+            return 'skip';
         }
         if (!f.hasSummary && !f.absorbedTier) return 'miss';
         if (keepBodySet.has(f.index)) return 'body';
         return 'sumonly';
     };
 
-    const kinds = aiFloors.map(f => ({ f, kind: classify(f) }));
-    const fullCount = kinds.filter(x => x.kind === 'body').length;
-    const bodyOnlyCount = kinds.filter(x => x.kind === 'bodyonly').length;
-    const sumOnlyCount = kinds.filter(x => x.kind === 'sumonly').length;
-    const hidCount = kinds.filter(x => x.kind === 'hid').length;
-    const visMissCount = kinds.filter(x => x.kind === 'miss').length;
-    const hidMissCount = kinds.filter(x => x.kind === 'hid-miss').length;
+    const aiKindByIdx = new Map();
+    for (const f of aiFloors) aiKindByIdx.set(f.index, classifyAi(f));
 
-    let bucketSize = 1;
-    if (total > 1200) bucketSize = 20;
-    else if (total > 500) bucketSize = 10;
-    else if (total > 120) bucketSize = 5;
+    // Mirror runGenerateInterceptor: user messages immediately preceding a skipped AI floor are also skipped
+    const skippedUserIdx = new Set();
+    for (let i = 0; i < allFloors.length; i++) {
+        const f = allFloors[i];
+        if (f.role === 'assistant' && skippedAiIdx.has(f.index)) {
+            for (let u = i - 1; u >= 0 && allFloors[u].role === 'user'; u--) {
+                skippedUserIdx.add(allFloors[u].index);
+            }
+        }
+    }
+
+    const fullCount = [...aiKindByIdx.values()].filter(k => k === 'body').length;
+    const sumOnlyCount = [...aiKindByIdx.values()].filter(k => k === 'sumonly').length;
+    const skipCount = [...aiKindByIdx.values()].filter(k => k === 'skip').length;
+    const sysHidCount = [...aiKindByIdx.values()].filter(k => k === 'syshid').length;
+    const visMissCount = [...aiKindByIdx.values()].filter(k => k === 'miss').length;
+    const userCount = userFloors.length;
 
     const lblMap = {
-        body: '发整楼（正文+摘要）',
-        bodyonly: '仅发正文（摘要已裁）',
-        sumonly: '仅发摘要（正文已裁）',
-        hid: '已隐藏/跳过',
-        miss: '无摘要',
-        'hid-miss': '隐藏未摘',
+        body: 'AI · 发整楼（正文+摘要）',
+        sumonly: 'AI · 仅发摘要（拦截器已裁正文）',
+        skip: 'AI · 拦截器运行时跳过不发',
+        syshid: 'AI · 酒馆已隐藏 (is_system)',
+        miss: 'AI · 暂无摘要',
+        'user-sent': 'User · 正常发送',
+        'user-skip': 'User · 随旧楼层跳过不发',
+        'user-hid': 'User · 酒馆已隐藏 (is_system)',
     };
 
+    const total = allFloors.length;
+    let bucketSize = 1;
+    if (total > 240) bucketSize = 10;
+    else if (total > 120) bucketSize = 5;
+
     const cells = [];
-    for (let i = 0; i < total; i += bucketSize) {
-        const group = kinds.slice(i, i + bucketSize);
-        const first = group[0].f;
-        const last = group[group.length - 1].f;
-        const cFull = group.filter(x => x.kind === 'body').length;
-        const cBodyOnly = group.filter(x => x.kind === 'bodyonly').length;
-        const cSum = group.filter(x => x.kind === 'sumonly').length;
-        const cHid = group.filter(x => x.kind === 'hid').length;
-        const cMiss = group.filter(x => x.kind === 'miss').length;
-        const cHidMiss = group.filter(x => x.kind === 'hid-miss').length;
-
-        let cls = 'hid';
-        if (cHidMiss > 0) cls = 'hid-miss';
-        else if (cFull > 0) cls = 'body';
-        else if (cBodyOnly > 0) cls = 'bodyonly';
-        else if (cSum > 0) cls = 'sumonly';
-        else if (cMiss > 0) cls = 'miss';
-        else cls = 'hid';
-
-        const title = bucketSize === 1
-            ? `第 ${first.index} 楼 · ${lblMap[group[0].kind]}`
-            : `第 ${first.index}–${last.index} 楼 · 整楼 ${cFull}${cBodyOnly ? ` / 仅正文 ${cBodyOnly}` : ''} / 仅摘要 ${cSum} / 隐藏 ${cHid}`;
-        cells.push(`<span class="cn-bar-cell ${cls}" title="${esc(title)}" data-cn-act="jump-floor:${first.index}"></span>`);
+    if (bucketSize === 1) {
+        for (const f of allFloors) {
+            let cls = '';
+            if (f.role === 'user') {
+                cls = f.isHidden ? 'user-hid' : (skippedUserIdx.has(f.index) ? 'user-skip' : 'user-sent');
+            } else {
+                cls = aiKindByIdx.get(f.index) || 'miss';
+            }
+            const title = `第 ${f.index} 楼 · ${lblMap[cls] || cls}`;
+            cells.push(`<span class="cn-bar-cell-v633 ${cls}" title="${esc(title)}" data-cn-act="jump-floor:${f.index}"></span>`);
+        }
+    } else {
+        for (let i = 0; i < aiFloors.length; i += bucketSize) {
+            const group = aiFloors.slice(i, i + bucketSize);
+            const first = group[0];
+            const last = group[group.length - 1];
+            const ks = group.map(f => aiKindByIdx.get(f.index));
+            const cls = ks.includes('body') ? 'body'
+                : ks.includes('sumonly') ? 'sumonly'
+                : ks.includes('miss') ? 'miss'
+                : ks.includes('skip') ? 'skip'
+                : 'syshid';
+            const title = `第 ${first.index}–${last.index} 楼 · AI ${group.length} 层`;
+            cells.push(`<span class="cn-bar-cell-v633 ${cls}" title="${esc(title)}" data-cn-act="jump-floor:${first.index}"></span>`);
+        }
     }
-    return { html: cells.join(''), bucketSize, fullCount, bodyOnlyCount, sumOnlyCount, hidCount, visMissCount, hidMissCount };
+    return { html: cells.join(''), bucketSize, fullCount, sumOnlyCount, skipCount, sysHidCount, visMissCount, userCount };
 }
 
 function renderLatestMemoryPeek(d) {
@@ -5067,6 +5151,9 @@ function bindUIEvents() {
             else s[k] = el.value;
             if (k === 'summaryPageSize') { summaryPage = 1; unmergedL1Page = 1; }
             saveSettings();
+            if (['trimToSummaryDepth', 'extraSummaryFloors', 'autoHideSummarized', 'skipSummarizedFloors', 'keepRecentFloors'].includes(k)) {
+                await syncLocalHiddenFloors();
+            }
             await syncExtensionPrompts();
             renderChatDecorations();
             syncTopBarButton();
@@ -5199,7 +5286,8 @@ function bindUIEvents() {
             if (act === 'close-drawer') { toggleDrawer(); return; }
             if (act.startsWith('tab:')) { activeTab = act.slice(4); renderDrawer(); return; }
             if (act === 'refresh-tokens') {
-                busyStatus = '正在刷新 Token…'; renderDrawer();
+                busyStatus = '正在刷新状态…'; renderDrawer();
+                await syncLocalHiddenFloors();
                 await syncExtensionPrompts();
                 busyStatus = ''; renderDrawer();
                 toast('Token 已刷新', 'info');
