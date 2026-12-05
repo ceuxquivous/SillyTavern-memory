@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.9.4';
+const VERSION = '6.10.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -1010,6 +1010,9 @@ const SOLAR_TERMS = {
 
 // === src/api.js ===
 
+let _internalApiDepth = 0;
+function isInternalApiCall() { return _internalApiDepth > 0; }
+
 function getRequestHeaders() {
     const ctx = getCtx();
     if (typeof ctx?.getRequestHeaders === 'function') return ctx.getRequestHeaders();
@@ -1099,6 +1102,8 @@ function isLikelyTruncated(text, finishReason, expectTag = '') {
 }
 
 async function callLLM({ systemPrompt, userPrompt, maxTokens, expectTag = '', signal = null }) {
+    _internalApiDepth++;
+    try {
     const s = getSettings();
     const isCustom = s.apiMode === 'custom' || s.apiMode === 'secondary';
 
@@ -1237,6 +1242,9 @@ async function callLLM({ systemPrompt, userPrompt, maxTokens, expectTag = '', si
         throw new Error('接口返回内容为空（如使用思考模型请调大输出上限或开启“关闭思考”）');
     }
     return cleaned;
+    } finally {
+        _internalApiDepth = Math.max(0, _internalApiDepth - 1);
+    }
 }
 
 async function callEmbeddings(texts) {
@@ -3881,6 +3889,16 @@ function renderOverviewTab() {
           `;
         })()}
         </div>
+        ${(() => {
+            const realU = d.lastRealUsage || null;
+            const realIn = Number(realU?.promptTokens || apiPromptTok || 0);
+            const realOut = Number(realU?.completionTokens || 0);
+            if (!(realIn > 0)) return '';
+            const sumAllTok = l1Tok + l2Tok + l3Tok + l4Tok + l5Tok;
+            const pluginTotalTok = sumAllTok + ledgerTok + recTok + outTok;
+            const pct = ((pluginTotalTok / realIn) * 100).toFixed(1);
+            return `<div class="cn-ios-ft-note">本轮总输入 ${realIn.toLocaleString()}${realOut > 0 ? ` · 输出 ${realOut.toLocaleString()}` : ''} · 插件占 ${pct}%</div>`;
+        })()}
       </section>
       ${(() => {
           const rawRecItems = Array.isArray(d.lastRecall?.items) ? d.lastRecall.items : [];
@@ -5614,6 +5632,7 @@ function mountWandMenuEntry() {
 
 
 
+
 globalThis.chronosNoteInterceptor = async function (chat, contextSize, abort, type) {
     try {
         await runGenerateInterceptor(chat, contextSize, abort, type);
@@ -5632,6 +5651,65 @@ function scheduleRender() {
     }, 90);
 }
 
+
+function extractUsageFromObj(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    const u = obj.usage || obj.message?.usage || obj.usageMetadata || obj.response?.usageMetadata || null;
+    if (!u || typeof u !== 'object') return null;
+    const p = Number(u.prompt_tokens ?? u.input_tokens ?? u.promptTokenCount ?? 0);
+    const c = Number(u.completion_tokens ?? u.output_tokens ?? u.candidatesTokenCount ?? 0);
+    if (Number.isFinite(p) && p > 0) return { promptTokens: Math.round(p), completionTokens: Number.isFinite(c) && c >= 0 ? Math.round(c) : 0 };
+    return null;
+}
+
+function parseUsageFromText(raw) {
+    if (!raw || (!raw.includes('usage') && !raw.includes('TokenCount'))) return null;
+    const t = raw.trim();
+    if (t.startsWith('{')) {
+        try { const hit = extractUsageFromObj(JSON.parse(t)); if (hit) return hit; } catch (_) {}
+    }
+    let found = null;
+    const lines = raw.split(/\r?\n/);
+    for (let i = lines.length - 1; i >= 0; i--) {
+        const ln = lines[i].trim();
+        if (!ln || ln === 'data: [DONE]') continue;
+        const jsonStr = ln.startsWith('data:') ? ln.slice(5).trim() : ln;
+        if (!jsonStr.startsWith('{') || (!jsonStr.includes('usage') && !jsonStr.includes('TokenCount'))) continue;
+        try {
+            const hit = extractUsageFromObj(JSON.parse(jsonStr));
+            if (hit) { found = hit; break; }
+        } catch (_) {}
+    }
+    return found;
+}
+
+function installUsageObserver() {
+    if (globalThis.__cnUsageObserverInstalled || typeof globalThis.fetch !== 'function') return;
+    globalThis.__cnUsageObserverInstalled = true;
+    const origFetch = globalThis.fetch.bind(globalThis);
+    globalThis.fetch = async function (...args) {
+        const res = await origFetch(...args);
+        try {
+            if (!isInternalApiCall() && res && res.ok) {
+                const reqUrl = typeof args[0] === 'string' ? args[0] : String(args[0]?.url || '');
+                if (/\/api\/backends\/(?:chat|text)-completions\/generate/i.test(reqUrl)) {
+                    const cloned = res.clone();
+                    cloned.text().then((txt) => {
+                        const hit = parseUsageFromText(txt);
+                        if (hit && hit.promptTokens > 0) {
+                            const d = getChatData();
+                            d.lastRealUsage = { ...hit, at: Date.now() };
+                            saveChatData().catch(() => {});
+                            renderDrawer();
+                        }
+                    }).catch(() => {});
+                }
+            }
+        } catch (_) {}
+        return res;
+    };
+}
+
 let _inited = false;
 function initChronosNote() {
     if (_inited) return;
@@ -5640,6 +5718,7 @@ function initChronosNote() {
     _inited = true;
 
     getSettings();
+    installUsageObserver();
     bindUIEvents();
     mountWandMenuEntry();
     syncTopBarButton();

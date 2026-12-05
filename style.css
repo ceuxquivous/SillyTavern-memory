@@ -4052,3 +4052,13 @@ button.cn-fm-sum {
   font-size: calc(11.5px * var(--cn-fs, 1)) !important;
   opacity: 0.9 !important;
 }
+
+/* v6.10.0：总览白卡片下方 iOS 风格真实总 Token 灰字脚注 */
+#cn-drawer .cn-ios-ft-note {
+  padding: 6px 14px 0 !important;
+  font-size: calc(10.8px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-body, 400) !important;
+  opacity: 0.48 !important;
+  line-height: 1.4 !important;
+  font-variant-numeric: tabular-nums !important;
+}
