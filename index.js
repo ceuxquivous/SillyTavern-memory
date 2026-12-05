@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.6.0';
+const VERSION = '6.7.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -176,8 +176,6 @@ const DEFAULT_SETTINGS = {
     rerankTopN: 4,
     rerankCandidates: 16,
     fontMode: 'theme',
-    uiFontScale: 1,
-    uiFontWeight: 'normal',
     apiStream: true,
     apiAntiTruncate: true,
     apiSafeFrame: true,
@@ -3692,19 +3690,9 @@ function renderActiveLedgerCard(ledger) {
 // 1. In-Chat Borderless Compact Timeline & Summary (Respects User Regex)
 // ═══════════════════════════════════════════════════════════════════════
 function applyTypographyVars() {
-    const s = getSettings();
-    const scale = Number(s.uiFontScale || 1);
-    const weight = s.uiFontWeight || 'normal';
-    const root = document.documentElement;
-    if (root) {
-        root.style.setProperty('--cn-fs', String(scale));
-        root.dataset.cnFw = weight;
-    }
-    const drawer = document.getElementById('cn-drawer');
-    if (drawer) {
-        drawer.style.setProperty('--cn-fs', String(scale));
-        drawer.dataset.cnFw = weight;
-    }
+    const isApple = getSettings().fontMode === 'apple';
+    document.documentElement?.classList.toggle('cn-font-apple', isApple);
+    document.getElementById('cn-drawer')?.classList.toggle('cn-font-apple', isApple);
 }
 
 function renderChatDecorations() {
@@ -3962,46 +3950,6 @@ function renderOverviewTab() {
             const shareOf = n => (pluginTotalTok > 0 ? Math.round((Number(n || 0) / pluginTotalTok) * 100) : 0);
             const rawPct = n => (pluginTotalTok > 0 ? ((Number(n || 0) / pluginTotalTok) * 100).toFixed(2) : '0');
 
-            // Apple Notes-style recall preview items (floor + serial/title + 1-line preview + tap to expand full)
-            const floorByIdx = new Map(info.floors.map(f => [f.index, f]));
-            const rawRecItems = Array.isArray(d.lastRecall?.items) ? d.lastRecall.items : [];
-            const recallCards = rawRecItems.map((it, idx) => {
-                const fl = floorByIdx.get(it.floor);
-                const ser = fl?.fields?.serial || '';
-                const tit = fl?.fields?.title || fl?.fields?.scene || '';
-                const isBody = it.mode === 'body';
-                const heading = `第 ${it.floor} 楼${ser ? ` · ${ser}` : ''}${tit ? ` ${tit}` : ''}`;
-                const rawFull = isBody
-                    ? (fl?.bodyText || it.fullText || fl?.raw || it.preview || '')
-                    : (fl?.summaryRaw || it.fullText || it.preview || '');
-                const stripPromptShell = (txt) => String(txt || '')
-                    .replace(/^\s*【第\s*\d+\s*楼[^】]*】\s*/gm, '')
-                    .replace(/<时间线>[\s\S]*?<\/时间线>/gi, '')
-                    .replace(/<\/?meow_FM\s*>/gi, '')
-                    .trim();
-                const fullTxt = stripPromptShell(rawFull);
-                const isOpen = activeRecallIdx === idx;
-                let expandedHtml = '';
-                if (isOpen) {
-                    if (!isBody) {
-                        const sumFields = fl?.fields || parseStructuredBlock(fullTxt);
-                        expandedHtml = `<div class="cn-rec-full cn-rec-sum-body">${renderJournalSummaryBody(sumFields, fullTxt)}</div>`;
-                    } else {
-                        const paras = String(fullTxt || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
-                        expandedHtml = `<div class="cn-rec-full cn-rec-prose">${paras.length ? paras.map(p => `<p>${esc(p)}</p>`).join('') : `<p>${esc(fullTxt)}</p>`}</div>`;
-                    }
-                }
-                return `<div class="cn-rec-item${isOpen ? ' open' : ''}">
-                  <button type="button" class="cn-rec-btn" data-cn-act="rec-open:${idx}">
-                    <div class="cn-rec-hd">
-                      <span class="cn-rec-title">${esc(heading)}</span>
-                      <span class="cn-rec-meta"><em>${isBody ? '正文' : '摘要'}</em>${SVG_CHEV_R}</span>
-                    </div>
-                  </button>
-                  ${expandedHtml}
-                </div>`;
-            }).join('');
-
             const segs = [
                 { k: 'sum', cls: 's1', lbl: '分级摘要', tok: sumAllTok },
                 { k: 'ldg', cls: 's2', lbl: '当前脉络', tok: ledgerTok },
@@ -4023,16 +3971,62 @@ function renderOverviewTab() {
             </div>`).join('')}
           </div>
           ${headerSnap.trimmed ? `<div class="cn-tok-trim-note">已触发上限保护，部分较早记忆已按优先级整条退让</div>` : ''}
-          ${rawRecItems.length ? `
-            <div class="cn-rec-sec">
-              <div class="cn-rec-sec-hd">本轮召回 · ${rawRecItems.length} 条</div>
-              <div class="cn-rec-list">${recallCards}</div>
-            </div>
-          ` : ''}
           `;
         })()}
         </div>
       </section>
+      ${(() => {
+          const rawRecItems = Array.isArray(d.lastRecall?.items) ? d.lastRecall.items : [];
+          if (!rawRecItems.length) return '';
+          const floorByIdx = new Map(info.floors.map(f => [f.index, f]));
+          const stripPromptShell = (txt) => String(txt || '')
+              .replace(/^\s*【第\s*\d+\s*楼[^】]*】\s*/gm, '')
+              .replace(/<时间线>[\s\S]*?<\/时间线>/gi, '')
+              .replace(/<\/?meow_FM\s*>/gi, '')
+              .trim();
+          const rows = rawRecItems.map((it, idx) => {
+              const fl = floorByIdx.get(it.floor);
+              const ser = fl?.fields?.serial || '';
+              const tit = fl?.fields?.title || fl?.fields?.scene || '';
+              const isBody = it.mode === 'body';
+              const badgeTxt = ser || `#${it.floor}`;
+              const titleTxt = tit || `第 ${it.floor} 楼`;
+              const rawFull = isBody
+                  ? (fl?.bodyText || it.fullText || fl?.raw || it.preview || '')
+                  : (fl?.summaryRaw || it.fullText || it.preview || '');
+              const fullTxt = stripPromptShell(rawFull);
+              const isOpen = activeRecallIdx === idx;
+              let expandedHtml = '';
+              if (isOpen) {
+                  if (!isBody) {
+                      const sumFields = fl?.fields || parseStructuredBlock(fullTxt);
+                      expandedHtml = `<div class="cn-rec-full cn-rec-sum-body">${renderJournalSummaryBody(sumFields, fullTxt)}</div>`;
+                  } else {
+                      const paras = String(fullTxt || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
+                      expandedHtml = `<div class="cn-rec-full cn-rec-prose">${paras.length ? paras.map(p => `<p>${esc(p)}</p>`).join('') : `<p>${esc(fullTxt)}</p>`}</div>`;
+                  }
+              }
+              return `<div class="cn-rec-item${isOpen ? ' open' : ''}">
+                <button type="button" class="cn-rec-btn" data-cn-act="rec-open:${idx}">
+                  <div class="cn-rec-hd">
+                    <span class="cn-rec-l">
+                      <span class="cn-tier-pill cn-rec-ser">${esc(badgeTxt)}</span>
+                      <span class="cn-rec-title">${esc(titleTxt)}</span>
+                    </span>
+                    <span class="cn-rec-meta-txt${isBody ? ' is-body' : ''}">${isBody ? '正文' : '摘要'}${SVG_CHEV_R}</span>
+                  </div>
+                </button>
+                ${expandedHtml}
+              </div>`;
+          }).join('');
+          return `<section class="cn-ios-sec">
+            <div class="cn-ios-hd">
+              <span>本轮召回</span>
+              <span class="cn-ios-hd-meta">共 ${rawRecItems.length} 条</span>
+            </div>
+            <div class="cn-ios-group cn-rec-group">${rows}</div>
+          </section>`;
+      })()}
 
       ${renderTopMilestoneHeatmapCard(info, st, d, heatmap)}
 
@@ -4612,20 +4606,9 @@ function renderSettingsTab() {
           ${swRow('enableSeeds', '注入伏笔', s.enableSeeds !== false)}
           ${swRow('enableSecrets', '注入秘密', s.enableSecrets !== false)}
           ${swRow('showTopBarButton', '顶栏快捷入口', s.showTopBarButton)}
-          ${selRow('fontMode', '字体方案', `
-            <option value="theme" ${(s.fontMode || 'theme') === 'theme' ? 'selected' : ''}>跟随酒馆字体</option>
-            <option value="apple" ${s.fontMode === 'apple' ? 'selected' : ''}>苹果原生字体</option>
-          `)}
-          ${selRow('uiFontScale', '全局字号', `
-            <option value="0.9" ${Number(s.uiFontScale || 1) === 0.9 ? 'selected' : ''}>偏小 (90%)</option>
-            <option value="1" ${Number(s.uiFontScale || 1) === 1 ? 'selected' : ''}>标准 (100%)</option>
-            <option value="1.08" ${Number(s.uiFontScale || 1) === 1.08 ? 'selected' : ''}>偏大 (108%)</option>
-            <option value="1.16" ${Number(s.uiFontScale || 1) === 1.16 ? 'selected' : ''}>更大 (116%)</option>
-          `)}
-          ${selRow('uiFontWeight', '全局字重', `
-            <option value="light" ${(s.uiFontWeight || 'normal') === 'light' ? 'selected' : ''}>轻盈纤细</option>
-            <option value="normal" ${(s.uiFontWeight || 'normal') === 'normal' ? 'selected' : ''}>柔和标准</option>
-            <option value="bold" ${(s.uiFontWeight || 'normal') === 'bold' ? 'selected' : ''}>清晰偏粗</option>
+          ${selRow('fontMode', '字体设置', `
+            <option value="theme" ${(s.fontMode || 'theme') === 'theme' ? 'selected' : ''}>跟随酒馆</option>
+            <option value="apple" ${s.fontMode === 'apple' ? 'selected' : ''}>系统默认</option>
           `)}
         </div>
       </section>

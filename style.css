@@ -6178,10 +6178,10 @@ button.cn-tl-past-btn {
    ═══════════════════════════════════════════════════════════════════════ */
 :root,
 #cn-drawer {
-  --cn-fs: 1;
-  --cn-fw-body: 400;
-  --cn-fw-med: 500;
-  --cn-fw-title: 600;
+  --cn-fs: 1.08;
+  --cn-fw-body: 500;
+  --cn-fw-med: 600;
+  --cn-fw-title: 700;
 }
 :root[data-cn-fw="light"],
 #cn-drawer[data-cn-fw="light"] {
@@ -6304,4 +6304,72 @@ button.cn-tl-past-btn {
   font-size: calc(10.8px * var(--cn-fs, 1)) !important;
   font-weight: var(--cn-fw-body, 400) !important;
   line-height: 1.35 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v6.7.0：自定义字体支持 + 独立极简「本轮召回」卡片（左齐平 [No.XXX] 徽章 + 轻文字右标）
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 独立「本轮召回」卡片：左固定宽 [No.XXX] 徽章让标题严格左齐平，右侧轻文字无块状干扰 */
+#cn-drawer .cn-rec-group { overflow: hidden !important; }
+#cn-drawer .cn-rec-group .cn-rec-item {
+  position: relative !important;
+  border: 0 !important;
+  margin: 0 !important;
+}
+#cn-drawer .cn-rec-group .cn-rec-item:not(:last-child)::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 14px !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 0.5px !important;
+  background: color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+}
+#cn-drawer .cn-rec-group .cn-rec-btn {
+  width: 100% !important;
+  padding: 10px 14px !important;
+  border: 0 !important;
+  background: transparent !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+#cn-drawer .cn-rec-group .cn-rec-hd {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+#cn-drawer .cn-rec-l {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+#cn-drawer .cn-rec-ser {
+  min-width: 50px !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+#cn-drawer .cn-rec-group .cn-rec-title {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-weight: 400 !important;
+  opacity: 0.86 !important;
+}
+#cn-drawer .cn-rec-meta-txt {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  flex-shrink: 0 !important;
+  font-size: calc(11px * var(--cn-fs, 1.08)) !important;
+  font-weight: 400 !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.46 !important;
+}
+#cn-drawer .cn-rec-meta-txt.is-body {
+  color: var(--cn-acc) !important;
+  opacity: 0.82 !important;
 }
