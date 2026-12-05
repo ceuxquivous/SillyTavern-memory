@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.5.1';
+const VERSION = '6.6.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -176,6 +176,8 @@ const DEFAULT_SETTINGS = {
     rerankTopN: 4,
     rerankCandidates: 16,
     fontMode: 'theme',
+    uiFontScale: 1,
+    uiFontWeight: 'normal',
     apiStream: true,
     apiAntiTruncate: true,
     apiSafeFrame: true,
@@ -3689,7 +3691,24 @@ function renderActiveLedgerCard(ledger) {
 // ═══════════════════════════════════════════════════════════════════════
 // 1. In-Chat Borderless Compact Timeline & Summary (Respects User Regex)
 // ═══════════════════════════════════════════════════════════════════════
+function applyTypographyVars() {
+    const s = getSettings();
+    const scale = Number(s.uiFontScale || 1);
+    const weight = s.uiFontWeight || 'normal';
+    const root = document.documentElement;
+    if (root) {
+        root.style.setProperty('--cn-fs', String(scale));
+        root.dataset.cnFw = weight;
+    }
+    const drawer = document.getElementById('cn-drawer');
+    if (drawer) {
+        drawer.style.setProperty('--cn-fs', String(scale));
+        drawer.dataset.cnFw = weight;
+    }
+}
+
 function renderChatDecorations() {
+    applyTypographyVars();
     const ctx = getCtx();
     const s = getSettings();
     const d = getChatData();
@@ -4597,6 +4616,17 @@ function renderSettingsTab() {
             <option value="theme" ${(s.fontMode || 'theme') === 'theme' ? 'selected' : ''}>跟随酒馆字体</option>
             <option value="apple" ${s.fontMode === 'apple' ? 'selected' : ''}>苹果原生字体</option>
           `)}
+          ${selRow('uiFontScale', '全局字号', `
+            <option value="0.9" ${Number(s.uiFontScale || 1) === 0.9 ? 'selected' : ''}>偏小 (90%)</option>
+            <option value="1" ${Number(s.uiFontScale || 1) === 1 ? 'selected' : ''}>标准 (100%)</option>
+            <option value="1.08" ${Number(s.uiFontScale || 1) === 1.08 ? 'selected' : ''}>偏大 (108%)</option>
+            <option value="1.16" ${Number(s.uiFontScale || 1) === 1.16 ? 'selected' : ''}>更大 (116%)</option>
+          `)}
+          ${selRow('uiFontWeight', '全局字重', `
+            <option value="light" ${(s.uiFontWeight || 'normal') === 'light' ? 'selected' : ''}>轻盈纤细</option>
+            <option value="normal" ${(s.uiFontWeight || 'normal') === 'normal' ? 'selected' : ''}>柔和标准</option>
+            <option value="bold" ${(s.uiFontWeight || 'normal') === 'bold' ? 'selected' : ''}>清晰偏粗</option>
+          `)}
         </div>
       </section>
 
@@ -4807,6 +4837,7 @@ function renderDrawer({ resetScroll = false } = {}) {
         : 0;
     _lastRenderedTab = activeTab;
     drawer.classList.toggle('cn-font-apple', getSettings().fontMode === 'apple');
+    applyTypographyVars();
     try {
         const cs = getComputedStyle(drawer);
         const rgb = (cs.backgroundColor || cs.color || '').match(/\d+/g);
@@ -4957,7 +4988,7 @@ function bindUIEvents() {
         if (el.dataset.cnBind) {
             const k = el.dataset.cnBind;
             if (el.type === 'checkbox') s[k] = el.checked;
-            else if (el.type === 'number' || k === 'summaryPageSize') s[k] = Number(el.value);
+            else if (el.type === 'number' || k === 'summaryPageSize' || k === 'uiFontScale') s[k] = Number(el.value);
             else s[k] = el.value;
             if (k === 'summaryPageSize') { summaryPage = 1; unmergedL1Page = 1; }
             saveSettings();

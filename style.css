@@ -6174,63 +6174,103 @@ button.cn-tl-past-btn {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   v6.5.1：全局 5 阶字号秩序（13.5 / 12.5 / 11.5 / 10.5 / 10.8px）+ 召回标题去加粗
+   v6.6.0：全局字号缩放 (--cn-fs) 与字重档位 (light / normal / bold) 动态联动 + 柔和召回标题
    ═══════════════════════════════════════════════════════════════════════ */
-
-/* T1 · 卡片主标题（L1–L5 严格统一 13.5px 粗体） */
-#cn-drawer .cn-jn-row .cn-fm-ed-title,
-#cn-drawer .cn-tier-title {
-  font-size: 13.5px !important;
-  font-weight: 700 !important;
-  line-height: 1.38 !important;
+:root,
+#cn-drawer {
+  --cn-fs: 1;
+  --cn-fw-body: 400;
+  --cn-fw-med: 500;
+  --cn-fw-title: 600;
+}
+:root[data-cn-fw="light"],
+#cn-drawer[data-cn-fw="light"] {
+  --cn-fw-body: 300;
+  --cn-fw-med: 400;
+  --cn-fw-title: 500;
+}
+:root[data-cn-fw="normal"],
+#cn-drawer[data-cn-fw="normal"] {
+  --cn-fw-body: 400;
+  --cn-fw-med: 500;
+  --cn-fw-title: 600;
+}
+:root[data-cn-fw="bold"],
+#cn-drawer[data-cn-fw="bold"] {
+  --cn-fw-body: 500;
+  --cn-fw-med: 600;
+  --cn-fw-title: 700;
 }
 
-/* T2 · 正文内容、列表正文、设置项与本轮召回标题（统一 12.5px，召回标题不加粗） */
+/* T1 · 卡片主标题（L1–L5 统一跟随字号与字重） */
+#cn-drawer .cn-jn-row .cn-fm-ed-title,
+#cn-drawer .cn-tier-title {
+  font-size: calc(13.5px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-title, 600) !important;
+  line-height: 1.38 !important;
+}
+.cn-inline-wrap .cn-fm-ed-title {
+  font-size: calc(14px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-title, 600) !important;
+}
+
+/* T2 · 正文、列表、设置项与本轮召回标题（柔和字重，不再刺眼） */
 #cn-drawer .cn-jn-preview,
 #cn-drawer .cn-jn-plot,
 #cn-drawer .cn-jn-txt,
 #cn-drawer .cn-flow-txt,
 #cn-drawer .cn-rec-prose,
-#cn-drawer .cn-prog-lbl {
-  font-size: 12.5px !important;
-  font-weight: 400 !important;
+#cn-drawer .cn-prog-lbl,
+#cn-drawer .cn-set-lbl {
+  font-size: calc(12.5px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-body, 400) !important;
   line-height: 1.62 !important;
 }
 #cn-drawer .cn-rec-title {
-  font-size: 12.5px !important;
-  font-weight: 500 !important;
-  line-height: 1.4 !important;
+  font-size: calc(12.4px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-body, 400) !important;
+  line-height: 1.42 !important;
   color: var(--cn-fg) !important;
+  opacity: 0.84 !important;
 }
 #cn-drawer .cn-tabs > button,
 #cn-drawer .cn-ldg-seg-top > button,
 #cn-drawer .cn-tier-grid6 > button {
-  font-size: 12.2px !important;
+  font-size: calc(12.2px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-med, 500) !important;
+}
+#cn-drawer .cn-tabs > button.on,
+#cn-drawer .cn-ldg-seg-top > button.on,
+#cn-drawer .cn-tier-grid6 > button.on {
+  font-weight: var(--cn-fw-title, 600) !important;
 }
 
-/* T3 · 分区眉题、时间地点元数据、底部操作按钮（「包含X条摘要 / 编辑 / 删除 / 全部(N)」严格统一 11.5px） */
+/* T3 · 分区眉题、时间地点元数据、底部操作按钮 */
 #cn-drawer .cn-ios-hd,
 #cn-drawer .cn-ios-hd > span,
 #cn-drawer .cn-mem-sec > .cn-sec-hd,
 #cn-drawer .cn-mem-sec > .cn-sec-hd > span,
 #cn-drawer .cn-rec-sec-hd {
-  font-size: 11.8px !important;
-  font-weight: 500 !important;
+  font-size: calc(11.8px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-med, 500) !important;
   line-height: 1.35 !important;
 }
 #cn-drawer .cn-tier-time,
 #cn-drawer .cn-fm-ed-date2,
-#cn-drawer .cn-fm-ed-meta3 {
-  font-size: 11.5px !important;
-  font-weight: 400 !important;
-  line-height: 1.4 !important;
+#cn-drawer .cn-fm-ed-meta3,
+.cn-inline-wrap .cn-fm-ed-date2,
+.cn-inline-wrap .cn-fm-ed-meta3,
+.cn-inline-wrap .cn-in-ldg-row {
+  font-size: calc(11.5px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-body, 400) !important;
+  line-height: 1.45 !important;
 }
 #cn-drawer .cn-del-link,
 #cn-drawer .cn-tier-foot button,
 #cn-drawer .cn-entry-r3-r button,
 #cn-drawer .cn-mem-sec > .cn-sec-hd button {
-  font-size: 11.5px !important;
-  font-weight: 500 !important;
+  font-size: calc(11.5px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-med, 500) !important;
   line-height: 1.3 !important;
 }
 #cn-drawer .cn-tier-foot {
@@ -6238,7 +6278,7 @@ button.cn-tl-past-btn {
   padding-top: 2px !important;
 }
 
-/* T4 · 5px 偏方强调小标签（序号、层级、Plot/Echo、人物/状态、召回类型统一 10.5px） */
+/* T4 · 5px 偏方强调小标签 */
 #cn-drawer .cn-tier-pill,
 #cn-drawer .cn-prog-badge,
 #cn-drawer .cn-flow-kicker,
@@ -6247,12 +6287,12 @@ button.cn-tl-past-btn {
 .cn-inline-wrap .cn-tier-pill.cn-hero-ser,
 .cn-inline-wrap .cn-in-ldg-k,
 .cn-inline-wrap .cn-jn-lbl {
-  font-size: 10.5px !important;
-  font-weight: 700 !important;
+  font-size: calc(10.5px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-title, 600) !important;
   line-height: 1 !important;
 }
 
-/* T5 · 次级角标、楼层号、图例与小字说明（统一 10.8px） */
+/* T5 · 次级角标、楼层号、图例与小字说明 */
 #cn-drawer .cn-jn-floor,
 #cn-drawer .cn-status-pill,
 #cn-drawer .cn-fm-ed-dur,
@@ -6261,6 +6301,7 @@ button.cn-tl-past-btn {
 #cn-drawer .cn-dos-metrics,
 #cn-drawer .cn-legend-v633 > span > em,
 #cn-drawer .cn-set-cap {
-  font-size: 10.8px !important;
+  font-size: calc(10.8px * var(--cn-fs, 1)) !important;
+  font-weight: var(--cn-fw-body, 400) !important;
   line-height: 1.35 !important;
 }
