@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.10.1';
+const VERSION = '7.0.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3929,7 +3929,7 @@ function renderOverviewTab() {
                   } else {
                       const paras = String(fullTxt || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
                       const firstPara = paras[0] || fullTxt;
-                      expandedHtml = `<div class="cn-rec-full cn-rec-prose"><p>${esc(firstPara)}${paras.length > 1 ? '…' : ''}</p></div>`;
+                      expandedHtml = `<div class="cn-rec-full cn-rec-prose"><p>${esc(firstPara)}</p>${paras.length > 1 ? '<p class="cn-rec-more">……</p>' : ''}</div>`;
                   }
               }
               return `<div class="cn-rec-item${isOpen ? ' open' : ''}">
