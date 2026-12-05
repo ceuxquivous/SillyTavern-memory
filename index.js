@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '7.0.3';
+const VERSION = '7.0.4';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3069,6 +3069,7 @@ let busyStatus = '';
 let bgTask = null; // { label, status: 'running'|'error'|'aborted', errorMsg, retryPayload }
 let bgAbortCtrl = null;
 
+let _toastTimer = null;
 function toast(msg, kind = 'info') {
     try {
         let el = document.getElementById('cn-toast');
