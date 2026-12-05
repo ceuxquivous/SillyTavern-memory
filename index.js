@@ -1,6 +1,6 @@
 // ══════ src/constants.js ══════
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.3.0';
+const VERSION = '6.3.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -3599,12 +3599,10 @@ function renderActiveLedgerCard(ledger) {
           ${menuPop}
         </div>
       </div>
+      <div class="cn-ldg-seg cn-ldg-seg-top">
+        ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}"><span>${t.lbl}</span>${t.n ? `<i>(${t.n})</i>` : ''}</button>`).join('')}
+      </div>
       <div class="cn-ios-group cn-ldg-group">
-        <div class="cn-ldg-seg-wrap">
-          <div class="cn-ldg-seg">
-            ${tabs.map(t => `<button type="button" class="${ledgerTab === t.k ? 'on' : ''}" data-cn-act="ledger-tab:${t.k}"><span>${t.lbl}</span>${t.n ? `<i>(${t.n})</i>` : ''}</button>`).join('')}
-          </div>
-        </div>
         ${editBox}
         <div class="cn-flow-list">${rowsHtml}</div>
       </div>
@@ -4568,7 +4566,7 @@ function renderMemoryTab() {
                   <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="approve-draft:${dr.id}">确认保存</button>
                   <button type="button" class="cn-btn danger cn-btn-xs" data-cn-act="discard-draft:${dr.id}">丢弃</button>
                 </div>
-              </div>`).join('') : '<div class="cn-muted">暂无待确认草稿。</div>'}
+              </div>`).join('') : '<div class="cn-ios-group cn-mem-group"><div class="cn-ldg-empty">暂无待确认草稿</div></div>'}
           </div>`;
     }
 
@@ -4581,7 +4579,7 @@ function renderMemoryTab() {
         return `${tierBar}${actionBar}
           <section class="cn-mem-sec">
             <div class="cn-sec-hd"><span>L1 摘要 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L1">全部 (${l1AllWithSum.length}) ${SVG_CHEV_R}</button></div>
-            <div class="cn-jn-rows">${latestL1.length ? latestL1.map(f => renderJournalL1Row(f, Boolean(f.absorbedTier))).join('') : '<div class="cn-muted">暂无摘要</div>'}</div>
+            <div class="cn-ios-group cn-mem-group cn-jn-rows">${latestL1.length ? latestL1.map(f => renderJournalL1Row(f, Boolean(f.absorbedTier))).join('') : '<div class="cn-ldg-empty">暂无摘要</div>'}</div>
           </section>
           ${latestL2 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L2 小结 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L2">全部 (${d.l2.length})</button></div>${buildL2(latestL2, Boolean(latestL2.mergedIntoL3))}</section>` : ''}
           ${latestL3 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>L3 章节 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L3">全部 (${d.l3.length})</button></div>${buildL3(latestL3, Boolean(latestL3.mergedIntoL4))}</section>` : ''}
@@ -4625,8 +4623,8 @@ function renderMemoryTab() {
             </div>
           </div>
           ${tierSubFilter === 'missing'
-              ? `<div class="cn-miss-grid">${slice.length ? slice.map(f => `<button type="button" class="cn-miss-chip" data-cn-act="jump-floor:${f.index}"><b>#${f.index}</b><span>${f.isHidden ? '隐藏' : '可见'}</span></button>`).join('') : '<div class="cn-muted">暂无未摘楼层。</div>'}</div>`
-              : `<div class="cn-jn-rows">${slice.length ? slice.map(f => renderJournalL1Row(f, tierSubFilter === 'folded')).join('') : '<div class="cn-muted" style="padding:12px 2px;">该分类暂无记录。</div>'}</div>`}`;
+              ? `<div class="cn-miss-grid">${slice.length ? slice.map(f => `<button type="button" class="cn-miss-chip" data-cn-act="jump-floor:${f.index}"><b>#${f.index}</b><span>${f.isHidden ? '隐藏' : '可见'}</span></button>`).join('') : '<div class="cn-ios-group cn-mem-group" style="width:100%;"><div class="cn-ldg-empty">暂无未摘楼层</div></div>'}</div>`
+              : `<div class="cn-ios-group cn-mem-group cn-jn-rows">${slice.length ? slice.map(f => renderJournalL1Row(f, tierSubFilter === 'folded')).join('') : '<div class="cn-ldg-empty">该分类暂无记录</div>'}</div>`}`;
     }
 
     // L2 / L3 / L4 / L5 Views: each with its own 当前 / 已收纳 switch!
@@ -4650,7 +4648,7 @@ function renderMemoryTab() {
         ${d.undoStack?.length ? `<button type="button" class="cn-del-link" data-cn-act="undo">撤销</button>` : ''}
       </div>` : ''}
       <div class="cn-jn-list">
-        ${items.length ? items.map(x => curT.render(x, isFoldView)).join('') : `<div class="cn-muted" style="padding:12px 2px;">暂无${isFoldView ? '已收纳的' : ''}${curT.name}。</div>`}
+        ${items.length ? items.map(x => curT.render(x, isFoldView)).join('') : `<div class="cn-ios-group cn-mem-group"><div class="cn-ldg-empty">暂无${isFoldView ? '已收纳的' : ''}${curT.name}</div></div>`}
       </div>`;
 }
 
