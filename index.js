@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '6.9.2';
+const VERSION = '6.9.4';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -1866,6 +1866,7 @@ function computeActiveLedger({ until } = {}) {
     const seeds = new Map();
     const secrets = new Map();
     const anchors = new Map();
+    let updateSeq = 0;
     const resolvedSeeds = [];
     const resolvedSecrets = [];
 
@@ -1883,7 +1884,7 @@ function computeActiveLedger({ until } = {}) {
             const name = parts[0];
             const rest = parts.slice(1).join('，');
             const key = normKey(name);
-            if (key && rest) casts.set(key, { key, name, text: rest, src: srcLabel });
+            if (key && rest) casts.set(key, { key, name, text: rest, src: srcLabel, order: ++updateSeq });
         }
     };
 
@@ -1942,7 +1943,7 @@ function computeActiveLedger({ until } = {}) {
                 ? (/生疑|察觉/.test(rawStat) ? '生疑' : '未知')
                 : (/推进/.test(rawStat) ? '推进' : '待解');
             const key = matchedKey || normKey(body.slice(0, 16));
-            map.set(key, { key, tag, text: body, src: srcLabel });
+            map.set(key, { key, tag, text: body, src: srcLabel, order: ++updateSeq });
         }
     };
 
@@ -1991,7 +1992,7 @@ function computeActiveLedger({ until } = {}) {
                 }
             }
             const key = isFixedCat ? `${name}:${normKey(body.slice(0, 14))}` : normKey(name);
-            if (key) anchors.set(key, { key, name, text: body, src: srcLabel });
+            if (key) anchors.set(key, { key, name, text: body, src: srcLabel, order: ++updateSeq });
         }
     };
 
@@ -3354,6 +3355,8 @@ function dayNumToDate(n) {
 }
 
 let ledgerTab = '';
+let ledgerExpanded = false;
+let ledgerPage = 1;
 let ledgerMenuOpen = false;
 let memMenuOpen = false;
 let activePromptKey = '';
@@ -3513,32 +3516,59 @@ function renderActiveLedgerCard(ledger) {
         <div class="cn-flow-txt">${esc(body)}</div>
       </div>`;
 
-    let rowsHtml = '';
+    let allRows = [];
+    let emptyText = '暂无记录';
+    const byNewest = (a, b) => (b.order || 0) - (a.order || 0);
     if (ledgerTab === 'casts') {
-        rowsHtml = cCnt
-            ? ledger.casts.map(it => renderTagRow(it.name, it.text, { src: it.src })).join('')
-            : `<div class="cn-ldg-empty">暂无人物记录</div>`;
+        emptyText = '暂无人物记录';
+        allRows = [...ledger.casts].sort(byNewest).map(it => renderTagRow(it.name, it.text, { src: it.src }));
     } else if (ledgerTab === 'seeds') {
-        const sortedSeeds = [...ledger.seeds].sort((a, b) => (a.tag === '推进' ? 0 : 1) - (b.tag === '推进' ? 0 : 1));
-        const activeRows = sortedSeeds.map(it => renderTagRow(it.tag || '待解', it.text, { src: it.src }));
-        const struckRows = (ledger.resolvedSeeds || []).map(it => renderTagRow(it.tag || '兑现', it.text, { struck: true }));
-        rowsHtml = (activeRows.length || struckRows.length)
-            ? [...activeRows, ...struckRows].join('')
-            : `<div class="cn-ldg-empty">暂无未结伏笔</div>`;
+        emptyText = '暂无未结伏笔';
+        const sortedSeeds = [...ledger.seeds].sort((a, b) => ((a.tag === '推进' ? 0 : 1) - (b.tag === '推进' ? 0 : 1)) || byNewest(a, b));
+        allRows = [
+            ...sortedSeeds.map(it => renderTagRow(it.tag || '待解', it.text, { src: it.src })),
+            ...(ledger.resolvedSeeds || []).map(it => renderTagRow(it.tag || '兑现', it.text, { struck: true })),
+        ];
     } else if (ledgerTab === 'secrets') {
-        const sortedSecrets = [...ledger.secrets].sort((a, b) => (a.tag === '生疑' ? 0 : 1) - (b.tag === '生疑' ? 0 : 1));
-        const activeRows = sortedSecrets.map(it => renderTagRow(it.tag || '未知', it.text, { src: it.src }));
-        const struckRows = (ledger.resolvedSecrets || []).map(it => renderTagRow(it.tag || '揭晓', it.text, { struck: true }));
-        rowsHtml = (activeRows.length || struckRows.length)
-            ? [...activeRows, ...struckRows].join('')
-            : `<div class="cn-ldg-empty">暂无未解秘密</div>`;
+        emptyText = '暂无未解秘密';
+        const sortedSecrets = [...ledger.secrets].sort((a, b) => ((a.tag === '生疑' ? 0 : 1) - (b.tag === '生疑' ? 0 : 1)) || byNewest(a, b));
+        allRows = [
+            ...sortedSecrets.map(it => renderTagRow(it.tag || '未知', it.text, { src: it.src })),
+            ...(ledger.resolvedSecrets || []).map(it => renderTagRow(it.tag || '揭晓', it.text, { struck: true })),
+        ];
     } else {
-        const catOrder = { '关系': 1, '物品': 2, '地点': 3, '事实': 4 };
-        const sortedAnchors = [...ledger.anchors].sort((a, b) => (catOrder[a.name] || 9) - (catOrder[b.name] || 9));
-        rowsHtml = sortedAnchors.length
-            ? sortedAnchors.map(it => renderTagRow(it.name, it.text, { src: it.src })).join('')
-            : `<div class="cn-ldg-empty">暂无记忆锚点</div>`;
+        emptyText = '暂无记忆锚点';
+        allRows = [...ledger.anchors].sort(byNewest).map(it => renderTagRow(it.name, it.text, { src: it.src }));
     }
+
+    const previewLimit = 5;
+    const pageSize = 10;
+    const hasMore = allRows.length > previewLimit;
+    if (!hasMore) { ledgerExpanded = false; ledgerPage = 1; }
+    const totalPages = Math.max(1, Math.ceil(allRows.length / pageSize));
+    if (ledgerPage > totalPages) ledgerPage = totalPages;
+    if (ledgerPage < 1) ledgerPage = 1;
+
+    const visibleRows = !allRows.length
+        ? []
+        : (ledgerExpanded ? allRows.slice((ledgerPage - 1) * pageSize, ledgerPage * pageSize) : allRows.slice(0, previewLimit));
+    const rowsHtml = visibleRows.length ? visibleRows.join('') : `<div class="cn-ldg-empty">${emptyText}</div>`;
+
+    const moreBar = hasMore
+        ? (ledgerExpanded
+            ? `<div class="cn-ldg-bar">
+                <span class="cn-muted">${totalPages > 1 ? `${ledgerPage}/${totalPages} · 共 ${allRows.length} 条` : `共 ${allRows.length} 条`}</span>
+                <div class="cn-pager-right">
+                  ${totalPages > 1 ? `<button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-prev" ${ledgerPage <= 1 ? 'disabled' : ''}>上一页</button>
+                  <button type="button" class="cn-btn cn-btn-xs" data-cn-act="ledger-next" ${ledgerPage >= totalPages ? 'disabled' : ''}>下一页</button>` : ''}
+                  <button type="button" class="cn-del-link cn-acc-txt" data-cn-act="ledger-collapse">收起</button>
+                </div>
+              </div>`
+            : `<div class="cn-ldg-bar cn-ldg-bar-more">
+                <span class="cn-muted">仅展示最新 ${previewLimit} 条</span>
+                <button type="button" class="cn-del-link cn-acc-txt" data-cn-act="ledger-expand">全部 (${allRows.length}) ${SVG_CHEV_R}</button>
+              </div>`)
+        : '';
 
     const menuPop = ledgerMenuOpen ? `<div class="cn-calib-pop">
       <button type="button" data-cn-act="ledger-open-edit">手动修改</button>
@@ -3568,6 +3598,7 @@ function renderActiveLedgerCard(ledger) {
       <div class="cn-ios-group cn-ldg-group">
         ${editBox}
         <div class="cn-flow-list">${rowsHtml}</div>
+        ${moreBar}
       </div>
     </section>`;
 }
@@ -4900,6 +4931,30 @@ function bindUIEvents() {
             }
             if (act.startsWith('ledger-tab:')) {
                 ledgerTab = act.slice(11);
+                ledgerExpanded = false;
+                ledgerPage = 1;
+                renderDrawer();
+                return;
+            }
+            if (act === 'ledger-expand') {
+                ledgerExpanded = true;
+                ledgerPage = 1;
+                renderDrawer();
+                return;
+            }
+            if (act === 'ledger-collapse') {
+                ledgerExpanded = false;
+                ledgerPage = 1;
+                renderDrawer();
+                return;
+            }
+            if (act === 'ledger-prev') {
+                ledgerPage = Math.max(1, ledgerPage - 1);
+                renderDrawer();
+                return;
+            }
+            if (act === 'ledger-next') {
+                ledgerPage += 1;
                 renderDrawer();
                 return;
             }
