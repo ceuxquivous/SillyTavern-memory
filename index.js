@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '7.3.0';
+const VERSION = '7.3.3';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -18,7 +18,7 @@ const DEFAULT_PROMPTS = {
 <meow_FM>
 Serial:No.序号（从001起递增）
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
-Time:随世界观沿用历法：现代写“YYYY.MM.DD 周X 时段 HH:mm-HH:mm”（跨天写“起始YYYY.MM.DD 时段 HH:mm - 结束YYYY.MM.DD 周X 时段 HH:mm”）；古代写“年号农历月日 单一时段 某时初/正/几刻-某时初/正/几刻”（精确到具体某日与落地时段，如 永平十年三月十五 傍晚 申时正-酉时初 或 亥时一刻-亥时三刻）
+Time:随世界观沿用历法，精确到具体某日与落地时段（如午后/傍晚）：现代写“YYYY.MM.DD 周X 时段 HH:mm-HH:mm”；古代写“年号农历月日 时段 某时某刻-某时某刻”；跨天写“起始日期 起始时刻 - 结束日期 落地时段 结束时刻”
 Scene:简短大地点 · 简短小地点（亲密场景后空一格附“亲密进度n/10”）
 Weather:简短天气词 · 摄氏度（如 晴 · 16℃；室内则沿用当下大体气候）
 Plot:3至4句话客观梳理本轮经过、因果与关键转折，不抒情、不拔高；亲密或敏感剧情概括核心，重点写明给关系带来的质变。
@@ -161,7 +161,7 @@ Anchor:
 <meow_FM>
 Serial:No.{{serial}}
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
-Time:随世界观沿用历法：现代写“YYYY.MM.DD 周X 时段 HH:mm-HH:mm”；古代写“年号农历月日 单一时段 某时初/正/几刻-某时初/正/几刻”（精确到具体某日与落地时段，如 永平十年三月十五 傍晚 申时正-酉时初 或 亥时一刻-亥时三刻）
+Time:随世界观沿用历法，精确到具体某日与落地时段（如午后/傍晚）：现代写“YYYY.MM.DD 周X 时段 HH:mm-HH:mm”；古代写“年号农历月日 时段 某时某刻-某时某刻”；跨天写“起始日期 起始时刻 - 结束日期 落地时段 结束时刻”
 Scene:简短大地点 · 简短小地点（亲密场景后空一格附“亲密进度n/10”）
 Weather:简短天气词 · 摄氏度（如 晴 · 16℃；室内则沿用当下大体气候）
 Plot:3至4句话客观梳理本轮经过、因果与关键转折，不抒情、不拔高；亲密或敏感剧情概括核心，重点写明给关系带来的质变。
@@ -273,12 +273,12 @@ function getSettings() {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needV5PromptSync = Number(s.promptsVersion || 0) < 24;
+        const needV5PromptSync = Number(s.promptsVersion || 0) < 27;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needV5PromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needV5PromptSync) {
-            s.promptsVersion = 24;
+            s.promptsVersion = 27;
         }
     }
     return root[EXT_NAME];
@@ -699,7 +699,7 @@ function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
     }
 
     const clocks = [...raw.matchAll(/\b(\d{1,2}:\d{2})\b/g)].map(m => m[1]);
-    const shichenRe = /[子丑寅卯辰巳午未申酉戌亥]时(?:初|正|[一二三四五六七八]刻)?/g;
+    const shichenRe = /[子丑寅卯辰巳午未申酉戌亥](?:时(?:初|正)?(?:[一二三四五六七八]刻)?|(?:初|正)(?:[一二三]刻)?)/g;
     const shichens = [...raw.matchAll(shichenRe)].map(m => m[0]);
     const slotMatches = [...raw.matchAll(/(拂晓|黎明|凌晨|清晨|早晨|上午|午间|中午|午后|下午|傍晚|黄昏|晚间|晚上|夜晚|深夜|半夜)/g)].map(m => m[1]);
     const explicitPlusM = /[+＋]\s*(\d+)\s*d?/i.exec(raw);
@@ -729,7 +729,7 @@ function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
         let cleaned = raw
             .replace(/[（(]?\s*\d{1,2}:\d{2}\s*[-–—~→至到]\s*\d{1,2}:\d{2}\s*(?:[+＋]\d+d?)?\s*[）)]?/gi, '')
             .replace(/\b\d{1,2}:\d{2}\b/g, '')
-            .replace(/[（(]?\s*[子丑寅卯辰巳午未申酉戌亥]时(?:初|正|[一二三四五六七八]刻)?\s*[-–—~→至到]\s*[子丑寅卯辰巳午未申酉戌亥]时(?:初|正|[一二三四五六七八]刻)?\s*(?:[+＋]\d+d?)?\s*[）)]?/g, '')
+            .replace(/[（(]?\s*[子丑寅卯辰巳午未申酉戌亥](?:时(?:初|正)?(?:[一二三四五六七八]刻)?|(?:初|正)(?:[一二三]刻)?)\s*[-–—~→至到]\s*[子丑寅卯辰巳午未申酉戌亥](?:时(?:初|正)?(?:[一二三四五六七八]刻)?|(?:初|正)(?:[一二三]刻)?)\s*(?:[+＋]\d+d?)?\s*[）)]?/g, '')
             .replace(shichenRe, '')
             .replace(/星期([一二三四五六日天])/g, '周$1')
             .replace(/[·•\s]+(?:(?:拂晓|黎明|凌晨|清晨|早晨|上午|午间|中午|午后|下午|傍晚|黄昏|晚间|晚上|夜晚|深夜|半夜)[至到\-–—→])?(拂晓|黎明|凌晨|清晨|早晨|上午|午间|中午|午后|下午|傍晚|黄昏|晚间|晚上|夜晚|深夜|半夜)(?=\s|$)/g, ' · $1')
