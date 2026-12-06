@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '7.1.2';
+const VERSION = '7.2.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -23,9 +23,9 @@ const DEFAULT_PROMPTS = {
 <chronos_L2>
 Range:No.起始–No.结束
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
-Time:YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM（同一天可简写为 YYYY年M月D日 HH:MM → HH:MM）
+Time:随世界观沿用历法：现代写 YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM（同日可简写为 YYYY年M月D日 HH:MM → HH:MM）；古代写 年号农历月日 时辰 → 农历月日 时辰（同日如 永平十年三月初八 未时一刻 → 亥时正）
 Plot:
-M月D日 HH:MM（或 HH:MM–HH:MM），以自然日记陈述句写清谁在哪里做了什么、因果转折、情感推进与角色成长（{{user}}以外角色的内心或行为变化），时间后用逗号自然衔接。开篇起始地点及每次转场后的新地点用双星号加粗标出。每条独立成行；同一天内首条（及跨天首条）写“M月D日”，同日后续条目直接以“HH:MM，”或“HH:MM–HH:MM，”开头。
+M月D日 HH:MM（或 HH:MM–HH:MM；古代写如“三月初八午后未时一刻”），以自然日记陈述句写清谁在哪里做了什么、因果转折、情感推进与角色成长（{{user}}以外角色的内心或行为变化），时间后用逗号自然衔接。开篇起始地点及每次转场后的新地点用双星号加粗标出。每条独立成行；同一天内首条（及跨天首条）写“M月D日”，同日后续条目直接以“HH:MM，”或“HH:MM–HH:MM，”（古代以“傍晚酉时二刻，”等时段+时辰）开头。
 Echo:
 说话人｜“本阶段最关键的1至3句原句台词”（每句一行，竖线分隔说话人与双引号原句；无则写“无”）
 Cast:
@@ -49,7 +49,7 @@ Anchor:
 <chronos_L3>
 Range:No.起始–No.结束
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
-Time:YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM（同一天可简写为 YYYY年M月D日 HH:MM → HH:MM）
+Time:随世界观沿用历法：现代写 YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM（同日可简写为 YYYY年M月D日 HH:MM → HH:MM）；古代写 年号农历月日 时辰 → 农历月日 时辰（同日如 永平十年三月初八 未时一刻 → 亥时正）
 Plot:
 M月D日 HH:MM（或起止时刻），以自然日记陈述句写清谁在哪里做了什么，凝练本章因果链、关键转折、关系质变、角色成长与不可逆后果（总计200～450字）。起始及每次转场的新地点用双星号加粗标出；每条独立成行，同日首条及跨天首条写日期，同日后续直接写时刻。
 Bond:
@@ -76,7 +76,7 @@ Anchor:
 <chronos_L4>
 Range:No.起始–No.结束
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
-Time:YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM
+Time:现代写 YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM；古代写 年号农历月日 时辰 → 年号农历月日 时辰
 Plot:
 YYYY年M月D日 HH:MM（或 M月D日 HH:MM），以自然日记陈述句写清谁在哪里推动了核心主线、重大格局变动、角色成长与关键转折（总计250～500字）。起始及转场新地点用双星号加粗标出；每条独立成行，同日首条标日期，同日后续直接写时刻。
 Bond:
@@ -101,7 +101,7 @@ Anchor:
 <chronos_L5>
 Range:No.起始–No.结束
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
-Time:YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM
+Time:现代写 YYYY年M月D日 HH:MM → YYYY年M月D日 HH:MM；古代写 年号农历月日 时辰 → 年号农历月日 时辰
 Canon:
 核心铁律｜至今不可逆的重大历史既定事实、世界观变动或生死存亡结局
 Plot:
@@ -122,7 +122,7 @@ Anchor:
 <meow_FM>
 Serial:No.{{serial}}
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
-Time:yyyy.MM.dd 周X 时段 HH:mm-HH:mm（承接上下文历法自然推演）
+Time:随世界观沿用历法：现代写“YYYY.MM.DD 周X 时段 HH:mm-HH:mm”；古代写“年号农历月日 时段 某时初/正/几刻-某时初/正/几刻”（如 永平十年三月初八 午后 未时一刻-申时初）
 Scene:简短大地点 · 简短小地点（亲密场景后空一格附“亲密进度n/10”）
 Weather:简短天气词 · 摄氏度（如 晴 · 16℃；室内则沿用当下大体气候）
 Plot:3至4句话客观梳理本轮经过、因果与关键转折，不抒情、不拔高；亲密或敏感剧情概括核心，重点写明给关系带来的质变。
@@ -234,12 +234,12 @@ function getSettings() {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needV5PromptSync = Number(s.promptsVersion || 0) < 19;
+        const needV5PromptSync = Number(s.promptsVersion || 0) < 20;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needV5PromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needV5PromptSync) {
-            s.promptsVersion = 19;
+            s.promptsVersion = 20;
         }
     }
     return root[EXT_NAME];
@@ -660,7 +660,9 @@ function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
     }
 
     const clocks = [...raw.matchAll(/\b(\d{1,2}:\d{2})\b/g)].map(m => m[1]);
-    const slotMatches = [...raw.matchAll(/(凌晨|清晨|早晨|上午|中午|午后|下午|傍晚|黄昏|晚上|夜晚|深夜|半夜)/g)].map(m => m[1]);
+    const shichenRe = /[子丑寅卯辰巳午未申酉戌亥]时(?:初|正|[一二三四五六七八]刻)?/g;
+    const shichens = [...raw.matchAll(shichenRe)].map(m => m[0]);
+    const slotMatches = [...raw.matchAll(/(拂晓|黎明|凌晨|清晨|早晨|上午|午间|中午|午后|下午|傍晚|黄昏|晚间|晚上|夜晚|深夜|半夜)/g)].map(m => m[1]);
     const explicitPlusM = /[+＋]\s*(\d+)\s*d?/i.exec(raw);
 
     let startDate = dates.length ? dates[0].d : null;
@@ -684,22 +686,36 @@ function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
         if (landingSlot) parts.push(landingSlot);
         dateLine = parts.join(' · ');
     } else {
-        // Fallback for non-standard/fantasy calendar strings
+        // Fallback for ancient/lunar/fantasy calendar strings (e.g. 永平十年三月初八 午后 未时一刻-申时初)
         let cleaned = raw
-            .replace(/[（(]?\s*\d{1,2}:\d{2}\s*[-–—~→至]\s*\d{1,2}:\d{2}\s*(?:[+＋]\d+d?)?\s*[）)]?/gi, '')
+            .replace(/[（(]?\s*\d{1,2}:\d{2}\s*[-–—~→至到]\s*\d{1,2}:\d{2}\s*(?:[+＋]\d+d?)?\s*[）)]?/gi, '')
             .replace(/\b\d{1,2}:\d{2}\b/g, '')
+            .replace(/[（(]?\s*[子丑寅卯辰巳午未申酉戌亥]时(?:初|正|[一二三四五六七八]刻)?\s*[-–—~→至到]\s*[子丑寅卯辰巳午未申酉戌亥]时(?:初|正|[一二三四五六七八]刻)?\s*(?:[+＋]\d+d?)?\s*[）)]?/g, '')
+            .replace(shichenRe, '')
             .replace(/星期([一二三四五六日天])/g, '周$1')
+            .replace(/[·•\s]+(拂晓|黎明|凌晨|清晨|早晨|上午|午间|中午|午后|下午|傍晚|黄昏|晚间|晚上|夜晚|深夜|半夜)(?=\s|$)/g, ' · $1')
             .replace(/\s{2,}/g, ' ')
+            .replace(/^\s*[·•]+\s*|\s*[·•]+\s*$/g, '')
             .trim();
         dateLine = cleaned;
     }
 
-    // Build right-side clock text: same-day "15:00–16:30", cross-day "23:40 → 16:30" (with +N superscript in HTML)
+    // Build right-side clock text (modern HH:mm or ancient 十二时辰)
     let clockText = '';
     if (clocks.length >= 2) {
         clockText = `${clocks[0]} → ${clocks[clocks.length - 1]}`;
+    } else if (shichens.length >= 2) {
+        clockText = `${shichens[0]} → ${shichens[shichens.length - 1]}`;
+        if (daySpan === 0) {
+            const branches = '子丑寅卯辰巳午未申酉戌亥';
+            const i1 = branches.indexOf(shichens[0][0]);
+            const i2 = branches.indexOf(shichens[shichens.length - 1][0]);
+            if (i1 >= 0 && i2 >= 0 && i1 > i2) daySpan = 1;
+        }
     } else if (clocks.length === 1) {
         clockText = clocks[0];
+    } else if (shichens.length === 1) {
+        clockText = shichens[0];
     }
 
     return { dateLine, clockText, daySpan, startDate, endDate };
@@ -1663,7 +1679,7 @@ function buildOutputRulesPrompt() {
 <meow_FM>
 Serial:No.序号（从001起递增）
 ${TITLE_RULE_LINE}
-Time:YYYY.MM.DD 周X 时段 HH:mm-HH:mm（承接头部日期坐标自然推演；若本轮跨天则写“起始YYYY.MM.DD 时段 HH:mm - 结束YYYY.MM.DD 周X 时段 HH:mm”）
+Time:随世界观沿用历法：现代写“YYYY.MM.DD 周X 时段 HH:mm-HH:mm”（跨天写“起始YYYY.MM.DD 时段 HH:mm - 结束YYYY.MM.DD 周X 时段 HH:mm”）；古代写“年号农历月日 时段 某时初/正/几刻-某时初/正/几刻”（如 永平十年三月初八 午后 未时一刻-申时初）
 Scene:简短大地点 · 简短小地点（亲密场景后空一格附“亲密进度n/10”）
 Weather:简短天气词 · 摄氏度（如 晴 · 16℃；室内则沿用当下大体气候）
 Plot:3至4句话客观梳理本轮经过、因果与关键转折，不抒情、不拔高；亲密或敏感剧情概括核心，重点写明给关系带来的质变。
@@ -5368,7 +5384,7 @@ function syncTopBarButton() {
     if (!bar) return;
     btn = document.createElement('div');
     btn.id = 'cn-topbar-btn';
-    btn.className = 'drawer-icon fa-solid fa-book-open interactable cn-topbar-btn';
+    btn.className = 'drawer-icon fa-solid fa-feather-pointed interactable cn-topbar-btn';
     btn.title = '古法总结';
     btn.addEventListener('click', toggleDrawer);
     bar.appendChild(btn);
@@ -5381,7 +5397,7 @@ function mountWandMenuEntry() {
     const item = document.createElement('div');
     item.id = 'cn-wand-entry';
     item.className = 'list-group-item flex-container flexGap5 interactable cn-wand-entry';
-    item.innerHTML = '<i class="fa-solid fa-book-open"></i><span>古法总结</span>';
+    item.innerHTML = '<i class="fa-solid fa-feather-pointed"></i><span>古法总结</span>';
     item.addEventListener('click', toggleDrawer);
     menu.appendChild(item);
 }
