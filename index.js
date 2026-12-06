@@ -1,12 +1,51 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '7.2.0';
+const VERSION = '7.3.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
 const TITLE_RULE_LINE = `Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题`;
 
 const DEFAULT_PROMPTS = {
+    headerIntro: `以下为已发生的前情档案与当前状态，供承接时间线、人物关系与既定事实，保持故事连贯自然推进。`,
+
+    l1OutputPrompt: `<chronos_output_protocol>
+（以下仅作用于正文结束后的附加记忆块）
+伏笔（Seeds）与秘密（Secrets）实行状态增量记录：对照头部“当前脉络”只写本轮新增、推进或兑现/揭晓的条目，无变化写“无”；只作客观记录，后续剧情不必刻意回收。
+
+正文结束后附一份客观纪实的本轮摘要，专注记录正文里新发生的事件、因果与关系变化，人设和档案内的既有内容不重复记录（直陈事实，不评价、不修饰、不升华，不回避任何敏感内容；说法注明来源，计划承诺与已发生结果分开写；亲密剧情概括核心，重点写明给关系带来的质变）：
+
+<meow_FM>
+Serial:No.序号（从001起递增）
+Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
+Time:随世界观沿用历法：现代写“YYYY.MM.DD 周X 时段 HH:mm-HH:mm”（跨天写“起始YYYY.MM.DD 时段 HH:mm - 结束YYYY.MM.DD 周X 时段 HH:mm”）；古代写“年号农历月日 单一时段 某时初/正/几刻-某时初/正/几刻”（精确到具体某日与落地时段，如 永平十年三月十五 傍晚 申时正-酉时初 或 亥时一刻-亥时三刻）
+Scene:简短大地点 · 简短小地点（亲密场景后空一格附“亲密进度n/10”）
+Weather:简短天气词 · 摄氏度（如 晴 · 16℃；室内则沿用当下大体气候）
+Plot:3至4句话客观梳理本轮经过、因果与关键转折，不抒情、不拔高；亲密或敏感剧情概括核心，重点写明给关系带来的质变。
+Echo:
+说话人｜“本轮最关键、有潜台词或牵动后续的1至3句原句台词”（每句一行，竖线分隔说话人与双引号原句；无则写“无”）
+Cast:
+姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（仅写本楼有变化或新登场的重要角色，无需记录{{user}}，只出现过一次的角色和路人不列；用自然句；无变化写“无”）
+Seeds:
+状态｜一句话客观写清未解伏笔或剧情张力（状态从“待解/推进/兑现”三选一；有明确日期直接融入句中；对照头部“当前脉络”写本楼新增或变化项；无变化写“无”）
+Secrets:
+状态｜一句话客观写清秘密内容、谁知情与谁不知情（状态从“未知/生疑/揭晓”三选一；对照头部“当前脉络”写本楼新增或变化项，用自然句；无变化写“无”）
+Anchor:
+分类｜一句话客观写清事实与当前状态（分类四选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。同项变化直接覆盖，已失效写“失效｜原锚点简述”；人设原有设定与单轮琐事不写；无新增或变更写“无”）
+</meow_FM>
+</chronos_output_protocol>`,
+
+    calibPrompt: `角色：长篇叙事状态脉络校准员。
+目标：将以下“当前脉络”合并去重、淘汰过期条目，直接输出精简后的 Cast / Seeds / Secrets / Anchor 四个字段（纯文本自然句）：
+Cast:
+姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（无需记录{{user}}，只出现过一次的角色和路人不列，每人一行）
+Seeds:
+状态｜一句话客观写清尚未解决的伏笔与剧情张力（状态从“待解/推进”二选一）
+Secrets:
+状态｜一句话客观写清尚未揭晓的秘密、谁知情与谁不知情（状态从“未知/生疑”二选一）
+Anchor:
+分类｜一句话客观写清事实、日期与现状（分类从“关系/物品/地点/事实”四选一）`,
+
     seedsRule: `伏笔（Seeds）与秘密（Secrets）实行状态增量记录：对照头部“当前脉络”只写本轮新增、推进或兑现/揭晓的条目，无变化写“无”；只作客观记录，后续剧情不必刻意回收。`,
 
     summaryHeader: `正文结束后附一份客观纪实的本轮摘要，专注记录正文里新发生的事件、因果与关系变化，人设和档案内的既有内容不重复记录（直陈事实，不评价、不修饰、不升华，不回避任何敏感内容；说法注明来源，计划承诺与已发生结果分开写；亲密剧情概括核心，重点写明给关系带来的质变）：`,
@@ -122,7 +161,7 @@ Anchor:
 <meow_FM>
 Serial:No.{{serial}}
 Title:短标题，风格为[{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}},{{random::电影::书::文艺::玩梗::冷幽默::歌词::诗歌::双关::引用::诗意::隐喻::反问::化用::欧美文艺片::日韩文艺片::比拟::戏仿::重复强调::意识流::童趣::打破第四面墙元叙事::复古}}]中选一，上下文标题方向避免重复。禁止陈词滥调：避免出现论x的y，x与y，第x章，一x的y，关于x的y等毫无美感的标题
-Time:随世界观沿用历法：现代写“YYYY.MM.DD 周X 时段 HH:mm-HH:mm”；古代写“年号农历月日 时段 某时初/正/几刻-某时初/正/几刻”（如 永平十年三月初八 午后 未时一刻-申时初）
+Time:随世界观沿用历法：现代写“YYYY.MM.DD 周X 时段 HH:mm-HH:mm”；古代写“年号农历月日 单一时段 某时初/正/几刻-某时初/正/几刻”（精确到具体某日与落地时段，如 永平十年三月十五 傍晚 申时正-酉时初 或 亥时一刻-亥时三刻）
 Scene:简短大地点 · 简短小地点（亲密场景后空一格附“亲密进度n/10”）
 Weather:简短天气词 · 摄氏度（如 晴 · 16℃；室内则沿用当下大体气候）
 Plot:3至4句话客观梳理本轮经过、因果与关键转折，不抒情、不拔高；亲密或敏感剧情概括核心，重点写明给关系带来的质变。
@@ -234,12 +273,12 @@ function getSettings() {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needV5PromptSync = Number(s.promptsVersion || 0) < 20;
+        const needV5PromptSync = Number(s.promptsVersion || 0) < 24;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needV5PromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needV5PromptSync) {
-            s.promptsVersion = 20;
+            s.promptsVersion = 24;
         }
     }
     return root[EXT_NAME];
@@ -693,7 +732,7 @@ function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
             .replace(/[（(]?\s*[子丑寅卯辰巳午未申酉戌亥]时(?:初|正|[一二三四五六七八]刻)?\s*[-–—~→至到]\s*[子丑寅卯辰巳午未申酉戌亥]时(?:初|正|[一二三四五六七八]刻)?\s*(?:[+＋]\d+d?)?\s*[）)]?/g, '')
             .replace(shichenRe, '')
             .replace(/星期([一二三四五六日天])/g, '周$1')
-            .replace(/[·•\s]+(拂晓|黎明|凌晨|清晨|早晨|上午|午间|中午|午后|下午|傍晚|黄昏|晚间|晚上|夜晚|深夜|半夜)(?=\s|$)/g, ' · $1')
+            .replace(/[·•\s]+(?:(?:拂晓|黎明|凌晨|清晨|早晨|上午|午间|中午|午后|下午|傍晚|黄昏|晚间|晚上|夜晚|深夜|半夜)[至到\-–—→])?(拂晓|黎明|凌晨|清晨|早晨|上午|午间|中午|午后|下午|傍晚|黄昏|晚间|晚上|夜晚|深夜|半夜)(?=\s|$)/g, ' · $1')
             .replace(/\s{2,}/g, ' ')
             .replace(/^\s*[·•]+\s*|\s*[·•]+\s*$/g, '')
             .trim();
@@ -1671,31 +1710,15 @@ function detectPresetConflicts() {
 function buildOutputRulesPrompt() {
     const s = getSettings();
     if (!s.enabled || !s.injectOutputRules) return '';
-    const extraRules = [];
-    if (s.enableSeeds !== false) extraRules.push(s.prompts.seedsRule);
-
-    const summaryBlock = `${extraRules.join('\n')}${extraRules.length ? '\n\n' : ''}${s.prompts.summaryHeader}
-
-<meow_FM>
-Serial:No.序号（从001起递增）
-${TITLE_RULE_LINE}
-Time:随世界观沿用历法：现代写“YYYY.MM.DD 周X 时段 HH:mm-HH:mm”（跨天写“起始YYYY.MM.DD 时段 HH:mm - 结束YYYY.MM.DD 周X 时段 HH:mm”）；古代写“年号农历月日 时段 某时初/正/几刻-某时初/正/几刻”（如 永平十年三月初八 午后 未时一刻-申时初）
-Scene:简短大地点 · 简短小地点（亲密场景后空一格附“亲密进度n/10”）
-Weather:简短天气词 · 摄氏度（如 晴 · 16℃；室内则沿用当下大体气候）
-Plot:3至4句话客观梳理本轮经过、因果与关键转折，不抒情、不拔高；亲密或敏感剧情概括核心，重点写明给关系带来的质变。
-Echo:
-说话人｜“本轮最关键、有潜台词或牵动后续的1至3句原句台词”（每句一行，竖线分隔说话人与双引号原句；无则写“无”）
-Cast:
-姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（仅写本楼有变化或新登场的重要角色，无需记录{{user}}，只出现过一次的角色和路人不列；用自然句；无变化写“无”）
-${s.enableSeeds !== false ? `Seeds:
-状态｜一句话客观写清未解伏笔或剧情张力（状态从“待解/推进/兑现”三选一；有明确日期直接融入句中；对照头部“当前脉络”写本楼新增或变化项；无变化写“无”）
-` : ''}${s.enableSecrets !== false ? `Secrets:
-状态｜一句话客观写清秘密内容、谁知情与谁不知情（状态从“未知/生疑/揭晓”三选一；对照头部“当前脉络”写本楼新增或变化项，用自然句；无变化写“无”）
-` : ''}Anchor:
-分类｜一句话客观写清事实与当前状态（分类四选一：关系=不可逆转折与累计亲密节点；物品=有意义物件及归属位置；地点=常驻地点空间细节或门禁钥匙权限；事实=已盖棺定论的重大外部客观前提。同项变化直接覆盖，已失效写“失效｜原锚点简述”；人设原有设定与单轮琐事不写；无新增或变更写“无”）
-</meow_FM>`;
-
-    return `<chronos_output_protocol>\n（以下仅作用于正文结束后的附加记忆块）\n${summaryBlock}\n</chronos_output_protocol>`;
+    let out = String(s.prompts?.l1OutputPrompt || DEFAULT_PROMPTS.l1OutputPrompt || '').trim();
+    if (!out) return '';
+    if (s.enableSeeds === false) {
+        out = out.replace(/^Seeds:\r?\n[^\r\n]*\r?\n?/gm, '');
+    }
+    if (s.enableSecrets === false) {
+        out = out.replace(/^Secrets:\r?\n[^\r\n]*\r?\n?/gm, '');
+    }
+    return out;
 }
 
 // ── Dynamic State Ledger ("当前脉络"): Cast / Seeds / Secrets / Anchor (4 Clean Pillars) ──
@@ -1937,16 +1960,8 @@ async function runLedgerCalibration() {
     const ledger = computeActiveLedger();
     const rawText = formatActiveLedgerInjection(ledger, { rawEditable: true });
     if (!rawText.trim()) throw new Error('当前脉络为空，无需校准');
-    const sys = `角色：长篇叙事状态脉络校准员。
-目标：将以下“当前脉络”合并去重、淘汰过期条目，直接输出精简后的 Cast / Seeds / Secrets / Anchor 四个字段（纯文本自然句）：
-Cast:
-姓名｜一句话客观写清身份、当前与{{user}}关系及新确立设定（记录{{user}}以外的重要角色，每人一行）
-Seeds:
-状态｜一句话客观写清尚未解决的伏笔与剧情张力（状态从“待解/推进”二选一）
-Secrets:
-状态｜一句话客观写清尚未揭晓的秘密、谁知情与谁不知情（状态从“未知/生疑”二选一）
-Anchor:
-分类｜一句话客观写清事实、日期与现状（分类从“关系/物品/地点/事实”四选一）`;
+    const s = getSettings();
+    const sys = String(s.prompts?.calibPrompt || DEFAULT_PROMPTS.calibPrompt || '').trim();
     const usr = `请整理校准以下当前脉络：\n\n${rawText}`;
     const res = await callSummaryAPI({ systemPrompt: sys, userPrompt: usr });
     const cleaned = String(res || '').replace(/```[\s\S]*?```/g, m => m.replace(/```[a-z]*\n?|```/g, '')).trim();
@@ -1990,7 +2005,8 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
             ? '【新档续写衔接】以下档案继承自前序存档的既定历史，故事已无缝承接至前档末尾：须直接沿用既有的人物关系、时间线与未解线索自然续写，勿重置关系或重演已发生桥段；摘要序号请顺接前档末尾递增。'
             : '';
         const parts = [carryHint, l5Text, l4Text, l3Text, l2Text, ledgerText, curRecall].filter(Boolean);
-        const fullText = parts.length ? `<chronos_memory_archive>\n以下为已发生的前情档案与当前状态，供承接时间线、人物关系与既定事实，保持故事连贯自然推进。\n\n${parts.join('\n\n')}\n</chronos_memory_archive>` : '';
+        const introLine = String(s.prompts?.headerIntro ?? DEFAULT_PROMPTS.headerIntro ?? '').trim();
+        const fullText = parts.length ? `<chronos_memory_archive>\n${introLine ? `${introLine}\n\n` : ''}${parts.join('\n\n')}\n</chronos_memory_archive>` : '';
         return { fullText, l5Text, l4Text, l3Text, l2Text, ledgerText };
     };
 
@@ -3059,7 +3075,58 @@ ${parentItem.content}`;
     return parentItem;
 }
 
+// ── Auto-prune L2–L5, drafts, storedSummaries & ledgerOverride when chat floors are deleted (with Undo!) ──
+async function pruneMemoryForDeletedFloors() {
+    const ctx = getCtx();
+    const d = getChatData();
+    const chatLen = Array.isArray(ctx?.chat) ? ctx.chat.length : 0;
+    const maxIdx = chatLen - 1;
 
+    const badL2 = (d.l2 || []).filter(x => !x.isCarryOver && ((Number.isFinite(x.floorEnd) && x.floorEnd > maxIdx) || (Array.isArray(x.floors) && x.floors.some(fi => fi > maxIdx))));
+    const badL2Ids = new Set(badL2.map(x => x.id));
+
+    const badL3 = (d.l3 || []).filter(x => !x.isCarryOver && ((Number.isFinite(x.floorEnd) && x.floorEnd > maxIdx) || (Array.isArray(x.sourceL2Ids) && x.sourceL2Ids.some(id => badL2Ids.has(id)))));
+    const badL3Ids = new Set(badL3.map(x => x.id));
+
+    const badL4 = (d.l4 || []).filter(x => !x.isCarryOver && ((Number.isFinite(x.floorEnd) && x.floorEnd > maxIdx) || (Array.isArray(x.sourceL3Ids) && x.sourceL3Ids.some(id => badL3Ids.has(id)))));
+    const badL4Ids = new Set(badL4.map(x => x.id));
+
+    const badL5 = (d.l5 || []).filter(x => !x.isCarryOver && ((Number.isFinite(x.floorEnd) && x.floorEnd > maxIdx) || (Array.isArray(x.sourceL4Ids) && x.sourceL4Ids.some(id => badL4Ids.has(id)))));
+    const badL5Ids = new Set(badL5.map(x => x.id));
+
+    const badDrafts = (d.drafts || []).filter(dr => Number.isFinite(dr?.payload?.floorEnd) && dr.payload.floorEnd > maxIdx);
+    const badStoredKeys = Object.keys(d.storedSummaries || {}).filter(k => Number(k) > maxIdx);
+    const badOverride = Boolean(d.ledgerOverride && Number.isFinite(d.ledgerOverride.atFloor) && d.ledgerOverride.atFloor > maxIdx);
+
+    const totalRemoved = badL2.length + badL3.length + badL4.length + badL5.length + badDrafts.length + badStoredKeys.length + (badOverride ? 1 : 0);
+    if (!totalRemoved) return 0;
+
+    pushUndo(`删除楼层自动清理 ${totalRemoved} 条关联记忆`);
+
+    if (badL2Ids.size) d.l2 = (d.l2 || []).filter(x => !badL2Ids.has(x.id));
+    if (badL3Ids.size) {
+        d.l3 = (d.l3 || []).filter(x => !badL3Ids.has(x.id));
+        for (const x of (d.l2 || [])) { if (badL3Ids.has(x.mergedIntoL3)) x.mergedIntoL3 = null; }
+    }
+    if (badL4Ids.size) {
+        d.l4 = (d.l4 || []).filter(x => !badL4Ids.has(x.id));
+        for (const x of (d.l3 || [])) { if (badL4Ids.has(x.mergedIntoL4)) x.mergedIntoL4 = null; }
+    }
+    if (badL5Ids.size) {
+        d.l5 = (d.l5 || []).filter(x => !badL5Ids.has(x.id));
+        for (const x of (d.l4 || [])) { if (badL5Ids.has(x.mergedIntoL5)) x.mergedIntoL5 = null; }
+    }
+    if (badDrafts.length) {
+        const badDraftIds = new Set(badDrafts.map(x => x.id));
+        d.drafts = (d.drafts || []).filter(x => !badDraftIds.has(x.id));
+    }
+    for (const k of badStoredKeys) delete d.storedSummaries[k];
+    if (badOverride) d.ledgerOverride = null;
+
+    await saveChatData();
+    await syncExtensionPrompts();
+    return totalRemoved;
+}
 
 
 // === src/ui.js ===
@@ -4164,6 +4231,7 @@ function renderMemoryTab() {
                 <textarea class="cn-draft-ta" data-draft-id="${dr.id}" rows="9" spellcheck="false">${esc(dr.payload.content)}</textarea>
                 <div class="cn-actions">
                   <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="approve-draft:${dr.id}">确认保存</button>
+                  <button type="button" class="cn-btn cn-btn-xs" data-cn-act="retry-draft:${dr.id}">重试</button>
                   <button type="button" class="cn-btn danger cn-btn-xs" data-cn-act="discard-draft:${dr.id}">丢弃</button>
                 </div>
               </div>`).join('') : '<div class="cn-ios-group cn-mem-group"><div class="cn-ldg-empty">暂无待确认草稿</div></div>'}
@@ -4461,11 +4529,14 @@ function renderSettingsTab() {
               </div>
               <div class="cn-prompt-list">
                 ${[
+                    { k: 'headerIntro', lbl: '头部记忆引导' },
+                    { k: 'l1OutputPrompt', lbl: 'L1 单楼摘要规则' },
                     { k: 'l2Prompt', lbl: 'L2 小结提示词' },
                     { k: 'l3Prompt', lbl: 'L3 章节提示词' },
                     { k: 'l4Prompt', lbl: 'L4 分卷提示词' },
                     { k: 'l5Prompt', lbl: 'L5 总纲提示词' },
                     { k: 'backfillPrompt', lbl: '单楼补摘提示词' },
+                    { k: 'calibPrompt', lbl: '脉络 AI 校准提示词' },
                 ].map(item => {
                     const curVal = s.prompts[item.k] || DEFAULT_PROMPTS[item.k] || '';
                     const isCustom = curVal.trim() !== String(DEFAULT_PROMPTS[item.k] || '').trim();
@@ -5255,6 +5326,26 @@ function bindUIEvents() {
                 }
                 return;
             }
+            if (act.startsWith('retry-draft:')) {
+                const id = act.slice(12);
+                const dr = d.drafts.find(x => x.id === id);
+                if (!dr) return;
+                d.drafts = d.drafts.filter(x => x.id !== id);
+                await saveChatData();
+                if (dr.level === 'L2' && Array.isArray(dr.payload?.floors) && dr.payload.floors.length) {
+                    runBackgroundSummarize({ tier: 'L2', floors: dr.payload.floors, label: `重新生成 L2 小结（${dr.payload.range || ''}）` });
+                } else if (dr.level === 'L3' && Array.isArray(dr.payload?.sourceL2Ids) && dr.payload.sourceL2Ids.length) {
+                    runBackgroundSummarize({ tier: 'L3', ids: dr.payload.sourceL2Ids, label: `重新生成 L3 章节（${dr.payload.range || ''}）` });
+                } else if (dr.level === 'L4' && Array.isArray(dr.payload?.sourceL3Ids) && dr.payload.sourceL3Ids.length) {
+                    runBackgroundSummarize({ tier: 'L4', ids: dr.payload.sourceL3Ids, label: `重新生成 L4 分卷（${dr.payload.range || ''}）` });
+                } else if (dr.level === 'L5' && Array.isArray(dr.payload?.sourceL4Ids) && dr.payload.sourceL4Ids.length) {
+                    runBackgroundSummarize({ tier: 'L5', ids: dr.payload.sourceL4Ids, label: `重新生成 L5 总纲（${dr.payload.range || ''}）` });
+                } else {
+                    renderDrawer();
+                    toast('该草稿缺少源范围，无法重试', 'warning');
+                }
+                return;
+            }
             if (act.startsWith('discard-draft:')) {
                 const id = act.slice(14);
                 d.drafts = d.drafts.filter(x => x.id !== id);
@@ -5530,10 +5621,17 @@ function initChronosNote() {
             'MESSAGE_UPDATED',
             'MESSAGE_SWIPED',
             'MESSAGE_EDITED',
-            'MESSAGE_DELETED',
             'MORE_MESSAGES_LOADED',
         ]) {
             if (ev[key]) src.on(ev[key], scheduleRender);
+        }
+        if (ev.MESSAGE_DELETED) {
+            src.on(ev.MESSAGE_DELETED, () => {
+                pruneMemoryForDeletedFloors().then((removed) => {
+                    scheduleRender();
+                    if (removed > 0) toast(`已同步清理 ${removed} 条关联记忆（可在记忆页撤销）`, 'info');
+                }).catch(() => scheduleRender());
+            });
         }
         if (ev.MESSAGE_RECEIVED) {
             src.on(ev.MESSAGE_RECEIVED, () => {
