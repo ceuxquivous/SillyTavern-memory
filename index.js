@@ -1,6 +1,6 @@
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '7.3.4';
+const VERSION = '7.3.5';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -910,19 +910,71 @@ function stripThinkTags(text) {
 async function fetchModelsList({ baseUrl, apiKey }) {
     const base = normalizeBaseUrl(baseUrl);
     if (!base) throw new Error('请先填写接口地址');
+    const key = String(apiKey || '').trim();
+    const hasVer = /\/v\d+(?:beta)?$/i.test(base);
+    const urls = hasVer
+        ? [`${base}/models`]
+        : [`${base}/v1/models`, `${base}/models`, `${base}/v1beta/models`];
+
+    const extractIds = (data) => {
+        const rawList = Array.isArray(data?.data) ? data.data : (Array.isArray(data?.models) ? data.models : (Array.isArray(data) ? data : []));
+        const ids = rawList
+            .map(it => (typeof it === 'string' ? it : (it?.id || it?.name || '')))
+            .map(id => String(id).replace(/^models\//i, '').trim())
+            .filter(Boolean)
+            .sort((a, b) => a.localeCompare(b));
+        return [...new Set(ids)];
+    };
+
     const headers = { 'Accept': 'application/json' };
-    if (apiKey) headers.Authorization = `Bearer ${String(apiKey).trim()}`;
-    const res = await fetch(`${base}/models`, { method: 'GET', headers });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-        throw new Error(String(data?.error?.message || data?.error || `拉取失败 HTTP ${res.status}`));
+    if (key) {
+        headers.Authorization = `Bearer ${key}`;
+        headers['x-api-key'] = key;
     }
-    const rawList = Array.isArray(data.data) ? data.data : (Array.isArray(data.models) ? data.models : []);
-    const ids = rawList
-        .map(it => (typeof it === 'string' ? it : (it?.id || it?.name || '')))
-        .filter(Boolean)
-        .sort((a, b) => a.localeCompare(b));
-    return [...new Set(ids)];
+
+    let lastErr = '';
+    for (const u of urls) {
+        try {
+            const reqUrl = (key && /\/v1beta\/models/i.test(u)) ? `${u}?key=${encodeURIComponent(key)}` : u;
+            const res = await fetch(reqUrl, { method: 'GET', headers });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                const ids = extractIds(data);
+                if (ids.length) return ids;
+            } else {
+                lastErr = String(data?.error?.message || data?.error || `HTTP ${res.status}`);
+            }
+        } catch (e) {
+            lastErr = e?.message || String(e);
+        }
+    }
+
+    // Fallback via SillyTavern backend proxy (avoids iOS WKWebView CORS on local gateways like GGGateway)
+    const v1Base = hasVer ? base : `${base}/v1`;
+    for (const candidateBase of [...new Set([v1Base, base])]) {
+        try {
+            const res = await fetch('/api/backends/chat-completions/status', {
+                method: 'POST',
+                headers: getRequestHeaders(),
+                body: JSON.stringify({
+                    chat_completion_source: 'custom',
+                    custom_url: candidateBase,
+                    reverse_proxy: candidateBase,
+                    proxy_password: key,
+                    custom_include_headers: key ? `Authorization: Bearer ${key}` : '',
+                }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                const ids = extractIds(data);
+                if (ids.length) return ids;
+            }
+        } catch (e) {
+            lastErr = lastErr || (e?.message || String(e));
+        }
+    }
+
+    throw new Error(lastErr ? `拉取失败：${lastErr}（如用 GGGateway 请确认地址含 /v1，如 http://127.0.0.1:18080/v1）` : '未获取到可用模型');
 }
 
 async function readSSEStream(res) {
@@ -1055,7 +1107,8 @@ async function callLLM({ systemPrompt, userPrompt, maxTokens, expectTag = '', si
 
             const headers = { 'Content-Type': 'application/json' };
             if (key) headers.Authorization = `Bearer ${key}`;
-            const res = await fetch(`${base}/chat/completions`, {
+            const chatBase = /\/v\d+(?:beta)?$/i.test(base) ? base : `${base}/v1`;
+            const res = await fetch(`${chatBase}/chat/completions`, {
                 method: 'POST',
                 headers,
                 body: JSON.stringify(p),
@@ -2756,10 +2809,19 @@ async function maybeRunAutoTasks({ onNotify } = {}) {
             try { await buildOrUpdateVectorIndex(); } catch (e) { console.warn('[ChronosNote] auto vector index:', e); }
         }
         if (s.autoSummarize) {
+            const dCur = getChatData();
+            const hasPendingDraft = (lvl, idSet) => (dCur.drafts || []).some(dr => {
+                if (!dr || dr.level !== lvl) return false;
+                const p = dr.payload || {};
+                const srcList = lvl === 'L2' ? p.floors : (lvl === 'L3' ? p.sourceL2Ids : (lvl === 'L4' ? p.sourceL3Ids : p.sourceL4Ids));
+                return Array.isArray(srcList) && srcList.some(x => idSet.has(x));
+            });
+
             let info = inspectChatFloors();
             const l2Need = Math.max(2, Number(s.l2Threshold ?? 10));
             if (info.eligibleForL2.length >= l2Need) {
                 const batch = info.eligibleForL2.slice(0, l2Need).map(f => f.index);
+                if (!hasPendingDraft('L2', new Set(batch))) {
                 onNotify?.(`⏳ 已达阈值，开始自动总结 L2 小结（${batch.length} 条 L1）…`, 'info');
                 try {
                     const res = await generateLayer2({ floorIndices: batch });
@@ -2769,40 +2831,50 @@ async function maybeRunAutoTasks({ onNotify } = {}) {
                     throw e;
                 }
                 info = inspectChatFloors();
+                }
             }
             const l3Need = Math.max(2, Number(s.l3Threshold ?? 4));
             if (info.unmergedL2.length >= l3Need) {
+                const l3Batch = info.unmergedL2.slice(0, l3Need).map(x => x.id);
+                if (!hasPendingDraft('L3', new Set(l3Batch))) {
                 onNotify?.(`⏳ 已达阈值，开始自动合并 L3 章节（${l3Need} 条 L2）…`, 'info');
                 try {
-                    const res = await generateLayer3({ l2Ids: info.unmergedL2.slice(0, l3Need).map(x => x.id) });
+                    const res = await generateLayer3({ l2Ids: l3Batch });
                     onNotify?.(res?.saved ? '✓ 自动总结完成：已保存 L3 章节' : '✓ 已生成 L3 草稿，请前往「记忆」确认', 'success');
                 } catch (e) {
                     onNotify?.(`⚠ 自动总结 L3 失败：${e?.message || e}`, 'error');
                     throw e;
                 }
                 info = inspectChatFloors();
+                }
             }
             const l4Need = Math.max(2, Number(s.l4Threshold ?? 3));
             if (info.unmergedL3.length >= l4Need) {
+                const l4Batch = info.unmergedL3.slice(0, l4Need).map(x => x.id);
+                if (!hasPendingDraft('L4', new Set(l4Batch))) {
                 onNotify?.(`⏳ 已达阈值，开始自动压缩 L4 分卷（${l4Need} 条 L3）…`, 'info');
                 try {
-                    const res = await generateLayer4({ l3Ids: info.unmergedL3.slice(0, l4Need).map(x => x.id) });
+                    const res = await generateLayer4({ l3Ids: l4Batch });
                     onNotify?.(res?.saved ? '✓ 自动总结完成：已保存 L4 分卷' : '✓ 已生成 L4 草稿，请前往「记忆」确认', 'success');
                 } catch (e) {
                     onNotify?.(`⚠ 自动总结 L4 失败：${e?.message || e}`, 'error');
                     throw e;
                 }
                 info = inspectChatFloors();
+                }
             }
             const l5Need = Math.max(2, Number(s.l5Threshold ?? 3));
             if (info.unmergedL4.length >= l5Need) {
+                const l5Batch = info.unmergedL4.slice(0, l5Need).map(x => x.id);
+                if (!hasPendingDraft('L5', new Set(l5Batch))) {
                 onNotify?.(`⏳ 已达阈值，开始自动提炼 L5 总纲（${l5Need} 条 L4）…`, 'info');
                 try {
-                    const res = await generateLayer5({ l4Ids: info.unmergedL4.slice(0, l5Need).map(x => x.id) });
+                    const res = await generateLayer5({ l4Ids: l5Batch });
                     onNotify?.(res?.saved ? '✓ 自动总结完成：已保存 L5 总纲' : '✓ 已生成 L5 草稿，请前往「记忆」确认', 'success');
                 } catch (e) {
                     onNotify?.(`⚠ 自动总结 L5 失败：${e?.message || e}`, 'error');
                     throw e;
+                }
                 }
             }
         }
