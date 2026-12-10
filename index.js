@@ -3,7 +3,7 @@
 
 // ── src/constants.js ──
 const EXT_NAME = 'chronos_note';
-const VERSION = '8.0.0';
+const VERSION = '8.1.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -15,125 +15,119 @@ const DEFAULT_SUMMARY_TAGS = [
 const DEFAULT_EXCLUDE_TAGS = 'thinking, think, thought, details, completion_check, 我的续写, status, disclaimer, system_note, ooc, section, 片尾';
 
 const DEFAULT_PROMPTS = {
-    headerIntro: `以下为已发生的前情档案，涵盖按时间推进的阶段记忆、人物关系、既定事实与未解悬念，供自然承接故事，保持长线叙事连贯。`,
+    headerIntro: `以下为已发生的前情档案，记录了故事的阶段脉络、人物关系、既定事实、信息差与未解悬念，供自然承接并保持长线叙事连贯。`,
 
-    l2Prompt: `角色：长篇叙事记忆整理员（MOM 阶段大总结模式）。
-目标：在保持长线叙事连贯与人物完整性的前提下，将以下连续多楼的单楼摘要压缩整理为客观纪实的阶段小结（L2），使后续接手的 AI 能无缝衔接剧情与人物状态。
-准则：
-- 时代与体裁自适应：标题、时间历法与行文用语完全沿用原故事的世界观与时代背景（现代用现代纪年与语体，古代用原年号/农历/时辰与贴合语体，西幻等沿用原文历法），绝不生搬硬套其他时代的词句。
-- 分清轻重缓急：只记录剧情中确立的新事件、因果链、人物关系演进与不可逆变化，人设和档案内的既有设定不重复抄录；舍弃琐碎流水与重复修辞，每项内容只出现一次。
-- 客观纪实底线：第三人称全知视角，涉及用户统一写“{{user}}”；直陈事实，不评价、不抒情、不升华，避免剧透；不回避任何敏感内容，如实记录；亲密剧情概括核心经过，重点写明给关系带来的质变。
-- 区分事实与认知：说法注明来源；计划、承诺与已发生结果分开写；秘密明确写清知情方与不知情方。
+    l2Prompt: `角色：长篇叙事记忆整理员。
+目标：将以下连续多楼的单楼摘要清洗、提纯为客观纪实的阶段小结（L2），使后续接手的 AI 能无缝衔接剧情、人物关系与信息边界。
+
+输入兼容原则：
+- 输入的单楼摘要可能来自不同预设，格式、风格与详略不一。请剥离其中的格式壳子、修饰性抒情、系统数值或评语，只提取真正发生的客观事实。
+- 未知不编造：若原文未写明具体日期、时刻或地点，按原文粒度自然记录或略去，绝不为填补字段而脑补。
+- 时代与体裁自适应：标题、历法、称谓与行文完全沿用原故事的世界观与语体（现代、古风、西幻、科幻、外语人名皆自然承接）。
+
+取舍与纪实准则：
+- 优先级：必留不可逆转折、因果链、人物关系/立场变化、信息差与秘密、新确立的重要设定及未完悬念；精简长段对话与亲密/打斗过程（概括核心经过，重点写清对关系或局势的实质影响）；剔除角色卡/世界书既有设定与无后续影响的日常流水。
+- 第三人称全知视角客观纪实，涉及用户统一写“{{user}}”；直陈事实，不评价、不抒情、不升华，避免剧透，不回避任何敏感内容。
+- 说法注明来源；计划、承诺与已发生结果分开写；秘密写清知情方与不知情方；每项内容只出现一次。
 - 仅输出 <chronos_L2>...</chronos_L2>，不输出正文、解释或客套。
 
 输出格式：
 <chronos_L2>
-Range:第起始–结束楼
-Title:贴合原故事时代与体裁的简短标题（4至12字，忌“论x的y”“第x章”“关于x的y”等陈词滥调）
-Time:起始时间 → 结束时间（沿用原文历法，同日可省重复日期）
-Timeline:
-时间节点｜地点｜核心事件与因果转折（按时间顺序逐条独立成行，只记推动剧情的关键节点）
-Summary:
-以连贯客观的叙述梳理本阶段完整经过、前因后果、冲突演进与情感/关系推进（180～360字），保留重要转场地点（可用**地点**加粗）与不可逆后果。
-Characters:
-姓名｜身份与当下处境、与{{user}}及他人的关系变化、心态或立场转折（无需记录{{user}}，一次性路人不列；每人一行；无变化写“无”）
-Anchors:
-分类｜客观事实、重要物件归属、地点权限、约定誓言或关系里程碑（分类从“关系/物件/地点/事实”四选一；同项变化直接更新；无则写“无”）
-Foreshadowing:
-状态｜未解伏笔、秘密（写清知情与不知情方）或未来走向悬念（状态从“待解/推进/秘密”三选一；已解决项直接淘汰；只作记录不强求回收；无则写“无”）
-Echo:
-说话人｜“本阶段最关键、有潜台词或牵动后续的1至3句原句台词”（每句一行；无则写“无”）
+范围：第起始–结束楼
+标题：贴合原故事时代与体裁的简短标题（4至12字）
+时间：本阶段起止时间（沿用原文历法；原文未提及可留空或简写）
+剧情脉络：
+按时间先后逐条记录推动剧情与关系的关键节点；原文有时间或地点时自然放在句首（重要地点可用**地点**标出），写清“谁做了什么 → 引发什么变化或后果”，每条独立成行。
+人物与关系：
+姓名｜当前处境、与{{user}}及他人的关系进展、心态或立场的真实变化（仅记本阶段有实质变化的重要人物，不列{{user}}与一次性路人；每人一行；无则写“无”）
+关键事实与信息差：
+分类｜不可逆的既定事实、重要物件归属、地点权限变动、已生效约定，或秘密（注明知情方与不知情方）（分类参考：事实/物件/地点/秘密；无则写“无”）
+未解悬念：
+状态｜尚未兑现的计划、仍在发酵的冲突或伏笔（状态参考：待解/推进；只作记录不强求回收；无则写“无”）
 </chronos_L2>`,
 
-    l3Prompt: `角色：长篇叙事记忆整理员（MOM 章节大总结模式）。
-目标：将以下多段阶段小结（L2）合并压缩为高密度章节总览（L3），越久远越凝练，确保长线叙事的人物弧光、因果链与未解悬念完整不丢。
+    l3Prompt: `角色：长篇叙事记忆整理员。
+目标：将以下多段阶段小结（L2）合并压缩为高密度的章节总览（L3），保留长线叙事的因果链、人物弧光与未解悬念，同时主动淘汰已过期的短期状态。
+
 准则：
-- 时代与体裁自适应：标题、时间历法与行文完全贴合原故事背景，不混入违和的现代或他域用语。
-- 聚焦长线价值：沉淀关键因果链、人物关系质变、角色成长与不可逆后果；淘汰已被覆盖的短期状态与已解决的旧伏笔；人设原有设定不重复记录，每项内容只出现一次。
-- 客观纪实底线：第三人称全知视角，涉及用户统一写“{{user}}”；直陈事实，不评价、不升华、避免剧透；不回避敏感内容；说法注明来源，计划承诺与结果分开写。
+- 时代与体裁自适应：标题、历法与行文完全贴合原故事世界观，未知不编造。
+- 合并同类项：将多轮拉扯与重复互动凝练为阶段性转折与关系定调；已解决的旧悬念、已失效的临时状态直接核销淘汰；人设原有设定不重复记录，每项内容只出现一次。
+- 第三人称全知视角客观纪实，涉及用户统一写“{{user}}”；直陈事实，不评价、不升华、避免剧透、不回避敏感内容；说法注明来源，计划承诺与结果分开写。
 - 仅输出 <chronos_L3>...</chronos_L3>，不输出正文、解释或客套。
 
 输出格式：
 <chronos_L3>
-Range:第起始–结束楼
-Title:贴合原故事时代与体裁的章节标题（4至12字，忌陈词滥调）
-Time:起始时间 → 结束时间（沿用原文历法）
-Timeline:
-时间节点｜地点｜里程碑事件与转折（按时间顺序精选本章关键节点，逐条独立成行）
-Summary:
-凝练梳理本章核心主线、因果脉络、情感演进、角色成长与不可逆后果（220～420字），重要地点可用**地点**标出。
-Characters:
-姓名｜截至本章末的最新状态、与{{user}}及他人的核心关系定调、关键性格或立场演进（无需记录{{user}}，次要路人不列；每人一行；无则写“无”）
-Anchors:
-分类｜长期生效的既定事实、重要物件、常驻地点变动、纪念节点或誓言（分类：关系/物件/地点/事实；无则写“无”）
-Foreshadowing:
-状态｜截至本章仍未了结的核心伏笔、未公开秘密（注明知情/不知情方）与后续悬念（状态：待解/推进/秘密；已完结项直接淘汰；无则写“无”）
-Echo:
-说话人｜“贯穿本章最具分量的1至2句原句台词”（每句一行；无则写“无”）
+范围：第起始–结束楼
+标题：贴合原故事时代与体裁的章节标题（4至12字）
+时间：本章起止时间（沿用原文历法；未提及可简写）
+剧情脉络：
+按先后顺序凝练本章核心因果链、关键转折、关系质变与不可逆后果（每条独立成行，重要地点可用**地点**标出）。
+人物与关系：
+姓名｜截至本章末的最新处境、与{{user}}及他人的核心关系定调与重要演进（不列{{user}}与次要路人；每人一行；无则写“无”）
+关键事实与信息差：
+分类｜长期生效的既定事实、重要物件、常驻地点变动、核心誓言，或仍未公开的秘密（注明知情与不知情方）（分类：事实/物件/地点/秘密；无则写“无”）
+未解悬念：
+状态｜截至本章仍未了结的核心伏笔、未兑现约定与后续悬念（状态：待解/推进；已完结项直接淘汰；无则写“无”）
 </chronos_L3>`,
 
-    l4Prompt: `角色：长篇叙事记忆整理员（MOM 分卷大总结模式）。
+    l4Prompt: `角色：长篇叙事记忆整理员。
 目标：将以下多段章节（L3）合并压缩为高密度分卷（L4），进一步精简过程细节，重点保留主线格局变动、核心人物关系定调、长期锚点与悬而未决的大伏笔。
+
 准则：
-- 时代与体裁自适应：标题与历法沿用原故事世界观。
-- 第三人称全知视角客观纪实，涉及用户统一写“{{user}}”；直陈事实，不评价、不升华、避免剧透；不回避敏感内容；每项内容只出现一次。
+- 时代与体裁自适应：标题与历法沿用原故事世界观，未知不编造。
+- 第三人称全知视角客观纪实，涉及用户统一写“{{user}}”；直陈事实，不评价、不升华、避免剧透、不回避敏感内容；已完结的支线与过期状态直接淘汰，每项内容只出现一次。
 - 仅输出 <chronos_L4>...</chronos_L4>，不输出正文、解释或客套。
 
 输出格式：
 <chronos_L4>
-Range:第起始–结束楼
-Title:贴合原故事时代与体裁的分卷标题（4至12字）
-Time:起始时间 → 结束时间（沿用原文历法）
-Timeline:
-时间节点｜地点｜重大主线里程碑（精选分卷关键节点，逐条成行）
-Summary:
-高度凝练本卷主线推进、阵营或局势变动、核心人物成长与重大转折（250～480字）。
-Characters:
-姓名｜跨越本卷后的最新处境、核心关系定调与重要变化（无需记录{{user}}；每人一行；无则写“无”）
-Anchors:
-分类｜长期生效的客观事实锚点与时间（分类：关系/物件/地点/事实；无则写“无”）
-Foreshadowing:
-状态｜截至本卷仍悬而未决的核心伏笔、未公开秘密与未来悬念（状态：待解/推进/秘密；已解决项淘汰；无则写“无”）
+范围：第起始–结束楼
+标题：贴合原故事时代与体裁的分卷标题（4至12字）
+时间：本卷起止时间（沿用原文历法）
+剧情脉络：
+高度凝练本卷主线推进、局势或阵营变动、核心人物成长与重大转折（按里程碑逐条成行）。
+人物与关系：
+姓名｜跨越本卷后的最新处境、核心关系定调与不可逆变化（不列{{user}}；每人一行；无则写“无”）
+关键事实与信息差：
+分类｜长期生效的重大既定事实、核心物件、地点变动或深层未公开秘密（注明知情范围）（无则写“无”）
+未解悬念：
+状态｜截至本卷仍悬而未决的核心伏笔与未来悬念（已解决项淘汰；无则写“无”）
 </chronos_L4>`,
 
-    l5Prompt: `角色：长篇叙事记忆整理员（MOM 终极总纲模式）。
-目标：将以下多段分卷（L4）提炼为千楼级最高密度的长期记忆总纲（L5），专注保留塑造全局命运的里程碑事件、不可逆铁律、核心人物格局与仍在生效的深层伏笔。
+    l5Prompt: `角色：长篇叙事记忆整理员。
+目标：将以下多段分卷（L4）提炼为千楼级最高密度的长期记忆总纲（L5），专注保留决定全局走向的里程碑事件、不可逆历史铁律、核心人物最终格局与仍在生效的深层主线悬念。
+
 准则：
-- 时代与体裁自适应：标题与历法沿用原故事世界观。
+- 时代与体裁自适应：标题与历法沿用原故事世界观，未知不编造。
 - 第三人称全知视角客观纪实，涉及用户统一写“{{user}}”；直陈事实，不评价、不升华、避免剧透；每项内容只出现一次。
 - 仅输出 <chronos_L5>...</chronos_L5>，不输出正文、解释或客套。
 
 输出格式：
 <chronos_L5>
-Range:第起始–结束楼
-Title:贴合原故事时代与体裁的总纲标题（4至12字）
-Time:起始时间 → 结束时间（沿用原文历法）
-Timeline:
-时间节点｜地点｜决定全局走向的里程碑事件（逐条成行）
-Summary:
-凝练梳理至今为止的宏大主线演进、不可逆历史铁律与阶段格局（300～550字）。
-Characters:
-姓名｜核心人物的最新处境、与{{user}}及彼此的最终关系定调与深层羁绊（无需记录{{user}}；每人一行；无则写“无”）
-Anchors:
-分类｜至今不可逆的重大既定事实、世界观变动或核心物件（分类：关系/物件/地点/事实；无则写“无”）
-Foreshadowing:
-状态｜至今未解的长期核心伏笔、秘密与悬念（状态：待解/推进/秘密；无则写“无”）
+范围：第起始–结束楼
+标题：贴合原故事时代与体裁的总纲标题（4至12字）
+时间：起止时间跨度（沿用原文历法）
+剧情脉络：
+逐条梳理至今为止决定全局命运的宏大主线里程碑与不可逆阶段演进。
+人物与关系：
+姓名｜核心人物的最新处境、与{{user}}及彼此的最终关系定调与深层羁绊（不列{{user}}；每人一行；无则写“无”）
+关键事实与信息差：
+分类｜至今不可逆的重大既定事实、世界观变动、核心物件或长期未解秘密（无则写“无”）
+未解悬念：
+状态｜至今仍悬而未决的深层主线伏笔与悬念（无则写“无”）
 </chronos_L5>`,
 
     backfillPrompt: `任务：为以下单楼正文补写客观纪实的本轮摘要，用于归档与后续长线总结。
 要求：
-- 标题、时间历法与行文完全贴合原故事时代与体裁（古风用古风、现代用现代）。
+- 标题、历法与行文完全贴合原故事时代与体裁；原文未提及的时间或地点绝不编造。
 - 第三人称全知视角，涉及用户统一写“{{user}}”；直陈事实，不评价、不升华、不回避敏感内容；人设原有设定不重复记录。
 - 仅输出 <摘要>...</摘要>，不输出正文或解释。
 
 输出格式：
 <摘要>
-Title:贴合时代与体裁的简短标题（4至10字）
-Time:本轮时间（沿用原文历法，未知不编造）
-Scene:地点
-Summary:3至4句话客观梳理本轮经过、因果、人物变化与关键转折。
-Foreshadowing:本轮新增或推进的伏笔/秘密/悬念（无则写“无”）
-Echo:说话人｜“本轮最关键的1至2句原句”（无则写“无”）
+标题：贴合时代与体裁的简短标题（4至10字）
+时间：本轮时间与地点（沿用原文，未知可省略）
+剧情脉络：2至4句话客观梳理本轮经过、因果、人物变化与关键转折。
+未解悬念：本轮新增或推进的伏笔、秘密或约定（无则写“无”）
 </摘要>`,
 };
 
@@ -228,19 +222,19 @@ function getSettings() {
     const root = (ctx.extensionSettings ||= {});
     if (!root[EXT_NAME]) {
         root[EXT_NAME] = structuredClone(DEFAULT_SETTINGS);
-        root[EXT_NAME].promptsVersion = 30;
+        root[EXT_NAME].promptsVersion = 31;
     } else {
         const s = root[EXT_NAME];
         for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needPromptSync = Number(s.promptsVersion || 0) < 30;
+        const needPromptSync = Number(s.promptsVersion || 0) < 31;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needPromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needPromptSync) {
-            s.promptsVersion = 30;
+            s.promptsVersion = 31;
         }
     }
     return root[EXT_NAME];
@@ -660,30 +654,38 @@ function extractBodyWithoutTags(text, settings = {}, primaryTag = '') {
     return s.replace(/\n{3,}/g, '\n\n').trim();
 }
 
-// ── Flexible Structured Field Parser (supports MOM, legacy <meow_FM>, 《未定》摘要2.0, and freeform prose) ──
+// ── Flexible Structured Field Parser (universal preset compatibility + v8.1 4-block Chinese + legacy <meow_FM>) ──
 const FIELD_ALIAS_MAP = {
-    range: 'range', '范围': 'range', '楼层': 'range',
+    range: 'range', '范围': 'range', '楼层': 'range', '楼层范围': 'range',
     serial: 'serial', '序号': 'serial',
-    title: 'title', '标题': 'title', '章名': 'title', '回目': 'title',
-    time: 'time', '时间': 'time', '时间地点': 'time', '日期': 'time',
+    title: 'title', '标题': 'title', '章名': 'title', '回目': 'title', '小标题': 'title',
+    time: 'time', '时间': 'time', '时间地点': 'time', '日期': 'time', '时间跨度': 'time',
     scene: 'scene', '地点': 'scene', '场景': 'scene', '位置': 'scene',
     weather: 'weather', '天气': 'weather',
-    timeline: 'timeline', '时间线': 'timeline', '事件线': 'timeline',
+    timeline: 'timeline', '时间线': 'timeline', '事件线': 'timeline', '大事记': 'timeline',
     summary: 'summary', '摘要': 'summary', '剧情摘要': 'summary', '阶段摘要': 'summary', '概要': 'summary',
-    plot: 'plot', '剧情': 'plot', '经过': 'plot', '事件': 'plot',
-    characters: 'characters', '人物': 'characters', '人物状态': 'characters', '人物关系': 'characters', '人物此刻': 'characters', '登场人物': 'characters',
+    '摘要正文': 'summary', '剧情脉络': 'summary', '剧情经过': 'summary', '核心事件': 'summary', '事件经过': 'summary', '本轮摘要': 'summary',
+    plot: 'plot', '剧情': 'plot', '经过': 'plot', '事件': 'plot', '内容': 'plot',
+    characters: 'characters', '人物': 'characters', '人物状态': 'characters', '人物关系': 'characters',
+    '人物与关系': 'characters', '人物此刻': 'characters', '登场人物': 'characters', '人物动态': 'characters', '关系变动': 'characters', '角色状态': 'characters',
     bond: 'bond', '关系': 'bond',
     cast: 'cast', '角色': 'cast',
-    anchors: 'anchors', '锚点': 'anchors', '关键设定': 'anchors', '设定': 'anchors', '物件': 'anchors', '重要设定': 'anchors',
+    anchors: 'anchors', '锚点': 'anchors', '关键设定': 'anchors', '设定': 'anchors', '物件': 'anchors',
+    '重要设定': 'anchors', '关键事实与信息差': 'anchors', '关键事实': 'anchors', '既定事实': 'anchors', '信息差': 'anchors', '重要物件': 'anchors', '物品': 'anchors',
     canon: 'canon', '铁律': 'canon', '事实': 'canon',
-    foreshadowing: 'foreshadowing', '伏笔': 'foreshadowing', '悬念': 'foreshadowing', '伏笔与悬念': 'foreshadowing', '未来悬念': 'foreshadowing',
+    foreshadowing: 'foreshadowing', '伏笔': 'foreshadowing', '悬念': 'foreshadowing', '伏笔与悬念': 'foreshadowing',
+    '未来悬念': 'foreshadowing', '未解悬念': 'foreshadowing', '未完事项': 'foreshadowing', '未完事项与悬念': 'foreshadowing', '待办': 'foreshadowing', '后续': 'foreshadowing', '计划': 'foreshadowing', '约定': 'foreshadowing',
     seeds: 'seeds',
     secrets: 'secrets', '秘密': 'secrets',
     echo: 'echo', '台词': 'echo', '原句': 'echo', '关键原句': 'echo', '金句': 'echo',
 };
 
 const FIELD_KEY_LIST = Object.keys(FIELD_ALIAS_MAP).sort((a, b) => b.length - a.length).map(escapeRegex);
-const FIELD_HEAD_RE = new RegExp(`^[ \\t]*(?:[#>*\\-•·\\d.、\\s]*\\*{0,2})(${FIELD_KEY_LIST.join('|')})\\*{0,2}[ \\t]*[:：][ \\t]*(.*)$`, 'i');
+// Matches "标题：...", "**剧情脉络**：", "### 人物与关系", "【未解悬念】...", "- 时间：..."
+const FIELD_HEAD_RE = new RegExp(
+    `^[ \\t]*(?:[#>*\\-•·\\d.、\\s]*)(?:\\*{0,2})(?:[【\\[]\\s*)?(${FIELD_KEY_LIST.join('|')})(?:\\s*[】\\]])?(?:\\*{0,2})[ \\t]*(?:[:：][ \\t]*(.*)|$)`,
+    'i'
+);
 
 function parseStructuredBlock(rawInner) {
     const fields = {
@@ -694,23 +696,49 @@ function parseStructuredBlock(rawInner) {
     let cur = null;
     let matchedCount = 0;
     for (const line of String(rawInner || '').split(/\r?\n/)) {
+        const trimmedLine = line.trim();
+        // Skip Markdown table separator lines like |---|---|
+        if (/^\|?[\s:-]+\|[\s|:-]*$/.test(trimmedLine)) continue;
         const m = FIELD_HEAD_RE.exec(line);
-        if (m) {
+        // Require either a colon, bracketed/heading prefix, or standalone header line
+        const isValidHead = m && (
+            /[:：]/.test(line.slice(0, (m[0].length - (m[2] || '').length) + 2))
+            || /^[ \t]*(?:[#【\[]|\*\*)/.test(line)
+            || m[2] === undefined
+        );
+        if (isValidHead) {
             const rawKey = m[1].toLowerCase();
             const normKey = FIELD_ALIAS_MAP[rawKey] || FIELD_ALIAS_MAP[m[1]] || rawKey;
             cur = normKey;
             matchedCount++;
             const val = (m[2] || '').trim();
-            fields[cur] = fields[cur] ? `${fields[cur]}\n${val}` : val;
+            if (val) fields[cur] = fields[cur] ? `${fields[cur]}\n${val}` : val;
         } else if (cur) {
-            const trimmed = line.trim();
-            if (trimmed || fields[cur]) {
-                fields[cur] = fields[cur] ? `${fields[cur]}\n${line.trimEnd()}` : trimmed;
+            if (trimmedLine || fields[cur]) {
+                fields[cur] = fields[cur] ? `${fields[cur]}\n${line.trimEnd()}` : trimmedLine;
             }
         }
     }
     for (const k of Object.keys(fields)) fields[k] = fields[k].trim();
     return { ...fields, _matchedCount: matchedCount };
+}
+
+function tryParseMarkdownTable(text) {
+    const lines = String(text || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const pipeLines = lines.filter(l => l.includes('|') && l.split('|').filter(c => c.trim()).length >= 2);
+    if (pipeLines.length < 2) return null;
+    const rows = [];
+    for (const l of lines) {
+        if (/^\|?[\s:-]+\|[\s|:-]*$/.test(l)) continue;
+        const cells = l.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+        if (cells.length >= 2 && cells.some(Boolean)) rows.push(cells);
+    }
+    if (rows.length < 2) return null;
+    // Drop generic table header row like ["时间", "事件"] or ["人物", "状态"]
+    if (rows[0].every(c => c.length <= 8 && !/[。！？，,.]/.test(c))) {
+        rows.shift();
+    }
+    return rows.map(r => `${r[0]}｜${r.slice(1).join(' · ')}`).join('\n');
 }
 
 function parseFlexibleSummary(rawInner, _tagName = '') {
@@ -722,14 +750,14 @@ function parseFlexibleSummary(rawInner, _tagName = '') {
     };
     if (!text) return empty;
 
-    // 1. Try structured Key: Value / MOM / legacy <meow_FM>
+    // 1. Try structured headings / v8.1 4-block Chinese / legacy <meow_FM> / Markdown sections
     const parsed = parseStructuredBlock(text);
-    if (parsed._matchedCount >= 2 || (parsed._matchedCount === 1 && (parsed.summary || parsed.plot || parsed.timeline))) {
+    if (parsed._matchedCount >= 2 || (parsed._matchedCount === 1 && (parsed.summary || parsed.plot || parsed.timeline || parsed.characters))) {
         delete parsed._matchedCount;
         return parsed;
     }
 
-    // 2. Try 《未定》摘要2.0 format: "$1 / $2 # $3 # $4" (标题 / 时间地点 # 人物此刻 # 摘要正文)
+    // 2. Try 《未定》摘要2.0 format: "$1 / $2 # $3 # $4"
     const hashParts = text.split(/\s+#\s+/).map(x => x.trim()).filter(Boolean);
     if (hashParts.length >= 3) {
         const head = hashParts[0];
@@ -746,7 +774,13 @@ function parseFlexibleSummary(rawInner, _tagName = '') {
         return { ...empty, title, time, characters, summary };
     }
 
-    // 3. Freeform prose summary — keep clean without inventing fake titles
+    // 3. Try pure Markdown table summary -> convert to mobile-friendly timeline/cards
+    const tableLines = tryParseMarkdownTable(text);
+    if (tableLines) {
+        return { ...empty, timeline: tableLines };
+    }
+
+    // 4. Freeform prose summary — keep clean without inventing fake titles
     return { ...empty, summary: text };
 }
 
@@ -853,7 +887,11 @@ const fmtRich = s => esc(s).replace(/\*\*([^*\n]{1,40})\*\*/g, '<strong class="c
 function renderTimelineRowsHtml(text) {
     const raw = String(text || '').trim();
     if (!raw || raw === '无') return '';
-    const lines = raw.split(/\r?\n/).map(x => x.replace(/^[-•·*]\s*/, '').trim()).filter(x => x && x !== '无');
+    const lines = raw.split(/\r?\n/)
+        .map(x => x.trim())
+        .filter(x => x && x !== '无' && !/^\|?[\s:-]+\|[\s|:-]*$/.test(x))
+        .map(x => x.replace(/^[-•·*]\s*/, '').replace(/^\||\|$/g, '').trim())
+        .filter(Boolean);
     if (!lines.length) return '';
     return `<div class="cn-mom-tl">${lines.map(ln => {
         const parts = ln.split(/\s*[｜|]\s*/).map(x => x.trim()).filter(Boolean);
@@ -949,7 +987,7 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
         const plotHtml = plotLines.length > 1
             ? `<div class="cn-jn-plot cn-jn-plot-lines">${plotLines.map(l => `<p class="cn-jn-plot-p">${fmtRich(l)}</p>`).join('')}</div>`
             : `<div class="cn-jn-plot">${fmtRich(plotLines[0] || mainSummary)}</div>`;
-        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">摘要</div>${plotHtml}</div>`);
+        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">剧情脉络</div>${plotHtml}</div>`);
     }
 
     const charText = [fields.characters, fields.bond, fields.cast].filter(v => !isEmpty(v)).join('\n');
@@ -959,12 +997,12 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
 
     const anchorText = [fields.anchors, fields.canon].filter(v => !isEmpty(v)).join('\n');
     if (anchorText) {
-        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">设定与锚点</div>${renderKeyValueCardsHtml(anchorText, 'anchor')}</div>`);
+        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">关键事实与信息差</div>${renderKeyValueCardsHtml(anchorText, 'anchor')}</div>`);
     }
 
     const foreText = [fields.foreshadowing, fields.seeds, fields.secrets].filter(v => !isEmpty(v)).join('\n');
     if (foreText) {
-        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">伏笔与悬念</div>${renderKeyValueCardsHtml(foreText, 'fore')}</div>`);
+        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">未解悬念</div>${renderKeyValueCardsHtml(foreText, 'fore')}</div>`);
     }
 
     if (!isEmpty(fields.echo)) {
@@ -4165,10 +4203,10 @@ function renderSettingsTab() {
               <div class="cn-prompt-list">
                 ${[
                     { k: 'headerIntro', lbl: '头部记忆引导' },
-                    { k: 'l2Prompt', lbl: 'L2 小结提示词（MOM）' },
-                    { k: 'l3Prompt', lbl: 'L3 章节提示词（MOM）' },
-                    { k: 'l4Prompt', lbl: 'L4 分卷提示词（MOM）' },
-                    { k: 'l5Prompt', lbl: 'L5 总纲提示词（MOM）' },
+                    { k: 'l2Prompt', lbl: 'L2 阶段小结提示词' },
+                    { k: 'l3Prompt', lbl: 'L3 章节总览提示词' },
+                    { k: 'l4Prompt', lbl: 'L4 分卷大纪提示词' },
+                    { k: 'l5Prompt', lbl: 'L5 终极总纲提示词' },
                     { k: 'backfillPrompt', lbl: '单楼补摘提示词' },
                 ].map(item => {
                     const curVal = s.prompts[item.k] || DEFAULT_PROMPTS[item.k] || '';
