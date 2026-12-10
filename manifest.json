@@ -1,13 +1,13 @@
 {
-  "display_name": "古法总结",
-  "loading_order": 15,
-  "requires": [],
-  "optional": [],
-  "js": "index.js",
-  "css": "style.css",
-  "author": "ChronosNote",
-  "version": "7.3.5",
-  "homePage": "",
-  "auto_update": false,
-  "generate_interceptor": "chronosNoteInterceptor"
+    "display_name": "古法总结 · Chronos Note",
+    "loading_order": 50,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "ChronosNote",
+    "version": "8.0.0",
+    "homePage": "",
+    "auto_update": false,
+    "generate_interceptor": "chronosNoteInterceptor"
 }

@@ -4106,3 +4106,138 @@ button.cn-fm-sum {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* === v8.0.0 MOM Mobile Cards & Preset Tag Chips === */
+.cn-mom-tl {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-left: 10px;
+    border-left: 2px solid color-mix(in srgb, var(--cn-accent) 32%, transparent);
+}
+.cn-mom-tl-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.cn-mom-tl-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    line-height: 1.35;
+}
+.cn-mom-tl-time {
+    font-weight: 600;
+    color: var(--cn-accent);
+    letter-spacing: 0.01em;
+}
+.cn-mom-tl-loc {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--cn-fg) 7%, transparent);
+    color: var(--cn-muted);
+}
+.cn-mom-tl-desc {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--cn-fg);
+}
+.cn-mom-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.cn-mom-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--cn-fg);
+}
+.cn-mom-tag {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    padding: 1.5px 7px;
+    margin-top: 2px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.35;
+    background: color-mix(in srgb, var(--cn-accent) 13%, transparent);
+    color: var(--cn-accent);
+}
+.cn-mom-tag.anchor {
+    background: color-mix(in srgb, var(--cn-fg) 8%, transparent);
+    color: var(--cn-fg);
+}
+.cn-mom-tag.fore {
+    background: color-mix(in srgb, #d97706 14%, transparent);
+    color: #b45309;
+}
+.cn-dark .cn-mom-tag.fore {
+    color: #fbbf24;
+}
+.cn-mom-val {
+    flex: 1 1 auto;
+    min-width: 0;
+    word-break: break-word;
+}
+.cn-tag-scan-box {
+    padding: 8px 14px 4px;
+}
+.cn-tag-scan-lbl {
+    font-size: 11.5px;
+    color: var(--cn-muted);
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+.cn-tag-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.cn-tag-chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 6px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--cn-fg) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cn-fg) 10%, transparent);
+}
+.cn-tag-chip.primary {
+    background: color-mix(in srgb, var(--cn-accent) 14%, transparent);
+    border-color: color-mix(in srgb, var(--cn-accent) 32%, transparent);
+}
+.cn-tag-chip-add,
+.cn-tag-chip-exc {
+    background: transparent;
+    border: 0;
+    color: var(--cn-fg);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 5px 7px;
+}
+.cn-tag-chip.primary .cn-tag-chip-add {
+    color: var(--cn-accent);
+    font-weight: 600;
+}
+.cn-tag-chip-add b {
+    font-weight: 500;
+    opacity: 0.65;
+    margin-left: 3px;
+    font-size: 11px;
+}
+.cn-tag-chip-exc {
+    padding: 5px 6px;
+    opacity: 0.55;
+    border-left: 1px solid color-mix(in srgb, var(--cn-fg) 10%, transparent);
+}
+.cn-tag-chip-exc:hover {
+    opacity: 1;
+}
