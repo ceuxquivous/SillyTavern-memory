@@ -3,7 +3,7 @@
 
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '8.1.2';
+const VERSION = '8.1.4';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const DEFAULT_SUMMARY_TAGS = [
@@ -375,7 +375,6 @@ async function clearVectorIndex(chatId = getChatId()) {
 }
 
 // === src/parser.js ===
-const FM_RE = /<meow_FM>([\s\S]*?)<\/meow_FM\s*>/i;
 const L2_RE = /<chronos_L2>([\s\S]*?)<\/chronos_L2\s*>/i;
 const L3_RE = /<chronos_L3>([\s\S]*?)<\/chronos_L3\s*>/i;
 const L4_RE = /<chronos_L4>([\s\S]*?)<\/chronos_L4\s*>/i;
@@ -424,7 +423,6 @@ function parseDate(raw, fallbackYear) {
     return null;
 }
 const pad = n => String(n).padStart(2, '0');
-const iso = d => `${d.y}-${pad(d.m)}-${pad(d.d)}`;
 const weekday = d => WEEK[((d.n % 7) + 7 + 4) % 7];
 
 // ── Tag Specification & Auto-Detection Engine ──
@@ -752,9 +750,6 @@ function parseFlexibleSummary(rawInner, _tagName = '') {
 }
 
 // Keep legacy alias for backward compatibility
-function extractMeowFM(text, settings = {}, primaryTag = '') {
-    return extractFloorSummary(text, settings, primaryTag);
-}
 
 // ── Time & Display Formatting ──
 function cleanDisplayTime(t) {
@@ -2996,9 +2991,8 @@ function computeStoryMetrics(info) {
         if (!msg) continue;
         if (!msg.is_user && !msg.is_system) aiCount++;
         const raw = String(msg.mes || '');
-        const clean = raw
-            .replace(/<meow_FM>[\s\S]*?<\/meow_FM>/gi, '')
-            .replace(/<(?:thinking|thought|completion_check)[^>]*>[\s\S]*?<\/(?:thinking|thought|completion_check)>/gi, '')
+        const clean = stripSummaryFromText(raw, getSettings(), info?.primaryTag || '')
+            .replace(/<(?:thinking|think|thought|details|completion_check)[^>]*>[\s\S]*?<\/(?:thinking|think|thought|details|completion_check)>/gi, '')
             .replace(/<[^>]+>/g, '')
             .replace(/\s+/g, '');
         bodyChars += clean.length;
@@ -3310,10 +3304,9 @@ function renderOverviewTab() {
           const rawRecItems = Array.isArray(d.lastRecall?.items) ? d.lastRecall.items : [];
           if (!rawRecItems.length) return '';
           const floorByIdx = new Map(info.floors.map(f => [f.index, f]));
-          const stripPromptShell = (txt) => String(txt || '')
-              .replace(/^\s*【第\s*\d+\s*楼[^】]*】\s*/gm, '')
-              .replace(/<\/?meow_FM\s*>/gi, '')
-              .trim();
+          const stripPromptShell = (txt) => stripDisplayXml(
+              String(txt || '').replace(/^\s*【第\s*\d+\s*楼[^】]*】\s*/gm, '')
+          ).trim();
           const rows = rawRecItems.map((it, idx) => {
               const fl = floorByIdx.get(it.floor);
               const ser = fl?.fields?.serial || '';
@@ -4238,7 +4231,6 @@ function renderDrawer({ resetScroll = false } = {}) {
 
     let body = '';
     try {
-        if (activeTab === 'ledger') activeTab = 'overview';
         body = activeTab === 'overview' ? renderOverviewTab()
             : activeTab === 'memory' ? renderMemoryTab()
             : renderSettingsTab();
@@ -4399,7 +4391,7 @@ function bindUIEvents() {
     };
 
     document.addEventListener('pointerdown', (ev) => {
-        if (ev.target?.closest?.('.cn-inline-wrap summary, .cn-inline-wrap .cn-tl-fb, .cn-inline-wrap .cn-tl-head, .cn-inline-wrap .cn-in-ldg button')) {
+        if (ev.target?.closest?.('.cn-inline-wrap summary')) {
             lockChatScroll(200);
         }
     }, true);

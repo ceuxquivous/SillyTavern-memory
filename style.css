@@ -38,24 +38,13 @@
   overflow-anchor: none;
 }
 
-.cn-fm { width: 100%; color: inherit; }
 .cn-fm-det { background: transparent; border: none; border-top: 1px solid color-mix(in srgb, currentColor 9%, transparent); border-radius: 0; }
 .cn-fm-sum { list-style: none; cursor: pointer; padding: 5px 0; display: flex; flex-direction: column; gap: 2px; user-select: none; }
 .cn-fm-sum::-webkit-details-marker { display: none; }
 
 .cn-fm-body { padding: 4px 0 8px; display: flex; flex-direction: column; gap: 8px; font-size: 12.4px; line-height: 1.68; }
 
-.cn-tb { width: 100%; border-collapse: collapse; font-size: 11.8px; line-height: 1.55; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
-.cn-tb th { text-align: left; font-weight: 600; font-size: 10.8px; padding: 5px 6px; opacity: 0.65; border-bottom: 1px solid color-mix(in srgb, currentColor 9%, transparent); }
-.cn-tb td { padding: 5px 6px; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, currentColor 5%, transparent); opacity: 0.9; }
-.cn-tb tr:last-child td { border-bottom: none; }
-.cn-tb-note { margin-top: 4px; font-size: 11px; opacity: 0.7; }
-
 /* Borderless Compact In-Chat Timeline */
-.cn-tl { background: transparent; border: none; border-top: 1px solid color-mix(in srgb, currentColor 9%, transparent); border-radius: 0; }
-.cn-tl-head { width: 100%; background: transparent; border: none; color: inherit; padding: 5px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; font-family: inherit; }
-
-.cn-tl-fb { background: transparent; border: none; color: inherit; font-family: inherit; display: flex; align-items: baseline; gap: 6px; width: 100%; text-align: left; padding: 1px 0; cursor: pointer; }
 
 /* ==========================================================================
    2. Top Bar & Drawer (Inherits 100% SillyTavern Font & Theme)
@@ -102,17 +91,7 @@
 /* ==========================================================================
    3. Overview: Hero + INS Koan Epigraph + Balanced Week/Month Calendar + Tokens
    ========================================================================== */
-.cn-hero {
-  padding: 15px 16px 14px;
-  border-radius: 16px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--cn-acc) 8%, transparent), color-mix(in srgb, var(--cn-fg) 2%, transparent));
-  border: 1px solid color-mix(in srgb, var(--cn-acc) 22%, var(--cn-line));
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 
-.cn-kicker { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; opacity: 0.56; }
 .cn-pill-soft { font-size: 10.5px; padding: 2px 9px; border-radius: 999px; background: var(--cn-tint); border: 1px solid var(--cn-line); opacity: 0.85; }
 
 .cn-card { padding: 14px 15px; border-radius: 16px; background: var(--cn-tint); border: 1px solid var(--cn-line); display: flex; flex-direction: column; gap: 10px; }
@@ -126,11 +105,7 @@
 /* Tokens & Heatmap */
 
 .cn-bar { display: flex; flex-wrap: wrap; gap: 3px; }
-.cn-bar-cell { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--cn-line); cursor: pointer; }
-.cn-bar-cell.ok { background: var(--cn-acc); border-color: var(--cn-acc); opacity: 0.82; }
-.cn-bar-cell.miss { background: transparent; border-color: color-mix(in srgb, var(--cn-fg) 38%, transparent); border-style: dashed; }
-.cn-bar-cell.hid { background: color-mix(in srgb, var(--cn-fg) 22%, transparent); border-color: transparent; }
-.cn-bar-cell.mix { background: linear-gradient(135deg, var(--cn-acc) 50%, color-mix(in srgb, var(--cn-fg) 24%, transparent) 50%); border-color: var(--cn-acc-line); }
+
 .cn-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; opacity: 0.72; }
 .cn-legend > span { display: inline-flex; align-items: center; gap: 5px; }
 .cn-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
@@ -197,9 +172,7 @@
 
 .cn-inline-form { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
 .cn-preset-sel { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--cn-line-strong); background: color-mix(in srgb, var(--cn-bg) 72%, transparent); color: inherit; font-size: 12px; }
-.cn-fold-lite { padding-top: 6px; border-top: 1px solid var(--cn-line-soft); }
-.cn-fold-lite > summary { cursor: pointer; font-size: 11.8px; opacity: 0.72; list-style: none; user-select: none; }
-.cn-fold-lite > summary::-webkit-details-marker { display: none; }
+
 .cn-draft-ta,
 .cn-prompt { width: 100%; box-sizing: border-box; border: 1px solid var(--cn-line-strong); border-radius: 10px; background: color-mix(in srgb, var(--cn-bg) 72%, transparent); color: inherit; font-size: 12px; line-height: 1.6; padding: 8px 10px; resize: vertical; }
 
@@ -221,48 +194,10 @@
 }
 
 /* Prevent 2-char status column wrapping in Seeds / MOM tables + subtle INS card separation */
-.cn-tb-seeds td:first-child,
-.cn-tb-mom td:first-child {
-  white-space: nowrap;
-  font-weight: 600;
-  color: var(--cn-acc);
-  opacity: 0.9;
-}
-.cn-tb-seeds td:nth-child(2) {
-  white-space: nowrap;
-  opacity: 0.72;
-}
 
 /* ==========================================================================
    v1.7.0 Polish: Uniform 3-Line Tables (Zero ST Vertical Borders), Tighter Content, Airier Time
    ========================================================================== */
-.cn-tb,
-.mes_text .cn-tb {
-  width: 100% !important;
-  border-collapse: collapse !important;
-  border-left: none !important;
-  border-right: none !important;
-  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent) !important;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent) !important;
-  background: transparent !important;
-  margin: 2px 0 !important;
-}
-.cn-tb th,
-.cn-tb td,
-.mes_text .cn-tb th,
-.mes_text .cn-tb td {
-  border-left: none !important;
-  border-right: none !important;
-  border-top: none !important;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 9%, transparent) !important;
-  padding: 3.5px 5px !important;
-  background: transparent !important;
-  line-height: 1.5 !important;
-}
-.cn-tb tr:last-child td,
-.mes_text .cn-tb tr:last-child td {
-  border-bottom: none !important;
-}
 
 /* Tighter overall summary spacing, slightly airier time */
 .cn-jn { gap: 7px !important; line-height: 1.62 !important; }
@@ -275,13 +210,6 @@
    ========================================================================== */
 
 /* In-chat Timeline: uniform typography (override ST button font size) & taller breathing height */
-.cn-tl-head { padding: 8px 0 !important; }
-
-.cn-tl-fb {
-  font-size: 12.4px !important;
-  line-height: 1.58 !important;
-  font-weight: 400 !important;
-}
 
 /* ==========================================================================
    v1.9.0 Polish: Time-of-Day Slot Pill + Collapsible Past 7 Days in Chat Timeline
@@ -292,7 +220,6 @@
    ========================================================================== */
 
 /* 4th distinct heatmap state: Hidden AND Missing Summary (never masked!) */
-.cn-bar-cell.hid-miss,
 .cn-legend i.hid-miss {
   background: color-mix(in srgb, var(--cn-fg) 18%, transparent);
   border: 1.4px dashed var(--cn-acc);
@@ -304,13 +231,11 @@
    ========================================================================== */
 
 /* Smooth solid heatmap squares — zero ugly dashed borders! */
-.cn-bar-cell.miss,
 .cn-legend i.miss {
   background: color-mix(in srgb, var(--cn-acc) 45%, var(--cn-fg)) !important;
   border: none !important;
   opacity: 0.85;
 }
-.cn-bar-cell.hid-miss,
 .cn-legend i.hid-miss {
   background: linear-gradient(135deg, color-mix(in srgb, var(--cn-fg) 20%, transparent) 55%, color-mix(in srgb, var(--cn-acc) 55%, transparent) 55%) !important;
   border: none !important;
@@ -364,7 +289,6 @@
 /* ==========================================================================
    v2.2.0 Polish: Solid Soft Fill for Hidden-Unsummarized + Mobile-First MOM Cards
    ========================================================================== */
-.cn-bar-cell.hid-miss,
 .cn-legend i.hid-miss {
   background: color-mix(in srgb, var(--cn-acc) 36%, transparent) !important;
   border: none !important;
@@ -405,12 +329,6 @@
 
 /* Clean 3-row aligned L2-L5 cards */
 
-.cn-entry-r3 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
 .cn-entry-r3-r {
   display: flex;
   align-items: center;
@@ -425,9 +343,7 @@
   --cn-r-ctrl: 8px;
 }
 
-.cn-hero,
-.cn-card,
-.cn-cal {
+.cn-card {
   border-radius: var(--cn-r-card) !important;
 }
 .cn-tabs button,
@@ -524,20 +440,6 @@
    ========================================================================== */
 
 /* Mobile-friendly MOM & Cast 3-line tables: clean wrapping, zero squished vertical strips */
-.cn-tb-mom td:first-child,
-.cn-tb-cast td:first-child {
-  white-space: normal !important;
-  width: 28%;
-  min-width: 64px;
-  font-weight: 600;
-  color: var(--cn-acc);
-  word-break: break-word;
-}
-.cn-tb-mom td:nth-child(2),
-.cn-tb-cast td:nth-child(2) {
-  white-space: normal !important;
-  word-break: break-word;
-}
 
 /* v2.6.0 Polish: Koan line directly beneath location + clean folded anchor/seeds/enigma */
 
@@ -623,10 +525,6 @@
 /* Editorial Chapter-Opener Hero v3.0.16 */
 
 /* Fix iOS Safari flex-shrink squish on Hero card + clean vertical bar epigraph (v3.0.17) */
-.cn-hero {
-  flex-shrink: 0;
-  overflow: visible;
-}
 
 /* Clean 2-Row Colophon Inside Rounded Bar + Crisp English Field Labels (v3.0.18) */
 
@@ -687,20 +585,17 @@
 .cn-co-item { font-size: 11.8px; line-height: 1.45; }
 
 /* 4-State Floor Heatmap: 发正文 / 仅发摘要 / 隐藏跳过 / 未摘 (v3.0.24) */
-.cn-bar-cell { width: 11px; height: 11px; border-radius: 3px; }
-.cn-bar-cell.body,
+
 .cn-legend i.body {
   background: var(--cn-acc);
   border-color: var(--cn-acc);
   opacity: 0.92;
 }
-.cn-bar-cell.sumonly,
 .cn-legend i.sumonly {
   background: var(--cn-tone-2);
   border-color: var(--cn-tone-2);
   opacity: 0.9;
 }
-.cn-bar-cell.hid,
 .cn-legend i.hid {
   background: color-mix(in srgb, var(--cn-fg) 18%, transparent);
   border-color: color-mix(in srgb, var(--cn-fg) 10%, transparent);
@@ -709,24 +604,20 @@
 /* Base Prompt Token-Only Breakdown (v3.0.25) */
 
 /* Theme-Harmonious Monochromatic Heatmap Palette (v3.0.26) */
-.cn-bar-cell.body,
 .cn-legend i.body {
   background: var(--cn-acc);
   border-color: var(--cn-acc);
   opacity: 0.92;
 }
-.cn-bar-cell.sumonly,
 .cn-legend i.sumonly {
   background: color-mix(in srgb, var(--cn-acc) 36%, transparent);
   border: 1px solid color-mix(in srgb, var(--cn-acc) 62%, transparent);
   opacity: 1;
 }
-.cn-bar-cell.hid,
 .cn-legend i.hid {
   background: color-mix(in srgb, var(--cn-fg) 15%, transparent);
   border-color: transparent;
 }
-.cn-bar-cell.miss,
 .cn-legend i.miss {
   background: transparent;
   border: 1px dashed color-mix(in srgb, var(--cn-acc) 68%, transparent);
@@ -735,7 +626,6 @@
 /* Subtle Quiet Calendar Legend Below Grid (v3.0.27) */
 
 /* v3.1.0: 仅发正文同色系样式 + 设置2列网格与折叠卡片 */
-.cn-bar-cell.bodyonly,
 .cn-legend i.bodyonly {
   background: color-mix(in srgb, var(--cn-acc) 68%, transparent);
   border: 1px solid var(--cn-acc);
@@ -779,68 +669,8 @@
 
 /* v3.3.0: 顶部里程碑+热力图联动看板 & 当前活跃账本卡片 */
 
-.cn-ldg-cal-dot {
-  font-style: normal;
-  color: var(--cn-acc);
-  font-weight: 700;
-}
-.cn-ldg-more {
-  border: 0;
-  background: transparent;
-  color: var(--cn-fg);
-  opacity: 0.42;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  line-height: 1;
-  padding: 3px 5px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: opacity 0.15s ease, color 0.15s ease;
-}
-.cn-ldg-more:hover,
-.cn-ldg-more.on {
-  opacity: 1;
-  color: var(--cn-acc);
-}
 /* 4-column full-width segmented bar (人物 | 伏笔 | 秘密 | 锚点) */
-.cn-ldg-seg {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 3px;
-  padding: 3px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--cn-fg) 4%, transparent);
-  border: 1px solid var(--cn-line-soft);
-}
-.cn-ldg-seg button {
-  border: 0;
-  background: transparent;
-  color: var(--cn-fg);
-  opacity: 0.62;
-  font-size: 11.4px;
-  font-weight: 500;
-  padding: 5px 4px;
-  border-radius: 7px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  transition: all 0.15s ease;
-}
-.cn-ldg-seg button i {
-  font-style: normal;
-  font-size: 10.2px;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.72;
-}
-.cn-ldg-seg button.on {
-  opacity: 1;
-  font-weight: 600;
-  color: var(--cn-acc);
-  background: color-mix(in srgb, var(--cn-bg) 88%, var(--cn-acc) 12%);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--cn-fg) 7%, transparent);
-}
+
 .cn-ldg-empty {
   font-size: 11.6px;
   opacity: 0.5;
@@ -884,64 +714,8 @@
   background: var(--cn-acc-soft);
   color: var(--cn-acc);
 }
-.cn-calib-box {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--cn-fg) 2.5%, transparent);
-  border: 1px solid var(--cn-line);
-}
-.cn-calib-ta {
-  width: 100%;
-  box-sizing: border-box;
-  border: 1px solid var(--cn-line-strong);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--cn-bg) 78%, transparent);
-  color: var(--cn-fg);
-  font-family: inherit;
-  font-size: 11.5px;
-  line-height: 1.5;
-  padding: 7px 9px;
-  resize: vertical;
-}
-.cn-calib-acts {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-/* Clean unified flow list: pill rows (人物/锚点) & pure-prose dot rows (伏笔/秘密) */
-.cn-flow-list {
-  display: flex;
-  flex-direction: column;
-}
-.cn-flow-row {
-  padding: 8px 2px;
-  border-top: 1px solid var(--cn-line-soft);
-  font-size: 12px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.cn-flow-row:first-child {
-  border-top: 0;
-  padding-top: 2px;
-}
 
-.cn-flow-txt {
-  color: var(--cn-fg);
-  opacity: 0.86;
-}
-.cn-flow-row.struck {
-  opacity: 0.42;
-}
-.cn-flow-row.struck .cn-flow-txt {
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-  color: var(--cn-fg);
-  background: transparent;
-}
+/* Clean unified flow list: pill rows (人物/锚点) & pure-prose dot rows (伏笔/秘密) */
 
 /* v3.4.0: 3-Tier Editorial Fused In-Chat Footer (Balanced, Airy, Zero Middle Divider) */
 .cn-inline-wrap.fused {
@@ -949,12 +723,7 @@
   padding: 10px 2px 4px;
   border-top: 1px solid var(--cn-line);
 }
-.cn-inline-wrap.fused .cn-tl,
-.cn-inline-wrap.fused .cn-fm {
-  margin: 0 !important;
-  padding: 0 !important;
-  border-top: 0 !important;
-}
+
 .cn-inline-wrap.fused .cn-fm-det {
   border-top: 0 !important;
 }
@@ -977,12 +746,9 @@
 .cn-field select,
 .cn-field textarea,
 .cn-preset-sel,
-.cn-calib-pop,
-.cn-calib-box,
-.cn-ldg-seg {
+.cn-calib-pop {
   border-radius: var(--cn-r-ctrl) !important;
 }
-.cn-ldg-seg button,
 .cn-calib-pop button,
 .cn-btn-xs {
   border-radius: var(--cn-r-in) !important;
@@ -995,10 +761,6 @@
 
 /* v3.5.1: 隐形编辑链接 + 时间线与摘要职责清晰的融合尾注 */
 
-.cn-inline-wrap.fused .cn-tl-head {
-  padding: 2px 0 5px !important;
-}
-
 /* v3.5.2: 时间轴约定标签与按月折叠样式 */
 
 /* v3.5.3: 全局温润圆润统一体系 + 无框加号 + 设置网格齐平 + 楼底不截断 */
@@ -1010,9 +772,7 @@
   --cn-r-tag: 999px;
 }
 .cn-card { border-radius: var(--cn-r-card) !important; }
-.cn-ldg-seg,
 .cn-seg { border-radius: 999px !important; padding: 3px !important; }
-.cn-ldg-seg button,
 .cn-seg button,
 .cn-btn,
 .cn-btn-xs { border-radius: 999px !important; }
@@ -1020,8 +780,7 @@
 .cn-field select,
 .cn-field textarea,
 .cn-preset-sel,
-.cn-calib-pop,
-.cn-calib-box {
+.cn-calib-pop {
   border-radius: var(--cn-r-ctrl) !important;
 }
 .cn-calib-pop button { border-radius: 9px !important; }
@@ -1064,10 +823,6 @@
 /* v3.5.5: 同字号(12px)温润胶囊回归 + 设置项居中 + 楼底无胶囊同色序号 + 总览同款竖脊时间线 */
 
 /* Uniform 12px reading typography across flow & archive */
-.cn-flow-row {
-  font-size: 12px !important;
-  line-height: 1.62 !important;
-}
 
 /* Settings: horizontal & vertical centering on number inputs and selects */
 .cn-field input[type="number"],
@@ -1142,47 +897,11 @@
 }
 
 /* 2. Route B: Kicker-Above-Prose for 当前脉络 (Zero inline pill/text size clash!) */
-.cn-kicker-row {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 9px 2px !important;
-}
-.cn-kicker-row:first-child {
-  padding-top: 4px !important;
-}
-.cn-flow-kicker {
-  font-size: 10.8px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.25;
-  color: var(--cn-acc);
-}
-.cn-flow-kicker.t2 { color: var(--cn-tone-2); }
-.cn-flow-kicker.t3 { color: var(--cn-tone-3); }
-.cn-flow-kicker.t4 { color: var(--cn-tone-4); }
-.cn-kicker-row .cn-flow-txt {
-  font-size: 12.4px !important;
-  line-height: 1.64 !important;
-  color: var(--cn-fg);
-  opacity: 0.88;
-}
-.cn-kicker-row.struck .cn-flow-kicker,
-.cn-kicker-row.struck .cn-flow-txt {
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-  color: var(--cn-fg);
-}
 
 /* 3. IMG_9524-inspired Center-Spine Dual-Side Editorial Timeline */
 
 /* 4. Unified In-Chat Summary (IMG_9521 layout) & No-Wrap Dates in In-Chat Timeline */
-.cn-fm-ed-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+
 .cn-fm-ed-time {
   font-size: 12.2px;
   font-weight: 600;
@@ -1221,13 +940,9 @@
 /* Pixel-accurate vertical centering on Settings <details><summary class="cn-fold-hd"> */
 
 /* v3.8.0: 全局零分割线 + 全局隐藏滚动条 + 世界分岔无字亮框 + IMG_9535 整合楼底 + 点击占比条 */
-.cn-flow-row,
 .cn-fm-det,
 .cn-inline-wrap,
 .cn-inline-wrap.fused,
-.cn-tl,
-.cn-fm,
-.cn-fold-lite,
 .cn-sec-hd,
 .cn-mem-sec,
 .cn-jn-row {
@@ -1257,18 +972,6 @@
 /* v3.8.1: 进度条强调色显形 + 脉络与时间轴字号严格统一 + 世界分岔平时无底框 + 摘要眉标加粗斜体 */
 
 /* Exact identical font size across 当前脉络 & 时间轴 */
-.cn-flow-txt,
-.cn-kicker-row .cn-flow-txt {
-  font-size: 12.2px !important;
-  line-height: 1.62 !important;
-  color: var(--cn-fg) !important;
-  opacity: 0.88 !important;
-}
-.cn-flow-kicker {
-  font-size: 10.8px !important;
-  font-weight: 700 !important;
-  line-height: 1.3 !important;
-}
 
 /* 世界分岔: 平时纯平面无底框，点选后才高亮外框 */
 
@@ -1323,35 +1026,23 @@
   touch-action: manipulation !important;
   -webkit-tap-highlight-color: transparent !important;
 }
-.cn-hero,
-.cn-card,
-.cn-cal {
+.cn-card {
   border: 0 !important;
   box-shadow: none !important;
   background: var(--cn-surf-1) !important;
   border-radius: 16px !important;
 }
-.cn-calib-box {
-  border: 0 !important;
-  box-shadow: none !important;
-  background: var(--cn-surf-2) !important;
-  border-radius: 12px !important;
-}
-.cn-hd,
+
 .cn-tabs,
-.cn-hero > *,
-.cn-hd *,
 .cn-tabs button,
 .cn-btn,
 .cn-btn-xs,
-.cn-ldg-seg,
 .cn-seg,
 .cn-pill-soft,
 .cn-field input,
 .cn-field select,
 .cn-field textarea,
 .cn-preset-sel,
-.cn-calib-ta,
 .cn-draft-ta,
 .cn-prompt,
 .cn-calib-pop,
@@ -1368,7 +1059,6 @@
 .cn-field select,
 .cn-field textarea,
 .cn-preset-sel,
-.cn-calib-ta,
 .cn-draft-ta,
 .cn-prompt,
 .cn-mini-num {
@@ -1386,7 +1076,6 @@
 
 /* 3. Unified Selected / On / Primary State (Single Depth + Crisp 1px Accent Hairline Across Entire Plugin) */
 .cn-tabs button.on,
-.cn-ldg-seg button.on,
 .cn-seg button.on,
 .cn-btn.on,
 .cn-btn.primary,
@@ -1415,8 +1104,6 @@
   font-weight: 600 !important;
 }
 
-.cn-flow-txt,
-.cn-kicker-row .cn-flow-txt,
 .cn-jn-plot,
 .cn-jn-txt,
 .cn-field,
@@ -1428,7 +1115,6 @@
 .cn-muted {
   font-size: 12px !important;
 }
-.cn-flow-kicker,
 .cn-jn-lbl,
 .cn-pill-soft,
 .cn-dos-metrics,
@@ -1443,7 +1129,6 @@
   opacity: 0.54 !important;
 }
 .cn-bar span,
-.cn-bar-cell,
 .cn-legend i {
   border-radius: 3px !important;
 }
@@ -1455,21 +1140,7 @@
   gap: 8px !important;
   padding-top: 8px !important;
 }
-.cn-inline-wrap .cn-fm-ed-top {
-  display: flex !important;
-  align-items: baseline !important;
-  gap: 7px !important;
-  flex-wrap: wrap !important;
-}
-.cn-inline-wrap .cn-fm-ed-top .cn-tier-pill {
-  background: transparent !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  color: var(--cn-acc) !important;
-  line-height: 1.5 !important;
-}
+
 .cn-inline-wrap .cn-fm-ed-time {
   font-size: 12px !important;
   font-weight: 500 !important;
@@ -1484,7 +1155,6 @@
   line-height: 1.5 !important;
   margin-top: 1px !important;
 }
-.cn-inline-wrap .cn-tl-head,
 .cn-inline-wrap .cn-fm-sum { padding: 2px 0 !important; }
 
 .cn-inline-wrap .cn-fm-body[hidden] {
@@ -1571,22 +1241,9 @@ button.cn-fm-sum {
   word-break: keep-all !important;
   overflow-wrap: normal !important;
 }
-.cn-fm-ed-top {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: baseline !important;
-  gap: 2px 8px !important;
-}
 
 /* v4.1.0: 手写稿一体化摘要卡片排版（大标题 + 右侧事件经历时间 + 日期时段 + 地点·天气） */
-.cn-fm-ed-top {
-  display: flex !important;
-  align-items: baseline !important;
-  justify-content: space-between !important;
-  flex-wrap: nowrap !important;
-  gap: 8px !important;
-  width: 100% !important;
-}
+
 .cn-fm-ed-top-l {
   display: inline-flex !important;
   align-items: baseline !important;
@@ -1849,61 +1506,6 @@ button.cn-fm-sum {
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
-}
-.cn-ldg-group {
-  overflow: visible !important;
-}
-
-.cn-ldg-group .cn-ldg-seg {
-  display: grid !important;
-  grid-template-columns: repeat(4, 1fr) !important;
-  gap: 2px !important;
-  padding: 2px !important;
-  border: 0 !important;
-  border-radius: 9px !important;
-  background: color-mix(in srgb, var(--cn-fg) 6%, transparent) !important;
-}
-.cn-ldg-group .cn-ldg-seg > button {
-  height: 27px !important;
-  padding: 0 4px !important;
-  border: 0 !important;
-  border-radius: 7px !important;
-  background: transparent !important;
-  color: color-mix(in srgb, var(--cn-fg) 64%, transparent) !important;
-  font-size: 12px !important;
-  font-weight: 500 !important;
-  box-shadow: none !important;
-}
-.cn-ldg-group .cn-ldg-seg > button.on {
-  background: color-mix(in srgb, var(--cn-bg) 96%, #ffffff 4%) !important;
-  color: var(--cn-fg) !important;
-  font-weight: 600 !important;
-  box-shadow: 0 1px 2.5px rgba(0, 0, 0, 0.08) !important;
-}
-.cn-ldg-group .cn-flow-list {
-  padding: 4px 0 6px !important;
-  gap: 0 !important;
-}
-.cn-ldg-group .cn-flow-row {
-  position: relative !important;
-  padding: 10px 14px !important;
-  border: 0 !important;
-  margin: 0 !important;
-}
-.cn-ldg-group .cn-flow-row:not(:last-child)::after {
-  content: "" !important;
-  position: absolute !important;
-  left: 14px !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  height: 0.5px !important;
-  background: color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
-}
-.cn-ldg-group .cn-ldg-empty {
-  padding: 16px 14px !important;
-  text-align: center !important;
-  font-size: 12.5px !important;
-  opacity: 0.5 !important;
 }
 
 /* 本轮插件注入（Apple Health 摘要风） */
@@ -2310,15 +1912,7 @@ button.cn-fm-sum {
 }
 
 /* 2. 当前脉络「···」原生 iOS Context Menu 弹出菜单 & 校准编辑框 */
-#cn-drawer .cn-ldg-more {
-  border: 0 !important;
-  background: transparent !important;
-  color: var(--cn-acc) !important;
-  font-size: 16px !important;
-  line-height: 1 !important;
-  padding: 2px 4px !important;
-  border-radius: 6px !important;
-}
+
 #cn-drawer .cn-calib-pop {
   min-width: 148px !important;
   padding: 0 !important;
@@ -2357,13 +1951,6 @@ button.cn-fm-sum {
 }
 #cn-drawer .cn-calib-pop button:active {
   background: color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
-}
-#cn-drawer .cn-calib-box {
-  margin: 6px 12px 10px !important;
-  padding: 10px !important;
-  border-radius: 10px !important;
-  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
-  background: color-mix(in srgb, var(--cn-bg) 75%, transparent) !important;
 }
 
 /* 3. 所有子展开面板（手动总结 / 导入继承 / 隐藏显示 / 编辑记忆）统一 iOS Sheet 规范 */
@@ -2462,7 +2049,6 @@ button.cn-fm-sum {
   box-sizing: border-box !important;
 }
 #cn-drawer textarea.cn-prompt,
-#cn-drawer textarea.cn-calib-ta,
 #cn-drawer textarea.cn-draft-ta {
   padding: 9px 10px !important;
   border-radius: 10px !important;
@@ -2564,13 +2150,11 @@ button.cn-fm-sum {
   border: 0.5px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
 }
 #cn-drawer .cn-tabs,
-#cn-drawer .cn-ldg-group .cn-ldg-seg,
 #cn-drawer .cn-tier-grid6,
 #cn-drawer .cn-seg {
   background: var(--cn-ios-track) !important;
 }
 #cn-drawer .cn-tabs > button.on,
-#cn-drawer .cn-ldg-group .cn-ldg-seg > button.on,
 #cn-drawer .cn-tier-grid6 > button.on,
 #cn-drawer .cn-seg > button.on {
   background: var(--cn-ios-thumb) !important;
@@ -2581,13 +2165,6 @@ button.cn-fm-sum {
 /* 3. Apple 备忘录折叠展开规范：展开行绝不涂色带，保持同一张纸面自然过渡 */
 
 /* 4. 统一「校准 ⌄」与「↻ 刷新」头部动作按钮 */
-#cn-drawer .cn-ldg-more {
-  font-size: 12px !important;
-  font-weight: 500 !important;
-  color: var(--cn-acc) !important;
-  padding: 0 !important;
-  line-height: 1.2 !important;
-}
 
 /* 5. 记忆页工具栏（备忘录轻动作栏：去掉第三排灰框，告别三层叠罗汉） */
 
@@ -2624,7 +2201,6 @@ button.cn-fm-sum {
 #cn-drawer .cn-ed-range,
 #cn-drawer .cn-ed-time,
 #cn-drawer textarea.cn-prompt,
-#cn-drawer textarea.cn-calib-ta,
 #cn-drawer textarea.cn-draft-ta {
   background: var(--cn-ios-inner) !important;
   border: 0 !important;
@@ -2771,43 +2347,9 @@ button.cn-fm-sum {
 .cn-rec-item.open .cn-rec-title {
   color: var(--cn-acc) !important;
 }
-.cn-rec-meta {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 5px !important;
-  flex-shrink: 0 !important;
-}
-.cn-rec-meta em {
-  font-style: normal !important;
-  font-size: 10.5px !important;
-  font-weight: 500 !important;
-  padding: 1px 6px !important;
-  border-radius: 5px !important;
-  background: color-mix(in srgb, var(--cn-acc) 11%, transparent) !important;
-  color: var(--cn-acc) !important;
-}
 
 .cn-rec-full {
   padding: 0 14px 11px !important;
-}
-
-#cn-drawer .cn-fold-lite {
-  border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
-  padding-top: 8px !important;
-}
-#cn-drawer .cn-fold-lite-hd {
-  list-style: none !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
-  color: var(--cn-fg) !important;
-  cursor: pointer !important;
-}
-#cn-drawer .cn-fold-lite-hd::-webkit-details-marker {
-  display: none !important;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -2832,8 +2374,7 @@ button.cn-fm-sum {
 #cn-drawer .cn-ios-hd {
   padding: 0 14px 6px !important;
 }
-#cn-drawer .cn-ios-hd-btn,
-#cn-drawer .cn-ldg-more {
+#cn-drawer .cn-ios-hd-btn {
   display: inline-flex !important;
   align-items: center !important;
   gap: 4px !important;
@@ -2874,9 +2415,7 @@ button.cn-fm-sum {
   align-items: center !important;
   gap: 4px !important;
 }
-#cn-drawer .cn-ios-fold[open] > .cn-ios-fold-hd .cn-svg-chev,
-#cn-drawer .cn-fold-lite[open] > .cn-fold-lite-hd .cn-svg-chev,
-#cn-drawer .cn-rec-item.open .cn-rec-meta .cn-svg-chev {
+#cn-drawer .cn-ios-fold[open] > .cn-ios-fold-hd .cn-svg-chev {
   transform: rotate(90deg) !important;
   color: var(--cn-acc) !important;
 }
@@ -2887,10 +2426,7 @@ button.cn-fm-sum {
    ═══════════════════════════════════════════════════════════════════════ */
 
 /* 1. 统一「校准」与「刷新」完全同色同透明度（清除旧版 .cn-ldg-more 低透明度） */
-#cn-drawer .cn-ios-hd-btn,
-#cn-drawer .cn-ldg-more,
-#cn-drawer .cn-ldg-more:hover,
-#cn-drawer .cn-ldg-more.on {
+#cn-drawer .cn-ios-hd-btn {
   opacity: 1 !important;
   color: var(--cn-acc) !important;
   background: transparent !important;
@@ -3232,107 +2768,6 @@ button.cn-fm-sum {
 }
 
 /* 正文最新 AI 楼层：与单楼摘要同源的无分割线、左齐平「动态脉络」 */
-.cn-inline-wrap .cn-in-ldg {
-  margin-top: 14px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 6px !important;
-}
-.cn-inline-wrap .cn-in-ldg-hd {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  flex-wrap: nowrap !important;
-}
-.cn-inline-wrap .cn-in-ldg-title {
-  display: inline-flex !important;
-  align-items: baseline !important;
-  gap: 3px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  color: var(--cn-acc) !important;
-  font-size: 12.6px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.03em !important;
-  line-height: 1.35 !important;
-  cursor: pointer !important;
-  box-shadow: none !important;
-  flex-shrink: 0 !important;
-}
-.cn-inline-wrap .cn-in-ldg-tabs {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 2px !important;
-  flex-wrap: nowrap !important;
-}
-.cn-inline-wrap .cn-in-ldg-tabs button {
-  margin: 0 !important;
-  padding: 2px 8px !important;
-  border: 0 !important;
-  border-radius: 999px !important;
-  background: transparent !important;
-  color: var(--cn-fg) !important;
-  opacity: 0.46 !important;
-  font-size: 11px !important;
-  font-weight: 500 !important;
-  line-height: 1.45 !important;
-  white-space: nowrap !important;
-  cursor: pointer !important;
-  box-shadow: none !important;
-  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease !important;
-}
-.cn-inline-wrap .cn-in-ldg-tabs button.zero {
-  opacity: 0.28 !important;
-}
-.cn-inline-wrap .cn-in-ldg-tabs button.on {
-  opacity: 1 !important;
-  font-weight: 600 !important;
-  color: var(--cn-acc) !important;
-  background: color-mix(in srgb, currentColor 7%, transparent) !important;
-}
-.cn-inline-wrap .cn-in-ldg-list {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 6px !important;
-  padding: 0 !important;
-}
-.cn-inline-wrap .cn-in-ldg-row {
-  display: block !important;
-  font-size: 11.8px !important;
-  line-height: 1.62 !important;
-  color: var(--cn-fg) !important;
-}
-.cn-inline-wrap .cn-in-ldg-row.struck {
-  text-decoration: line-through !important;
-  opacity: 0.42 !important;
-}
-.cn-inline-wrap .cn-in-ldg-k {
-  display: inline-block !important;
-  margin-right: 6px !important;
-  padding: 0 6px !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, currentColor 6.5%, transparent) !important;
-  color: var(--cn-acc) !important;
-  font-size: 10.6px !important;
-  font-weight: 600 !important;
-  line-height: 1.65 !important;
-  vertical-align: 0.5px !important;
-  white-space: nowrap !important;
-}
-.cn-inline-wrap .cn-in-ldg-v {
-  opacity: 0.72 !important;
-  word-break: break-word !important;
-}
-.cn-inline-wrap .cn-in-ldg-empty {
-  font-size: 11.4px !important;
-  opacity: 0.45 !important;
-  padding: 2px 0 !important;
-}
 
 /* v6.2.1: Token 上限保护提示与设置说明 */
 #cn-drawer .cn-tok-trim-note {
@@ -3468,27 +2903,7 @@ button.cn-fm-sum {
 #cn-drawer .cn-prog-track.t4 > i { background: var(--cn-tone-4, var(--cn-acc)) !important; }
 
 /* v6.3.1: 四页统一浅白圆角卡片框 + 「脉络」「记忆」镜像分段栏排布 */
-#cn-drawer .cn-ldg-seg-top {
-  display: grid !important;
-  grid-template-columns: repeat(4, 1fr) !important;
-  gap: 2px !important;
-  padding: 2.5px !important;
-  margin: 0 0 10px !important;
-  border: 0 !important;
-  border-radius: 10px !important;
-  background: var(--cn-ios-track) !important;
-}
-#cn-drawer .cn-ldg-seg-top > button {
-  border-radius: 8px !important;
-  padding: 5px 4px !important;
-  font-size: 12px !important;
-}
-#cn-drawer .cn-ldg-seg-top > button.on {
-  background: var(--cn-ios-thumb) !important;
-  color: var(--cn-fg) !important;
-  font-weight: 600 !important;
-  box-shadow: var(--cn-ios-thumb-sh) !important;
-}
+
 #cn-drawer .cn-mem-group {
   overflow: hidden !important;
 }
@@ -3533,40 +2948,10 @@ button.cn-fm-sum {
 }
 
 /* 2. 全站强调小标签统一为 L2 同款「5px 偏方微圆角 + 13% 强调色浅底」 */
-#cn-drawer .cn-flow-kicker {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  align-self: flex-start !important;
-  width: fit-content !important;
-  height: 19px !important;
-  padding: 0 6px !important;
-  margin-bottom: 4px !important;
-  border-radius: 5px !important;
-  font-size: 10.6px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.03em !important;
-  line-height: 1 !important;
-  background: color-mix(in srgb, var(--cn-acc) 13%, transparent) !important;
-  color: var(--cn-acc) !important;
-}
-#cn-drawer .cn-flow-kicker.t2 {
-  background: color-mix(in srgb, var(--cn-tone-2, var(--cn-acc)) 14%, transparent) !important;
-  color: var(--cn-tone-2, var(--cn-acc)) !important;
-}
-#cn-drawer .cn-flow-kicker.t3 {
-  background: color-mix(in srgb, var(--cn-tone-3, var(--cn-acc)) 14%, transparent) !important;
-  color: var(--cn-tone-3, var(--cn-acc)) !important;
-}
-#cn-drawer .cn-flow-kicker.t4 {
-  background: color-mix(in srgb, var(--cn-tone-4, var(--cn-acc)) 14%, transparent) !important;
-  color: var(--cn-tone-4, var(--cn-acc)) !important;
-}
 
 /* 记忆页与正文展开内的层级徽章、Plot/Echo 标签、召回类型标统一为 5px 偏方小标签 */
 #cn-drawer .cn-tier-pill:not(.cn-hero-ser),
 #cn-drawer .cn-jn-lbl,
-#cn-drawer .cn-rec-meta em,
 .cn-inline-wrap .cn-jn-lbl {
   display: inline-flex !important;
   align-items: center !important;
@@ -3584,30 +2969,6 @@ button.cn-fm-sum {
 }
 
 /* 正文最新楼层「动态脉络」：行内人物/状态小标签与当前选中分类同款 5px 偏方小标签 */
-.cn-inline-wrap .cn-in-ldg-k {
-  display: inline-flex !important;
-  align-items: center !important;
-  height: 18px !important;
-  margin-right: 6px !important;
-  padding: 0 6px !important;
-  border-radius: 5px !important;
-  background: color-mix(in srgb, var(--cn-acc) 13%, transparent) !important;
-  color: var(--cn-acc) !important;
-  font-size: 10.4px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.02em !important;
-  line-height: 1 !important;
-  vertical-align: 1px !important;
-}
-.cn-inline-wrap .cn-in-ldg-tabs button {
-  border-radius: 5px !important;
-  padding: 2px 7px !important;
-}
-.cn-inline-wrap .cn-in-ldg-tabs button.on {
-  background: color-mix(in srgb, var(--cn-acc) 13%, transparent) !important;
-  color: var(--cn-acc) !important;
-  font-weight: 700 !important;
-}
 
 /* ═══════════════════════════════════════════════════════════════════════
    v6.3.5：纯 AI 单色渐变实心热力图（色块与图例 1:1 同色无色差，零虚线零圆点）
@@ -3716,21 +3077,6 @@ button.cn-fm-sum {
 }
 
 /* 2. 正文「动态脉络」顶部分类切换去掉底色方块，改为纯文字 + 细底线，与下方内容标签层次分明 */
-.cn-inline-wrap .cn-in-ldg-tabs {
-  gap: 10px !important;
-}
-.cn-inline-wrap .cn-in-ldg-tabs button {
-  padding: 2px 0 3px !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  border-bottom: 1.5px solid transparent !important;
-}
-.cn-inline-wrap .cn-in-ldg-tabs button.on {
-  background: transparent !important;
-  color: var(--cn-acc) !important;
-  font-weight: 700 !important;
-  border-bottom-color: var(--cn-acc) !important;
-}
 
 /* 3. 总览「本轮召回」极简加粗标题行 + 展开后正文自然排版 / 摘要美化视图 */
 #cn-drawer .cn-rec-btn {
@@ -3803,7 +3149,6 @@ button.cn-fm-sum {
 #cn-drawer .cn-jn-preview,
 #cn-drawer .cn-jn-plot,
 #cn-drawer .cn-jn-txt,
-#cn-drawer .cn-flow-txt,
 #cn-drawer .cn-rec-prose,
 #cn-drawer .cn-prog-lbl,
 #cn-drawer .cn-set-lbl {
@@ -3819,13 +3164,11 @@ button.cn-fm-sum {
   opacity: 0.84 !important;
 }
 #cn-drawer .cn-tabs > button,
-#cn-drawer .cn-ldg-seg-top > button,
 #cn-drawer .cn-tier-grid6 > button {
   font-size: calc(12.2px * var(--cn-fs, 1)) !important;
   font-weight: var(--cn-fw-med, 500) !important;
 }
 #cn-drawer .cn-tabs > button.on,
-#cn-drawer .cn-ldg-seg-top > button.on,
 #cn-drawer .cn-tier-grid6 > button.on {
   font-weight: var(--cn-fw-title, 600) !important;
 }
@@ -3843,8 +3186,7 @@ button.cn-fm-sum {
 #cn-drawer .cn-fm-ed-date2,
 #cn-drawer .cn-fm-ed-meta3,
 .cn-inline-wrap .cn-fm-ed-date2,
-.cn-inline-wrap .cn-fm-ed-meta3,
-.cn-inline-wrap .cn-in-ldg-row {
+.cn-inline-wrap .cn-fm-ed-meta3 {
   font-size: calc(11.5px * var(--cn-fs, 1)) !important;
   font-weight: var(--cn-fw-body, 400) !important;
   line-height: 1.45 !important;
@@ -3865,11 +3207,8 @@ button.cn-fm-sum {
 /* T4 · 5px 偏方强调小标签 */
 #cn-drawer .cn-tier-pill,
 #cn-drawer .cn-prog-badge,
-#cn-drawer .cn-flow-kicker,
 #cn-drawer .cn-jn-lbl,
-#cn-drawer .cn-rec-meta em,
 .cn-inline-wrap .cn-tier-pill.cn-hero-ser,
-.cn-inline-wrap .cn-in-ldg-k,
 .cn-inline-wrap .cn-jn-lbl {
   font-size: calc(10.5px * var(--cn-fs, 1)) !important;
   font-weight: var(--cn-fw-title, 600) !important;
@@ -3972,16 +3311,6 @@ button.cn-fm-sum {
   gap: 10px !important;
   line-height: 1.76 !important;
 }
-.cn-inline-wrap .cn-in-ldg {
-  margin-top: 16px !important;
-  gap: 8px !important;
-}
-.cn-inline-wrap .cn-in-ldg-list {
-  gap: 8px !important;
-}
-.cn-inline-wrap .cn-in-ldg-row {
-  line-height: 1.72 !important;
-}
 
 /* ═══════════════════════════════════════════════════════════════════════
    v6.8.0：L1 收纳子项去除冗余「已收纳」标签 + 楼层号固定右上角 + 5px 方圆角统一
@@ -4020,37 +3349,8 @@ button.cn-fm-sum {
 }
 
 /* v6.9.2：脉络页顶栏与记忆页视觉拉齐（左 5px 徽章 + 右上浅色来源号） */
-#cn-drawer .cn-ldg-row-hd {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  width: 100% !important;
-}
-#cn-drawer .cn-ldg-src {
-  font-size: calc(10.8px * var(--cn-fs, 1)) !important;
-  font-weight: var(--cn-fw-body, 400) !important;
-  opacity: 0.42 !important;
-  white-space: nowrap !important;
-  flex-shrink: 0 !important;
-}
 
 /* v6.9.3：脉络页「全部 (N) ›」展开与翻页底栏（与记忆面板视觉统一） */
-#cn-drawer .cn-ldg-bar {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  padding: 9px 14px !important;
-  border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
-}
-#cn-drawer .cn-ldg-bar .cn-del-link {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 2px !important;
-  font-size: calc(11.5px * var(--cn-fs, 1)) !important;
-  opacity: 0.9 !important;
-}
 
 /* v6.10.0：总览白卡片下方 iOS 风格真实总 Token 灰字脚注 */
 #cn-drawer .cn-ios-ft-note {
@@ -4076,7 +3376,6 @@ button.cn-fm-sum {
   color: var(--cn-acc) !important;
   letter-spacing: 0.04em !important;
 }
-
 
 /* v7.0.1：召回正文苹果书页式羽化渐隐预览（兼容 iOS WKWebView 日夜间主题） */
 #cn-drawer .cn-rec-prose-fade {
@@ -4277,9 +3576,6 @@ button.cn-fm-sum {
   filter: none !important;
   -webkit-filter: none !important;
   outline: none !important;
-  min-height: 0 !important;
-  min-width: 0 !important;
-  margin: 0 !important;
   box-sizing: border-box !important;
   -webkit-appearance: none !important;
   appearance: none !important;
@@ -4314,7 +3610,8 @@ button.cn-fm-sum {
   box-shadow: none !important;
   color: var(--cn-fg) !important;
 }
-#cn-drawer .cn-btn-pri {
+#cn-drawer .cn-btn-pri,
+#cn-drawer .cn-btn.primary {
   background: var(--cn-acc) !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -4356,9 +3653,6 @@ button.cn-fm-sum {
   filter: none !important;
   -webkit-filter: none !important;
   outline: none !important;
-  min-height: 0 !important;
-  min-width: 0 !important;
-  margin: 0 !important;
   box-sizing: border-box !important;
 }
 #cn-drawer .cn-set-sel {
@@ -4409,7 +3703,6 @@ button.cn-fm-sum {
   filter: none !important;
   -webkit-filter: none !important;
   outline: none !important;
-  min-height: 0 !important;
   background: color-mix(in srgb, var(--cn-fg) 6%, var(--cn-ios-surface)) !important;
   border: 1px solid color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
   color: var(--cn-fg) !important;
@@ -4442,4 +3735,25 @@ button.cn-fm-sum {
 #cn-drawer:not(.cn-font-apple) textarea,
 #cn-drawer:not(.cn-font-apple) summary {
   font-family: inherit !important;
+}
+
+/* v8.1.3：各层提示词列表行严格对齐 iOS 44px 行高与左右 14px 基准线 */
+#cn-drawer .cn-prompt-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+#cn-drawer .cn-rec-btn {
+  min-height: 44px !important;
 }
