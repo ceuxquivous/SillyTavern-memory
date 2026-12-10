@@ -1,19 +1,16 @@
-(() => {
+(function () {
 "use strict";
 
-// ── src/constants.js ──
+// === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '8.1.0';
+const VERSION = '8.1.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
-
 const DEFAULT_SUMMARY_TAGS = [
     '摘要', 'summary', 'digest', 'recap', 'memory', 'memo',
     '事件摘要', '剧情摘要', '本轮摘要', '总结', 'meow_FM',
 ];
-
 const DEFAULT_EXCLUDE_TAGS = 'thinking, think, thought, details, completion_check, 我的续写, status, disclaimer, system_note, ooc, section, 片尾';
-
 const DEFAULT_PROMPTS = {
     headerIntro: `以下为已发生的前情档案，记录了故事的阶段脉络、人物关系、既定事实、信息差与未解悬念，供自然承接并保持长线叙事连贯。`,
 
@@ -130,7 +127,6 @@ const DEFAULT_PROMPTS = {
 未解悬念：本轮新增或推进的伏笔、秘密或约定（无则写“无”）
 </摘要>`,
 };
-
 const DEFAULT_SETTINGS = {
     enabled: true,
     showTopBarButton: true,
@@ -209,13 +205,10 @@ const DEFAULT_SETTINGS = {
     prompts: { ...DEFAULT_PROMPTS },
 };
 
-
-// ── src/storage.js ──
-
+// === src/storage.js ===
 function getCtx() {
     return globalThis.SillyTavern?.getContext?.() || null;
 }
-
 function getSettings() {
     const ctx = getCtx();
     if (!ctx) return structuredClone(DEFAULT_SETTINGS);
@@ -239,12 +232,10 @@ function getSettings() {
     }
     return root[EXT_NAME];
 }
-
 function saveSettings() {
     const ctx = getCtx();
     ctx?.saveSettingsDebounced?.();
 }
-
 function createEmptyChatData() {
     return {
         version: 2,
@@ -267,7 +258,6 @@ function createEmptyChatData() {
         lastInjection: null,
     };
 }
-
 function getChatData() {
     const ctx = getCtx();
     if (!ctx) return createEmptyChatData();
@@ -283,7 +273,6 @@ function getChatData() {
     }
     return meta[EXT_NAME];
 }
-
 async function saveChatData() {
     const ctx = getCtx();
     try {
@@ -292,7 +281,6 @@ async function saveChatData() {
         console.warn('[ChronosNote] saveMetadata failed:', e);
     }
 }
-
 function pushUndo(label) {
     const d = getChatData();
     const snap = {
@@ -307,7 +295,6 @@ function pushUndo(label) {
     d.undoStack.unshift(snap);
     if (d.undoStack.length > 10) d.undoStack.length = 10;
 }
-
 async function popUndo() {
     const d = getChatData();
     const snap = d.undoStack.shift();
@@ -320,7 +307,6 @@ async function popUndo() {
     await saveChatData();
     return snap.label;
 }
-
 function getChatId() {
     const ctx = getCtx();
     return String(ctx?.chatId || ctx?.getCurrentChatId?.() || 'default_chat');
@@ -344,7 +330,6 @@ function openVectorDB() {
         req.onerror = () => reject(req.error);
     });
 }
-
 async function loadVectorIndex(chatId = getChatId()) {
     try {
         const db = await openVectorDB();
@@ -360,7 +345,6 @@ async function loadVectorIndex(chatId = getChatId()) {
         return { chatId, modelKey: '', entries: {} };
     }
 }
-
 async function saveVectorIndex(indexObj) {
     try {
         const db = await openVectorDB();
@@ -375,7 +359,6 @@ async function saveVectorIndex(indexObj) {
         console.warn('[ChronosNote] saveVectorIndex failed:', e);
     }
 }
-
 async function clearVectorIndex(chatId = getChatId()) {
     try {
         const db = await openVectorDB();
@@ -391,9 +374,7 @@ async function clearVectorIndex(chatId = getChatId()) {
     }
 }
 
-
-// ── src/parser.js ──
-
+// === src/parser.js ===
 const FM_RE = /<meow_FM>([\s\S]*?)<\/meow_FM\s*>/i;
 const L2_RE = /<chronos_L2>([\s\S]*?)<\/chronos_L2\s*>/i;
 const L3_RE = /<chronos_L3>([\s\S]*?)<\/chronos_L3\s*>/i;
@@ -408,17 +389,13 @@ const HTML_IGNORE_TAGS = new Set([
     'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'style', 'script', 'svg', 'path', 'section', 'article', 'header', 'footer',
     'font', 'center', 'mark', 'del', 'ins', 'ruby', 'rt', 'rp', 'figure', 'figcaption', 'summary', 'input', 'button',
 ]);
-
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-
 const escapeRegex = s => String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
 const sig = s => {
     let h = 5381;
     for (const ch of String(s || '')) h = ((h << 5) + h + ch.codePointAt(0)) | 0;
     return (h >>> 0).toString(36) + '.' + String(s || '').length;
 };
-
 function dayNum(y, m, d) {
     if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
     const t = new Date(Date.UTC(2000, 0, 1));
@@ -426,12 +403,10 @@ function dayNum(y, m, d) {
     if (t.getUTCMonth() !== m - 1) return null;
     return Math.round(t.getTime() / 86400000);
 }
-
 function dayNumToDate(n) {
     const t = new Date(n * 86400000);
     return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), n };
 }
-
 function parseDate(raw, fallbackYear) {
     const s = String(raw || '').trim().replace(/[\s　]+/g, '');
     let m = /^(-?\d{1,5})[-./年](\d{1,2})[-./月](\d{1,2})日?/.exec(s);
@@ -448,7 +423,6 @@ function parseDate(raw, fallbackYear) {
     }
     return null;
 }
-
 const pad = n => String(n).padStart(2, '0');
 const iso = d => `${d.y}-${pad(d.m)}-${pad(d.d)}`;
 const weekday = d => WEEK[((d.n % 7) + 7 + 4) % 7];
@@ -491,7 +465,6 @@ function parseTagSpecs(rawStr) {
     }
     return specs;
 }
-
 function getExcludeTagSet(settings = {}) {
     const raw = settings?.excludeTags ?? DEFAULT_EXCLUDE_TAGS;
     const specs = parseTagSpecs(raw);
@@ -499,7 +472,6 @@ function getExcludeTagSet(settings = {}) {
     for (const sp of specs) set.add(sp.key);
     return set;
 }
-
 function detectChatSummaryTags(chat = [], settings = {}) {
     const excludeSet = getExcludeTagSet(settings);
     const knownOrder = new Map(DEFAULT_SUMMARY_TAGS.map((t, i) => [t.toLowerCase(), i]));
@@ -585,7 +557,6 @@ function getActiveSummarySpecs(settings = {}, primaryTag = '') {
     }
     return specs;
 }
-
 function extractFloorSummary(text, settings = {}, primaryTag = '') {
     const str = String(text || '');
     if (!str) return null;
@@ -614,7 +585,6 @@ function extractFloorSummary(text, settings = {}, primaryTag = '') {
     }
     return null;
 }
-
 function stripSummaryFromText(text, settings = {}, primaryTag = '') {
     let s = String(text || '');
     if (!s) return '';
@@ -631,7 +601,6 @@ function stripSummaryFromText(text, settings = {}, primaryTag = '') {
     }
     return s.replace(/\n{3,}/g, '\n\n').trim();
 }
-
 function extractBodyWithoutTags(text, settings = {}, primaryTag = '') {
     let s = String(text || '');
     const contentHits = [...s.matchAll(/<content\b[^>]*>([\s\S]*?)<\/content\s*>/gi)]
@@ -686,7 +655,6 @@ const FIELD_HEAD_RE = new RegExp(
     `^[ \\t]*(?:[#>*\\-•·\\d.、\\s]*)(?:\\*{0,2})(?:[【\\[]\\s*)?(${FIELD_KEY_LIST.join('|')})(?:\\s*[】\\]])?(?:\\*{0,2})[ \\t]*(?:[:：][ \\t]*(.*)|$)`,
     'i'
 );
-
 function parseStructuredBlock(rawInner) {
     const fields = {
         range: '', serial: '', title: '', time: '', scene: '', weather: '',
@@ -740,7 +708,6 @@ function tryParseMarkdownTable(text) {
     }
     return rows.map(r => `${r[0]}｜${r.slice(1).join(' · ')}`).join('\n');
 }
-
 function parseFlexibleSummary(rawInner, _tagName = '') {
     const text = String(rawInner || '').trim();
     const empty = {
@@ -793,13 +760,11 @@ function extractMeowFM(text, settings = {}, primaryTag = '') {
 function cleanDisplayTime(t) {
     return String(t || '').replace(/\s*[☆★✦✧]\s*/g, ' · ').trim();
 }
-
 function stripDisplayXml(text) {
     return String(text || '')
         .replace(/<\/?(?:chronos_L[2-5]|meow_FM|摘要|summary|digest|details)[^>]*>/gi, '')
         .trim();
 }
-
 function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
     let raw = cleanDisplayTime(rawTime || '');
     if (raw && !/\d{3,4}[.\-/年]\d{1,2}/.test(raw) && fallbackDatePrefix) {
@@ -873,7 +838,6 @@ function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
 
     return { dateLine, clockText, daySpan, startDate, endDate };
 }
-
 function renderClockBadgeHtml(clockText, daySpan) {
     if (!clockText && !daySpan) return '';
     const sup = daySpan > 0 ? `<sup class="cn-day-plus">+${daySpan}</sup>` : '';
@@ -932,7 +896,6 @@ function renderKeyValueCardsHtml(text, kind = 'char') {
         return `<div class="cn-mom-item"><span class="cn-mom-val">${fmtRich(ln)}</span></div>`;
     }).join('')}</div>`;
 }
-
 function renderEchoHtml(text) {
     const raw = String(text || '').trim();
     if (!raw || raw === '无') return '';
@@ -969,7 +932,6 @@ function renderEchoHtml(text) {
     });
     return `<div class="cn-echo-list">${rows.join('')}</div>`;
 }
-
 function renderJournalSummaryBody(fields, rawFallback = '') {
     const rawStr = stripDisplayXml(rawFallback || '');
     if (!fields) return `<div class="cn-jn-txt">${esc(rawStr)}</div>`;
@@ -1012,7 +974,6 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
     if (!parts.length) return `<div class="cn-jn-txt">${esc(rawStr || '暂无正文摘要')}</div>`;
     return `<div class="cn-jn">${parts.join('')}</div>`;
 }
-
 function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fallbackSerial = '', floorTitle = '' } = {}) {
     if (!fields) return '';
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
@@ -1057,9 +1018,7 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
 </div>`;
 }
 
-
-// ── src/api.js ──
-
+// === src/api.js ===
 let _internalApiDepth = 0;
 function isInternalApiCall() { return _internalApiDepth > 0; }
 
@@ -1082,20 +1041,17 @@ function getRequestHeaders() {
     if (typeof ctx?.getRequestHeaders === 'function') return ctx.getRequestHeaders();
     return { 'Content-Type': 'application/json' };
 }
-
 function normalizeBaseUrl(url) {
     let u = String(url || '').trim().replace(/\/+$/, '');
     u = u.replace(/\/chat\/completions$/i, '').replace(/\/embeddings$/i, '').replace(/\/models$/i, '');
     return u;
 }
-
 function stripThinkTags(text) {
     return String(text || '')
         .replace(/<think>[\s\S]*?<\/think>/gi, '')
         .replace(/<thought>[\s\S]*?<\/thought>/gi, '')
         .trim();
 }
-
 async function fetchModelsList({ baseUrl, apiKey }) {
     const base = normalizeBaseUrl(baseUrl);
     if (!base) throw new Error('请先填写接口地址');
@@ -1216,7 +1172,6 @@ function isLikelyTruncated(text, finishReason, expectTag = '') {
     }
     return false;
 }
-
 async function callLLM({ systemPrompt, userPrompt, maxTokens, expectTag = '', signal = null }) {
     _internalApiDepth++;
     try {
@@ -1364,7 +1319,6 @@ async function callLLM({ systemPrompt, userPrompt, maxTokens, expectTag = '', si
         _internalApiDepth = Math.max(0, _internalApiDepth - 1);
     }
 }
-
 async function callEmbeddings(texts) {
     const s = getSettings();
     const base = normalizeBaseUrl(s.embedApiUrl || s.vectorUrl || 'https://api.siliconflow.cn/v1');
@@ -1395,7 +1349,6 @@ async function callEmbeddings(texts) {
     if (dim > 0) vecs = vecs.map(v => normalizeVec(v.slice(0, dim)));
     return vecs;
 }
-
 async function callRerank({ query, documents, topN = 4 }) {
     const s = getSettings();
     const base = normalizeBaseUrl(s.rerankApiUrl || s.embedApiUrl || 'https://api.siliconflow.cn/v1');
@@ -1411,7 +1364,6 @@ async function callRerank({ query, documents, topN = 4 }) {
     if (!res.ok || data.error) throw new Error(String(data?.error?.message || data?.error || `Rerank HTTP ${res.status}`));
     return Array.isArray(data.results) ? data.results : [];
 }
-
 function normalizeVec(v) {
     let sum = 0;
     for (let i = 0; i < v.length; i++) sum += v[i] * v[i];
@@ -1419,11 +1371,7 @@ function normalizeVec(v) {
     return v.map(x => x / norm);
 }
 
-
-// ── src/vector.js ──
-
-
-
+// === src/vector.js ===
 // ── Local lightweight lexical/bigram fallback scorer (works with zero API cost) ──
 function tokenize(text) {
     const clean = String(text || '').toLowerCase().replace(/[^\u4e00-\u9fa5a-z0-9]+/g, ' ').trim();
@@ -1440,7 +1388,6 @@ function tokenize(text) {
     }
     return tokens;
 }
-
 function lexicalSimilarity(query, target) {
     const qSet = tokenize(query);
     const tSet = tokenize(target);
@@ -1449,14 +1396,12 @@ function lexicalSimilarity(query, target) {
     for (const tok of qSet) if (tSet.has(tok)) hits++;
     return Math.min(1, hits / Math.sqrt(qSet.size * Math.min(tSet.size, qSet.size * 1.6)));
 }
-
 function cosineSim(a, b) {
     if (!a || !b || a.length !== b.length) return 0;
     let dot = 0;
     for (let i = 0; i < a.length; i++) dot += a[i] * b[i];
     return dot;
 }
-
 function splitQuerySentences(chat) {
     const s = getSettings();
     const mode = s.vectorQueryMode || 'recent_2';
@@ -1483,7 +1428,6 @@ function splitQuerySentences(chat) {
     }
     return queries;
 }
-
 async function buildOrUpdateVectorIndex({ onProgress } = {}) {
     const ctx = getCtx();
     const s = getSettings();
@@ -1550,7 +1494,6 @@ async function buildOrUpdateVectorIndex({ onProgress } = {}) {
 
     return { totalIndexed: Object.keys(idx.entries).length, newlyEmbedded: toEmbed.length };
 }
-
 async function recallRelevantMemories({ chat, excludeFloors = new Set(), hiddenOnly = true, customQuery = '' } = {}) {
     const s = getSettings();
     if (!s.vectorEnabled && !customQuery) return { items: [], text: '', bodyText: '', summaryText: '', bodyCount: 0, summaryCount: 0, queries: [] };
@@ -1679,13 +1622,7 @@ async function recallRelevantMemories({ chat, excludeFloors = new Set(), hiddenO
     };
 }
 
-
-// ── src/engine.js ──
-
-
-
-
-
+// === src/engine.js ===
 // ── Accurate Token Estimation & Native ST Token Counter ──
 function estimateTokens(text) {
     const s = String(text || '');
@@ -1706,7 +1643,6 @@ function isGeminiActiveModel(ctx) {
         .filter(Boolean).join(' ').toLowerCase();
     return /gemini|google|makersuite|vertex|flash|argon|hydron/.test(names);
 }
-
 async function countTokens(text) {
     if (!text) return 0;
     const str = String(text);
@@ -1722,14 +1658,12 @@ async function countTokens(text) {
     }
     return estimateTokens(str);
 }
-
 function getModelContextLimit() {
     const ctx = getCtx();
     const domVal = typeof document !== 'undefined' ? Number(document.getElementById('openai_max_context')?.value || 0) : 0;
     const n = Number(ctx?.chatCompletionSettings?.openai_max_context || domVal || ctx?.maxContext || globalThis.max_context || 0);
     return n > 0 ? n : 128000;
 }
-
 function computeContextTokenStats() {
     const ctx = getCtx();
     const s = getSettings();
@@ -1878,6 +1812,7 @@ function inspectChatFloors() {
             status,
             isHidden,
             hasSummary: hasSum,
+            summarySeq: hasSum ? hasSummary : 0,
             summarySource,
             summaryTag,
             summaryRaw,
@@ -2213,7 +2148,6 @@ async function generateLayer2({ floorIndices, directFromBody = false, signal = n
     await commitLayer2(entry);
     return { saved: true, entry };
 }
-
 async function commitLayer2(entry) {
     const d = getChatData();
     const s = getSettings();
@@ -2260,7 +2194,6 @@ async function generateLayer3({ l2Ids, signal = null }) {
     await commitLayer3(entry);
     return { saved: true, entry };
 }
-
 async function commitLayer3(entry) {
     const d = getChatData();
     const s = getSettings();
@@ -2310,7 +2243,6 @@ async function generateLayer4({ l3Ids, signal = null }) {
     await commitLayer4(entry);
     return { saved: true, entry };
 }
-
 async function commitLayer4(entry) {
     const d = getChatData();
     pushUndo(`保存 L4 分卷：${entry.title}`);
@@ -2358,7 +2290,6 @@ async function generateLayer5({ l4Ids, signal = null }) {
     await commitLayer5(entry);
     return { saved: true, entry };
 }
-
 async function commitLayer5(entry) {
     const d = getChatData();
     pushUndo(`保存 L5 总纲：${entry.title}`);
@@ -2372,7 +2303,6 @@ async function commitLayer5(entry) {
     await saveChatData();
     await syncExtensionPrompts();
 }
-
 async function deleteLayerItem(level, id) {
     const d = getChatData();
     pushUndo(`删除 ${level} 记忆项`);
@@ -2501,7 +2431,6 @@ async function syncLocalHiddenFloors({ reload = false } = {}) {
     }
     return hiddenCount;
 }
-
 async function applyHideSummarizedFloors({ mode, count } = {}) {
     const ctx = getCtx();
     const s = getSettings();
@@ -2552,7 +2481,6 @@ async function applyHideSummarizedFloors({ mode, count } = {}) {
     }
     return hiddenCount;
 }
-
 async function unhideRecentHiddenFloors(count = 4) {
     const ctx = getCtx();
     const chat = ctx?.chat || [];
@@ -2583,7 +2511,6 @@ async function unhideRecentHiddenFloors(count = 4) {
     }
     return restoredTotal;
 }
-
 async function unhideAllHiddenFloors() {
     const ctx = getCtx();
     const chat = ctx?.chat || [];
@@ -2691,7 +2618,6 @@ async function maybeRunAutoTasks({ onNotify } = {}) {
         _autoRunning = false;
     }
 }
-
 async function captureRealPromptTokens(promptMessages) {
     if (!Array.isArray(promptMessages) || !promptMessages.length) return;
     let joined = '';
@@ -2705,7 +2631,6 @@ async function captureRealPromptTokens(promptMessages) {
     d.lastRealInputTokens = realTok;
     d.lastRealInputAt = Date.now();
 }
-
 async function saveManualMemory({ level, title, range, time, content, autoLink = true }) {
     const d = getChatData();
     const raw = String(content || '').trim();
@@ -2739,7 +2664,6 @@ async function saveManualMemory({ level, title, range, time, content, autoLink =
     await syncExtensionPrompts();
     return entry;
 }
-
 async function updateLayerItemContent(level, id, { title, range, time, content }) {
     const d = getChatData();
     const key = String(level || '').toLowerCase();
@@ -2754,7 +2678,6 @@ async function updateLayerItemContent(level, id, { title, range, time, content }
     await syncExtensionPrompts();
     return item;
 }
-
 function buildCarryOverSnapshot(name = '', opts = {}) {
     const ctx = getCtx();
     const d = getChatData();
@@ -2804,7 +2727,6 @@ function buildCarryOverSnapshot(name = '', opts = {}) {
         l2,
     };
 }
-
 async function applyCarryOverSnapshot(snap, opts = {}) {
     if (!snap || typeof snap !== 'object') throw new Error('无效的记忆继承包');
     const d = getChatData();
@@ -2841,7 +2763,6 @@ async function applyCarryOverSnapshot(snap, opts = {}) {
     await saveChatData();
     await syncExtensionPrompts();
 }
-
 function matchFloorsByRange(rangeStr, info = inspectChatFloors()) {
     const s = String(rangeStr || '').trim();
     if (!s) return [];
@@ -2867,7 +2788,6 @@ function matchFloorsByRange(rangeStr, info = inspectChatFloors()) {
     }
     return [];
 }
-
 async function linkMemoryChildren(level, entry) {
     const d = getChatData();
     const info = inspectChatFloors();
@@ -2900,7 +2820,6 @@ async function linkMemoryChildren(level, entry) {
     }
     return 0;
 }
-
 async function relinkManualMemory(level, id) {
     const d = getChatData();
     const key = String(level || '').toLowerCase();
@@ -2912,7 +2831,6 @@ async function relinkManualMemory(level, id) {
     await syncExtensionPrompts();
     return linked;
 }
-
 async function syncParentAfterChildEdit(childLevel, childId) {
     const d = getChatData();
     let parentLevel = '', parentItem = null, childItem = null;
@@ -2939,7 +2857,6 @@ async function syncParentAfterChildEdit(childLevel, childId) {
     }
     return parentItem;
 }
-
 async function pruneMemoryForDeletedFloors() {
     const ctx = getCtx();
     const d = getChatData();
@@ -2990,14 +2907,7 @@ async function pruneMemoryForDeletedFloors() {
     return totalRemoved;
 }
 
-
-// ── src/ui.js ──
-
-
-
-
-
-
+// === src/ui.js ===
 let activeTab = 'overview';     // 'overview' | 'memory' | 'settings'
 let weekOffset = 0;
 let memoryView = 'desk';        // 'desk' | 'floors' | 'drafts'
@@ -3123,7 +3033,6 @@ function applyTypographyVars() {
     document.documentElement?.classList.toggle('cn-font-apple', isApple);
     document.getElementById('cn-drawer')?.classList.toggle('cn-font-apple', isApple);
 }
-
 function renderChatDecorations() {
     applyTypographyVars();
     const ctx = getCtx();
@@ -3393,7 +3302,7 @@ function renderOverviewTab() {
               const ser = fl?.fields?.serial || '';
               const tit = fl?.fields?.title || fl?.fields?.scene || '';
               const isBody = it.mode === 'body';
-              const badgeTxt = ser || `#${it.floor}`;
+              const badgeTxt = fl?.summarySeq ? `#${fl.summarySeq}` : (ser || `${it.floor}楼`);
               const titleTxt = tit || `第 ${it.floor} 楼`;
               const rawFull = isBody
                   ? (fl?.bodyText || it.fullText || fl?.raw || it.preview || '')
@@ -3445,7 +3354,7 @@ function renderOverviewTab() {
 }
 
 function renderJournalL1Row(f, isFolded = false, { hideAbsorbedPill = false } = {}) {
-    const serial = f.fields?.serial || `#${f.index}`;
+    const serial = f.summarySeq ? `#${f.summarySeq}` : (f.fields?.serial || `#${f.index}`);
     let time = cleanDisplayTime(f.fields?.time || '');
     const floorTitle = (f.fields?.title && f.fields.title !== '无' ? f.fields.title : '');
     const scene = (f.fields?.scene && f.fields.scene !== '无') ? f.fields.scene : '';
@@ -4255,19 +4164,59 @@ function renderDrawer({ resetScroll = false } = {}) {
     drawer.classList.toggle('cn-font-apple', getSettings().fontMode === 'apple');
     applyTypographyVars();
     try {
-        const cs = getComputedStyle(drawer);
-        const rgb = (cs.backgroundColor || cs.color || '').match(/\d+/g);
-        const fgRgb = (cs.color || '').match(/\d+/g);
+        const parseRgb = (str) => {
+            if (!str) return null;
+            const s = String(str).trim();
+            const m = s.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)/i);
+            if (m) {
+                let a = 1;
+                if (m[4] !== undefined) a = m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+                return { r: Math.round(+m[1]), g: Math.round(+m[2]), b: Math.round(+m[3]), a: isNaN(a) ? 1 : a };
+            }
+            const hx = s.match(/^#([0-9a-f]{3,8})$/i);
+            if (hx) {
+                const h = hx[1];
+                if (h.length === 3 || h.length === 4) {
+                    return { r: parseInt(h[0]+h[0], 16), g: parseInt(h[1]+h[1], 16), b: parseInt(h[2]+h[2], 16), a: 1 };
+                }
+                if (h.length >= 6) {
+                    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: 1 };
+                }
+            }
+            return null;
+        };
+        const rootCs = getComputedStyle(document.documentElement);
+        const bodyCs = getComputedStyle(document.body);
+        const rawBg = rootCs.getPropertyValue('--SmartThemeBlurTintColor').trim() || bodyCs.backgroundColor;
+        const rawFg = rootCs.getPropertyValue('--SmartThemeBodyColor').trim() || bodyCs.color;
+        const bgRgb = parseRgb(rawBg);
+        const fgRgb = parseRgb(rawFg);
         let isDark = false;
-        if (fgRgb && fgRgb.length >= 3) {
-            const fgLum = (0.299 * +fgRgb[0] + 0.587 * +fgRgb[1] + 0.114 * +fgRgb[2]) / 255;
+        if (fgRgb) {
+            const fgLum = (0.299 * fgRgb.r + 0.587 * fgRgb.g + 0.114 * fgRgb.b) / 255;
             isDark = fgLum > 0.55;
-        } else if (rgb && rgb.length >= 3) {
-            const bgLum = (0.299 * +rgb[0] + 0.587 * +rgb[1] + 0.114 * +rgb[2]) / 255;
+        } else if (bgRgb) {
+            const bgLum = (0.299 * bgRgb.r + 0.587 * bgRgb.g + 0.114 * bgRgb.b) / 255;
             isDark = bgLum < 0.45;
         }
         drawer.classList.toggle('cn-dark', isDark);
         drawer.classList.toggle('cn-light', !isDark);
+
+        // Extract theme hue while enforcing a crisp opaque surface immune to extreme ST alpha
+        const base = isDark ? { r: 22, g: 22, b: 26 } : { r: 245, g: 245, b: 247 };
+        let outR = base.r, outG = base.g, outB = base.b;
+        if (bgRgb && bgRgb.a > 0.02) {
+            const bgLum = (0.299 * bgRgb.r + 0.587 * bgRgb.g + 0.114 * bgRgb.b) / 255;
+            const lumMatches = isDark ? (bgLum < 0.48) : (bgLum > 0.52);
+            if (lumMatches) {
+                outR = Math.round(bgRgb.r * 0.72 + base.r * 0.28);
+                outG = Math.round(bgRgb.g * 0.72 + base.g * 0.28);
+                outB = Math.round(bgRgb.b * 0.72 + base.b * 0.28);
+            }
+        }
+        const solidBg = `rgb(${outR}, ${outG}, ${outB})`;
+        drawer.style.setProperty('--cn-bg', solidBg);
+        drawer.style.setProperty('--cn-bg-solid', solidBg);
     } catch (_) {}
 
     let body = '';
@@ -4300,7 +4249,6 @@ function renderDrawer({ resetScroll = false } = {}) {
     const bodyEl = drawer.querySelector('.cn-drawer-body');
     if (bodyEl && prevScroll > 0) bodyEl.scrollTop = prevScroll;
 }
-
 function openDrawer(tab, { scrollToId = '' } = {}) {
     if (tab) activeTab = tab === 'timeline' ? 'overview' : (tab === 'summaries' ? 'memory' : tab);
     let drawer = document.getElementById('cn-drawer');
@@ -4320,7 +4268,6 @@ function openDrawer(tab, { scrollToId = '' } = {}) {
     }
     syncExtensionPrompts().then(() => renderDrawer()).catch(() => {});
 }
-
 function toggleDrawer() {
     const drawer = document.getElementById('cn-drawer');
     if (!drawer || drawer.hidden) openDrawer();
@@ -5061,7 +5008,6 @@ function bindUIEvents() {
         }
     });
 }
-
 function syncTopBarButton() {
     const s = getSettings();
     let btn = document.getElementById('cn-topbar-btn');
@@ -5076,7 +5022,6 @@ function syncTopBarButton() {
     btn.addEventListener('click', toggleDrawer);
     bar.appendChild(btn);
 }
-
 function mountWandMenuEntry() {
     if (document.getElementById('cn-wand-entry')) return;
     const menu = document.getElementById('extensionsMenu');
@@ -5089,13 +5034,7 @@ function mountWandMenuEntry() {
     menu.appendChild(item);
 }
 
-
-// ── index.js ──
-
-
-
-
-
+// === index.js ===
 globalThis.chronosNoteInterceptor = async function (chat, contextSize, abort, type) {
     try {
         await runGenerateInterceptor(chat, contextSize, abort, type);
@@ -5286,6 +5225,5 @@ function initChronosNote() {
         document.addEventListener('DOMContentLoaded', () => setTimeout(initChronosNote, 350), { once: true });
     }
 })();
-
 
 })();

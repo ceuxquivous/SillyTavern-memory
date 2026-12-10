@@ -3229,7 +3229,7 @@ button.cn-fm-sum {
    v6.1.0：两页架构（记忆｜设置）+ 隐形归纳进度条 + 正文极简杂志感「动态脉络」
    ═══════════════════════════════════════════════════════════════════════ */
 #cn-drawer .cn-tabs {
-  grid-template-columns: repeat(4, 1fr) !important;
+  grid-template-columns: repeat(3, 1fr) !important;
 }
 
 /* 正文最新 AI 楼层：与单楼摘要同源的无分割线、左齐平「动态脉络」 */
@@ -4113,7 +4113,7 @@ button.cn-fm-sum {
     flex-direction: column;
     gap: 7px;
     padding-left: 10px;
-    border-left: 2px solid color-mix(in srgb, var(--cn-accent) 32%, transparent);
+    border-left: 2px solid color-mix(in srgb, var(--cn-acc) 32%, transparent);
 }
 .cn-mom-tl-row {
     display: flex;
@@ -4130,7 +4130,7 @@ button.cn-fm-sum {
 }
 .cn-mom-tl-time {
     font-weight: 600;
-    color: var(--cn-accent);
+    color: var(--cn-acc);
     letter-spacing: 0.01em;
 }
 .cn-mom-tl-loc {
@@ -4138,7 +4138,7 @@ button.cn-fm-sum {
     padding: 1px 6px;
     border-radius: 5px;
     background: color-mix(in srgb, var(--cn-fg) 7%, transparent);
-    color: var(--cn-muted);
+    color: color-mix(in srgb, var(--cn-fg) 56%, transparent);
 }
 .cn-mom-tl-desc {
     font-size: 13px;
@@ -4168,8 +4168,8 @@ button.cn-fm-sum {
     font-size: 11px;
     font-weight: 600;
     line-height: 1.35;
-    background: color-mix(in srgb, var(--cn-accent) 13%, transparent);
-    color: var(--cn-accent);
+    background: color-mix(in srgb, var(--cn-acc) 13%, transparent);
+    color: var(--cn-acc);
 }
 .cn-mom-tag.anchor {
     background: color-mix(in srgb, var(--cn-fg) 8%, transparent);
@@ -4192,7 +4192,7 @@ button.cn-fm-sum {
 }
 .cn-tag-scan-lbl {
     font-size: 11.5px;
-    color: var(--cn-muted);
+    color: color-mix(in srgb, var(--cn-fg) 56%, transparent);
     margin-bottom: 6px;
     line-height: 1.4;
 }
@@ -4210,8 +4210,8 @@ button.cn-fm-sum {
     border: 1px solid color-mix(in srgb, var(--cn-fg) 10%, transparent);
 }
 .cn-tag-chip.primary {
-    background: color-mix(in srgb, var(--cn-accent) 14%, transparent);
-    border-color: color-mix(in srgb, var(--cn-accent) 32%, transparent);
+    background: color-mix(in srgb, var(--cn-acc) 14%, transparent);
+    border-color: color-mix(in srgb, var(--cn-acc) 32%, transparent);
 }
 .cn-tag-chip-add,
 .cn-tag-chip-exc {
@@ -4224,7 +4224,7 @@ button.cn-fm-sum {
     padding: 5px 7px;
 }
 .cn-tag-chip.primary .cn-tag-chip-add {
-    color: var(--cn-accent);
+    color: var(--cn-acc);
     font-weight: 600;
 }
 .cn-tag-chip-add b {
@@ -4240,4 +4240,185 @@ button.cn-fm-sum {
 }
 .cn-tag-chip-exc:hover {
     opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v8.1.1：三栏导航对齐 + 酒馆极端主题样式隔离（保留色调适配，控件零污染）
+   ═══════════════════════════════════════════════════════════════════════ */
+#cn-drawer {
+  background: var(--cn-bg-solid, var(--cn-bg)) !important;
+  color: var(--cn-fg) !important;
+  text-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  --cn-ios-surface: color-mix(in srgb, var(--cn-bg-solid, var(--cn-bg)) 24%, #ffffff 76%);
+  --cn-ios-track: color-mix(in srgb, var(--cn-fg) 7.5%, var(--cn-bg-solid, var(--cn-bg)));
+  --cn-ios-thumb: #ffffff;
+}
+#cn-drawer.cn-dark {
+  --cn-ios-surface: color-mix(in srgb, var(--cn-bg-solid, var(--cn-bg)) 86%, #ffffff 14%);
+  --cn-ios-track: color-mix(in srgb, var(--cn-fg) 10%, var(--cn-bg-solid, var(--cn-bg)));
+  --cn-ios-thumb: color-mix(in srgb, var(--cn-bg-solid, var(--cn-bg)) 70%, #ffffff 30%);
+}
+
+/* 顶部三栏分段导航（总览 / 记忆 / 设置）严格三等分 */
+#cn-drawer .cn-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  width: auto !important;
+  background: var(--cn-ios-track) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 彻底隔离酒馆全局 button 规则（边框、阴影、渐变、最小宽高、滤镜） */
+#cn-drawer button {
+  background-image: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  outline: none !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+#cn-drawer .cn-tabs > button,
+#cn-drawer .cn-tier-grid6 > button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: color-mix(in srgb, var(--cn-fg) 64%, transparent) !important;
+}
+#cn-drawer .cn-tabs > button.on,
+#cn-drawer .cn-tier-grid6 > button.on {
+  background: var(--cn-ios-thumb) !important;
+  color: var(--cn-fg) !important;
+  border: 0 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.05) !important;
+}
+#cn-drawer.cn-dark .cn-tabs > button.on,
+#cn-drawer.cn-dark .cn-tier-grid6 > button.on {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32) !important;
+}
+#cn-drawer .cn-drawer-hd > button {
+  background: color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: color-mix(in srgb, var(--cn-fg) 70%, transparent) !important;
+}
+#cn-drawer .cn-btn {
+  background: color-mix(in srgb, var(--cn-fg) 7.5%, transparent) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--cn-fg) !important;
+}
+#cn-drawer .cn-btn-pri {
+  background: var(--cn-acc) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+}
+#cn-drawer .cn-del-link,
+#cn-drawer .cn-ios-hd-btn,
+#cn-drawer .cn-rec-btn,
+#cn-drawer .cn-tag-chip-add,
+#cn-drawer .cn-tag-chip-exc {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#cn-drawer .cn-tag-chip-exc {
+  border-left: 1px solid color-mix(in srgb, var(--cn-fg) 12%, transparent) !important;
+}
+#cn-drawer .cn-tag-chip {
+  background: color-mix(in srgb, var(--cn-fg) 6.5%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--cn-fg) 12%, transparent) !important;
+  box-shadow: none !important;
+}
+#cn-drawer .cn-tag-chip.primary {
+  background: color-mix(in srgb, var(--cn-acc) 13%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--cn-acc) 30%, transparent) !important;
+}
+#cn-drawer .cn-tag-chip.primary .cn-tag-chip-add {
+  color: var(--cn-acc) !important;
+}
+
+/* 彻底隔离酒馆全局 select 规则（去掉酒馆底色框/边框，并给右侧双箭头留足间距） */
+#cn-drawer select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  outline: none !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+#cn-drawer .cn-set-sel {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 4px 20px 4px 6px !important;
+  height: auto !important;
+  line-height: 1.38 !important;
+  color: color-mix(in srgb, var(--cn-fg) 64%, transparent) !important;
+  font-size: calc(12.2px * var(--cn-fs, 1)) !important;
+  text-align: right !important;
+  text-align-last: right !important;
+  width: auto !important;
+  max-width: 196px !important;
+  cursor: pointer !important;
+}
+#cn-drawer .cn-ios-sel-ico {
+  right: 2px !important;
+  color: color-mix(in srgb, var(--cn-fg) 42%, transparent) !important;
+}
+#cn-drawer .cn-preset-sel,
+#cn-drawer .cn-imp-level,
+#cn-drawer .cn-field select,
+#cn-drawer .cn-pager select,
+#cn-drawer .cn-sel-xs {
+  background: color-mix(in srgb, var(--cn-fg) 6%, var(--cn-ios-surface)) !important;
+  border: 1px solid color-mix(in srgb, var(--cn-fg) 12%, transparent) !important;
+  border-radius: 9px !important;
+  color: var(--cn-fg) !important;
+  padding: 6px 12px !important;
+  height: auto !important;
+  line-height: 1.35 !important;
+}
+#cn-drawer .cn-sel-xs {
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+}
+
+/* 彻底隔离酒馆全局 input / textarea 规则 */
+#cn-drawer input:not([type="checkbox"]):not([type="radio"]),
+#cn-drawer textarea {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  outline: none !important;
+  min-height: 0 !important;
+  background: color-mix(in srgb, var(--cn-fg) 6%, var(--cn-ios-surface)) !important;
+  border: 1px solid color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
+  color: var(--cn-fg) !important;
+  box-sizing: border-box !important;
+}
+#cn-drawer .cn-ios-group,
+#cn-drawer .cn-mem-group {
+  background: var(--cn-ios-surface) !important;
+  border: 0.5px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+  box-shadow: none !important;
 }
