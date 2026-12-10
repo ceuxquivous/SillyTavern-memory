@@ -3,7 +3,7 @@
 
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '8.1.1';
+const VERSION = '8.1.2';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const DEFAULT_SUMMARY_TAGS = [
@@ -875,21 +875,38 @@ function renderTimelineRowsHtml(text) {
     }).join('')}</div>`;
 }
 
+function splitInlineKeyValueEntries(raw) {
+    const out = [];
+    // Split single-line multi-entity text like "傅倦灯：xxx。李相宜：yyy。裴湘：zzz。"
+    // Guard against splitting dialogue ("笑道：“...") or clock times ("16:15").
+    const inlineSplitRe = /([。；;！!？?])\s*(?=(?:[-•·*]\s*)?[^，,。；;：:！!？?（）()【】\[\]「」『』“”"'《》\s]{1,12}(?:（[^）]{1,10}）|\([^)]{1,10}\))?\s*[：:](?!\s*[“"「『]|\d))/g;
+    for (const line of String(raw || '').split(/\r?\n/)) {
+        const cleaned = line.trim();
+        if (!cleaned || cleaned === '无') continue;
+        const expanded = cleaned.replace(inlineSplitRe, '$1\n');
+        for (const sub of expanded.split('\n')) {
+            const item = sub.replace(/^[-•·*]\s*/, '').trim();
+            if (item && item !== '无') out.push(item);
+        }
+    }
+    return out;
+}
+
 function renderKeyValueCardsHtml(text, kind = 'char') {
     const raw = String(text || '').trim();
     if (!raw || raw === '无') return '';
-    const lines = raw.split(/\r?\n/).map(x => x.replace(/^[-•·*]\s*/, '').trim()).filter(x => x && x !== '无');
+    const lines = splitInlineKeyValueEntries(raw);
     if (!lines.length) return '';
     return `<div class="cn-mom-list cn-mom-${kind}">${lines.map(ln => {
         const pipeIdx = ln.search(/[｜|]/);
-        if (pipeIdx > 0) {
+        if (pipeIdx > 0 && pipeIdx <= 18) {
             const key = ln.slice(0, pipeIdx).trim();
             const val = ln.slice(pipeIdx + 1).trim();
             if (key && val) {
                 return `<div class="cn-mom-item"><span class="cn-mom-tag ${kind}">${esc(key)}</span><span class="cn-mom-val">${fmtRich(val)}</span></div>`;
             }
         }
-        const colonM = /^([^：:]{1,10})[：:]\s*([\s\S]+)$/.exec(ln);
+        const colonM = /^([^：:]{1,16})[：:](?!\s*[“"「『]|\d)\s*([\s\S]+)$/.exec(ln);
         if (colonM) {
             return `<div class="cn-mom-item"><span class="cn-mom-tag ${kind}">${esc(colonM[1].trim())}</span><span class="cn-mom-val">${fmtRich(colonM[2].trim())}</span></div>`;
         }

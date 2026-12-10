@@ -323,7 +323,6 @@
    ========================================================================== */
 .cn-drawer.cn-font-apple {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif !important;
-  font: -apple-system-body;
 }
 
 /* Fix mobile cramped Chinese badges like 选这条 / 已选 */
@@ -4421,4 +4420,26 @@ button.cn-fm-sum {
   background: var(--cn-ios-surface) !important;
   border: 0.5px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
   box-shadow: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v8.1.2：全控件字体强锁定（杜绝系统默认字体下按钮/眉标串回酒馆宋体）
+   ═══════════════════════════════════════════════════════════════════════ */
+#cn-drawer.cn-font-apple,
+#cn-drawer.cn-font-apple *,
+#cn-drawer.cn-font-apple *::before,
+#cn-drawer.cn-font-apple *::after,
+#cn-drawer.cn-font-apple button,
+#cn-drawer.cn-font-apple select,
+#cn-drawer.cn-font-apple input,
+#cn-drawer.cn-font-apple textarea,
+#cn-drawer.cn-font-apple summary {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
+}
+#cn-drawer:not(.cn-font-apple) button,
+#cn-drawer:not(.cn-font-apple) select,
+#cn-drawer:not(.cn-font-apple) input,
+#cn-drawer:not(.cn-font-apple) textarea,
+#cn-drawer:not(.cn-font-apple) summary {
+  font-family: inherit !important;
 }
