@@ -1,9 +1,9 @@
 (function () {
 "use strict";
 
-// === src/constants.js ===
+// ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '9.2.3';
+const VERSION = '9.2.5';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -181,9 +181,7 @@ const DEFAULT_SETTINGS = {
     prompts: { ...DEFAULT_PROMPTS },
 };
 
-
-// === src/storage.js ===
-
+// ═══ src/storage.js ═══
 function getCtx() {
     return globalThis.SillyTavern?.getContext?.() || null;
 }
@@ -381,9 +379,7 @@ async function clearVectorIndex(chatId = getChatId()) {
     }
 }
 
-
-// === src/api.js ===
-
+// ═══ src/api.js ═══
 let _internalApiDepth = 0;
 function isInternalApiCall() { return _internalApiDepth > 0; }
 
@@ -743,9 +739,7 @@ function normalizeVec(v) {
     return v.map(x => x / norm);
 }
 
-
-// === src/parser.js ===
-
+// ═══ src/parser.js ═══
 const L2_RE = /<chronos_L2>([\s\S]*?)<\/chronos_L2\s*>/i;
 const L3_RE = /<chronos_L3>([\s\S]*?)<\/chronos_L3\s*>/i;
 
@@ -1002,72 +996,118 @@ function extractBodyWithoutTags(text, settings = {}, primaryTag = '') {
     return s.replace(/\n{3,}/g, '\n\n').trim();
 }
 
-// ── Flexible Structured Field Parser (universal preset compatibility + v8.1 4-block Chinese + legacy <meow_FM>) ──
-const FIELD_ALIAS_MAP = {
+// ── Generic Section Parser (preserves preset & MOM headings verbatim, zero forced renaming) ──
+const META_KEY_MAP = {
     range: 'range', '范围': 'range', '楼层': 'range', '楼层范围': 'range',
     serial: 'serial', '序号': 'serial',
     title: 'title', '标题': 'title', '章名': 'title', '回目': 'title', '小标题': 'title',
     time: 'time', '时间': 'time', '时间地点': 'time', '日期': 'time', '时间跨度': 'time',
     scene: 'scene', '地点': 'scene', '场景': 'scene', '位置': 'scene',
     weather: 'weather', '天气': 'weather',
-    timeline: 'timeline', '时间线': 'timeline', '事件时间线': 'timeline', '事件线': 'timeline', '大事记': 'timeline',
-    summary: 'summary', '摘要': 'summary', '剧情摘要': 'summary', '阶段摘要': 'summary', '概要': 'summary',
-    '摘要正文': 'summary', '剧情脉络': 'summary', '剧情经过': 'summary', '核心事件': 'summary', '事件经过': 'summary', '本轮摘要': 'summary',
-    plot: 'plot', '剧情': 'plot', '经过': 'plot', '事件': 'plot', '内容': 'plot',
-    characters: 'characters', '人物': 'characters', '人物状态': 'characters', '人物关系': 'characters',
-    '人物与关系': 'characters', '主要角色更新': 'characters', '伏笔人物记录': 'characters', '人物此刻': 'characters', '登场人物': 'characters', '人物动态': 'characters', '关系变动': 'characters', '角色状态': 'characters',
-    bond: 'bond', '关系': 'bond',
-    cast: 'cast', '角色': 'cast',
-    anchors: 'anchors', '锚点': 'anchors', '关键设定': 'anchors', '设定': 'anchors', '物件': 'anchors',
-    '重要记忆锚点': 'anchors', '记忆锚点': 'anchors', '重要设定': 'anchors', '关键事实与信息差': 'anchors', '关键事实': 'anchors', '既定事实': 'anchors', '重要物件': 'anchors', '物品': 'anchors',
-    canon: 'canon', '铁律': 'canon', '事实': 'canon',
-    foreshadowing: 'foreshadowing', '伏笔': 'foreshadowing', '悬念': 'foreshadowing', '伏笔与悬念': 'foreshadowing',
-    '关键伏笔与信息差': 'foreshadowing', '关键伏笔清单': 'foreshadowing', '关键伏笔': 'foreshadowing', '信息差': 'foreshadowing', '未来悬念': 'foreshadowing', '未解悬念': 'foreshadowing', '未完事项': 'foreshadowing', '未完事项与悬念': 'foreshadowing', '待办': 'foreshadowing', '后续': 'foreshadowing', '计划': 'foreshadowing', '约定': 'foreshadowing',
-    seeds: 'seeds',
-    secrets: 'secrets', '秘密': 'secrets',
-    echo: 'echo', '台词': 'echo', '原句': 'echo', '关键原句': 'echo', '金句': 'echo',
 };
-
-const FIELD_KEY_LIST = Object.keys(FIELD_ALIAS_MAP).sort((a, b) => b.length - a.length).map(escapeRegex);
-// Matches "标题：...", "**剧情脉络**：", "### 人物与关系", "【未解悬念】...", "- 时间：..."
-const FIELD_HEAD_RE = new RegExp(
-    `^[ \\t]*(?:[#>*\\-•·\\d.、\\s]*)(?:\\*{0,2})(?:[【\\[]\\s*)?(${FIELD_KEY_LIST.join('|')})(?:\\s*[】\\]])?(?:\\*{0,2})[ \\t]*(?:[:：][ \\t]*(.*)|$)`,
+const META_KEY_RE = new RegExp(
+    `^[ \\t]*(?:[#>*\\-•·\\s]*)(?:\\*{0,2})(?:[【\\[]\\s*)?(${Object.keys(META_KEY_MAP).sort((a, b) => b.length - a.length).map(escapeRegex).join('|')})(?:\\s*[】\\]])?(?:\\*{0,2})[ \\t]*[:：][ \\t]*(.*)$`,
     'i'
 );
+const PRESET_META_KEY_MAP = {
+    serial: 'serial', '序号': 'serial',
+    title: 'title', '标题': 'title', '章名': 'title', '回目': 'title', '小标题': 'title',
+};
+const PRESET_META_KEY_RE = new RegExp(
+    `^[ \\t]*(?:[#>*\\-•·\\s]*)(?:\\*{0,2})(?:[【\\[]\\s*)?(${Object.keys(PRESET_META_KEY_MAP).sort((a, b) => b.length - a.length).map(escapeRegex).join('|')})(?:\\s*[】\\]])?(?:\\*{0,2})[ \\t]*[:：][ \\t]*(.*)$`,
+    'i'
+);
+const KNOWN_INLINE_SECTION_RE = /^(?:事件时间线|时间线|大事记|剧情脉络|剧情摘要|阶段摘要|本轮摘要|剧情经过|核心事件|摘要正文|摘要|概要|剧情|人物与关系|人物此刻|人物状态|角色状态|人物动态|登场人物|人物关系|人物|关键伏笔与信息差|关键伏笔|伏笔与悬念|未解悬念|未完事项|信息差|伏笔|悬念|重要记忆锚点|记忆锚点|关键事实与信息差|关键事实|重要设定|既定事实|锚点|秘密|关键原句|原句|台词|金句|状态|summary|plot|timeline|characters|cast|bond|anchors|canon|foreshadowing|seeds|secrets|echo)$/i;
 
-function parseStructuredBlock(rawInner) {
+function matchSectionHeader(line) {
+    const trimmed = String(line || '').trim();
+    if (!trimmed || /^\|?[\s:-]+\|[\s|:-]*$/.test(trimmed)) return null;
+    // 1. Markdown heading / bracketed / bold heading: "### 标题", "【标题】内容", "**标题**：内容"
+    const styled = /^(?:#{1,4}\s+|【\s*|\[|\*\*)([^【】\[\]*｜|。！？，,\n]{1,16})(?:\s*】|\]|\*\*)?\s*(?:[:：]\s*(.*))?$/.exec(trimmed);
+    if (styled) {
+        const lbl = styled[1].replace(/[:：]+$/, '').trim();
+        const rest = (styled[2] || '').trim();
+        if (lbl && !/[｜|]/.test(lbl)) return { label: lbl, rest };
+    }
+    // 2. Standalone header line ending with colon (e.g. "事件时间线：" / "人物此刻：" / "随身物件：")
+    const solo = /^(?:[>*\-•·\s]*)([^｜|：:。！？，,\n]{1,14})[：:]\s*$/.exec(trimmed);
+    if (solo) {
+        const lbl = solo[1].replace(/^\*+|\*+$/g, '').trim();
+        if (lbl) return { label: lbl, rest: '' };
+    }
+    // 3. Inline "KnownHeading：content" (avoids mistaking "傅倦灯：身着..." for a section heading)
+    const inline = /^(?:[>*\-•·\s]*)([^｜|：:。！？，,\n]{1,14})[：:]\s*(.+)$/.exec(trimmed);
+    if (inline) {
+        const lbl = inline[1].replace(/^\*+|\*+$/g, '').trim();
+        if (KNOWN_INLINE_SECTION_RE.test(lbl)) return { label: lbl, rest: inline[2].trim() };
+    }
+    return null;
+}
+
+function parseStructuredBlock(rawInner, { presetMode = false } = {}) {
     const fields = {
         range: '', serial: '', title: '', time: '', scene: '', weather: '',
-        timeline: '', summary: '', plot: '', characters: '', bond: '', cast: '',
-        anchors: '', canon: '', foreshadowing: '', seeds: '', secrets: '', echo: '',
+        summary: '', sections: [],
     };
-    let cur = null;
+    const metaRe = presetMode ? PRESET_META_KEY_RE : META_KEY_RE;
+    const metaMap = presetMode ? PRESET_META_KEY_MAP : META_KEY_MAP;
+    let curMeta = null;
+    let curSec = null;
     let matchedCount = 0;
+
     for (const line of String(rawInner || '').split(/\r?\n/)) {
         const trimmedLine = line.trim();
-        // Skip Markdown table separator lines like |---|---|
         if (/^\|?[\s:-]+\|[\s|:-]*$/.test(trimmedLine)) continue;
-        const m = FIELD_HEAD_RE.exec(line);
-        // Require either a colon, bracketed/heading prefix, or standalone header line
-        const isValidHead = m && (
-            /[:：]/.test(line.slice(0, (m[0].length - (m[2] || '').length) + 2))
-            || /^[ \t]*(?:[#【\[]|\*\*)/.test(line)
-            || m[2] === undefined
-        );
-        if (isValidHead) {
-            const rawKey = m[1].toLowerCase();
-            const normKey = FIELD_ALIAS_MAP[rawKey] || FIELD_ALIAS_MAP[m[1]] || rawKey;
-            cur = normKey;
+
+        const metaM = metaRe.exec(line);
+        if (metaM) {
+            const normMeta = metaMap[metaM[1].toLowerCase()] || metaMap[metaM[1]];
+            curSec = null;
             matchedCount++;
-            const val = (m[2] || '').trim();
-            if (val) fields[cur] = fields[cur] ? `${fields[cur]}\n${val}` : val;
-        } else if (cur) {
-            if (trimmedLine || fields[cur]) {
-                fields[cur] = fields[cur] ? `${fields[cur]}\n${line.trimEnd()}` : trimmedLine;
+            const val = (metaM[2] || '').trim();
+            if (val) {
+                fields[normMeta] = fields[normMeta] ? `${fields[normMeta]}\n${val}` : val;
+                curMeta = null;
+            } else {
+                curMeta = normMeta;
             }
+            continue;
+        }
+
+        const secM = matchSectionHeader(line);
+        if (secM) {
+            curMeta = null;
+            matchedCount++;
+            curSec = { label: secM.label, body: secM.rest || '' };
+            fields.sections.push(curSec);
+            continue;
+        }
+
+        if (curSec) {
+            if (trimmedLine || curSec.body) {
+                curSec.body = curSec.body ? `${curSec.body}\n${line.trimEnd()}` : trimmedLine;
+            }
+        } else if (curMeta) {
+            if (trimmedLine) {
+                fields[curMeta] = fields[curMeta] ? `${fields[curMeta]}\n${trimmedLine}` : trimmedLine;
+                curMeta = null;
+            }
+        } else if (trimmedLine) {
+            // Leading unlabelled prose before any heading
+            curSec = { label: '', body: trimmedLine };
+            fields.sections.push(curSec);
         }
     }
-    for (const k of Object.keys(fields)) fields[k] = fields[k].trim();
+
+    for (const k of ['range', 'serial', 'title', 'time', 'scene', 'weather']) {
+        fields[k] = String(fields[k] || '').trim();
+    }
+    fields.sections = fields.sections
+        .map(s => ({ label: s.label.trim(), body: s.body.trim() }))
+        .filter(s => s.body && s.body !== '无');
+
+    // Keep fields.summary populated for preview text & compatibility
+    fields.summary = fields.sections.length ? fields.sections[0].body : '';
     return { ...fields, _matchedCount: matchedCount };
 }
 
@@ -1089,18 +1129,16 @@ function tryParseMarkdownTable(text) {
     return rows.map(r => `${r[0]}｜${r.slice(1).join(' · ')}`).join('\n');
 }
 
-function parseFlexibleSummary(rawInner, _tagName = '') {
+function parseFlexibleSummary(rawInner) {
     const text = String(rawInner || '').trim();
     const empty = {
         range: '', serial: '', title: '', time: '', scene: '', weather: '',
-        timeline: '', summary: '', plot: '', characters: '', bond: '', cast: '',
-        anchors: '', canon: '', foreshadowing: '', seeds: '', secrets: '', echo: '',
+        summary: '', sections: [],
     };
     if (!text) return empty;
 
-    // 1. Try structured headings / v8.1 4-block Chinese / legacy <meow_FM> / Markdown sections
-    const parsed = parseStructuredBlock(text);
-    if (parsed._matchedCount >= 2 || (parsed._matchedCount === 1 && (parsed.summary || parsed.plot || parsed.timeline || parsed.characters))) {
+    const parsed = parseStructuredBlock(text, { presetMode: true });
+    if (parsed._matchedCount >= 1 && (parsed.sections.length > 0 || parsed.title)) {
         delete parsed._matchedCount;
         return parsed;
     }
@@ -1119,13 +1157,17 @@ function parseFlexibleSummary(rawInner, _tagName = '') {
         }
         const characters = hashParts[1];
         const summary = hashParts.slice(2).join('\n\n');
-        return { ...empty, title, time, characters, summary };
+        const sections = [];
+        if (time && time !== '无') sections.push({ label: '', body: `时间：${time}` });
+        sections.push({ label: '', body: summary });
+        if (characters && characters !== '无') sections.push({ label: '人物', body: characters });
+        return { ...empty, title, summary, sections };
     }
 
     // 3. Try pure Markdown table summary -> convert to mobile-friendly timeline/cards
     const tableLines = tryParseMarkdownTable(text);
     if (tableLines) {
-        return { ...empty, timeline: tableLines };
+        return { ...empty, summary: tableLines, sections: [{ label: '', body: tableLines }] };
     }
 
     // 4. Freeform prose summary — keep clean without inventing fake titles
@@ -1340,47 +1382,60 @@ function renderEchoHtml(text) {
     return `<div class="cn-echo-list">${rows.join('')}</div>`;
 }
 
+function renderSectionContentHtml(label, body) {
+    const raw = String(body || '').trim();
+    if (!raw || raw === '无') return '';
+    const lbl = String(label || '');
+
+    // 1. Quote / Echo section
+    if (/台词|原句|金句|echo/i.test(lbl)) {
+        return renderEchoHtml(raw);
+    }
+
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+    // 2. Timeline section (by heading or "时间｜地点｜事件" / "时间，**地点**：" shape)
+    const tlMatchCount = lines.filter(l =>
+        l.split(/[｜|]/).filter(x => x.trim()).length >= 3
+        || /^[^，,：:]{1,28}[，,]\s*\*\*[^*]{1,24}\*\*\s*[：:]/.test(l)
+    ).length;
+    if (/时间线|大事记|timeline/i.test(lbl) || (lines.length >= 2 && tlMatchCount >= Math.ceil(lines.length * 0.5))) {
+        const tlHtml = renderTimelineRowsHtml(raw);
+        if (tlHtml) return tlHtml;
+    }
+
+    // 3. Key-value table section ("名｜描述" or "甲：...。乙：...。")
+    const kvEntries = splitInlineKeyValueEntries(raw);
+    const kvPairCount = kvEntries.filter(ln => {
+        const pp = ln.split(/\s*[｜|]\s*/).map(x => x.trim()).filter(Boolean);
+        if (pp.length >= 2 && pp[0].length <= 18) return true;
+        return /^([^：:]{1,16})[：:](?!\s*[“"「『]|\d)\s*([\s\S]+)$/.test(ln);
+    }).length;
+    if (kvEntries.length > 0 && kvPairCount >= Math.ceil(kvEntries.length * 0.5)) {
+        const kind = /伏笔|悬念|信息差|秘密|fore|seed|secret/i.test(lbl) ? 'fore'
+            : (/锚点|设定|物件|事实|anchor|canon/i.test(lbl) ? 'anchor' : 'char');
+        return renderKeyValueCardsHtml(raw, kind);
+    }
+
+    // 4. Clean prose fallback
+    return lines.length > 1
+        ? `<div class="cn-jn-plot cn-jn-plot-lines">${lines.map(l => `<p class="cn-jn-plot-p">${fmtRich(l)}</p>`).join('')}</div>`
+        : `<div class="cn-jn-plot">${fmtRich(lines[0] || raw)}</div>`;
+}
+
 function renderJournalSummaryBody(fields, rawFallback = '') {
     const rawStr = stripDisplayXml(rawFallback || '');
     if (!fields) return `<div class="cn-jn-txt">${esc(rawStr)}</div>`;
-    const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
+
+    const sections = Array.isArray(fields.sections) && fields.sections.length
+        ? fields.sections
+        : (fields.summary && fields.summary.trim() !== '无' ? [{ label: '', body: fields.summary }] : []);
+
     const parts = [];
-
-    if (!isEmpty(fields.timeline)) {
-        const tlHtml = renderTimelineRowsHtml(fields.timeline);
-        if (tlHtml) parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">事件时间线</div>${tlHtml}</div>`);
-    }
-
-    const mainSummary = !isEmpty(fields.summary) ? fields.summary : (!isEmpty(fields.plot) ? fields.plot : '');
-    if (mainSummary) {
-        // If summary itself contains timeline-style lines ("时间｜地点｜事件" or "时间，**地点**："), render as timeline!
-        const sumLines = String(mainSummary).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        const looksTimeline = sumLines.length >= 2 && sumLines.filter(l => /[｜|]/.test(l) || /^[^，,：:]{1,28}[，,]\s*\*\*[^*]{1,24}\*\*\s*[：:]/.test(l)).length >= Math.ceil(sumLines.length * 0.5);
-        const plotHtml = looksTimeline
-            ? renderTimelineRowsHtml(mainSummary)
-            : (sumLines.length > 1
-                ? `<div class="cn-jn-plot cn-jn-plot-lines">${sumLines.map(l => `<p class="cn-jn-plot-p">${fmtRich(l)}</p>`).join('')}</div>`
-                : `<div class="cn-jn-plot">${fmtRich(sumLines[0] || mainSummary)}</div>`);
-        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">${looksTimeline ? '事件时间线' : '剧情脉络'}</div>${plotHtml}</div>`);
-    }
-
-    const charText = [fields.characters, fields.bond, fields.cast].filter(v => !isEmpty(v)).join('\n');
-    if (charText) {
-        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">人物与关系</div>${renderKeyValueCardsHtml(charText, 'char')}</div>`);
-    }
-
-    const foreText = [fields.foreshadowing, fields.seeds, fields.secrets].filter(v => !isEmpty(v)).join('\n');
-    if (foreText) {
-        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">关键伏笔与信息差</div>${renderKeyValueCardsHtml(foreText, 'fore')}</div>`);
-    }
-
-    const anchorText = [fields.anchors, fields.canon].filter(v => !isEmpty(v)).join('\n');
-    if (anchorText) {
-        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">重要记忆锚点</div>${renderKeyValueCardsHtml(anchorText, 'anchor')}</div>`);
-    }
-
-    if (!isEmpty(fields.echo)) {
-        parts.push(`<div class="cn-jn-sec"><div class="cn-jn-lbl">关键原句</div>${renderEchoHtml(fields.echo)}</div>`);
+    for (const sec of sections) {
+        const bodyHtml = renderSectionContentHtml(sec.label, sec.body);
+        if (!bodyHtml) continue;
+        parts.push(`<div class="cn-jn-sec">${sec.label ? `<div class="cn-jn-lbl">${esc(sec.label)}</div>` : ''}${bodyHtml}</div>`);
     }
 
     if (!parts.length) return `<div class="cn-jn-txt">${esc(rawStr || '暂无正文摘要')}</div>`;
@@ -1392,32 +1447,13 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
     const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
     const serial = !isEmpty(fields.serial) ? fields.serial : (fallbackSerial || '');
     const title = !isEmpty(fields.title) ? fields.title : (floorTitle || '');
-    const scene = !isEmpty(fields.scene) ? fields.scene : '';
-    const weather = !isEmpty(fields.weather) ? fields.weather : '';
-    const { dateLine, clockText, daySpan } = splitSummaryTimeParts(fields.time);
-    const clockHtml = renderClockBadgeHtml(clockText, daySpan);
     const outerKey = detKey ? `fm_${detKey}` : '';
     const isOpen = outerKey && openSet ? openSet.has(outerKey) : !compact;
 
-    const metaRow3 = (scene || weather)
-        ? `<div class="cn-fm-ed-row cn-fm-ed-meta3"><span class="cn-fm-ed-scene">${esc(scene)}</span>${weather ? `<span class="cn-fm-ed-weather">${esc(weather)}</span>` : ''}</div>`
-        : '';
-
-    const headHtml = title
-        ? `<div class="cn-fm-ed-hero">
-            ${serial ? `<span class="cn-tier-pill l1 cn-hero-ser">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
-            <span class="cn-fm-ed-title">${esc(title)}</span>
-          </div>
-          ${(dateLine || clockHtml) ? `<div class="cn-fm-ed-row cn-fm-ed-date2"><span class="cn-fm-ed-date-txt">${esc(dateLine)}</span>${clockHtml}</div>` : ''}
-          ${metaRow3}`
-        : `<div class="cn-fm-ed-row cn-fm-ed-fallback-r1">
-            <span class="cn-fm-ed-top-l">
-              ${serial ? `<span class="cn-tier-pill l1 cn-hero-ser">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
-              ${dateLine ? `<span class="cn-fm-ed-time">${esc(dateLine)}</span>` : ''}
-            </span>
-            ${clockHtml}
-          </div>
-          ${metaRow3}`;
+    const headHtml = `<div class="cn-fm-ed-hero">
+      ${serial ? `<span class="cn-tier-pill l1 cn-hero-ser">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
+      <span class="cn-fm-ed-title">${esc(title || '摘要')}</span>
+    </div>`;
 
     return `<div class="cn-fm-card">
   <div class="cn-fm-det${isOpen ? ' open' : ''}"${outerKey ? ` data-cn-det="${outerKey}"` : ''}>
@@ -1431,11 +1467,7 @@ function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '
 </div>`;
 }
 
-
-// === src/vector.js ===
-
-
-
+// ═══ src/vector.js ═══
 // ── Local lightweight lexical/bigram fallback scorer (works with zero API cost) ──
 function tokenize(text) {
     const clean = String(text || '').toLowerCase().replace(/[^\u4e00-\u9fa5a-z0-9]+/g, ' ').trim();
@@ -1716,13 +1748,7 @@ async function recallRelevantMemories({ chat, excludeFloors = new Set(), hiddenO
     };
 }
 
-
-// === src/engine.js ===
-
-
-
-
-
+// ═══ src/engine.js ═══
 // ── Accurate Token Estimation & Native ST Token Counter ──
 function estimateTokens(text) {
     const s = String(text || '');
@@ -2939,14 +2965,7 @@ async function pruneMemoryForDeletedFloors() {
     return totalRemoved;
 }
 
-
-// === src/ui.js ===
-
-
-
-
-
-
+// ═══ src/ui.js ═══
 let activeTab = 'memory';     // 'overview' | 'memory' | 'settings'
 let memoryView = 'desk';        // 'desk' | 'floors' | 'drafts'
 let summaryPage = 1;
@@ -3034,9 +3053,8 @@ function renderChatDecorations() {
             const stored = d.storedSummaries?.[idx];
             const summaryFields = hit ? hit.fields : (stored?.text ? parseFlexibleSummary(stripDisplayXml(stored.text)) : null);
             const hasSumBody = Boolean(summaryFields && (
-                (summaryFields.summary && summaryFields.summary.trim() !== '无') ||
-                (summaryFields.plot && summaryFields.plot.trim() !== '无') ||
-                (summaryFields.timeline && summaryFields.timeline.trim() !== '无')
+                (Array.isArray(summaryFields.sections) && summaryFields.sections.length > 0) ||
+                (summaryFields.summary && summaryFields.summary.trim() !== '无')
             ));
             if (hasSumBody && !mesText.querySelector('.meow-fm-ghost')) {
                 let aiSeq = 0;
@@ -3193,32 +3211,16 @@ function renderTokenAndRecallCards(info, d) {
 
 function renderJournalL1Row(f, isFolded = false, { hideAbsorbedPill = false } = {}) {
     const serial = f.summarySeq ? `#${f.summarySeq}` : (f.fields?.serial || `#${f.index}`);
-    let time = cleanDisplayTime(f.fields?.time || '');
     const floorTitle = (f.fields?.title && f.fields.title !== '无' ? f.fields.title : '');
-    const scene = (f.fields?.scene && f.fields.scene !== '无') ? f.fields.scene : '';
-    const weather = (f.fields?.weather && f.fields.weather !== '无') ? f.fields.weather : '';
-    const { dateLine, clockText, daySpan } = splitSummaryTimeParts(time || f.fields?.time || '');
-    const clockHtml = renderClockBadgeHtml(clockText, daySpan);
     const isAbsorbed = Boolean(isFolded || f.absorbedTier);
     const showAbsorbedPill = isAbsorbed && !hideAbsorbedPill;
-    const statusTags = `${showAbsorbedPill ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}<span class="cn-jn-floor">${f.index}楼</span>`;
-    const metaRow3 = (scene || weather)
-        ? `<div class="cn-fm-ed-row cn-fm-ed-meta3"><span class="cn-fm-ed-scene">${esc(scene)}</span>${weather ? `<span class="cn-fm-ed-weather">${esc(weather)}</span>` : ''}</div>`
-        : '';
+    const statusTags = `${showAbsorbedPill ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}${floorTitle ? `<span class="cn-jn-floor">${f.index}楼</span>` : ''}`;
     return `<details class="cn-jn-row${isAbsorbed ? ' folded' : ''}${f.isHidden ? ' is-hidden' : ''}" data-cn-det="l1_${f.index}" ${openDetailsSet.has(`l1_${f.index}`) ? 'open' : ''}>
       <summary class="cn-jn-l1-sum">
-        ${floorTitle
-            ? `<div class="cn-fm-ed-row cn-jn-l1-r1">
-                <span class="cn-fm-ed-hero"><span class="cn-tier-pill l1 cn-hero-ser">${esc(serial)}</span><span class="cn-fm-ed-title">${esc(floorTitle)}</span></span>
-                <span class="cn-jn-l1-badges">${statusTags}</span>
-              </div>
-              ${(dateLine || clockHtml) ? `<div class="cn-fm-ed-row cn-fm-ed-date2"><span class="cn-fm-ed-date-txt">${esc(dateLine)}</span>${clockHtml}</div>` : ''}
-              ${metaRow3}`
-            : `<div class="cn-fm-ed-row cn-jn-l1-r1">
-                <span class="cn-fm-ed-top-l"><span class="cn-tier-pill l1 cn-hero-ser">${esc(serial)}</span><span class="cn-fm-ed-time">${esc(dateLine || `第 ${f.index} 楼`)}</span></span>
-                <span class="cn-jn-l1-badges">${clockHtml}${statusTags}</span>
-              </div>
-              ${metaRow3}`}
+        <div class="cn-fm-ed-row cn-jn-l1-r1">
+          <span class="cn-fm-ed-hero"><span class="cn-tier-pill l1 cn-hero-ser">${esc(serial)}</span><span class="cn-fm-ed-title">${esc(floorTitle || `第 ${f.index} 楼`)}</span></span>
+          ${statusTags ? `<span class="cn-jn-l1-badges">${statusTags}</span>` : ''}
+        </div>
       </summary>
       <div class="cn-jn-expand">
         ${f.fields ? renderJournalSummaryBody(f.fields, f.summaryInner || f.summaryRaw) : `<div class="cn-muted">暂无摘要。</div>`}
@@ -3267,7 +3269,7 @@ function renderTierEntry(level, item, { seqIndex = 1, childItems = [], childLabe
             ? `<span class="cn-status-pill folded">已归并</span>`
             : (isDisabled ? `<span class="cn-status-pill folded">已停用</span>` : ''));
 
-    const previewSrc = fields.timeline || fields.summary || fields.plot || fields.scene || '';
+    const previewSrc = (Array.isArray(fields.sections) && fields.sections[0]?.body) || fields.summary || fields.scene || '';
 
     return `<div class="cn-jn-row cn-tier-row ${isFolded || isDisabled || isArchived ? 'folded' : ''}">
       <details data-cn-det="${bodyKey}" ${bodyOpen ? 'open' : ''}>
@@ -4813,13 +4815,7 @@ function mountWandMenuEntry() {
     menu.appendChild(item);
 }
 
-
-// === index.js ===
-
-
-
-
-
+// ═══ index.js ═══
 globalThis.chronosNoteInterceptor = async function (chat, contextSize, abort, type) {
     try {
         await runGenerateInterceptor(chat, contextSize, abort, type);
@@ -5010,6 +5006,5 @@ function initChronosNote() {
         document.addEventListener('DOMContentLoaded', () => setTimeout(initChronosNote, 350), { once: true });
     }
 })();
-
 
 })();

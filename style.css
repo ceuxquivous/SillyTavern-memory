@@ -3942,3 +3942,18 @@ button.cn-fm-sum {
 #cn-drawer .cn-pager button.cn-btn-xs:disabled {
   opacity: 0.42 !important;
 }
+
+/* ═══ v9.2.4: Upright Clean Section Labels (Zero Italic) ═══ */
+#cn-drawer .cn-jn-lbl,
+.cn-inline-wrap .cn-jn-lbl {
+  font-style: normal !important;
+  font-weight: 600 !important;
+  font-size: 11.5px !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.03em !important;
+  color: color-mix(in srgb, var(--cn-fg) 56%, transparent) !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin-bottom: 2px !important;
+}
