@@ -3892,3 +3892,53 @@ button.cn-fm-sum {
   min-width: 0 !important;
   word-break: break-word !important;
 }
+
+/* ═══ v9.1.1: Pager Select & Prev/Next Strict Alignment Lock ═══ */
+#cn-drawer .cn-pager {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  padding: 2px 0 !important;
+}
+#cn-drawer .cn-pager-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+#cn-drawer .cn-pager select.cn-sel-xs,
+#cn-drawer .cn-pager button.cn-btn-xs {
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  line-height: 28px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  border-radius: 8px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+  background: color-mix(in srgb, var(--cn-fg) 6%, var(--cn-ios-surface)) !important;
+  color: var(--cn-fg) !important;
+}
+#cn-drawer .cn-pager select.cn-sel-xs {
+  display: inline-block !important;
+  width: auto !important;
+  text-align: center !important;
+  text-align-last: center !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+#cn-drawer .cn-pager button.cn-btn-xs {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#cn-drawer .cn-pager button.cn-btn-xs:disabled {
+  opacity: 0.42 !important;
+}
