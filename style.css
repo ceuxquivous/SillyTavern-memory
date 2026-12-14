@@ -1415,7 +1415,7 @@ button.cn-fm-sum {
 }
 #cn-drawer .cn-tabs {
   display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important;
+  grid-template-columns: repeat(2, 1fr) !important;
   gap: 2px !important;
   margin: 0 14px 10px !important;
   padding: 2.5px !important;
@@ -2751,7 +2751,7 @@ button.cn-fm-sum {
    v6.1.0：两页架构（记忆｜设置）+ 隐形归纳进度条 + 正文极简杂志感「动态脉络」
    ═══════════════════════════════════════════════════════════════════════ */
 #cn-drawer .cn-tabs {
-  grid-template-columns: repeat(3, 1fr) !important;
+  grid-template-columns: repeat(2, 1fr) !important;
 }
 
 /* 正文最新 AI 楼层：与单楼摘要同源的无分割线、左齐平「动态脉络」 */
@@ -3549,7 +3549,7 @@ button.cn-fm-sum {
 /* 顶部三栏分段导航（总览 / 记忆 / 设置）严格三等分 */
 #cn-drawer .cn-tabs {
   display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   width: auto !important;
   background: var(--cn-ios-track) !important;
   border: 0 !important;

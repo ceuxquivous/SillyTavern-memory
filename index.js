@@ -3,7 +3,7 @@
 
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '9.0.1';
+const VERSION = '9.1.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -2951,7 +2951,7 @@ async function pruneMemoryForDeletedFloors() {
 
 
 
-let activeTab = 'overview';     // 'overview' | 'memory' | 'settings'
+let activeTab = 'memory';     // 'overview' | 'memory' | 'settings'
 let memoryView = 'desk';        // 'desk' | 'floors' | 'drafts'
 let summaryPage = 1;
 let deskPanel = '';             // '' | 'manual' | 'visibility' | 'import'
@@ -2998,70 +2998,10 @@ function toast(msg, kind = 'info') {
     }
 }
 
-function parseIsoDayNum(isoStr) {
-    const m = /^(\d+)-(\d+)-(\d+)$/.exec(String(isoStr || ''));
-    if (!m) return null;
-    return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
-}
 
 
 let memMenuOpen = false;
 let activePromptKey = '';
-function computeStoryMetrics(info) {
-    const ctx = getCtx();
-    const chat = ctx?.chat || [];
-    let aiCount = 0;
-    let bodyChars = 0;
-    for (const msg of chat) {
-        if (!msg) continue;
-        if (!msg.is_user && !msg.is_system) aiCount++;
-        const raw = String(msg.mes || '');
-        const clean = stripSummaryFromText(raw, getSettings(), info?.primaryTag || '')
-            .replace(/<(?:thinking|think|thought|details|completion_check)[^>]*>[\s\S]*?<\/(?:thinking|think|thought|details|completion_check)>/gi, '')
-            .replace(/<[^>]+>/g, '')
-            .replace(/\s+/g, '');
-        bodyChars += clean.length;
-    }
-    let dayText = '';
-    const dayNums = [];
-    for (const f of (info?.floors || [])) {
-        const tm = String(f.fields?.time || '');
-        const m = /(\d{4})[.\-/年](\d{1,2})[.\-/月](\d{1,2})/.exec(tm);
-        if (m) {
-            const dn = parseIsoDayNum(`${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`);
-            if (dn != null) dayNums.push(dn);
-        }
-    }
-    if (dayNums.length) {
-        const span = Math.max(...dayNums) - Math.min(...dayNums) + 1;
-        dayText = span <= 1 ? '剧情第 1 天' : `剧情第 ${span} 天`;
-    }
-    const wordText = bodyChars >= 10000
-        ? `约 ${(bodyChars / 10000).toFixed(1)} 万字`
-        : `${bodyChars.toLocaleString()} 字`;
-    return [dayText, `共 ${aiCount} 楼`, wordText].filter(Boolean);
-}
-
-function renderTopMilestoneHeatmapCard(info, d, heatmap) {
-    const metrics = computeStoryMetrics(info);
-    const legItems = [
-        heatmap.fullCount > 0 ? `<span><i class="hm-sw body"></i><em>发整楼 (${heatmap.fullCount})</em></span>` : '',
-        heatmap.hidCount > 0 ? `<span><i class="hm-sw hid"></i><em>已隐藏 (${heatmap.hidCount})</em></span>` : '',
-        heatmap.visMissCount > 0 ? `<span><i class="hm-sw miss"></i><em>无摘要 (${heatmap.visMissCount})</em></span>` : '',
-    ].filter(Boolean).join('');
-    const note = `共 ${info.aiCount} 层 · 隐藏 ${heatmap.hidCount} 层${heatmap.bucketSize > 1 ? ` · 每格 ${heatmap.bucketSize} 层` : ''}`;
-    return `<section class="cn-ios-sec">
-      <div class="cn-ios-hd">
-        <span>AI 楼层分布</span>
-        <span class="cn-ios-hd-meta">${esc(note)}</span>
-      </div>
-      <div class="cn-ios-group cn-hm-group">
-        ${metrics.length ? `<div class="cn-dos-metrics">${metrics.map(m => `<span>${esc(m)}</span>`).join('<i class="cn-dos-sep" aria-hidden="true">·</i>')}</div>` : ''}
-        <div class="cn-bar cn-bar-v633">${heatmap.html}</div>
-        ${legItems ? `<div class="cn-legend cn-legend-v633">${legItems}</div>` : ''}
-      </div>
-    </section>`;
-}
 
 function applyTypographyVars() {
     const isApple = getSettings().fontMode === 'apple';
@@ -3122,106 +3062,10 @@ function renderChatDecorations() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// 2. Overview Tab — Koan Epigraph + Week/Month Calendar + Model Input Tokens
+// 2. Memory Telemetry (Token Injection + Vector Recall Cards)
 // ═══════════════════════════════════════════════════════════════════════
-function renderAdaptiveHeatmap(info, d) {
-    const s = getSettings();
-    const aiFloors = info.floors.filter(f => f.role === 'assistant');
-    const total = aiFloors.length;
-    if (!total) {
-        return { html: '<span class="cn-muted">暂无楼层</span>', bucketSize: 1, fullCount: 0, hidCount: 0, visMissCount: 0 };
-    }
 
-    const visAi = aiFloors.filter(f => !f.isHidden);
-    const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 6));
-    const hasHigherMemory = (d?.l2?.length || 0) + (d?.l3?.length || 0) > 0;
-    const protectedSet = new Set(visAi.slice(-keepRecentCount).map(f => f.index));
-
-    const classify = (f) => {
-        if (f.isHidden) return 'hid';
-        if (s.skipSummarizedFloors && f.absorbedTier && !protectedSet.has(f.index) && hasHigherMemory) return 'hid';
-        if (!f.hasSummary && !f.absorbedTier) return 'miss';
-        return 'body';
-    };
-
-    const kinds = aiFloors.map(f => ({ f, kind: classify(f) }));
-    const fullCount = kinds.filter(x => x.kind === 'body').length;
-    const hidCount = kinds.filter(x => x.kind === 'hid').length;
-    const visMissCount = kinds.filter(x => x.kind === 'miss').length;
-
-    let bucketSize = 1;
-    if (total > 1200) bucketSize = 20;
-    else if (total > 500) bucketSize = 10;
-    else if (total > 120) bucketSize = 5;
-
-    const lblMap = {
-        body: '发整楼（完整正文）',
-        hid: '已隐藏（交由高层与召回）',
-        miss: '无摘要',
-    };
-
-    const cells = [];
-    for (let i = 0; i < total; i += bucketSize) {
-        const group = kinds.slice(i, i + bucketSize);
-        const first = group[0].f;
-        const last = group[group.length - 1].f;
-        const ks = group.map(x => x.kind);
-        const cls = ks.includes('body') ? 'body'
-            : ks.includes('miss') ? 'miss'
-            : 'hid';
-        const title = bucketSize === 1
-            ? `第 ${first.index} 楼 · ${lblMap[group[0].kind]}`
-            : `第 ${first.index}–${last.index} 楼 · 共 ${group.length} 层`;
-        cells.push(`<span class="cn-bar-cell-v633 ${cls}" title="${esc(title)}" data-cn-act="jump-floor:${first.index}"></span>`);
-    }
-    return { html: cells.join(''), bucketSize, fullCount, hidCount, visMissCount };
-}
-
-function renderProgressCard(info, hier, d, s) {
-    const l2Th = Math.max(2, Number(s.l2Threshold || 10));
-    const l3Th = Math.max(2, Number(s.l3Threshold || 4));
-    const l3Target = Math.max(600, Number(s.l3TargetTokens || 4000));
-    const unmergedL1 = info.floors.filter(f => f.role === 'assistant' && f.hasSummary && !f.absorbedTier).length;
-    const activeL3Tok = Number(info.activeL3Tokens || 0);
-
-    const rows = [
-        { tag: 'L2', cls: 't1', lbl: '大总结', cur: unmergedL1, max: l2Th, unit: '条摘要' },
-    ];
-    if ((d.l2 || []).length > 0) {
-        rows.push({ tag: 'L3', cls: 't2', lbl: '高层归并', cur: hier.activeL2.length, max: l3Th, unit: '份大总结' });
-    }
-    if ((hier.activeL3 || []).length > 0) {
-        rows.push({ tag: '压缩', cls: 't3', lbl: '高层预算', cur: activeL3Tok, max: l3Target, unit: 'tok', isTok: true });
-    }
-    const needCompress = (hier.activeL3 || []).length > 0 && (activeL3Tok > l3Target || hier.activeL3.length >= 2);
-    return `
-      <section class="cn-ios-sec">
-        <div class="cn-ios-hd">
-          <span>总结进度</span>
-          <span class="cn-ios-hd-meta">${needCompress ? `<button type="button" class="cn-ios-hd-btn" data-cn-act="l3-compress-now">压缩高层</button>` : (s.autoSummarize ? '自动运行中' : '手动触发')}</span>
-        </div>
-        <div class="cn-ios-group cn-prog-card">
-          ${rows.map(r => {
-              const pct = Math.min(100, Math.round((r.cur / Math.max(1, r.max)) * 100));
-              const ready = r.cur >= r.max;
-              return `<div class="cn-prog-row">
-                <div class="cn-prog-top">
-                  <span class="cn-prog-lbl"><span class="cn-prog-badge ${r.cls}">${r.tag}</span>${r.lbl}</span>
-                  <span class="cn-prog-val"><b>${r.isTok ? r.cur.toLocaleString() : r.cur}</b><small>/${r.isTok ? r.max.toLocaleString() : r.max} ${r.unit}</small></span>
-                </div>
-                <div class="cn-prog-track"><i style="width:${pct}%" class="${ready ? 'ready' : ''}"></i></div>
-              </div>`;
-          }).join('')}
-        </div>
-      </section>
-    `;
-}
-
-function renderOverviewTab() {
-    const s = getSettings();
-    const d = getChatData();
-    const info = inspectChatFloors();
-    const hier = getActiveMemoryHierarchy(d);
+function renderTokenAndRecallCards(info, d) {
     const ctx = getCtx();
 
     const headerSnap = buildHeaderMemoryPrompt();
@@ -3239,11 +3083,6 @@ function renderOverviewTab() {
         || latestAiMsg?.extra?.input_tokens
         || 0
     );
-
-
-
-
-    const heatmap = renderAdaptiveHeatmap(info, d);
 
     return `
       ${(info.aiCount > 0 && info.hasSummary === 0) ? `<div class="cn-warn">暂未在正文中识别到预设摘要标签，可前往「设置 → 预设摘要识别」手动指定。</div>` : ''}
@@ -3304,12 +3143,15 @@ function renderOverviewTab() {
               const fl = floorByIdx.get(it.floor);
               const ser = fl?.fields?.serial || '';
               const tit = fl?.fields?.title || fl?.fields?.scene || '';
+              const isArchive = it.mode === 'archive';
               const isBody = it.mode === 'body';
-              const badgeTxt = fl?.summarySeq ? `#${fl.summarySeq}` : (ser || `${it.floor}楼`);
-              const titleTxt = tit || `第 ${it.floor} 楼`;
-              const rawFull = isBody
-                  ? (fl?.bodyText || it.fullText || fl?.raw || it.preview || '')
-                  : (fl?.summaryRaw || it.fullText || it.preview || '');
+              const badgeTxt = isArchive ? '封存' : (fl?.summarySeq ? `#${fl.summarySeq}` : (ser || `${it.floor}楼`));
+              const titleTxt = isArchive ? (it.range || '已封存高层记忆') : (tit || `第 ${it.floor} 楼`);
+              const rawFull = isArchive
+                  ? (it.text || it.fullText || it.preview || '')
+                  : (isBody
+                      ? (fl?.bodyText || it.fullText || fl?.raw || it.preview || '')
+                      : (fl?.summaryRaw || it.fullText || it.preview || ''));
               const fullTxt = stripPromptShell(rawFull);
               const isOpen = activeRecallIdx === idx;
               let expandedHtml = '';
@@ -3335,7 +3177,7 @@ function renderOverviewTab() {
                       <span class="cn-tier-pill cn-rec-ser">${esc(badgeTxt)}</span>
                       <span class="cn-rec-title">${esc(titleTxt)}</span>
                     </span>
-                    <span class="cn-rec-meta-txt${isBody ? ' is-body' : ''}">${isBody ? '正文' : '摘要'}${SVG_CHEV_R}</span>
+                    <span class="cn-rec-meta-txt${isBody ? ' is-body' : ''}">${isArchive ? '高层' : (isBody ? '正文' : '摘要')}${SVG_CHEV_R}</span>
                   </div>
                 </button>
                 ${expandedHtml}
@@ -3350,9 +3192,6 @@ function renderOverviewTab() {
           </section>`;
       })()}
 
-      ${renderTopMilestoneHeatmapCard(info, d, heatmap)}
-
-      ${renderProgressCard(info, hier, d, s)}
     `;
 }
 
@@ -3788,6 +3627,7 @@ function renderMemoryTab() {
         const latestL2 = [...(d.l2 || [])].reverse()[0] || null;
         const latestL3 = [...(d.l3 || [])].reverse()[0] || null;
         return `${bgBar}${editModal}${sheetModal}${tierBar}
+          ${renderTokenAndRecallCards(info, d)}
           <section class="cn-mem-sec">
             <div class="cn-sec-hd"><span>L1 摘要 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L1">全部 (${l1Active.length + l1Folded.length}) ${SVG_CHEV_R}</button></div>
             <div class="cn-ios-group cn-mem-group cn-jn-rows">${latestL1.length ? latestL1.map(f => renderJournalL1Row(f, Boolean(f.absorbedTier))).join('') : '<div class="cn-ldg-empty">暂无摘要</div>'}</div>
@@ -4197,9 +4037,8 @@ function renderDrawer({ resetScroll = false } = {}) {
 
     let body = '';
     try {
-        body = activeTab === 'overview' ? renderOverviewTab()
-            : activeTab === 'memory' ? renderMemoryTab()
-            : renderSettingsTab();
+        if (activeTab === 'overview') activeTab = 'memory';
+        body = activeTab === 'settings' ? renderSettingsTab() : renderMemoryTab();
     } catch (err) {
         console.error('[古法总结] renderDrawer error:', err);
         body = `<div class="cn-warn">面板加载异常：${esc(err?.message || String(err))}</div>`;
@@ -4214,8 +4053,7 @@ function renderDrawer({ resetScroll = false } = {}) {
         <button type="button" class="cn-btn cn-btn-xs" data-cn-act="close-drawer">✕</button>
       </div>
       <nav class="cn-tabs">
-        <button type="button" class="${activeTab === 'overview' ? 'on' : ''}" data-cn-act="tab:overview">总览</button>
-        <button type="button" class="${activeTab === 'memory' ? 'on' : ''}" data-cn-act="tab:memory">记忆</button>
+        <button type="button" class="${activeTab !== 'settings' ? 'on' : ''}" data-cn-act="tab:memory">记忆</button>
         <button type="button" class="${activeTab === 'settings' ? 'on' : ''}" data-cn-act="tab:settings">设置</button>
       </nav>
       ${busyStatus ? `<div class="cn-busy" style="margin:10px 14px 0;">⏳ ${esc(busyStatus)}</div>` : ''}
@@ -4226,7 +4064,7 @@ function renderDrawer({ resetScroll = false } = {}) {
 }
 
 function openDrawer(tab, { scrollToId = '' } = {}) {
-    if (tab) activeTab = tab === 'timeline' ? 'overview' : (tab === 'summaries' ? 'memory' : tab);
+    if (tab) activeTab = tab === 'settings' ? 'settings' : 'memory';
     let drawer = document.getElementById('cn-drawer');
     if (!drawer) {
         drawer = document.createElement('aside');
@@ -4447,11 +4285,6 @@ function bindUIEvents() {
             }
             if (act === 'sum-prev') { summaryPage = Math.max(1, summaryPage - 1); renderDrawer(); return; }
             if (act === 'sum-next') { summaryPage += 1; renderDrawer(); return; }
-            if (act.startsWith('jump-floor:')) {
-                const idx = act.slice(11);
-                document.querySelector(`#chat .mes[mesid="${idx}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                return;
-            }
 
             // Execute custom Manual Summarize via cancellable background task
             if (act === 'manual-exec') {
