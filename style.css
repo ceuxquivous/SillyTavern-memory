@@ -465,11 +465,6 @@
 /* v3.0.2 Polish: Natural inline flow for title + location in chat summary */
 
 /* v3.0.3 Polish: 6-Col Tier Bar (总览 + L1-L5) & 3-Line Breathing Summary Layout */
-.cn-tier-grid6 {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 5px;
-}
 .cn-tier-grid6 button {
   display: flex;
   flex-direction: column;
@@ -1540,15 +1535,7 @@ button.cn-fm-sum {
 }
 
 /* 4. 记忆页：统一 iOS 分段层级栏 + 连体轻质感操作栏 + 12px 笔记卡片 */
-#cn-drawer .cn-tier-grid6 {
-  display: grid !important;
-  grid-template-columns: repeat(6, 1fr) !important;
-  gap: 2px !important;
-  padding: 2.5px !important;
-  border-radius: 10px !important;
-  background: color-mix(in srgb, var(--cn-fg) 6.5%, transparent) !important;
-}
-#cn-drawer .cn-tier-grid6 > button {
+#cn-drawer #cn-drawer .cn-tier-grid6 > button {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;

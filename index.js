@@ -3,7 +3,7 @@
 
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '9.0.0';
+const VERSION = '9.0.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -752,8 +752,6 @@ function normalizeVec(v) {
 
 const L2_RE = /<chronos_L2>([\s\S]*?)<\/chronos_L2\s*>/i;
 const L3_RE = /<chronos_L3>([\s\S]*?)<\/chronos_L3\s*>/i;
-const L4_RE = /<chronos_L4>([\s\S]*?)<\/chronos_L4\s*>/i;
-const L5_RE = /<chronos_L5>([\s\S]*?)<\/chronos_L5\s*>/i;
 
 const WEEK = '日一二三四五六';
 
@@ -2954,10 +2952,8 @@ async function pruneMemoryForDeletedFloors() {
 
 
 let activeTab = 'overview';     // 'overview' | 'memory' | 'settings'
-let weekOffset = 0;
 let memoryView = 'desk';        // 'desk' | 'floors' | 'drafts'
 let summaryPage = 1;
-let unmergedL1Page = 1;
 let deskPanel = '';             // '' | 'manual' | 'visibility' | 'import'
 let editingLayer = null;        // { level, id } | null
 let tierFilter = 'overview';    // 'overview' | 'L1' | 'L2' | 'L3'
@@ -3008,10 +3004,6 @@ function parseIsoDayNum(isoStr) {
     return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
 }
 
-function dayNumToDate(n) {
-    const dt = new Date(n * 86400000);
-    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), n };
-}
 
 let memMenuOpen = false;
 let activePromptKey = '';
@@ -3054,7 +3046,6 @@ function renderTopMilestoneHeatmapCard(info, d, heatmap) {
     const metrics = computeStoryMetrics(info);
     const legItems = [
         heatmap.fullCount > 0 ? `<span><i class="hm-sw body"></i><em>发整楼 (${heatmap.fullCount})</em></span>` : '',
-        heatmap.sumOnlyCount > 0 ? `<span><i class="hm-sw sumonly"></i><em>仅发摘要 (${heatmap.sumOnlyCount})</em></span>` : '',
         heatmap.hidCount > 0 ? `<span><i class="hm-sw hid"></i><em>已隐藏 (${heatmap.hidCount})</em></span>` : '',
         heatmap.visMissCount > 0 ? `<span><i class="hm-sw miss"></i><em>无摘要 (${heatmap.visMissCount})</em></span>` : '',
     ].filter(Boolean).join('');
@@ -3138,29 +3129,23 @@ function renderAdaptiveHeatmap(info, d) {
     const aiFloors = info.floors.filter(f => f.role === 'assistant');
     const total = aiFloors.length;
     if (!total) {
-        return { html: '<span class="cn-muted">暂无楼层</span>', bucketSize: 1, fullCount: 0, sumOnlyCount: 0, hidCount: 0, visMissCount: 0 };
+        return { html: '<span class="cn-muted">暂无楼层</span>', bucketSize: 1, fullCount: 0, hidCount: 0, visMissCount: 0 };
     }
 
     const visAi = aiFloors.filter(f => !f.isHidden);
-    const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 4));
-    const maxSendCount = 0;
+    const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 6));
     const hasHigherMemory = (d?.l2?.length || 0) + (d?.l3?.length || 0) > 0;
     const protectedSet = new Set(visAi.slice(-keepRecentCount).map(f => f.index));
-    const maxSendSet = maxSendCount > 0 ? new Set(visAi.slice(-maxSendCount).map(f => f.index)) : null;
-    const keepBodySet = keepBodyCount > 0 ? new Set(visAi.slice(-keepBodyCount).map(f => f.index)) : new Set();
 
     const classify = (f) => {
         if (f.isHidden) return 'hid';
-        if (maxSendSet && !maxSendSet.has(f.index)) return 'hid';
         if (s.skipSummarizedFloors && f.absorbedTier && !protectedSet.has(f.index) && hasHigherMemory) return 'hid';
         if (!f.hasSummary && !f.absorbedTier) return 'miss';
-        if (keepBodySet.has(f.index)) return 'body';
-        return 'sumonly';
+        return 'body';
     };
 
     const kinds = aiFloors.map(f => ({ f, kind: classify(f) }));
     const fullCount = kinds.filter(x => x.kind === 'body').length;
-    const sumOnlyCount = kinds.filter(x => x.kind === 'sumonly').length;
     const hidCount = kinds.filter(x => x.kind === 'hid').length;
     const visMissCount = kinds.filter(x => x.kind === 'miss').length;
 
@@ -3170,9 +3155,8 @@ function renderAdaptiveHeatmap(info, d) {
     else if (total > 120) bucketSize = 5;
 
     const lblMap = {
-        body: '发整楼（正文+摘要）',
-        sumonly: '仅发摘要（正文已裁）',
-        hid: '已隐藏（本地同步）',
+        body: '发整楼（完整正文）',
+        hid: '已隐藏（交由高层与召回）',
         miss: '无摘要',
     };
 
@@ -3183,7 +3167,6 @@ function renderAdaptiveHeatmap(info, d) {
         const last = group[group.length - 1].f;
         const ks = group.map(x => x.kind);
         const cls = ks.includes('body') ? 'body'
-            : ks.includes('sumonly') ? 'sumonly'
             : ks.includes('miss') ? 'miss'
             : 'hid';
         const title = bucketSize === 1
@@ -3191,7 +3174,7 @@ function renderAdaptiveHeatmap(info, d) {
             : `第 ${first.index}–${last.index} 楼 · 共 ${group.length} 层`;
         cells.push(`<span class="cn-bar-cell-v633 ${cls}" title="${esc(title)}" data-cn-act="jump-floor:${first.index}"></span>`);
     }
-    return { html: cells.join(''), bucketSize, fullCount, sumOnlyCount, hidCount, visMissCount };
+    return { html: cells.join(''), bucketSize, fullCount, hidCount, visMissCount };
 }
 
 function renderProgressCard(info, hier, d, s) {
@@ -3247,21 +3230,8 @@ function renderOverviewTab() {
     const l3Tok = Number(saved.l3Tokens ?? headerSnap.stats.l3Tokens ?? 0);
     const l2Tok = Number(saved.l2Tokens ?? headerSnap.stats.l2Tokens ?? 0);
     const recRawFull = d.lastRecall?.text || '';
-    const legacyBlocks = (!d.lastRecall?.bodyText && !d.lastRecall?.summaryText && recRawFull)
-        ? recRawFull.split(/(?=【第\s*\d+\s*楼(?:历史)?(?:原文|摘要)回溯)/g).filter(b => /^【第\s*\d+\s*楼/.test(b.trim()))
-        : [];
-    const recBodyTxt = d.lastRecall?.bodyText || legacyBlocks.filter(b => b.includes('原文回溯')).join('\n\n').trim();
-    const recSumTxt = d.lastRecall?.summaryText || legacyBlocks.filter(b => b.includes('摘要回溯')).join('\n\n').trim();
-    const recBodyCount = Number(saved.recallBodyCount ?? d.lastRecall?.bodyCount ?? (d.lastRecall?.items?.filter(x => x.mode === 'body').length || (recBodyTxt ? 1 : 0)));
-    const recSumCount = Number(saved.recallSummaryCount ?? d.lastRecall?.summaryCount ?? (d.lastRecall?.items?.filter(x => x.mode === 'summary').length || (recSumTxt ? 1 : 0)));
     const recTok = Number(saved.recallTokens || (recRawFull ? estimateTokens(recRawFull) : 0) || headerSnap.stats.recallTokens || 0);
-    const recBodyTok = Number(saved.recallBodyTokens || (recBodyTxt ? (recSumTxt ? estimateTokens(recBodyTxt) : recTok) : 0));
-    const recSumTok = Number(saved.recallSummaryTokens || (recSumTxt ? (recBodyTxt ? estimateTokens(recSumTxt) : recTok) : 0));
-    const ctxTok = Number(liveCtx.contextTokens || 0);
     const l1Tok = Number(liveCtx.l1Tokens || 0);
-
-    // Use real captured full prompt tokens (System + Preset + Char + WorldInfo + Chat + Memory) when available
-    const memAndPromptTok = l3Tok + l2Tok + recTok;
     const latestAiMsg = [...(ctx?.chat || [])].reverse().find(m => m && !m.is_user);
     const apiPromptTok = Number(
         latestAiMsg?.extra?.usage?.prompt_tokens
@@ -3269,12 +3239,9 @@ function renderOverviewTab() {
         || latestAiMsg?.extra?.input_tokens
         || 0
     );
-    const capturedTok = apiPromptTok > 0 ? apiPromptTok : Number(d.lastRealInputTokens || 0);
-    const hasRealInput = capturedTok > 0;
-    const modelInputTok = hasRealInput ? capturedTok : (ctxTok + memAndPromptTok);
-    const otherPromptTok = Math.max(0, modelInputTok - ctxTok - memAndPromptTok);
-    const memSharePct = modelInputTok > 0 ? ((memAndPromptTok / modelInputTok) * 100).toFixed(1) : '0.0';
-    const pctOfInput = n => (modelInputTok > 0 ? Math.min(100, Math.round((Number(n || 0) / modelInputTok) * 100)) : 0);
+
+
+
 
     const heatmap = renderAdaptiveHeatmap(info, d);
 
@@ -3762,7 +3729,7 @@ function renderMemoryTab() {
           </div>`
         : '';
 
-    const editModal = editingLayer ? renderEditLayerModal(editingLayer.level, editingLayer.id) : '';
+    const editModal = editingLayer ? renderEditLayerSheet(d) : '';
 
     const tierBar = `
       <div class="cn-mem-top">
@@ -4361,7 +4328,7 @@ function bindUIEvents() {
             if (el.type === 'checkbox') s[k] = el.checked;
             else if (el.type === 'number' || k === 'summaryPageSize' || k === 'uiFontScale') s[k] = Number(el.value);
             else s[k] = el.value;
-            if (k === 'summaryPageSize') { summaryPage = 1; unmergedL1Page = 1; }
+            if (k === 'summaryPageSize') { summaryPage = 1; }
             saveSettings();
             if (['autoHideSummarized', 'skipSummarizedFloors', 'keepRecentFloors', 'hideKeepRecentFloors', 'l3TargetTokens', 'autoL3Compress'].includes(k)) {
                 await syncLocalHiddenFloors();
@@ -4450,10 +4417,16 @@ function bindUIEvents() {
                 toast('Token 已刷新', 'info');
                 return;
             }
-            if (act.startsWith('mem-view:')) {
+            if (act.startsWith('mem-menu:')) {
                 memMenuOpen = false;
-                memoryView = act.slice(9);
-                if (memoryView === 'drafts') deskPanel = '';
+                const target = act.slice(9);
+                if (target === 'drafts') {
+                    memoryView = 'drafts';
+                    deskPanel = '';
+                } else {
+                    memoryView = 'tiers';
+                    deskPanel = deskPanel === target ? '' : target;
+                }
                 renderDrawer(); return;
             }
             if (act.startsWith('desk-panel:')) {
@@ -4465,13 +4438,6 @@ function bindUIEvents() {
             }
             if (act.startsWith('manual-scope:')) {
                 manualScope = act.slice(13) || 'since_last';
-                renderDrawer();
-                return;
-            }
-            if (act === 'sheet-dismiss') {
-                editingLayer = null;
-                deskPanel = '';
-                coPanelMode = '';
                 renderDrawer();
                 return;
             }
@@ -4555,17 +4521,6 @@ function bindUIEvents() {
 
             if (act === 'bg-cancel') {
                 if (bgAbortCtrl) bgAbortCtrl.abort();
-                return;
-            }
-            if (act === 'bg-retry' && bgTask?.retryPayload) {
-                runBackgroundSummarize(bgTask.retryPayload);
-                return;
-            }
-            if (act === 'bg-clear') { bgTask = null; renderDrawer(); return; }
-            if (act === 'clear-all-drafts') {
-                d.drafts = [];
-                await saveChatData(); renderDrawer();
-                toast('已清空全部草稿', 'info');
                 return;
             }
 
@@ -4779,7 +4734,6 @@ function bindUIEvents() {
                 memMenuOpen = false;
                 tierFilter = act.slice(7);
                 memoryView = 'desk';
-                unmergedL1Page = 1;
                 if (tierFilter === 'L1') {
                     const inf = inspectChatFloors();
                     const actCnt = inf.floors.filter(f => f.role === 'assistant' && f.hasSummary && !f.absorbedTier).length;
@@ -4790,7 +4744,7 @@ function bindUIEvents() {
                 }
                 renderDrawer(); return;
             }
-            if (act.startsWith('sub-f:')) { tierSubFilter = act.slice(6); unmergedL1Page = 1; renderDrawer(); return; }
+            if (act.startsWith('tier-sub:')) { tierSubFilter = act.slice(9); summaryPage = 1; renderDrawer(); return; }
             if (act.startsWith('relink-layer:')) {
                 const [, lvl, id] = act.split(':');
                 const cnt = await relinkManualMemory(lvl, id);
@@ -4887,6 +4841,19 @@ function bindUIEvents() {
                 toast('已丢弃草稿', 'info');
                 return;
             }
+            if (act.startsWith('backfill-one:')) {
+                const floorIdx = Number(act.slice(13));
+                if (!Number.isFinite(floorIdx) || floorIdx < 0) return;
+                const wb = Boolean(document.querySelector('#cn-drawer .cn-backfill-writeback')?.checked);
+                busyStatus = `正在补摘第 ${floorIdx} 楼…`;
+                renderDrawer();
+                const n = await backfillFloors({ floorIndices: [floorIdx], writeBackToMessage: wb });
+                busyStatus = '';
+                renderChatDecorations();
+                renderDrawer();
+                toast(n > 0 ? `第 ${floorIdx} 楼补摘完成` : `第 ${floorIdx} 楼未能生成摘要`, n > 0 ? 'success' : 'warning');
+                return;
+            }
             if (act === 'backfill-missing') {
                 const wb = Boolean(document.querySelector('#cn-drawer .cn-backfill-writeback')?.checked);
                 const floors = inspectChatFloors().missingFloors.map(f => f.index);
@@ -4968,7 +4935,7 @@ function bindUIEvents() {
             }
             if (act.startsWith('prompt-save:')) {
                 const k = act.slice(12);
-                const ta = drawer.querySelector(`[data-cn-prompt-draft="${k}"]`);
+                const ta = document.querySelector(`#cn-drawer [data-cn-prompt-draft="${k}"]`);
                 if (ta) {
                     const s = getSettings();
                     s.prompts[k] = ta.value;
