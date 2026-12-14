@@ -3,7 +3,7 @@
 
 // === src/constants.js ===
 const EXT_NAME = 'chronos_note';
-const VERSION = '9.1.1';
+const VERSION = '9.2.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -118,12 +118,8 @@ const DEFAULT_SETTINGS = {
     headerDepth: 999,
 
     // 二元楼层发送与隐藏（可见发整楼 / 已隐藏走总结+向量召回）
-    skipSummarizedFloors: true,
     keepRecentFloors: 6,          // 至少保留最新 N 个 AI 楼层可见
     autoHideSummarized: true,     // 大总结入库后自动隐藏已总结旧楼
-    hideKeepRecentFloors: 6,      // 自动隐藏时保留最新 N 个 AI 楼层
-    hideMode: 'keep_recent',
-    hideExactCount: 10,
     maxMemoryTokens: 6000,
     summaryPageSize: 10,
 
@@ -1794,7 +1790,7 @@ function computeContextTokenStats() {
         const m = chat[i];
         if (!m || m.is_system) continue;
         if (!m.is_user) {
-            const skippedAbsorbed = s.skipSummarizedFloors && absorbedL1Floors.has(i) && !protectedSet.has(i) && hasHigherMemory;
+            const skippedAbsorbed = s.autoHideSummarized && absorbedL1Floors.has(i) && !protectedSet.has(i) && hasHigherMemory;
             if (skippedAbsorbed) continue;
             let sentMes = String(m.mes || '');
             const hit = extractFloorSummary(sentMes, s, primaryTag);
@@ -2085,7 +2081,7 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
         if (!msg) continue;
         const origIdx = typeof msg.index === 'number' ? msg.index : i;
         if (!msg.is_user) {
-            const skippedAbsorbed = s.skipSummarizedFloors && absorbedL1Floors.has(origIdx) && !protectedPos.has(i) && hasHigherMemory;
+            const skippedAbsorbed = s.autoHideSummarized && absorbedL1Floors.has(origIdx) && !protectedPos.has(i) && hasHigherMemory;
             if (skippedAbsorbed) {
                 toRemove.add(i);
                 for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) toRemove.add(u);
@@ -2476,7 +2472,7 @@ async function syncLocalHiddenFloors({ reload = false } = {}) {
     };
 
     for (const idx of visAiIdx) {
-        if (s.skipSummarizedFloors && absorbedL1Floors.has(idx) && !protectedSet.has(idx)) {
+        if (absorbedL1Floors.has(idx) && !protectedSet.has(idx)) {
             markHidden(idx);
         }
     }
@@ -2510,9 +2506,9 @@ async function applyHideSummarizedFloors({ mode, count } = {}) {
     const s = getSettings();
     const d = getChatData();
     const chat = ctx?.chat || [];
-    const hideMode = mode || s.hideMode || 'keep_recent';
-    const keepN = Math.max(0, Number(count ?? s.hideKeepRecentFloors ?? s.keepRecentFloors ?? 6));
-    const exactN = Math.max(1, Number(count ?? s.hideExactCount ?? 10));
+    const hideMode = mode || 'keep_recent';
+    const keepN = Math.max(0, Number(count ?? s.keepRecentFloors ?? 6));
+    const exactN = Math.max(1, Number(count ?? 10));
 
     const aiIndices = [];
     for (let i = 0; i < chat.length; i++) {
@@ -3329,7 +3325,7 @@ function renderManualSummarizeSheet(info, hier, s) {
                       <input type="number" class="cn-set-num cn-range-end" min="1" value="${Math.max(1, info.totalFloors - 1)}">
                     </label>
                     ${manualTier === 'L2' ? `<label class="cn-set-row cn-set-tap">
-                      <span class="cn-set-lbl">直接从正文生成<small>跳过缺失摘要直接读正文</small></span>
+                      <span class="cn-set-lbl">直接从正文生成</span>
                       <span class="cn-ios-sw"><input type="checkbox" class="cn-manual-body"><i></i></span>
                     </label>` : ''}
                   </div>`;
@@ -3366,7 +3362,7 @@ function renderVisibilitySheet(info, s) {
       <div class="cn-sheet-sub">当前共 ${info.aiCount} 楼，已隐藏 ${info.hiddenCount} 条消息</div>
       <div class="cn-sheet-rows">
         <div class="cn-sheet-row">
-          <span class="cn-sheet-row-txt">隐藏旧楼，保留最新 <input type="number" class="cn-mini-num cn-vis-keep" min="0" max="50" value="${s.hideKeepRecentFloors ?? 4}"> 楼</span>
+          <span class="cn-sheet-row-txt">隐藏旧楼，保留最新 <input type="number" class="cn-mini-num cn-vis-keep" min="0" max="50" value="${s.keepRecentFloors ?? 6}"> 楼</span>
           <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="vis-hide-keep">隐藏</button>
         </div>
         <div class="cn-sheet-row">
@@ -3690,7 +3686,7 @@ function renderMemoryTab() {
           ${d.undoStack?.length ? `<button type="button" class="cn-del-link cn-acc-txt" data-cn-act="undo">撤销</button>` : ''}
         </div>
       </div>
-      ${isL3 ? `<div class="cn-ios-foot" style="margin:-6px 0 8px;">活跃高层约 ${Number(info.activeL3Tokens || 0).toLocaleString()} / 目标 ${Number(s.l3TargetTokens || 4000).toLocaleString()} Tokens；已封存条目不占常驻额度，聊到旧事时由向量召回自动拉回。</div>` : ''}
+      ${isL3 ? `<div class="cn-ios-foot" style="margin:-6px 0 8px;">活跃高层 ${Number(info.activeL3Tokens || 0).toLocaleString()} / ${Number(s.l3TargetTokens || 4000).toLocaleString()} Tokens</div>` : ''}
       ${items.length ? `<div class="cn-ios-group cn-mem-group">${items.map(x => isL3 ? buildL3(x, isFoldView) : buildL2(x, isFoldView)).join('')}</div>` : `<div class="cn-ios-group cn-mem-group"><div class="cn-ldg-empty">暂无${isL3 ? (isFoldView ? '已封存高层总结' : '常驻高层总结') : (isFoldView ? '已归并大总结' : '大总结')}</div></div>`}`;
 }
 
@@ -3702,7 +3698,6 @@ function renderSettingsTab() {
     const curModel = s.customApiModel || s.secondaryModel || '';
     const presets = Array.isArray(s.apiPresets) ? s.apiPresets : [];
     const models = Array.isArray(s.fetchedModels) ? s.fetchedModels : [];
-    const hideMode = s.hideMode || 'keep_recent';
     const apiBadge = isCustomApi ? (curModel || '独立副接口') : '跟随主接口';
     const vecBadge = s.vectorEnabled ? (s.vectorMode === 'openai' ? (s.embedModel ? s.embedModel.split('/').pop() : '远程') : '本地') : '未开启';
 
@@ -3746,7 +3741,7 @@ function renderSettingsTab() {
           const scanBadge = scan.primaryTag ? `已识别 ${scan.primaryTag}` : '未扫描到标签';
           const candHtml = scan.candidates.length
               ? `<div class="cn-tag-scan-box">
-                  <div class="cn-tag-scan-lbl">当前聊天扫描到的标签（点一下加入读取，长按或点 × 加入排除）：</div>
+                  <div class="cn-tag-scan-lbl">已扫描标签（点选读取 / 点 × 排除）</div>
                   <div class="cn-tag-chips">
                     ${scan.candidates.slice(0, 8).map(c => `<span class="cn-tag-chip${c.tag === scan.primaryTag ? ' primary' : ''}">
                       <button type="button" class="cn-tag-chip-add" data-cn-act="tag-include:${esc(c.tag)}" title="加入读取标签">${esc(c.tag)} <b>${c.count}</b></button>
@@ -3764,33 +3759,24 @@ function renderSettingsTab() {
               `)}
               ${candHtml}
               <div class="cn-ios-pad cn-ios-stack">
-                <label class="cn-field"><span>读取标签（包含，留空则自动识别）</span><input type="text" data-cn-bind="includeTags" value="${esc(s.includeTags || '')}" placeholder="如：摘要, summary, 【摘要开始】...【摘要结束】"></label>
-                <label class="cn-field"><span>排除标签（黑名单，防止误抓）</span><input type="text" data-cn-bind="excludeTags" value="${esc(s.excludeTags ?? DEFAULT_EXCLUDE_TAGS)}" placeholder="如：thinking, 我的续写, status"></label>
+                <label class="cn-field"><span>读取标签（留空自动识别）</span><input type="text" data-cn-bind="includeTags" value="${esc(s.includeTags || '')}" placeholder="如：摘要, summary, 【摘要开始】...【摘要结束】"></label>
+                <label class="cn-field"><span>排除标签</span><input type="text" data-cn-bind="excludeTags" value="${esc(s.excludeTags ?? DEFAULT_EXCLUDE_TAGS)}" placeholder="如：thinking, 我的续写, status"></label>
               </div>
-              ${swRow('stripSummaryOnSend', '发给 AI 时去重摘要', s.stripSummaryOnSend !== false, '全正文楼层自动剥除已收纳摘要（保留末楼作格式参考）')}
-              ${swRow('showInlineSummaryCard', '聊天页内显示插件卡片', Boolean(s.showInlineSummaryCard), '关闭则保留预设自带正则样式')}
+              ${swRow('stripSummaryOnSend', '发给 AI 时去重摘要', s.stripSummaryOnSend !== false)}
+              ${swRow('showInlineSummaryCard', '聊天页内显示插件卡片', Boolean(s.showInlineSummaryCard))}
             </div>
-            <div class="cn-ios-foot">零侵入模式：不再向主 AI 注入单楼摘要提示词，直接收集预设自带摘要并交由插件分层总结。</div>
           </section>`;
       })()}
 
       <section class="cn-ios-sec">
-        <div class="cn-ios-hd"><span>楼层发送与隐藏</span><span class="cn-ios-hd-meta">可见发整楼 · 隐藏走召回</span></div>
+        <div class="cn-ios-hd"><span>楼层发送与隐藏</span></div>
         <div class="cn-ios-group">
-          ${numRow('keepRecentFloors', '至少保留可见 AI 楼', s.keepRecentFloors ?? 6, { min: 1, max: 50, sub: '近期楼层始终原样发送整楼正文' })}
-          ${swRow('skipSummarizedFloors', '跳过已进大总结的旧楼', s.skipSummarizedFloors)}
+          ${numRow('keepRecentFloors', '保留最新 AI 楼层', s.keepRecentFloors ?? 6, { min: 1, max: 50 })}
           ${swRow('autoHideSummarized', '大总结后自动隐藏旧楼', s.autoHideSummarized)}
-          ${s.autoHideSummarized ? `
-            ${selRow('hideMode', '隐藏方式', `
-              <option value="keep_recent" ${hideMode === 'keep_recent' ? 'selected' : ''}>保留最新 N 层</option>
-              <option value="hide_exact" ${hideMode === 'hide_exact' ? 'selected' : ''}>每次隐藏 N 层</option>
-            `)}
-            ${hideMode === 'keep_recent'
-              ? numRow('hideKeepRecentFloors', '自动隐藏保留最新', s.hideKeepRecentFloors ?? 6, { min: 0, max: 30 })
-              : numRow('hideExactCount', '每次隐藏层数', s.hideExactCount ?? 10, { min: 1, max: 50 })}
-          ` : ''}
         </div>
-        <div class="cn-ios-foot">极简二元发送：可见楼层一律发整楼正文，已隐藏旧楼靠大总结 / 高层总结与向量召回（摘要/正文分开且同楼互斥）承接。</div>
+        <div class="cn-ios-foot">${s.autoHideSummarized
+          ? `当前规则：保留最新 ${Math.max(1, Number(s.keepRecentFloors ?? 6))} 层 AI 完整正文，更早且已进大总结的旧楼将自动隐藏并转入向量召回。`
+          : `当前规则：不自动隐藏旧楼；按酒馆当前可见楼层发送完整正文，已手动隐藏的楼层转入向量召回。`}</div>
       </section>
 
       <section class="cn-ios-sec">
@@ -3798,10 +3784,10 @@ function renderSettingsTab() {
         <div class="cn-ios-group">
           ${swRow('autoSummarize', '自动总结', s.autoSummarize)}
           ${swRow('confirmBeforeSave', '先入草稿确认', s.confirmBeforeSave)}
-          ${numRow('l2Threshold', '大总结阈值 (L2)', s.l2Threshold ?? 10, { min: 2, max: 50, sub: '累计未归档摘要条数' })}
+          ${numRow('l2Threshold', '大总结阈值 (L2)', s.l2Threshold ?? 10, { min: 2, max: 50 })}
           ${numRow('l2SkipNewest', '大总结跳过最新 AI 楼', s.l2SkipNewest ?? 2, { min: 0, max: 20 })}
-          ${numRow('l3Threshold', '高层归并阈值 (L3)', s.l3Threshold ?? 4, { min: 2, max: 20, sub: '累计未归并大总结份数' })}
-          ${swRow('autoL3Compress', '高层超限自动压缩', s.autoL3Compress !== false, '活跃高层超出目标上限时自动递归精简（最多 3 轮，自动止损）')}
+          ${numRow('l3Threshold', '高层归并阈值 (L3)', s.l3Threshold ?? 4, { min: 2, max: 20 })}
+          ${swRow('autoL3Compress', '高层超限自动压缩', s.autoL3Compress !== false)}
           ${numRow('l3TargetTokens', '高层目标上限 (Tokens)', s.l3TargetTokens ?? 4000, { min: 600, max: 20000, step: 200 })}
         </div>
       </section>
@@ -3924,7 +3910,7 @@ function renderSettingsTab() {
             <div class="cn-ios-fold-body">
               <div class="cn-set-list">
                 ${numRow('maxMemoryTokens', '记忆注入上限', s.maxMemoryTokens ?? 6000, { min: 1000, max: 40000, step: 500 })}
-                <div class="cn-set-cap">实际生效上限 ${buildHeaderMemoryPrompt().budget.toLocaleString()} Tokens（取设定值与模型上下文 20% 的较小值）；超限时自动按「向量召回 → 最旧大总结 (L2) → 最旧高层 (L3)」整条退让，不截断单条记录。</div>
+                <div class="cn-set-cap">当前生效上限：${buildHeaderMemoryPrompt().budget.toLocaleString()} Tokens</div>
               </div>
               <div class="cn-prompt-list">
                 ${[
@@ -4168,7 +4154,7 @@ function bindUIEvents() {
             else s[k] = el.value;
             if (k === 'summaryPageSize') { summaryPage = 1; }
             saveSettings();
-            if (['autoHideSummarized', 'skipSummarizedFloors', 'keepRecentFloors', 'hideKeepRecentFloors', 'l3TargetTokens', 'autoL3Compress'].includes(k)) {
+            if (['autoHideSummarized', 'keepRecentFloors', 'l3TargetTokens', 'autoL3Compress'].includes(k)) {
                 await syncLocalHiddenFloors();
             }
             await syncExtensionPrompts();
@@ -4361,7 +4347,7 @@ function bindUIEvents() {
 
             // Visibility hide / show controls
             if (act === 'vis-hide-keep') {
-                const keepN = Math.max(0, Number(document.querySelector('#cn-drawer .cn-vis-keep')?.value ?? s.hideKeepRecentFloors ?? 4));
+                const keepN = Math.max(0, Number(document.querySelector('#cn-drawer .cn-vis-keep')?.value ?? s.keepRecentFloors ?? 6));
                 const n = await applyHideSummarizedFloors({ mode: 'keep_recent', count: keepN });
                 renderDrawer();
                 toast(n > 0 ? `已隐藏 ${n} 条旧楼（保留最新 ${keepN} 楼）` : '没有需要隐藏的旧楼', 'success');
