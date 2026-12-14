@@ -3943,17 +3943,50 @@ button.cn-fm-sum {
   opacity: 0.42 !important;
 }
 
-/* ═══ v9.2.4: Upright Clean Section Labels (Zero Italic) ═══ */
+/* ═══ v9.2.6: Clean Editorial Hierarchy & Universal Section Typography ═══ */
+#cn-drawer .cn-l1-meta-line,
+.cn-inline-wrap .cn-l1-meta-line {
+  margin-top: 5px !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  font-weight: 400 !important;
+  color: color-mix(in srgb, var(--cn-fg) 54%, transparent) !important;
+  letter-spacing: 0.01em !important;
+}
+#cn-drawer .cn-jn-expand {
+  margin-top: 8px !important;
+  padding: 10px 0 2px 0 !important;
+  border-top: 1px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
+}
+#cn-drawer .cn-jn,
+.cn-inline-wrap .cn-jn {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+#cn-drawer .cn-jn-sec,
+.cn-inline-wrap .cn-jn-sec {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  padding-top: 0 !important;
+}
 #cn-drawer .cn-jn-lbl,
 .cn-inline-wrap .cn-jn-lbl {
   font-style: normal !important;
   font-weight: 600 !important;
-  font-size: 11.5px !important;
-  line-height: 1.4 !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
   letter-spacing: 0.03em !important;
-  color: color-mix(in srgb, var(--cn-fg) 56%, transparent) !important;
+  color: color-mix(in srgb, var(--cn-fg) 68%, transparent) !important;
   background: transparent !important;
   border: 0 !important;
-  padding: 0 !important;
+  border-left: 2.5px solid color-mix(in srgb, var(--cn-acc, var(--cn-fg)) 52%, transparent) !important;
+  border-radius: 0 !important;
+  padding: 0 0 0 7px !important;
   margin-bottom: 2px !important;
+}
+#cn-drawer .cn-jn-plot,
+.cn-inline-wrap .cn-jn-plot {
+  line-height: 1.72 !important;
 }
