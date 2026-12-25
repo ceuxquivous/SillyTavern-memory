@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '9.3.1';
+const VERSION = '9.3.2';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -1588,7 +1588,7 @@ function renderSectionContentHtml(label, body) {
             const innerHtml = tagM
                 ? `<span class="cn-jn-li-tag">${esc(tagM[1])}</span>${fmtRich(tagM[2])}`
                 : fmtRich(cleaned);
-            return `<div class="cn-jn-li"><span class="cn-jn-li-dot"></span><div class="cn-jn-li-txt">${innerHtml}</div></div>`;
+            return `<div class="cn-jn-li"><div class="cn-jn-li-txt">${innerHtml}</div></div>`;
         }).join('');
         return `<div class="cn-jn-list">${itemsHtml}</div>`;
     }
@@ -3586,7 +3586,7 @@ function renderImportCarryOverSheet(s, d, info, hier) {
     const renderTierCheckboxes = (lvl, items, defaultSet) => {
         if (!items?.length) return '';
         return `<div class="cn-co-grp">
-          <div class="cn-co-grp-hd">${lvl.toUpperCase()}（${items.length} 条）</div>
+          <div class="cn-co-grp-hd">${lvl === 'l3' ? '分卷' : '章节'}（${items.length} 条）</div>
           ${items.map(it => `
             <label class="cn-chk cn-co-item">
               <input type="checkbox" class="cn-co-exp-chk" data-lvl="${lvl}" value="${esc(it.id)}" ${defaultSet.has(it.id) ? 'checked' : ''}>
@@ -3598,7 +3598,7 @@ function renderImportCarryOverSheet(s, d, info, hier) {
     const exportBuilderHtml = coPanelMode === 'export' ? `
       <div class="cn-co-box">
         <div class="cn-sec-hd"><span>自定义打包当前记忆</span><button type="button" class="cn-del-link" data-cn-act="co-mode:">取消</button></div>
-        <input type="text" class="cn-co-name" placeholder="给继承包起个名字（留空默认角色+日期）">
+        <input type="text" class="cn-co-name" placeholder="继承包名称（留空默认角色与日期）">
         <div class="cn-co-scroll">
           ${renderTierCheckboxes('l3', d?.l3, activeIds.l3)}
           ${renderTierCheckboxes('l2', d?.l2, activeIds.l2)}
@@ -3624,7 +3624,7 @@ function renderImportCarryOverSheet(s, d, info, hier) {
               const arr = Array.isArray(activeSnap[lvl]) ? activeSnap[lvl] : [];
               if (!arr.length) return '';
               return `<div class="cn-co-grp">
-                <div class="cn-co-grp-hd">${lvl.toUpperCase()}（${arr.length} 条）</div>
+                <div class="cn-co-grp-hd">${lvl === 'l3' ? '分卷' : '章节'}（${arr.length} 条）</div>
                 ${arr.map(it => `
                   <label class="cn-chk cn-co-item">
                     <input type="checkbox" class="cn-co-imp-chk" value="${lvl}:${esc(it.id)}" checked>
@@ -3664,14 +3664,14 @@ function renderImportCarryOverSheet(s, d, info, hier) {
         ${importBuilderHtml}
       </div>
       <details class="cn-fold-lite" style="margin-top:4px;">
-        <summary class="cn-fold-lite-hd"><span>手动粘贴外部总结（如 MOM 分卷）</span>${SVG_CHEV_R}</summary>
+        <summary class="cn-fold-lite-hd"><span>导入外部总结文本</span>${SVG_CHEV_R}</summary>
         <div class="cn-field" style="margin-top:8px;">
           <div class="cn-grid2">
             <select class="cn-imp-level">
               <option value="L3" selected>存入分卷</option>
               <option value="L2">存入章节</option>
             </select>
-            <input type="text" class="cn-imp-title" placeholder="备注标题（选填，留空按序号显示）">
+            <input type="text" class="cn-imp-title" placeholder="标题（选填）">
             <input type="text" class="cn-imp-range" placeholder="范围（如 No.001–185）">
             <input type="text" class="cn-imp-time" placeholder="时间段（选填）">
           </div>
@@ -3936,15 +3936,16 @@ function renderSettingsTab() {
       ${(() => {
           const ctxChat = getCtx()?.chat || [];
           const scan = detectChatSummaryTags(ctxChat, s);
-          const scanBadge = scan.primaryTag ? `主标签 ${scan.primaryTag}` : '未扫描到标签';
           const tagList = scan.allTags || scan.candidates || [];
+          const incCount = tagList.filter(t => t.state === 'include').length;
+          const scanBadge = incCount > 0 ? `已选 ${incCount} 个` : (tagList.length ? `已扫描 ${tagList.length} 个` : '未检测到标签');
           const candHtml = tagList.length
               ? `<div class="cn-tag-scan-box">
-                  <div class="cn-tag-scan-lbl">当前对话扫描到的标签（点击切换读取 / 排除，再次点击恢复默认）</div>
+                  <div class="cn-tag-scan-lbl">已扫描标签</div>
                   <div class="cn-tag-scan-list">
                     ${tagList.slice(0, 14).map(c => `<div class="cn-tag-scan-row state-${c.state}">
                       <div class="cn-tag-scan-info">
-                        <div class="cn-tag-scan-top"><span class="cn-tag-scan-name">${esc(c.tag)}</span><span class="cn-tag-scan-cnt">${c.count}楼</span>${c.tag === scan.primaryTag && c.state !== 'exclude' ? '<span class="cn-tag-scan-badge">自动主选</span>' : ''}</div>
+                        <div class="cn-tag-scan-top"><span class="cn-tag-scan-name">${esc(c.tag)}</span><span class="cn-tag-scan-cnt">${c.count}楼</span></div>
                         ${c.sample ? `<div class="cn-tag-scan-sample">${esc(c.sample)}</div>` : ''}
                       </div>
                       <div class="cn-tag-scan-btns">
@@ -3959,14 +3960,14 @@ function renderSettingsTab() {
             <div class="cn-ios-hd"><span>预设摘要识别</span><span class="cn-ios-hd-meta">${esc(scanBadge)}</span></div>
             <div class="cn-ios-group">
               ${selRow('tagDetectMode', '识别方式', `
-                <option value="auto" ${(s.tagDetectMode || 'auto') === 'auto' ? 'selected' : ''}>自动识别 + 兜底</option>
-                <option value="custom" ${s.tagDetectMode === 'custom' ? 'selected' : ''}>仅读手动指定</option>
+                <option value="auto" ${(s.tagDetectMode || 'auto') === 'auto' ? 'selected' : ''}>自动识别</option>
+                <option value="custom" ${s.tagDetectMode === 'custom' ? 'selected' : ''}>手动指定</option>
               `)}
               ${candHtml}
               <div class="cn-ios-pad cn-ios-stack">
-                <label class="cn-field"><span>读取标签（留空自动识别）</span><input type="text" data-cn-bind="includeTags" value="${esc(s.includeTags || '')}" placeholder="如：摘要, summary, meow_FM, seeds"></label>
-                <label class="cn-field"><span>排除标签（含摘要内嵌思考块）</span><input type="text" data-cn-bind="excludeTags" value="${esc(s.excludeTags ?? DEFAULT_EXCLUDE_TAGS)}" placeholder="如：thinking, timebar, status"></label>
-                <label class="cn-field"><span>补充小节词（可选）</span><input type="text" data-cn-bind="customSectionKeys" value="${esc(s.customSectionKeys || '')}" placeholder="仅同行无符号生僻小节词需填，如：心境折线, 随身物件"></label>
+                <label class="cn-field"><span>读取标签</span><input type="text" data-cn-bind="includeTags" value="${esc(s.includeTags || '')}" placeholder="留空则自动识别，多个用逗号分隔"></label>
+                <label class="cn-field"><span>排除标签</span><input type="text" data-cn-bind="excludeTags" value="${esc(s.excludeTags ?? DEFAULT_EXCLUDE_TAGS)}" placeholder="如：thinking, timebar, status"></label>
+                <label class="cn-field"><span>自定义小节标题</span><input type="text" data-cn-bind="customSectionKeys" value="${esc(s.customSectionKeys || '')}" placeholder="选填，多个用逗号分隔"></label>
               </div>
               ${swRow('stripSummaryOnSend', '发给 AI 时去重摘要', s.stripSummaryOnSend !== false)}
               ${swRow('showInlineSummaryCard', '聊天页内显示插件卡片', Boolean(s.showInlineSummaryCard))}
@@ -4316,7 +4317,8 @@ async function runBackgroundSummarize(payload) {
         bgAbortCtrl = null;
         if (!res.saved) memoryView = 'drafts';
         renderDrawer();
-        toast(res.saved ? `${tier} 已保存` : `${tier} 草稿已生成`, 'success');
+        const tName = tier === 'L3' ? '分卷' : (tier === 'L2' ? '章节' : tier);
+        toast(res.saved ? `${tName}已保存` : `${tName}草稿已生成`, 'success');
     } catch (err) {
         const aborted = signal.aborted || err?.name === 'AbortError';
         bgTask = {
@@ -4664,7 +4666,8 @@ function bindUIEvents() {
                 const linkedCnt = (saved.floors?.length || saved.sourceL2Ids?.length || 0);
                 deskPanel = '';
                 renderDrawer();
-                toast(linkedCnt > 0 ? `已导入 ${level} 并自动收纳 ${linkedCnt} 条下级记录` : `已导入至 ${level}`, 'success');
+                const lvName = level === 'L3' ? '分卷' : '章节';
+                toast(linkedCnt > 0 ? `已导入${lvName}并收纳 ${linkedCnt} 条下级记录` : `已导入至${lvName}`, 'success');
                 return;
             }
             if (act.startsWith('co-mode:')) {
@@ -4833,7 +4836,7 @@ function bindUIEvents() {
                 const [, lvl, id] = act.split(':');
                 await deleteLayerItem(lvl, id);
                 renderDrawer();
-                toast(`已删除 ${lvl} 并释放下级记录`, 'info');
+                toast(`已删除${lvl === 'L3' ? '分卷' : '章节'}并释放下级记录`, 'info');
                 return;
             }
             if (act.startsWith('approve-draft:')) {
@@ -4847,7 +4850,7 @@ function bindUIEvents() {
                     else if (dr.level === 'L3_COMPRESS') await commitLayer3Compress(dr.payload);
                     memoryView = 'desk';
                     renderDrawer();
-                    toast(`${dr.level} 已保存`, 'success');
+                    toast(`${dr.level === 'L3' ? '分卷' : '章节'}已保存`, 'success');
                 }
                 return;
             }
