@@ -3990,3 +3990,40 @@ button.cn-fm-sum {
 .cn-inline-wrap .cn-jn-plot {
   line-height: 1.72 !important;
 }
+
+/* ═══ v9.3.0: Clean Bullet List & Inline Tag Highlights for Universal Presets ═══ */
+#cn-drawer .cn-jn-list,
+.cn-inline-wrap .cn-jn-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+#cn-drawer .cn-jn-li,
+.cn-inline-wrap .cn-jn-li {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 7px !important;
+  font-size: 13px !important;
+  line-height: 1.66 !important;
+  color: var(--cn-fg) !important;
+}
+#cn-drawer .cn-jn-li-dot,
+.cn-inline-wrap .cn-jn-li-dot {
+  flex: 0 0 4px !important;
+  width: 4px !important;
+  height: 4px !important;
+  border-radius: 50% !important;
+  margin-top: 9px !important;
+  background: color-mix(in srgb, var(--cn-fg) 38%, transparent) !important;
+}
+#cn-drawer .cn-jn-li-txt,
+.cn-inline-wrap .cn-jn-li-txt {
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+#cn-drawer .cn-jn-li-tag,
+.cn-inline-wrap .cn-jn-li-tag {
+  font-weight: 600 !important;
+  color: var(--cn-fg) !important;
+  margin-right: 5px !important;
+}

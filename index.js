@@ -3,16 +3,19 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '9.2.6';
+const VERSION = '9.3.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
 const DEFAULT_SUMMARY_TAGS = [
     '摘要', 'summary', 'digest', 'recap', 'memory', 'memo',
     '事件摘要', '剧情摘要', '本轮摘要', '总结', 'meow_FM',
+    'story_summary', 'plot_summary',
 ];
 
-const DEFAULT_EXCLUDE_TAGS = 'thinking, think, thought, details, completion_check, 我的续写, status, disclaimer, system_note, ooc, section, 片尾';
+const COMPANION_SUMMARY_TAGS = ['seeds', 'foreshadow', '伏笔', '记忆锚点'];
+
+const DEFAULT_EXCLUDE_TAGS = 'thinking, think, thought, cot, scratchpad, reflection, reasoning, antthinking, details, completion_check, 我的续写, status, timebar, selfbar, npcbar, month_cal, disclaimer, system_note, ooc, section, 片尾';
 
 const DEFAULT_PROMPTS = {
     headerIntro: `以下为已发生的前情档案（含分卷、章节与按需召回的隐藏历史），记录了故事的时间脉络、人物关系、伏笔信息差与重要记忆锚点，供自然承接并保持长线叙事连贯。`,
@@ -928,31 +931,102 @@ function getActiveSummarySpecs(settings = {}, primaryTag = '') {
     return specs;
 }
 
+// ── Universal Noise & CoT Sanitizer (strips hidden comments, thinking blocks, HTML shells across any preset) ──
+function sanitizeSummaryInner(raw) {
+    let s = String(raw || '');
+    if (!s) return '';
+    // 1. Strip HTML comments (e.g. <!--拉刻西斯思考: ...-->) and truncated unclosed comments
+    s = s.replace(/<!--[\s\S]*?-->/g, '');
+    s = s.replace(/<!--[\s\S]*$/g, '');
+    // 2. Strip thinking / CoT tags & thinking <details> blocks
+    s = s.replace(/<(?:think|thinking|thought|cot|scratchpad|reflection|reasoning|antthinking|analysis|inner_monologue)\b[^>]*>[\s\S]*?<\/(?:think|thinking|thought|cot|scratchpad|reflection|reasoning|antthinking|analysis|inner_monologue)\s*>/gi, '');
+    s = s.replace(/<details\b[^>]*>\s*<summary\b[^>]*>[^<]*(?:思考|推理|think|thought|cot|分析)[^<]*<\/summary\s*>[\s\S]*?<\/details\s*>/gi, '');
+    // 3. Unwrap outer Markdown fenced code block (```yaml ... ``` / ```json ... ``` / ```markdown ... ```)
+    s = s.trim();
+    const fence = /^```[a-zA-Z0-9_-]*\s*\r?\n([\s\S]*?)\r?\n```\s*$/.exec(s);
+    if (fence) s = fence[1];
+    // 4. Convert HTML structural tags to newlines & strip remaining HTML tags
+    s = s.replace(/<br\s*\/?>/gi, '\n');
+    s = s.replace(/<\/(?:p|div|li|tr|h[1-6]|blockquote|section|article)\s*>/gi, '\n');
+    s = s.replace(/<\/?(?:p|div|span|ul|ol|li|table|thead|tbody|tr|td|th|b|strong|i|em|u|s|font|small|center|mark|hr|details|summary|section|article|header|footer|blockquote|pre|code)\b[^>]*>/gi, '');
+    // 5. Decode common HTML entities & strip preset control tokens
+    s = s.replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;/gi, "'");
+    s = s.replace(/\[LAST_CALL_COMPLETE\]/gi, '');
+    return s.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 function extractFloorSummary(text, settings = {}, primaryTag = '') {
     const str = String(text || '');
     if (!str) return null;
     const specs = getActiveSummarySpecs(settings, primaryTag);
-    for (const sp of specs) {
+    const excludeSet = getExcludeTagSet(settings);
+    const userSpecs = parseTagSpecs(settings?.includeTags || '');
+    const userKeySet = new Set(userSpecs.map(sp => sp.key));
+
+    const matchSpec = (sp) => {
         const m = sp.re.exec(str);
-        if (m && m[1] && m[1].trim()) {
-            // Avoid matching HTML <details><summary>...</summary> when tag is 'summary'
-            if (sp.kind === 'xml' && sp.key === 'summary' && /<details\b/i.test(str.slice(Math.max(0, m.index - 120), m.index))) {
-                continue;
+        if (!m || !m[1] || !m[1].trim()) return null;
+        if (sp.kind === 'xml' && sp.key === 'summary' && /<details\b/i.test(str.slice(Math.max(0, m.index - 120), m.index))) {
+            return null;
+        }
+        const inner = sanitizeSummaryInner(m[1]);
+        if (!inner) return null;
+        return { sp, raw: m[0], inner, index: m.index };
+    };
+
+    const hits = [];
+    const seenKeys = new Set();
+
+    // If user explicitly listed multiple tags in includeTags, merge all matched user tags
+    if (userSpecs.length > 1) {
+        for (const sp of userSpecs) {
+            const h = matchSpec(sp);
+            if (h && !seenKeys.has(sp.key)) {
+                seenKeys.add(sp.key);
+                hits.push(h);
             }
-            const inner = m[1].trim();
-            return {
-                tagName: sp.label,
-                raw: m[0],
-                inner,
-                fields: parseFlexibleSummary(inner, sp.label),
-            };
         }
     }
+
+    // Standard primary tag match
+    if (!hits.length) {
+        for (const sp of specs) {
+            const h = matchSpec(sp);
+            if (h) {
+                seenKeys.add(sp.key);
+                hits.push(h);
+                break;
+            }
+        }
+    }
+
+    // Also attach any non-excluded companion summary/foreshadowing tag (e.g. <seeds>) on the same floor
+    if (hits.length && (settings?.tagDetectMode || 'auto') !== 'custom') {
+        for (const ct of COMPANION_SUMMARY_TAGS) {
+            for (const sp of parseTagSpecs(ct)) {
+                if (seenKeys.has(sp.key) || excludeSet.has(sp.key) || userKeySet.has(sp.key)) continue;
+                const h = matchSpec(sp);
+                if (h) {
+                    seenKeys.add(sp.key);
+                    hits.push(h);
+                }
+            }
+        }
+    }
+
+    if (hits.length) {
+        hits.sort((a, b) => a.index - b.index);
+        const tagName = hits.map(h => h.sp.label).join('+');
+        const raw = hits.map(h => h.raw).join('\n\n');
+        const inner = hits.map(h => h.inner).join('\n\n');
+        return { tagName, raw, inner, fields: parseFlexibleSummary(inner) };
+    }
+
     // Fallback for unclosed legacy <meow_FM>
     const openOnly = /<meow_FM\b[^>]*>([\s\S]+)$/i.exec(str);
     if (openOnly && /(?:Serial|Time|Title|Plot)[:：]/i.test(openOnly[1])) {
-        const inner = openOnly[1].trim();
-        return { tagName: 'meow_FM', raw: openOnly[0], inner, fields: parseFlexibleSummary(inner, 'meow_FM') };
+        const inner = sanitizeSummaryInner(openOnly[1]);
+        if (inner) return { tagName: 'meow_FM', raw: openOnly[0], inner, fields: parseFlexibleSummary(inner) };
     }
     return null;
 }
@@ -969,6 +1043,14 @@ function stripSummaryFromText(text, settings = {}, primaryTag = '') {
             });
         } else {
             s = s.replace(sp.reGlobal, '');
+        }
+    }
+    const excludeSet = getExcludeTagSet(settings);
+    if ((settings?.tagDetectMode || 'auto') !== 'custom') {
+        for (const ct of COMPANION_SUMMARY_TAGS) {
+            for (const sp of parseTagSpecs(ct)) {
+                if (!excludeSet.has(sp.key)) s = s.replace(sp.reGlobal, '');
+            }
         }
     }
     return s.replace(/\n{3,}/g, '\n\n').trim();
@@ -1009,34 +1091,70 @@ const META_KEY_RE = new RegExp(
     `^[ \\t]*(?:[#>*\\-•·\\s]*)(?:\\*{0,2})(?:[【\\[]\\s*)?(${Object.keys(META_KEY_MAP).sort((a, b) => b.length - a.length).map(escapeRegex).join('|')})(?:\\s*[】\\]])?(?:\\*{0,2})[ \\t]*[:：][ \\t]*(.*)$`,
     'i'
 );
-const KNOWN_INLINE_SECTION_RE = /^(?:事件时间线|时间线|大事记|剧情脉络|剧情摘要|阶段摘要|本轮摘要|剧情经过|核心事件|摘要正文|摘要|概要|剧情|人物与关系|人物此刻|人物状态|角色状态|人物动态|登场人物|人物关系|人物|关键伏笔与信息差|关键伏笔|伏笔与悬念|未解悬念|未完事项|信息差|伏笔|悬念|重要记忆锚点|记忆锚点|关键事实与信息差|关键事实|重要设定|既定事实|锚点|秘密|关键原句|原句|台词|金句|状态|summary|plot|timeline|characters|cast|bond|anchors|canon|foreshadowing|seeds|secrets|echo)$/i;
+const KNOWN_INLINE_SECTION_RE = /^(?:事件时间线|时间线|大事记|剧情脉络|剧情摘要|阶段摘要|本轮摘要|剧情经过|核心事件|摘要正文|摘要|概要|剧情|当前状态|状态|人物与关系|人物此刻|人物状态|角色状态|人物动态|登场人物|人物关系|人物|关键伏笔与信息差|关键伏笔|未定伏笔|伏笔与悬念|未解悬念|未完事项|信息差·盲区|信息差|伏笔|悬念|重要记忆锚点|记忆锚点|关键事实与信息差|关键事实|重要设定|既定事实|锚点|秘密|关键原句|原句|台词|金句|别桌平行|☆别桌平行|备注|summary|plot|timeline|characters|cast|bond|anchors|canon|foreshadowing|seeds|secrets|status|notes|echo)$/i;
+
+const EN_LABEL_MAP = {
+    plot: '剧情',
+    summary: '摘要',
+    timeline: '时间线',
+    characters: '人物',
+    cast: '人物',
+    bond: '关系',
+    foreshadowing: '伏笔',
+    seeds: '伏笔',
+    secrets: '暗线',
+    anchors: '锚点',
+    canon: '设定',
+    status: '状态',
+    notes: '备注',
+    echo: '原句',
+};
+
+const LONE_GENERIC_LABELS = new Set(['plot', 'summary', '剧情', '摘要', '正文', '剧情脉络', '本轮摘要', '剧情摘要']);
+
+function normalizeSectionLabel(rawLbl) {
+    const lbl = String(rawLbl || '').trim();
+    if (!lbl) return '';
+    return EN_LABEL_MAP[lbl.toLowerCase()] || lbl;
+}
+
+function unquoteYamlVal(s) {
+    const t = String(s || '').trim();
+    if (t.length >= 2 && ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'")))) {
+        return t.slice(1, -1).trim();
+    }
+    return t;
+}
 
 function matchSectionHeader(line) {
     const trimmed = String(line || '').trim();
     if (!trimmed || /^\|?[\s:-]+\|[\s|:-]*$/.test(trimmed)) return null;
+    // Do not treat YAML/Markdown bullet list items ("- ...", "* ...") as section headings
+    if (/^(?:[-•*]\s+|\d+\.\s+)/.test(trimmed)) return null;
     // 1. Markdown heading / bracketed / bold heading: "### 标题", "【标题】内容", "**标题**：内容"
-    const styled = /^(?:#{1,4}\s+|【\s*|\[|\*\*)([^【】\[\]*｜|。！？，,\n]{1,16})(?:\s*】|\]|\*\*)?\s*(?:[:：]\s*(.*))?$/.exec(trimmed);
+    const styled = /^(?:#{1,4}\s+|【\s*|\[|\*\*)([^【】\[\]*｜|。！？，,\n]{1,18})(?:\s*】|\]|\*\*)?\s*(?:[:：]\s*(.*))?$/.exec(trimmed);
     if (styled) {
         const lbl = styled[1].replace(/[:：]+$/, '').trim();
-        const rest = (styled[2] || '').trim();
+        const rest = unquoteYamlVal(styled[2] || '');
         if (lbl && !/[｜|]/.test(lbl)) return { label: lbl, rest };
     }
-    // 2. Standalone header line ending with colon (e.g. "事件时间线：" / "人物此刻：" / "随身物件：")
-    const solo = /^(?:[>*\-•·\s]*)([^｜|：:。！？，,\n]{1,14})[：:]\s*$/.exec(trimmed);
+    // 2. Standalone header line ending with colon (e.g. "事件时间线：" / "未定伏笔:" / "信息差·盲区:" / "☆别桌平行:")
+    const solo = /^(?:[>\s]*)([^｜|：:。！？，,\n]{1,16})[：:]\s*$/.exec(trimmed);
     if (solo) {
         const lbl = solo[1].replace(/^\*+|\*+$/g, '').trim();
         if (lbl) return { label: lbl, rest: '' };
     }
     // 3. Inline "KnownHeading：content" (avoids mistaking "傅倦灯：身着..." for a section heading)
-    const inline = /^(?:[>*\-•·\s]*)([^｜|：:。！？，,\n]{1,14})[：:]\s*(.+)$/.exec(trimmed);
+    const inline = /^(?:[>\s]*)([^｜|：:。！？，,\n]{1,16})[：:]\s*(.+)$/.exec(trimmed);
     if (inline) {
         const lbl = inline[1].replace(/^\*+|\*+$/g, '').trim();
-        if (KNOWN_INLINE_SECTION_RE.test(lbl)) return { label: lbl, rest: inline[2].trim() };
+        if (KNOWN_INLINE_SECTION_RE.test(lbl)) return { label: lbl, rest: unquoteYamlVal(inline[2]) };
     }
     return null;
 }
 
 function parseStructuredBlock(rawInner) {
+    const cleanedRaw = sanitizeSummaryInner(rawInner);
     const fields = {
         range: '', serial: '', title: '', time: '', scene: '', weather: '',
         summary: '', sections: [],
@@ -1047,7 +1165,7 @@ function parseStructuredBlock(rawInner) {
     let curSec = null;
     let matchedCount = 0;
 
-    for (const line of String(rawInner || '').split(/\r?\n/)) {
+    for (const line of cleanedRaw.split(/\r?\n/)) {
         const trimmedLine = line.trim();
         if (/^\|?[\s:-]+\|[\s|:-]*$/.test(trimmedLine)) continue;
 
@@ -1056,7 +1174,7 @@ function parseStructuredBlock(rawInner) {
             const normMeta = metaMap[metaM[1].toLowerCase()] || metaMap[metaM[1]];
             curSec = null;
             matchedCount++;
-            const val = (metaM[2] || '').trim();
+            const val = unquoteYamlVal(metaM[2] || '');
             if (val) {
                 fields[normMeta] = fields[normMeta] ? `${fields[normMeta]}\n${val}` : val;
                 curMeta = null;
@@ -1070,7 +1188,7 @@ function parseStructuredBlock(rawInner) {
         if (secM) {
             curMeta = null;
             matchedCount++;
-            curSec = { label: secM.label, body: secM.rest || '' };
+            curSec = { label: normalizeSectionLabel(secM.label), body: secM.rest || '' };
             fields.sections.push(curSec);
             continue;
         }
@@ -1081,12 +1199,12 @@ function parseStructuredBlock(rawInner) {
             }
         } else if (curMeta) {
             if (trimmedLine) {
-                fields[curMeta] = fields[curMeta] ? `${fields[curMeta]}\n${trimmedLine}` : trimmedLine;
+                const v = unquoteYamlVal(trimmedLine);
+                fields[curMeta] = fields[curMeta] ? `${fields[curMeta]}\n${v}` : v;
                 curMeta = null;
             }
         } else if (trimmedLine) {
-            // Leading unlabelled prose before any heading
-            curSec = { label: '', body: trimmedLine };
+            curSec = { label: '', body: unquoteYamlVal(trimmedLine) };
             fields.sections.push(curSec);
         }
     }
@@ -1122,12 +1240,36 @@ function tryParseMarkdownTable(text) {
 }
 
 function parseFlexibleSummary(rawInner) {
-    const text = String(rawInner || '').trim();
+    const text = sanitizeSummaryInner(rawInner);
     const empty = {
         range: '', serial: '', title: '', time: '', scene: '', weather: '',
         summary: '', sections: [],
     };
     if (!text) return empty;
+
+    // 0. Try JSON summary object (universal support for JSON-formatted presets)
+    if (text.startsWith('{') && text.endsWith('}')) {
+        try {
+            const obj = JSON.parse(text);
+            if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+                const out = { ...empty, sections: [] };
+                for (const [k, v] of Object.entries(obj)) {
+                    if (v == null || v === '' || v === '无') continue;
+                    const normMeta = META_KEY_MAP[k.toLowerCase()] || META_KEY_MAP[k];
+                    const strVal = Array.isArray(v)
+                        ? v.map(x => `- ${typeof x === 'string' ? x : JSON.stringify(x)}`).join('\n')
+                        : (typeof v === 'object' ? Object.entries(v).map(([ck, cv]) => `${ck}：${cv}`).join('\n') : String(v).trim());
+                    if (!strVal || strVal === '无') continue;
+                    if (normMeta) out[normMeta] = strVal;
+                    else out.sections.push({ label: normalizeSectionLabel(k), body: strVal });
+                }
+                if (out.sections.length || out.title || out.time) {
+                    out.summary = out.sections.length ? out.sections[0].body : '';
+                    return out;
+                }
+            }
+        } catch { /* fall through */ }
+    }
 
     const parsed = parseStructuredBlock(text);
     if (parsed._matchedCount >= 1 && (parsed.sections.length > 0 || parsed.title || parsed.time)) {
@@ -1307,7 +1449,7 @@ function splitInlineKeyValueEntries(raw) {
         if (!cleaned || cleaned === '无' || /^\|?[\s:-]+\|[\s|:-]*$/.test(cleaned)) continue;
         const expanded = cleaned.replace(inlineSplitRe, '$1\n');
         for (const sub of expanded.split('\n')) {
-            const item = sub.replace(/^[-•·*]\s*/, '').replace(/^\||\|$/g, '').trim();
+            const item = unquoteYamlVal(sub.replace(/^[-•·*]\s*/, '').replace(/^\||\|$/g, '').trim());
             if (item && item !== '无') out.push(item);
         }
     }
@@ -1398,7 +1540,7 @@ function renderSectionContentHtml(label, body) {
     const kvEntries = splitInlineKeyValueEntries(raw);
     const kvPairCount = kvEntries.filter(ln => {
         const pp = ln.split(/\s*[｜|]\s*/).map(x => x.trim()).filter(Boolean);
-        if (pp.length >= 2 && pp[0].length <= 18) return true;
+        if (pp.length >= 2 && pp[0].length <= 18 && !/[【\[]/.test(pp[0])) return true;
         return /^([^：:]{1,16})[：:](?!\s*[“"「『]|\d)\s*([\s\S]+)$/.test(ln);
     }).length;
     if (kvEntries.length >= 2 && kvPairCount >= Math.ceil(kvEntries.length * 0.5)) {
@@ -1407,25 +1549,43 @@ function renderSectionContentHtml(label, body) {
         return renderKeyValueCardsHtml(raw, kind);
     }
 
-    // 4. Clean prose fallback
-    return lines.length > 1
-        ? `<div class="cn-jn-plot cn-jn-plot-lines">${lines.map(l => `<p class="cn-jn-plot-p">${fmtRich(l)}</p>`).join('')}</div>`
-        : `<div class="cn-jn-plot">${fmtRich(lines[0] || raw)}</div>`;
+    // 4. Bullet / numbered list (YAML "- ..." or Markdown bullets)
+    const bulletLines = lines.filter(l => /^(?:[-•·*]\s+|\d+[.、]\s*)/.test(l));
+    if (bulletLines.length >= 1 && bulletLines.length >= Math.ceil(lines.length * 0.5)) {
+        const itemsHtml = lines.map(l => {
+            const cleaned = unquoteYamlVal(l.replace(/^(?:[-•·*]\s+|\d+[.、]\s*)/, '').trim());
+            const tagM = /^【([^】]{1,24})】\s*([\s\S]+)$/.exec(cleaned);
+            const innerHtml = tagM
+                ? `<span class="cn-jn-li-tag">${esc(tagM[1])}</span>${fmtRich(tagM[2])}`
+                : fmtRich(cleaned);
+            return `<div class="cn-jn-li"><span class="cn-jn-li-dot"></span><div class="cn-jn-li-txt">${innerHtml}</div></div>`;
+        }).join('');
+        return `<div class="cn-jn-list">${itemsHtml}</div>`;
+    }
+
+    // 5. Clean prose fallback
+    const cleanLines = lines.map(unquoteYamlVal).filter(Boolean);
+    return cleanLines.length > 1
+        ? `<div class="cn-jn-plot cn-jn-plot-lines">${cleanLines.map(l => `<p class="cn-jn-plot-p">${fmtRich(l)}</p>`).join('')}</div>`
+        : `<div class="cn-jn-plot">${fmtRich(cleanLines[0] || raw)}</div>`;
 }
 
 function renderJournalSummaryBody(fields, rawFallback = '') {
-    const rawStr = stripDisplayXml(rawFallback || '');
+    const rawStr = sanitizeSummaryInner(stripDisplayXml(rawFallback || ''));
     if (!fields) return `<div class="cn-jn-txt">${esc(rawStr)}</div>`;
 
     const sections = Array.isArray(fields.sections) && fields.sections.length
         ? fields.sections
         : (fields.summary && fields.summary.trim() !== '无' ? [{ label: '', body: fields.summary }] : []);
 
+    const hideLoneGeneric = sections.length === 1 && LONE_GENERIC_LABELS.has(String(sections[0].label || '').toLowerCase());
+
     const parts = [];
     for (const sec of sections) {
         const bodyHtml = renderSectionContentHtml(sec.label, sec.body);
         if (!bodyHtml) continue;
-        parts.push(`<div class="cn-jn-sec">${sec.label ? `<div class="cn-jn-lbl">${esc(sec.label)}</div>` : ''}${bodyHtml}</div>`);
+        const showLabel = sec.label && !hideLoneGeneric;
+        parts.push(`<div class="cn-jn-sec">${showLabel ? `<div class="cn-jn-lbl">${esc(sec.label)}</div>` : ''}${bodyHtml}</div>`);
     }
 
     if (!parts.length) return `<div class="cn-jn-txt">${esc(rawStr || '暂无正文摘要')}</div>`;
