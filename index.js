@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '9.3.0';
+const VERSION = '9.3.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 
@@ -115,6 +115,7 @@ const DEFAULT_SETTINGS = {
     tagDetectMode: 'auto',        // 'auto' | 'custom'
     includeTags: '',
     excludeTags: DEFAULT_EXCLUDE_TAGS,
+    customSectionKeys: '',
     stripSummaryOnSend: true,     // 可见旧楼自动剥离已收纳摘要（保留末楼作格式参考）
     showInlineSummaryCard: false,
 
@@ -847,8 +848,10 @@ function getExcludeTagSet(settings = {}) {
 
 function detectChatSummaryTags(chat = [], settings = {}) {
     const excludeSet = getExcludeTagSet(settings);
+    const includeSet = new Set(parseTagSpecs(settings?.includeTags || '').map(sp => sp.key));
     const knownOrder = new Map(DEFAULT_SUMMARY_TAGS.map((t, i) => [t.toLowerCase(), i]));
-    const counts = new Map(); // key -> { tag, count, isKnown, sample, kind }
+    const companionSet = new Set(COMPANION_SUMMARY_TAGS.map(t => t.toLowerCase()));
+    const allCounts = new Map(); // key -> { tag, key, count, isKnown, knownRank, sample, kind, state }
 
     const xmlRe = /<([\u4e00-\u9fa5a-zA-Z_][\u4e00-\u9fa5a-zA-Z0-9_-]{0,24})(?:\s[^>]*)?>([\s\S]*?)<\/\1\s*>/g;
     const bracketRe = /(【([^】\n]{1,12})开始】)([\s\S]*?)(【\2结束】)/g;
@@ -865,17 +868,21 @@ function detectChatSummaryTags(chat = [], settings = {}) {
             const tag = hit[1].trim();
             const key = tag.toLowerCase();
             const inner = (hit[2] || '').trim();
-            if (!inner || inner.length < 6) continue;
-            if (excludeSet.has(key)) continue;
-            // Allow 'summary' if it's a top-level summary tag (not inside <details>)
+            if (!inner || inner.length < 4) continue;
             if (HTML_IGNORE_TAGS.has(key) && key !== 'summary') continue;
             if (key === 'summary' && /<details\b/i.test(text.slice(Math.max(0, hit.index - 120), hit.index))) continue;
             if (seenInFloor.has(key)) continue;
             seenInFloor.add(key);
-            const cur = counts.get(key) || { tag, key, count: 0, isKnown: knownOrder.has(key), knownRank: knownOrder.get(key) ?? 999, sample: '', kind: 'xml' };
+            const state = includeSet.has(key) ? 'include' : (excludeSet.has(key) ? 'exclude' : 'auto');
+            const cur = allCounts.get(key) || {
+                tag, key, count: 0,
+                isKnown: knownOrder.has(key) || companionSet.has(key),
+                knownRank: knownOrder.get(key) ?? (companionSet.has(key) ? 80 : 999),
+                sample: '', kind: 'xml', state,
+            };
             cur.count++;
-            if (!cur.sample) cur.sample = inner.replace(/\s+/g, ' ').slice(0, 60);
-            counts.set(key, cur);
+            if (!cur.sample) cur.sample = sanitizeSummaryInner(inner).replace(/\s+/g, ' ').slice(0, 48);
+            allCounts.set(key, cur);
         }
 
         bracketRe.lastIndex = 0;
@@ -883,25 +890,35 @@ function detectChatSummaryTags(chat = [], settings = {}) {
             const label = `${hit[1]}...${hit[4]}`;
             const key = label.toLowerCase();
             const inner = (hit[3] || '').trim();
-            if (!inner || inner.length < 6 || excludeSet.has(key) || excludeSet.has(hit[2].toLowerCase())) continue;
+            if (!inner || inner.length < 4) continue;
             if (seenInFloor.has(key)) continue;
             seenInFloor.add(key);
+            const isExc = excludeSet.has(key) || excludeSet.has(hit[2].toLowerCase());
+            const state = includeSet.has(key) ? 'include' : (isExc ? 'exclude' : 'auto');
             const isKnown = /摘要|总结|记忆|归档|复盘/.test(hit[2]);
-            const cur = counts.get(key) || { tag: label, key, count: 0, isKnown, knownRank: isKnown ? 50 : 999, sample: '', kind: 'pair' };
+            const cur = allCounts.get(key) || {
+                tag: label, key, count: 0, isKnown,
+                knownRank: isKnown ? 50 : 999,
+                sample: '', kind: 'pair', state,
+            };
             cur.count++;
-            if (!cur.sample) cur.sample = inner.replace(/\s+/g, ' ').slice(0, 60);
-            counts.set(key, cur);
+            if (!cur.sample) cur.sample = sanitizeSummaryInner(inner).replace(/\s+/g, ' ').slice(0, 48);
+            allCounts.set(key, cur);
         }
     }
 
-    const candidates = Array.from(counts.values()).sort((a, b) => {
+    const sortFn = (a, b) => {
+        const stateRank = x => (x.state === 'include' ? 0 : (x.state === 'auto' ? 1 : 2));
+        if (stateRank(a) !== stateRank(b)) return stateRank(a) - stateRank(b);
         if (a.isKnown !== b.isKnown) return a.isKnown ? -1 : 1;
         if (b.count !== a.count) return b.count - a.count;
         return a.knownRank - b.knownRank;
-    });
+    };
 
+    const allTags = Array.from(allCounts.values()).sort(sortFn);
+    const candidates = allTags.filter(t => t.state !== 'exclude');
     const primaryTag = candidates.length ? candidates[0].tag : '';
-    return { candidates, primaryTag };
+    return { candidates, allTags, primaryTag };
 }
 
 function getActiveSummarySpecs(settings = {}, primaryTag = '') {
@@ -932,9 +949,15 @@ function getActiveSummarySpecs(settings = {}, primaryTag = '') {
 }
 
 // ── Universal Noise & CoT Sanitizer (strips hidden comments, thinking blocks, HTML shells across any preset) ──
-function sanitizeSummaryInner(raw) {
+function sanitizeSummaryInner(raw, settings = null) {
     let s = String(raw || '');
     if (!s) return '';
+    // 0. Strip any nested user-excluded tags (e.g. custom thinking tags placed inside a summary block)
+    if (settings && (settings.excludeTags || '').trim()) {
+        for (const sp of parseTagSpecs(settings.excludeTags)) {
+            s = s.replace(sp.reGlobal, '');
+        }
+    }
     // 1. Strip HTML comments (e.g. <!--拉刻西斯思考: ...-->) and truncated unclosed comments
     s = s.replace(/<!--[\s\S]*?-->/g, '');
     s = s.replace(/<!--[\s\S]*$/g, '');
@@ -969,7 +992,7 @@ function extractFloorSummary(text, settings = {}, primaryTag = '') {
         if (sp.kind === 'xml' && sp.key === 'summary' && /<details\b/i.test(str.slice(Math.max(0, m.index - 120), m.index))) {
             return null;
         }
-        const inner = sanitizeSummaryInner(m[1]);
+        const inner = sanitizeSummaryInner(m[1], settings);
         if (!inner) return null;
         return { sp, raw: m[0], inner, index: m.index };
     };
@@ -1019,14 +1042,14 @@ function extractFloorSummary(text, settings = {}, primaryTag = '') {
         const tagName = hits.map(h => h.sp.label).join('+');
         const raw = hits.map(h => h.raw).join('\n\n');
         const inner = hits.map(h => h.inner).join('\n\n');
-        return { tagName, raw, inner, fields: parseFlexibleSummary(inner) };
+        return { tagName, raw, inner, fields: parseFlexibleSummary(inner, settings) };
     }
 
     // Fallback for unclosed legacy <meow_FM>
     const openOnly = /<meow_FM\b[^>]*>([\s\S]+)$/i.exec(str);
     if (openOnly && /(?:Serial|Time|Title|Plot)[:：]/i.test(openOnly[1])) {
-        const inner = sanitizeSummaryInner(openOnly[1]);
-        if (inner) return { tagName: 'meow_FM', raw: openOnly[0], inner, fields: parseFlexibleSummary(inner) };
+        const inner = sanitizeSummaryInner(openOnly[1], settings);
+        if (inner) return { tagName: 'meow_FM', raw: openOnly[0], inner, fields: parseFlexibleSummary(inner, settings) };
     }
     return null;
 }
@@ -1126,7 +1149,13 @@ function unquoteYamlVal(s) {
     return t;
 }
 
-function matchSectionHeader(line) {
+function getCustomSectionKeySet(settings) {
+    const raw = typeof settings === 'string' ? settings : (settings?.customSectionKeys || '');
+    const list = String(raw || '').split(/[\n,，;；]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+    return list.length ? new Set(list) : null;
+}
+
+function matchSectionHeader(line, customKeySet = null) {
     const trimmed = String(line || '').trim();
     if (!trimmed || /^\|?[\s:-]+\|[\s|:-]*$/.test(trimmed)) return null;
     // Do not treat YAML/Markdown bullet list items ("- ...", "* ...") as section headings
@@ -1148,13 +1177,14 @@ function matchSectionHeader(line) {
     const inline = /^(?:[>\s]*)([^｜|：:。！？，,\n]{1,16})[：:]\s*(.+)$/.exec(trimmed);
     if (inline) {
         const lbl = inline[1].replace(/^\*+|\*+$/g, '').trim();
-        if (KNOWN_INLINE_SECTION_RE.test(lbl)) return { label: lbl, rest: unquoteYamlVal(inline[2]) };
+        if (KNOWN_INLINE_SECTION_RE.test(lbl) || (customKeySet && customKeySet.has(lbl.toLowerCase()))) return { label: lbl, rest: unquoteYamlVal(inline[2]) };
     }
     return null;
 }
 
-function parseStructuredBlock(rawInner) {
-    const cleanedRaw = sanitizeSummaryInner(rawInner);
+function parseStructuredBlock(rawInner, settings = null) {
+    const cleanedRaw = sanitizeSummaryInner(rawInner, settings);
+    const customKeySet = getCustomSectionKeySet(settings);
     const fields = {
         range: '', serial: '', title: '', time: '', scene: '', weather: '',
         summary: '', sections: [],
@@ -1184,7 +1214,7 @@ function parseStructuredBlock(rawInner) {
             continue;
         }
 
-        const secM = matchSectionHeader(line);
+        const secM = matchSectionHeader(line, customKeySet);
         if (secM) {
             curMeta = null;
             matchedCount++;
@@ -1239,8 +1269,8 @@ function tryParseMarkdownTable(text) {
     return rows.map(r => `${r[0]}｜${r.slice(1).join(' · ')}`).join('\n');
 }
 
-function parseFlexibleSummary(rawInner) {
-    const text = sanitizeSummaryInner(rawInner);
+function parseFlexibleSummary(rawInner, settings = null) {
+    const text = sanitizeSummaryInner(rawInner, settings);
     const empty = {
         range: '', serial: '', title: '', time: '', scene: '', weather: '',
         summary: '', sections: [],
@@ -1271,7 +1301,7 @@ function parseFlexibleSummary(rawInner) {
         } catch { /* fall through */ }
     }
 
-    const parsed = parseStructuredBlock(text);
+    const parsed = parseStructuredBlock(text, settings);
     if (parsed._matchedCount >= 1 && (parsed.sections.length > 0 || parsed.title || parsed.time)) {
         delete parsed._matchedCount;
         return parsed;
@@ -2084,7 +2114,7 @@ function inspectChatFloors() {
             summaryTag,
             summaryRaw,
             summaryInner,
-            fields: hasSum ? (inlineHit ? inlineHit.fields : parseFlexibleSummary(summaryInner)) : null,
+            fields: hasSum ? (inlineHit ? inlineHit.fields : parseFlexibleSummary(summaryInner, s)) : null,
             l2Id: l2FloorMap.get(i)?.id || null,
             absorbedTier: tier,
         });
@@ -3206,7 +3236,7 @@ function renderChatDecorations() {
         if (!mesText) continue;
 
         const raw = String(chat[idx].mes || '');
-        const msgSig = sig(raw) + `|card:${showCard ? 1 : 0}|tag:${s.includeTags || ''}|${primaryTag}`;
+        const msgSig = sig(raw) + `|card:${showCard ? 1 : 0}|tag:${s.includeTags || ''}|exc:${s.excludeTags || ''}|sec:${s.customSectionKeys || ''}|${primaryTag}`;
         if (mesText.dataset.cnRenderedSig === msgSig) continue;
 
         for (const el of mesText.querySelectorAll('.cn-inline-wrap')) {
@@ -3215,7 +3245,7 @@ function renderChatDecorations() {
         if (showCard) {
             const hit = extractFloorSummary(raw, s, primaryTag);
             const stored = d.storedSummaries?.[idx];
-            const summaryFields = hit ? hit.fields : (stored?.text ? parseFlexibleSummary(stripDisplayXml(stored.text)) : null);
+            const summaryFields = hit ? hit.fields : (stored?.text ? parseFlexibleSummary(stripDisplayXml(stored.text), s) : null);
             const hasSumBody = Boolean(summaryFields && (
                 (Array.isArray(summaryFields.sections) && summaryFields.sections.length > 0) ||
                 (summaryFields.summary && summaryFields.summary.trim() !== '无')
@@ -3335,7 +3365,7 @@ function renderTokenAndRecallCards(info, d) {
               let expandedHtml = '';
               if (isOpen) {
                   if (!isBody) {
-                      const sumFields = fl?.fields || parseStructuredBlock(fullTxt);
+                      const sumFields = fl?.fields || parseStructuredBlock(fullTxt, getSettings());
                       expandedHtml = `<div class="cn-rec-full cn-rec-sum-body">${renderJournalSummaryBody(sumFields, fullTxt)}</div>`;
                   } else {
                       const paras = String(fullTxt || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
@@ -3906,15 +3936,22 @@ function renderSettingsTab() {
       ${(() => {
           const ctxChat = getCtx()?.chat || [];
           const scan = detectChatSummaryTags(ctxChat, s);
-          const scanBadge = scan.primaryTag ? `已识别 ${scan.primaryTag}` : '未扫描到标签';
-          const candHtml = scan.candidates.length
+          const scanBadge = scan.primaryTag ? `主标签 ${scan.primaryTag}` : '未扫描到标签';
+          const tagList = scan.allTags || scan.candidates || [];
+          const candHtml = tagList.length
               ? `<div class="cn-tag-scan-box">
-                  <div class="cn-tag-scan-lbl">已扫描标签（点选读取 / 点 × 排除）</div>
-                  <div class="cn-tag-chips">
-                    ${scan.candidates.slice(0, 8).map(c => `<span class="cn-tag-chip${c.tag === scan.primaryTag ? ' primary' : ''}">
-                      <button type="button" class="cn-tag-chip-add" data-cn-act="tag-include:${esc(c.tag)}" title="加入读取标签">${esc(c.tag)} <b>${c.count}</b></button>
-                      <button type="button" class="cn-tag-chip-exc" data-cn-act="tag-exclude:${esc(c.tag)}" title="加入排除标签">×</button>
-                    </span>`).join('')}
+                  <div class="cn-tag-scan-lbl">当前对话扫描到的标签（点击切换读取 / 排除，再次点击恢复默认）</div>
+                  <div class="cn-tag-scan-list">
+                    ${tagList.slice(0, 14).map(c => `<div class="cn-tag-scan-row state-${c.state}">
+                      <div class="cn-tag-scan-info">
+                        <div class="cn-tag-scan-top"><span class="cn-tag-scan-name">${esc(c.tag)}</span><span class="cn-tag-scan-cnt">${c.count}楼</span>${c.tag === scan.primaryTag && c.state !== 'exclude' ? '<span class="cn-tag-scan-badge">自动主选</span>' : ''}</div>
+                        ${c.sample ? `<div class="cn-tag-scan-sample">${esc(c.sample)}</div>` : ''}
+                      </div>
+                      <div class="cn-tag-scan-btns">
+                        <button type="button" class="cn-tag-tri-btn${c.state === 'include' ? ' on-inc' : ''}" data-cn-act="tag-include:${esc(c.tag)}">读取</button>
+                        <button type="button" class="cn-tag-tri-btn${c.state === 'exclude' ? ' on-exc' : ''}" data-cn-act="tag-exclude:${esc(c.tag)}">排除</button>
+                      </div>
+                    </div>`).join('')}
                   </div>
                 </div>`
               : '';
@@ -3927,8 +3964,9 @@ function renderSettingsTab() {
               `)}
               ${candHtml}
               <div class="cn-ios-pad cn-ios-stack">
-                <label class="cn-field"><span>读取标签（留空自动识别）</span><input type="text" data-cn-bind="includeTags" value="${esc(s.includeTags || '')}" placeholder="如：摘要, summary, 【摘要开始】...【摘要结束】"></label>
-                <label class="cn-field"><span>排除标签</span><input type="text" data-cn-bind="excludeTags" value="${esc(s.excludeTags ?? DEFAULT_EXCLUDE_TAGS)}" placeholder="如：thinking, 我的续写, status"></label>
+                <label class="cn-field"><span>读取标签（留空自动识别）</span><input type="text" data-cn-bind="includeTags" value="${esc(s.includeTags || '')}" placeholder="如：摘要, summary, meow_FM, seeds"></label>
+                <label class="cn-field"><span>排除标签（含摘要内嵌思考块）</span><input type="text" data-cn-bind="excludeTags" value="${esc(s.excludeTags ?? DEFAULT_EXCLUDE_TAGS)}" placeholder="如：thinking, timebar, status"></label>
+                <label class="cn-field"><span>补充小节词（可选）</span><input type="text" data-cn-bind="customSectionKeys" value="${esc(s.customSectionKeys || '')}" placeholder="仅同行无符号生僻小节词需填，如：心境折线, 随身物件"></label>
               </div>
               ${swRow('stripSummaryOnSend', '发给 AI 时去重摘要', s.stripSummaryOnSend !== false)}
               ${swRow('showInlineSummaryCard', '聊天页内显示插件卡片', Boolean(s.showInlineSummaryCard))}
@@ -4374,28 +4412,38 @@ function bindUIEvents() {
             if (act.startsWith('tag-include:')) {
                 const tag = act.slice(12).trim();
                 if (tag) {
-                    const cur = String(s.includeTags || '').split(/[\n,，;；]+/).map(x => x.trim()).filter(Boolean);
-                    if (!cur.some(x => x.toLowerCase() === tag.toLowerCase())) cur.push(tag);
-                    s.includeTags = cur.join(', ');
+                    const low = tag.toLowerCase();
+                    const inc = String(s.includeTags || '').split(/[\n,，;；]+/).map(x => x.trim()).filter(Boolean);
+                    const exc = String(s.excludeTags ?? DEFAULT_EXCLUDE_TAGS).split(/[\n,，;；]+/).map(x => x.trim()).filter(Boolean);
+                    const wasInc = inc.some(x => x.toLowerCase() === low);
+                    const nextInc = wasInc ? inc.filter(x => x.toLowerCase() !== low) : [...inc, tag];
+                    const nextExc = exc.filter(x => x.toLowerCase() !== low);
+                    s.includeTags = nextInc.join(', ');
+                    s.excludeTags = nextExc.join(', ');
                     saveSettings();
                     await syncExtensionPrompts();
                     renderChatDecorations();
                     renderDrawer();
-                    toast(`已加入读取标签：${tag}`, 'success');
+                    toast(wasInc ? `已取消指定读取：${tag}` : `已设为读取标签：${tag}`, 'success');
                 }
                 return;
             }
             if (act.startsWith('tag-exclude:')) {
                 const tag = act.slice(12).trim();
                 if (tag) {
-                    const cur = String(s.excludeTags ?? DEFAULT_EXCLUDE_TAGS).split(/[\n,，;；]+/).map(x => x.trim()).filter(Boolean);
-                    if (!cur.some(x => x.toLowerCase() === tag.toLowerCase())) cur.push(tag);
-                    s.excludeTags = cur.join(', ');
+                    const low = tag.toLowerCase();
+                    const inc = String(s.includeTags || '').split(/[\n,，;；]+/).map(x => x.trim()).filter(Boolean);
+                    const exc = String(s.excludeTags ?? DEFAULT_EXCLUDE_TAGS).split(/[\n,，;；]+/).map(x => x.trim()).filter(Boolean);
+                    const wasExc = exc.some(x => x.toLowerCase() === low);
+                    const nextExc = wasExc ? exc.filter(x => x.toLowerCase() !== low) : [...exc, tag];
+                    const nextInc = inc.filter(x => x.toLowerCase() !== low);
+                    s.excludeTags = nextExc.join(', ');
+                    s.includeTags = nextInc.join(', ');
                     saveSettings();
                     await syncExtensionPrompts();
                     renderChatDecorations();
                     renderDrawer();
-                    toast(`已加入排除黑名单：${tag}`, 'info');
+                    toast(wasExc ? `已移出排除标签：${tag}` : `已设为排除标签：${tag}`, 'info');
                 }
                 return;
             }

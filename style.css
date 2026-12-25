@@ -4027,3 +4027,89 @@ button.cn-fm-sum {
   color: var(--cn-fg) !important;
   margin-right: 5px !important;
 }
+
+/* ═══ v9.3.1: Visual 3-State Tag Selector List ═══ */
+#cn-drawer .cn-tag-scan-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  max-height: 240px !important;
+  overflow-y: auto !important;
+  margin-top: 6px !important;
+}
+#cn-drawer .cn-tag-scan-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 7px 9px !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--cn-fg) 3.5%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+}
+#cn-drawer .cn-tag-scan-row.state-exclude {
+  opacity: 0.62 !important;
+}
+#cn-drawer .cn-tag-scan-info {
+  flex: 1 !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+#cn-drawer .cn-tag-scan-top {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: wrap !important;
+}
+#cn-drawer .cn-tag-scan-name {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--cn-fg) !important;
+}
+#cn-drawer .cn-tag-scan-cnt {
+  font-size: 11px !important;
+  color: color-mix(in srgb, var(--cn-fg) 52%, transparent) !important;
+}
+#cn-drawer .cn-tag-scan-badge {
+  font-size: 10.5px !important;
+  padding: 1px 6px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--cn-acc, var(--cn-fg)) 12%, transparent) !important;
+  color: var(--cn-acc, var(--cn-fg)) !important;
+}
+#cn-drawer .cn-tag-scan-sample {
+  font-size: 11px !important;
+  color: color-mix(in srgb, var(--cn-fg) 50%, transparent) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#cn-drawer .cn-tag-scan-btns {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-shrink: 0 !important;
+}
+#cn-drawer .cn-tag-tri-btn {
+  height: 26px !important;
+  padding: 0 9px !important;
+  border-radius: 7px !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  background: color-mix(in srgb, var(--cn-fg) 5%, transparent) !important;
+  color: color-mix(in srgb, var(--cn-fg) 72%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--cn-fg) 10%, transparent) !important;
+  cursor: pointer !important;
+}
+#cn-drawer .cn-tag-tri-btn.on-inc {
+  background: var(--cn-acc, #1f2937) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+#cn-drawer .cn-tag-tri-btn.on-exc {
+  background: color-mix(in srgb, var(--cn-fg) 16%, transparent) !important;
+  color: var(--cn-fg) !important;
+  border-color: color-mix(in srgb, var(--cn-fg) 24%, transparent) !important;
+}
