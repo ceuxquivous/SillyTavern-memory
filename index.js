@@ -3472,30 +3472,26 @@ function renderTierEntry(level, item, { seqIndex = 1, childItems = [], childLabe
             ? `<span class="cn-status-pill folded">已归并</span>`
             : (isDisabled ? `<span class="cn-status-pill folded">已停用</span>` : ''));
 
-    const previewSrc = (Array.isArray(fields.sections) && fields.sections[0]?.body) || fields.summary || fields.scene || '';
-
     return `<div class="cn-jn-row cn-tier-row ${isFolded || isDisabled || isArchived ? 'folded' : ''}">
       <details data-cn-det="${bodyKey}" ${bodyOpen ? 'open' : ''}>
-        <summary>
+        <summary class="cn-jn-l1-sum">
           <div class="cn-fm-ed-row cn-jn-l1-r1">
-            <span class="cn-fm-ed-hero"><span class="cn-tier-pill ${level.toLowerCase()}">${esc(seqLabel)}</span>${statusBadge}</span>
+            <span class="cn-fm-ed-hero"><span class="cn-tier-pill ${level.toLowerCase()} cn-hero-ser">${esc(seqLabel)}</span>${heroText && heroText !== seqLabel ? `<span class="cn-fm-ed-title">${esc(heroText)}</span>` : ''}${statusBadge}</span>
             ${rangeTxt ? `<span class="cn-jn-floor">${esc(rangeTxt)}</span>` : ''}
           </div>
-          ${heroText && heroText !== seqLabel ? `<div class="cn-tier-time">${esc(heroText)}</div>` : ''}
-          ${previewSrc ? `<div class="cn-jn-preview">${esc(String(previewSrc).replace(/\*\*([^*\n]{1,40})\*\*/g, '$1').replace(/[｜|]/g, ' · ').replace(/\s+/g, ' ').trim())}</div>` : ''}
         </summary>
         <div class="cn-jn-expand">${renderJournalSummaryBody(fields, item.content)}</div>
-      </details>
-      <div class="cn-tier-foot">
-        <button type="button" class="cn-del-link cn-acc-txt" data-cn-act="toggle-child:${item.id}">${childOpen ? '▾' : '▸'} 包含 ${childCount} ${childLabel}</button>
-        <div class="cn-entry-r3-r">
-          ${level === 'L3' ? `<button type="button" class="cn-del-link cn-acc-txt" data-cn-act="archive-l3:${item.id}">${isArchived ? '恢复常驻' : '封存'}</button>` : ''}
-          ${childCount === 0 ? `<button type="button" class="cn-del-link cn-acc-txt" data-cn-act="relink-layer:${level}:${item.id}">关联</button>` : ''}
-          <button type="button" class="cn-del-link" data-cn-act="edit-layer:${level}:${item.id}">编辑</button>
-          <button type="button" class="cn-del-link" data-cn-act="del-layer:${level}:${item.id}">删除</button>
+        <div class="cn-tier-foot">
+          <button type="button" class="cn-del-link cn-acc-txt" data-cn-act="toggle-child:${item.id}">${childOpen ? '▾' : '▸'} 包含 ${childCount} ${childLabel}</button>
+          <div class="cn-entry-r3-r">
+            ${level === 'L3' ? `<button type="button" class="cn-del-link cn-acc-txt" data-cn-act="archive-l3:${item.id}">${isArchived ? '恢复常驻' : '封存'}</button>` : ''}
+            ${childCount === 0 ? `<button type="button" class="cn-del-link cn-acc-txt" data-cn-act="relink-layer:${level}:${item.id}">关联</button>` : ''}
+            <button type="button" class="cn-del-link" data-cn-act="edit-layer:${level}:${item.id}">编辑</button>
+            <button type="button" class="cn-del-link" data-cn-act="del-layer:${level}:${item.id}">删除</button>
+          </div>
         </div>
-      </div>
-      ${childOpen ? `<div class="cn-jn-children">${nestPager}${childrenHtml || '<div class="cn-muted">无下级记录</div>'}</div>` : ''}
+        ${childOpen ? `<div class="cn-jn-children">${nestPager}${childrenHtml || '<div class="cn-muted">无下级记录</div>'}</div>` : ''}
+      </details>
     </div>`;
 }
 

@@ -3484,3 +3484,67 @@ body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn:hover {
   display: block;
   flex-shrink: 0;
 }
+
+/* ── Unified Drawer List Row Typography (本轮召回 / 章 / 篇 / 卷 完全对齐) ── */
+#cn-drawer .cn-rec-group .cn-rec-title,
+#cn-drawer .cn-jn-row .cn-fm-ed-title {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.94 !important;
+  letter-spacing: 0.01em !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  min-width: 0 !important;
+}
+
+#cn-drawer .cn-jn-row .cn-fm-ed-hero {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+}
+
+#cn-drawer .cn-tier-pill,
+#cn-drawer .cn-rec-ser {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+
+#cn-drawer .cn-l1-hd-time,
+#cn-drawer .cn-jn-floor {
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+  color: color-mix(in srgb, var(--cn-fg) 54%, transparent) !important;
+  opacity: 1 !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+#cn-drawer .cn-rec-meta-txt {
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+}
+
+#cn-drawer .cn-tier-row > details > summary {
+  list-style: none !important;
+  cursor: pointer !important;
+}
+
+#cn-drawer .cn-tier-row > details > summary::-webkit-details-marker {
+  display: none !important;
+}
+
+#cn-drawer .cn-tier-row > details[open] .cn-tier-foot {
+  margin-top: 10px !important;
+  padding-top: 8px !important;
+  border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
+}
