@@ -4331,3 +4331,13 @@ button.cn-fm-sum {
   line-height: 1.58 !important;
   color: color-mix(in srgb, currentColor 76%, transparent) !important;
 }
+
+/* ── v10.1.3: Align 误解或猜测 cleanly beneath 未知 value column ── */
+#cn-drawer .cn-ig-note.cn-ig-sub,
+.cn-inline-wrap .cn-ig-note.cn-ig-sub {
+  margin-top: 1px !important;
+  padding-left: 28px !important;
+  font-size: 11.8px !important;
+  line-height: 1.56 !important;
+  color: color-mix(in srgb, currentColor 68%, transparent) !important;
+}

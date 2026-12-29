@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.2';
+const VERSION = '10.1.3';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -1338,21 +1338,34 @@ function renderPipeItemsHtml(lines, mode) {
 
         if (mode === 'infogap') {
             if (parts.length >= 2) {
-                // Zero hardcoded labels: adapt purely to whatever segments/labels the model outputs
-                let eyebrow = '';
-                let segs = parts;
-                if (parts.length >= 3 && parts[0].length <= 8 && !/[，。！？；：:]/.test(parts[0])) {
-                    eyebrow = parts[0];
-                    segs = parts.slice(1);
-                }
-                const fmtSeg = (seg) => {
+                const segs = (parts.length >= 5 && /^(?:事实或秘密|具体事实或秘密|事实|秘密)$/.test(parts[0]))
+                    ? parts.slice(1)
+                    : parts;
+                const fmtCol = (seg, defaultKey) => {
                     const m = /^([^：:]{1,8})[：:]\s*([\s\S]+)$/.exec(seg);
                     if (m) return `<div class="cn-ig-row"><span class="cn-ig-k">${esc(m[1].trim())}</span><span class="cn-ig-v">${fmtRich(m[2].trim())}</span></div>`;
-                    return `<div class="cn-ig-line">${fmtRich(seg)}</div>`;
+                    return `<div class="cn-ig-row"><span class="cn-ig-k">${esc(defaultKey)}</span><span class="cn-ig-v">${fmtRich(seg)}</span></div>`;
                 };
                 const mainFact = segs[0] || '';
-                const detailLines = segs.slice(1).filter(x => x && x !== '无').map(fmtSeg);
-                rows.push(`<div class="cn-st-item cn-ig-item">${eyebrow ? `<div class="cn-ig-eyebrow">${esc(eyebrow)}</div>` : ''}<div class="cn-ig-fact">${fmtRich(mainFact)}</div>${detailLines.length ? `<div class="cn-ig-meta">${detailLines.join('')}</div>` : ''}</div>`);
+                const know = segs[1];
+                const unknow = segs[2];
+                const guessList = segs.slice(3).filter(x => x && x !== '无');
+
+                const sub = [];
+                if (know && know !== '无') sub.push(fmtCol(know, '知情'));
+                if (unknow && unknow !== '无') {
+                    sub.push(fmtCol(unknow, '未知'));
+                    if (guessList.length) {
+                        for (const g of guessList) {
+                            sub.push(`<div class="cn-ig-note cn-ig-sub">${fmtRich(g)}</div>`);
+                        }
+                    }
+                } else if (guessList.length) {
+                    for (const g of guessList) {
+                        sub.push(`<div class="cn-ig-note">${fmtRich(g)}</div>`);
+                    }
+                }
+                rows.push(`<div class="cn-st-item cn-ig-item"><div class="cn-ig-fact">${fmtRich(mainFact)}</div>${sub.length ? `<div class="cn-ig-meta">${sub.join('')}</div>` : ''}</div>`);
                 continue;
             }
         } else if (mode === 'seed') {
