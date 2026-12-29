@@ -130,10 +130,10 @@ const DEFAULT_SETTINGS = {
 
     headerDepth: 999,
 
-    // 四段式楼层发送窗口与自动隐藏（每段均可自定义）
-    sendFullWithSumFloors: 1,     // 段1：最近 N 章发「正文 + 完整摘要」（格式参考 + 最新滚动伏笔/信息差）
-    sendBodyOnlyFloors: 4,        // 段2：其后 N 章仅发「正文」（自动剥离旧摘要）
-    sendSummaryOnlyFloors: 5,     // 段3：再往前 N 章仅发「精简摘要」（剥离正文及过时伏笔/信息差）
+    // 三段式发送窗口与内置入篇即隐藏（黄金均衡默认：1 + 3 + 6，配合分篇阈值 10 / 跳过 4）
+    sendFullWithSumFloors: 1,     // 段1：近 N 章发「正文 + 完整摘要」（格式参考 + 最新滚动伏笔/信息差）
+    sendBodyOnlyFloors: 3,        // 段2：顺延 N 章仅发「正文」（自动剥离旧摘要）
+    sendSummaryOnlyFloors: 6,     // 段3：再 N 章仅发「精简摘要」（剥离正文及过时伏笔/信息差）
     autoHideExtraFloors: 0,       // 段4缓冲：再往前额外保留几章不隐藏（0=紧接以上三段之后隐藏）
     keepRecentFloors: 6,          // 兼容旧配置回退值
     autoHideSummarized: true,     // 入篇后自动隐藏更早旧章并转入向量召回
@@ -144,7 +144,7 @@ const DEFAULT_SETTINGS = {
     // 三层总结与高层自动压缩
     autoSummarize: false,
     l2Threshold: 10,              // 累计 N 条未归档摘要 → 触发 L2 大总结
-    l2SkipNewest: 2,              // 跳过最新 N 个 AI 楼层防重刷
+    l2SkipNewest: 4,              // 跳过最新 N 章暂不入篇（默认对齐正文区 1+3=4 章，防重刷且归档不断层）
     l3Threshold: 4,               // 累计 N 条未归档大总结 → 触发 L3 高层归并
     autoL3Compress: true,         // 活跃 L3 超出目标 Token 时自动递归压缩
     l3TargetTokens: 4000,         // L3 高层目标 Token 上限
@@ -1496,7 +1496,7 @@ function getSendWindowConfig(s = getSettings()) {
     const fullWithSum = toNonNeg(s.sendFullWithSumFloors, 1);
     const fallbackBodyOnly = Math.max(0, toNonNeg(s.keepRecentFloors, 5) - fullWithSum);
     const bodyOnly = s.sendBodyOnlyFloors == null ? fallbackBodyOnly : toNonNeg(s.sendBodyOnlyFloors, fallbackBodyOnly);
-    const summaryOnly = toNonNeg(s.sendSummaryOnlyFloors, 5);
+    const summaryOnly = toNonNeg(s.sendSummaryOnlyFloors, 6);
     const hideExtra = toNonNeg(s.autoHideExtraFloors, 0);
     const totalProtected = Math.max(1, fullWithSum + bodyOnly + summaryOnly + hideExtra);
     return { fullWithSum, bodyOnly, summaryOnly, hideExtra, totalProtected };
@@ -1971,7 +1971,7 @@ function inspectChatFloors() {
     }
 
     const aiFloors = floors.filter(f => f.role === 'assistant');
-    const cutoff = Math.max(0, aiFloors.length - Number(s.l2SkipNewest ?? 2));
+    const cutoff = Math.max(0, aiFloors.length - Number(s.l2SkipNewest ?? 4));
     const eligibleForL2 = aiFloors.slice(0, cutoff).filter(f => f.hasSummary && !f.l2Id);
     const hier = getActiveMemoryHierarchy(d);
     const latestSummaryFloor = [...aiFloors].reverse().find(f => f.hasSummary) || null;
@@ -3957,21 +3957,35 @@ function renderSettingsTab() {
         <div class="cn-ios-foot">${(() => {
             const w = getSendWindowConfig(s);
             const l2Need = Math.max(2, Number(s.l2Threshold ?? 10));
-            const l2Skip = Math.max(0, Number(s.l2SkipNewest ?? 2));
+            const l2Skip = Math.max(0, Number(s.l2SkipNewest ?? 4));
             const triggerAt = l2Need + l2Skip;
+            const maxVisible = Math.max(0, triggerAt - 1);
             const bodyZone = w.fullWithSum + w.bodyOnly;
             const parts = [];
-            let cur = 0;
-            const fmtRng = (a, b) => a === b ? `${a}` : `${a}–${b}`;
-            if (w.fullWithSum > 0) { parts.push(`${fmtRng(1, w.fullWithSum)} 正文+摘要`); cur = w.fullWithSum; }
-            if (w.bodyOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.bodyOnly)} 仅正文`); cur += w.bodyOnly; }
-            if (w.summaryOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.summaryOnly)} 精简摘要`); cur += w.summaryOnly; }
-            const winText = parts.length ? parts.join(' → ') : '仅精简摘要';
-            const flow = `动线（按章）：${winText}；满 ${triggerAt} 章时前 ${l2Need} 章入篇即隐藏，留 ${l2Skip} 章循环。`;
-            const hint = l2Skip < bodyZone
-                ? `<div style="margin-top:3px;opacity:.85;">建议：分篇跳过（${l2Skip}）小于正文区（${bodyZone}），可调至 ${bodyZone} 保持归档连贯。</div>`
-                : '';
-            return `${flow}${hint}`;
+            if (w.fullWithSum > 0) parts.push(`近 ${w.fullWithSum} 章正文+摘要`);
+            if (w.bodyOnly > 0) parts.push(`${parts.length ? '顺延' : '近'} ${w.bodyOnly} 章仅正文`);
+            if (w.summaryOnly > 0) parts.push(`${parts.length ? '再' : '近'} ${w.summaryOnly} 章精简摘要`);
+            const winText = parts.length ? parts.join(' · ') : '仅精简摘要';
+            const flow = `动线：${winText}；满 ${triggerAt} 章时前 ${l2Need} 章入篇即隐藏，留 ${l2Skip} 章续接。`;
+
+            let advice = '';
+            const recMinNeed = Math.max(8, bodyZone * 2);
+            const recMaxNeed = Math.max(12, bodyZone * 3);
+            if (bodyZone === 0) {
+                advice = `建议：正文区为 0 章，模型缺少近期原文参考，建议至少保留 1 章正文+摘要与 2–3 章仅正文。`;
+            } else if (l2Skip < bodyZone) {
+                advice = `建议：分篇跳过（${l2Skip}）小于正文区（${bodyZone}），归档瞬间会少 ${bodyZone - l2Skip} 章原文过渡，建议调至 ${bodyZone} 保持连贯。`;
+            } else if (bodyZone > 6) {
+                advice = `建议：正文区（${bodyZone} 章）偏长，Token 消耗较高，日常建议控制在 3–5 章。`;
+            } else if (w.summaryOnly > 0 && maxVisible <= bodyZone) {
+                advice = `建议：满 ${triggerAt} 章即归档，精简摘要段暂未生效；可调高「分篇阈值」或缩减正文区。`;
+            } else if (l2Need < Math.max(6, bodyZone * 2)) {
+                advice = `建议：分篇阈值（${l2Need}）偏小、分篇较碎，建议设为 ${recMinNeed}–${recMaxNeed} 章兼顾完整度与省流。`;
+            } else {
+                const activeSum = Math.min(w.summaryOnly, Math.max(0, maxVisible - bodyZone));
+                advice = `状态：配置均衡——归档后稳留 ${l2Skip} 章原文${activeSum > 0 ? `，攒篇期间用至多 ${activeSum} 章精简摘要省流` : ''}，零重叠且连贯。`;
+            }
+            return `${flow}<div style="margin-top:3px;opacity:.88;">${advice}</div>`;
         })()}</div>
       </section>
 
@@ -3981,7 +3995,7 @@ function renderSettingsTab() {
           ${swRow('autoSummarize', '自动总结', s.autoSummarize)}
           ${swRow('confirmBeforeSave', '先入草稿确认', s.confirmBeforeSave)}
           ${numRow('l2Threshold', '分篇阈值（章）', s.l2Threshold ?? 10, { min: 2, max: 50, sub: '每累计满多少章合并生成 1 篇' })}
-          ${numRow('l2SkipNewest', '分篇跳过最新（章）', s.l2SkipNewest ?? 2, { min: 0, max: 20, sub: '最新几章暂不入篇，防重刷并决定归档后场上保留章数' })}
+          ${numRow('l2SkipNewest', '分篇跳过最新（章）', s.l2SkipNewest ?? 4, { min: 0, max: 20, sub: '最新几章暂不入篇，防重刷并决定归档后场上保留章数' })}
           ${numRow('l3Threshold', '分卷阈值（篇）', s.l3Threshold ?? 4, { min: 2, max: 20 })}
           ${swRow('autoL3Compress', '分卷超限自动压缩', s.autoL3Compress !== false)}
           ${numRow('l3TargetTokens', '分卷压缩上限 (Tokens)', s.l3TargetTokens ?? 4000, { min: 600, max: 20000, step: 200 })}
