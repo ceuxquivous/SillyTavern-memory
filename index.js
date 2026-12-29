@@ -3153,50 +3153,70 @@ function hideRawSummaryInDom(mesText) {
     for (const el of mesText.querySelectorAll('摘要')) {
         el.classList.add('cn-raw-sum-hidden');
     }
-    // 2. Escaped literal "&lt;摘要&gt;...&lt;/摘要&gt;" (single/multi-paragraph, with leading full-width spaces or inline text)
-    const rawHtml = mesText.innerHTML || '';
-    if (!/&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;|<摘要(?=[\s>])/i.test(rawHtml)) return;
+    // 2. Literal text "<摘要>...</摘要>" inside DOM text nodes (DOM-safe: NEVER overwrite innerHTML,
+    //    so sibling UI nodes like 长佩段评 button.paragraph-count are never detached/duplicated)
+    const rawTxt = mesText.textContent || '';
+    if (!/<摘要(?=[\s>])/.test(rawTxt)) return;
 
-    const openEscRe = /&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;/i;
-    const closeEscRe = /&lt;\/摘要\s*&gt;/i;
-    const fullEscRe = /[\u3000\s]*&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;[\s\S]*?&lt;\/摘要\s*&gt;[\u3000\s]*/gi;
-    const tailEscRe = /[\u3000\s]*&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;[\s\S]*$/i;
-    const headEscRe = /^[\s\S]*?&lt;\/摘要\s*&gt;[\u3000\s]*/i;
+    const openRe = /<摘要(?=[\s>])[^>]*>/i;
+    const closeRe = /<\/摘要\s*>/i;
+    const fullRe = /[　\s]*<摘要(?=[\s>])[^>]*>[\s\S]*?<\/摘要\s*>[　\s]*/gi;
+    const tailRe = /[　\s]*<摘要(?=[\s>])[^>]*>[\s\S]*$/i;
+    const headRe = /^[\s\S]*?<\/摘要\s*>[　\s]*/i;
+
+    const stripTextNodes = (root, replacer) => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) {
+            if (n.parentElement?.closest('.cn-inline-wrap, .cn-raw-sum-hidden, button, script, style')) continue;
+            nodes.push(n);
+        }
+        for (const tn of nodes) {
+            const orig = tn.nodeValue || '';
+            const next = replacer(orig);
+            if (next !== orig) tn.nodeValue = next;
+        }
+    };
 
     const blocks = Array.from(mesText.querySelectorAll('p, div, pre, blockquote'))
         .filter(el => !el.closest('.cn-inline-wrap') && !el.classList.contains('cn-inline-wrap') && !el.classList.contains('cn-raw-sum-hidden'));
 
-    let inEscBlock = false;
+    let inBlock = false;
     for (const el of blocks) {
         if (el.tagName === 'DIV' && el.querySelector('p, div, pre, blockquote')) continue;
-        const h = el.innerHTML || '';
-        const hasOpen = openEscRe.test(h);
-        const hasClose = closeEscRe.test(h);
+        const t = el.textContent || '';
+        const hasOpen = openRe.test(t);
+        const hasClose = closeRe.test(t);
         if (hasOpen && hasClose) {
-            const cleaned = h.replace(fullEscRe, '').replace(/^(?:<br\s*\/?>|\s)+|(?:<br\s*\/?>|\s)+$/gi, '').trim();
+            const cleaned = t.replace(fullRe, '').trim();
             if (!cleaned) el.classList.add('cn-raw-sum-hidden');
-            else el.innerHTML = cleaned;
+            else stripTextNodes(el, s => s.replace(fullRe, ''));
         } else if (hasOpen && !hasClose) {
-            const cleaned = h.replace(tailEscRe, '').replace(/(?:<br\s*\/?>|\s)+$/gi, '').trim();
+            const cleaned = t.replace(tailRe, '').trim();
             if (!cleaned) el.classList.add('cn-raw-sum-hidden');
-            else el.innerHTML = cleaned;
-            inEscBlock = true;
-        } else if (inEscBlock) {
+            else stripTextNodes(el, s => s.replace(tailRe, ''));
+            inBlock = true;
+        } else if (inBlock) {
             if (hasClose) {
-                const cleaned = h.replace(headEscRe, '').replace(/^(?:<br\s*\/?>|\s)+/gi, '').trim();
+                const cleaned = t.replace(headRe, '').trim();
                 if (!cleaned) el.classList.add('cn-raw-sum-hidden');
-                else el.innerHTML = cleaned;
-                inEscBlock = false;
+                else stripTextNodes(el, s => s.replace(headRe, ''));
+                inBlock = false;
             } else {
                 el.classList.add('cn-raw-sum-hidden');
             }
         }
     }
-    // 3. Fallback for unclosed or bare-text &lt;摘要&gt; directly inside mesText
-    if (openEscRe.test(mesText.innerHTML || '')) {
-        mesText.innerHTML = (mesText.innerHTML || '')
-            .replace(fullEscRe, '')
-            .replace(tailEscRe, (m) => (/(?:章节|时间|地点|剧情)[:：]/.test(m) ? '' : m));
+    // 3. Fallback for bare direct child text nodes inside mesText (zero innerHTML mutation)
+    for (const child of Array.from(mesText.childNodes)) {
+        if (child.nodeType !== Node.TEXT_NODE) continue;
+        const orig = child.nodeValue || '';
+        if (!openRe.test(orig)) continue;
+        const next = orig
+            .replace(fullRe, '')
+            .replace(tailRe, (m) => (/(?:章节|时间|地点|剧情)[:：]/.test(m) ? '' : m));
+        if (next !== orig) child.nodeValue = next;
     }
 }
 
@@ -3205,7 +3225,7 @@ function renderInlineCollapseBarHtml(fields, rawInner, { detKey = '', fallbackCh
     const chap = !isEmpty(fields?.serial) ? fields.serial : (fallbackChap || '摘要');
     const title = !isEmpty(fields?.title) ? fields.title : '';
     const fullTime = !isEmpty(fields?.time) ? cleanDisplayTime(fields.time) : '';
-    const fullLoc = !isEmpty(fields?.loc) ? String(fields.loc).trim() : '';
+    const fullLoc = !isEmpty(fields?.scene || fields?.loc) ? String(fields.scene || fields.loc).trim() : '';
     const outerKey = detKey ? `fm_${detKey}` : '';
     const isOpen = outerKey ? openDetailsSet.has(outerKey) : false;
 
@@ -3411,7 +3431,7 @@ function renderTokenAndRecallCards(info, d) {
 function renderJournalL1Row(f, isFolded = false, { hideAbsorbedPill = false } = {}) {
     const serial = (f.fields?.serial && f.fields.serial !== '无') ? f.fields.serial : (f.summarySeq ? `第${f.summarySeq}章` : `第${f.index}楼`);
     const fullTime = (f.fields?.time && f.fields.time !== '无') ? cleanDisplayTime(f.fields.time) : '';
-    const fullLoc = (f.fields?.loc && f.fields.loc !== '无') ? String(f.fields.loc).trim() : '';
+    const fullLoc = ((f.fields?.scene || f.fields?.loc) && (f.fields?.scene || f.fields?.loc) !== '无') ? String(f.fields?.scene || f.fields?.loc).trim() : '';
     const isAbsorbed = Boolean(isFolded || f.absorbedTier);
     const showAbsorbedPill = isAbsorbed && !hideAbsorbedPill;
     const statusPills = `${showAbsorbedPill ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}`;
