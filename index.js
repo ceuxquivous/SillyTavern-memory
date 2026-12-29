@@ -242,6 +242,7 @@ function createEmptyChatData() {
         l3: [],
         // Track floor indices hidden by this plugin (so undo/restore never clobbers user's manual /hide)
         pluginHiddenFloors: [],
+        manualShownFloors: [],
         // Pending drafts awaiting user confirmation [{ id, level: 'L2'|'L3'|'L4'|'L5', payload, createdAt }]
         drafts: [],
         // Undo snapshots (last 10 mutations)
@@ -1823,24 +1824,29 @@ function computeContextTokenStats() {
     const chat = ctx?.chat || [];
     const { absorbedL1Floors } = getActiveMemoryHierarchy(d);
 
-    const recentVisAiIdx = [];
-    for (let i = chat.length - 1; i >= 0; i--) {
-        if (chat[i] && !chat[i].is_user && !chat[i].is_system) recentVisAiIdx.push(i);
-    }
-    const win = getSendWindowConfig(s);
-    const { fullWithSumSet, bodyOnlySet, summaryOnlySet, protectedSet } = partitionSendWindow(recentVisAiIdx, win);
     const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
+    const manualShownSet = new Set(d.manualShownFloors || []);
 
+    // 最高优先：已入篇且未在手动白名单中的章节立即隐藏并转入向量召回
     const skippedIdx = new Set();
     for (let i = 0; i < chat.length; i++) {
         const m = chat[i];
         if (!m || m.is_system || m.is_user) continue;
-        const skippedAbsorbed = s.autoHideSummarized && absorbedL1Floors.has(i) && !protectedSet.has(i) && hasHigherMemory;
-        if (skippedAbsorbed) {
+        if (hasHigherMemory && absorbedL1Floors.has(i) && !manualShownSet.has(i)) {
             skippedIdx.add(i);
-            for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) skippedIdx.add(u);
+            for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
+                if (!manualShownSet.has(u)) skippedIdx.add(u);
+            }
         }
     }
+
+    // 第二优先：发送窗口仅作用于当前未隐藏的可见章节
+    const recentVisAiIdx = [];
+    for (let i = chat.length - 1; i >= 0; i--) {
+        if (chat[i] && !chat[i].is_user && !chat[i].is_system && !skippedIdx.has(i)) recentVisAiIdx.push(i);
+    }
+    const win = getSendWindowConfig(s);
+    const { fullWithSumSet, bodyOnlySet, summaryOnlySet } = partitionSendWindow(recentVisAiIdx, win);
 
     let contextTokens = 0;
     let l1Tokens = 0;
@@ -2129,33 +2135,42 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
 
     const { absorbedL1Floors } = getActiveMemoryHierarchy(d);
 
+    const visibleOriginalFloors = new Set();
+    const toRemove = new Set();
+    const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
+    const manualShownSet = new Set(d.manualShownFloors || []);
+
+    // 最高优先：已入篇且未在手动白名单中的章节直接隐藏并转入向量召回
+    for (let i = 0; i < chat.length; i++) {
+        const msg = chat[i];
+        if (!msg || msg.is_user) continue;
+        const origIdx = typeof msg.index === 'number' ? msg.index : i;
+        if (hasHigherMemory && absorbedL1Floors.has(origIdx) && !manualShownSet.has(origIdx)) {
+            toRemove.add(i);
+            for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
+                const uOrig = typeof chat[u].index === 'number' ? chat[u].index : u;
+                if (!manualShownSet.has(uOrig)) toRemove.add(u);
+            }
+        }
+    }
+
+    // 第二优先：发送窗口仅作用于当前未隐藏的可见章节
     const recentAiIndices = [];
     for (let i = chat.length - 1; i >= 0; i--) {
-        if (chat[i] && !chat[i].is_user) recentAiIndices.push(i);
+        if (chat[i] && !chat[i].is_user && !toRemove.has(i)) recentAiIndices.push(i);
     }
     const win = getSendWindowConfig(s);
     const {
         fullWithSumSet: fullWithSumPos,
         bodyOnlySet: bodyOnlyPos,
         summaryOnlySet: summaryOnlyPos,
-        protectedSet: protectedPos,
     } = partitionSendWindow(recentAiIndices, win);
-
-    const visibleOriginalFloors = new Set();
-    const toRemove = new Set();
-    const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
 
     for (let i = 0; i < chat.length; i++) {
         const msg = chat[i];
-        if (!msg) continue;
+        if (!msg || toRemove.has(i)) continue;
         const origIdx = typeof msg.index === 'number' ? msg.index : i;
         if (!msg.is_user) {
-            const skippedAbsorbed = s.autoHideSummarized && absorbedL1Floors.has(origIdx) && !protectedPos.has(i) && hasHigherMemory;
-            if (skippedAbsorbed) {
-                toRemove.add(i);
-                for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) toRemove.add(u);
-                continue;
-            }
             visibleOriginalFloors.add(origIdx);
 
             let mes = String(msg.mes || '');
@@ -2183,9 +2198,7 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
         }
     }
 
-    if (s.autoHideSummarized) {
-        try { await syncLocalHiddenFloors(); } catch (_) { /* ignore */ }
-    }
+    try { await syncLocalHiddenFloors(); } catch (_) { /* ignore */ }
 
     let recallText = '';
     if (s.vectorEnabled) {
@@ -2513,6 +2526,69 @@ async function backfillFloors({ floorIndices, writeBackToMessage = false, onProg
 }
 
 // ── Hide / Unhide summarized floors (tracks plugin-hidden floors accurately) ──
+function parseFloorRangeSpec(spec, maxIdx) {
+    const out = new Set();
+    const parts = String(spec || '').split(/[,，、;；\s]+/).map(x => x.trim()).filter(Boolean);
+    for (const part of parts) {
+        const cleaned = part.replace(/#/g, '');
+        const mRange = /^(\d+)\s*[-–—~至到]\s*(\d+)$/.exec(cleaned);
+        if (mRange) {
+            let a = Number(mRange[1]);
+            let b = Number(mRange[2]);
+            if (a > b) [a, b] = [b, a];
+            a = Math.max(0, a);
+            b = Math.min(maxIdx, b);
+            for (let i = a; i <= b; i++) out.add(i);
+        } else if (/^\d+$/.test(cleaned)) {
+            const n = Number(cleaned);
+            if (n >= 0 && n <= maxIdx) out.add(n);
+        }
+    }
+    return [...out].sort((a, b) => a - b);
+}
+
+async function manualShowFloorsBySpec(spec) {
+    const ctx = getCtx();
+    const d = getChatData();
+    const chat = ctx?.chat || [];
+    if (!chat.length) return { matched: 0, restored: 0 };
+    const indices = parseFloorRangeSpec(spec, chat.length - 1);
+    if (!indices.length) return { matched: 0, restored: 0 };
+
+    const manualShownSet = new Set(d.manualShownFloors || []);
+    const pluginHiddenSet = new Set(d.pluginHiddenFloors || []);
+    let restored = 0;
+
+    for (const idx of indices) {
+        if (!chat[idx]) continue;
+        manualShownSet.add(idx);
+        pluginHiddenSet.delete(idx);
+        if (chat[idx].is_system) {
+            chat[idx].is_system = false;
+            restored++;
+            try {
+                const el = document.querySelector(`#chat .mes[mesid="${idx}"]`);
+                if (el) el.setAttribute('is_system', 'false');
+            } catch (_) { /* ignore */ }
+        }
+    }
+
+    d.manualShownFloors = [...manualShownSet].sort((a, b) => a - b);
+    d.pluginHiddenFloors = [...pluginHiddenSet].sort((a, b) => a - b);
+    await saveChatData();
+    try { await ctx.saveChat?.(); } catch (_) { /* ignore */ }
+    return { matched: indices.length, restored };
+}
+
+async function resetManualShownFloors() {
+    const d = getChatData();
+    const prev = (d.manualShownFloors || []).length;
+    d.manualShownFloors = [];
+    await saveChatData();
+    await syncLocalHiddenFloors();
+    return prev;
+}
+
 async function syncLocalHiddenFloors({ reload = false } = {}) {
     const ctx = getCtx();
     const s = getSettings();
@@ -2522,8 +2598,11 @@ async function syncLocalHiddenFloors({ reload = false } = {}) {
     if (!chat.length) return 0;
 
     const pluginHiddenSet = new Set(d.pluginHiddenFloors || []);
-    let changedCount = 0;
+    const manualShownSet = new Set(d.manualShownFloors || []);
+    const { absorbedL1Floors } = getActiveMemoryHierarchy(d);
+    const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
 
+    let changedCount = 0;
     const setFloorHidden = (idx, hide) => {
         if (!chat[idx] || Boolean(chat[idx].is_system) === hide) return;
         chat[idx].is_system = hide;
@@ -2536,62 +2615,27 @@ async function syncLocalHiddenFloors({ reload = false } = {}) {
         } catch (_) { /* ignore */ }
     };
 
-    // 关闭自动隐藏时，立即恢复此前由插件自动隐藏的全部楼层（不影响手动隐藏）
-    if (!s.autoHideSummarized) {
-        for (const idx of [...pluginHiddenSet]) {
-            if (chat[idx]?.is_system) setFloorHidden(idx, false);
-            else pluginHiddenSet.delete(idx);
-        }
-        if (changedCount > 0 || (d.pluginHiddenFloors?.length || 0) > 0) {
-            d.pluginHiddenFloors = [];
-            await saveChatData();
-            try { await ctx.saveChat?.(); } catch (_) { /* ignore */ }
-            if (reload) {
-                try { if (typeof ctx.reloadCurrentChat === 'function') await ctx.reloadCurrentChat(); } catch (_) { /* ignore */ }
-            }
-        }
-        return changedCount;
+    // 手动白名单楼层始终保持可见
+    for (const idx of manualShownSet) {
+        if (chat[idx]?.is_system) setFloorHidden(idx, false);
     }
 
-    const { absorbedL1Floors } = getActiveMemoryHierarchy(d);
-    const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
-    if (!hasHigherMemory) return 0;
-
-    // 纳入当前可见及此前由插件自动隐藏的 AI 楼层，使调大窗口时也能自动恢复
-    const managedAiIdx = [];
+    // 最高优先：已入篇章节（且不在手动白名单）立即自动隐藏，并同步隐藏其配对用户发言
     for (let i = 0; i < chat.length; i++) {
-        if (chat[i] && !chat[i].is_user && (!chat[i].is_system || pluginHiddenSet.has(i))) {
-            managedAiIdx.push(i);
-        }
-    }
-    if (!managedAiIdx.length) return 0;
-
-    const win = getSendWindowConfig(s);
-    const protectedSet = new Set(managedAiIdx.slice(-win.totalProtected));
-
-    for (const idx of managedAiIdx) {
-        if (protectedSet.has(idx)) {
-            if (pluginHiddenSet.has(idx)) {
-                setFloorHidden(idx, false);
-                for (let u = idx - 1; u >= 0 && chat[u]?.is_user; u--) {
-                    if (pluginHiddenSet.has(u)) setFloorHidden(u, false);
-                }
+        const msg = chat[i];
+        if (!msg || msg.is_user) continue;
+        const shouldAutoHide = hasHigherMemory && absorbedL1Floors.has(i) && !manualShownSet.has(i);
+        if (shouldAutoHide) {
+            setFloorHidden(i, true);
+            for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
+                if (!manualShownSet.has(u)) setFloorHidden(u, true);
             }
-        } else if (absorbedL1Floors.has(idx)) {
-            setFloorHidden(idx, true);
-        }
-    }
-
-    let maxHiddenAiIdx = -1;
-    for (let i = chat.length - 1; i >= 0; i--) {
-        if (chat[i] && !chat[i].is_user && chat[i].is_system) {
-            maxHiddenAiIdx = i;
-            break;
-        }
-    }
-    if (maxHiddenAiIdx > 0) {
-        for (let u = 0; u < maxHiddenAiIdx; u++) {
-            if (chat[u]?.is_user && !chat[u].is_system) setFloorHidden(u, true);
+        } else if (pluginHiddenSet.has(i)) {
+            // 若对应分篇被删除，自动恢复此前由插件隐藏的章节及配对用户发言
+            setFloorHidden(i, false);
+            for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
+                if (pluginHiddenSet.has(u)) setFloorHidden(u, false);
+            }
         }
     }
 
@@ -3904,27 +3948,42 @@ function renderSettingsTab() {
       </section>
 
       <section class="cn-ios-sec">
-        <div class="cn-ios-hd"><span>发送窗口与隐藏（由近及远顺延）</span></div>
+        <div class="cn-ios-hd"><span>发送窗口与隐藏（按章顺延 · 入篇即隐藏）</span></div>
         <div class="cn-ios-group">
           ${numRow('sendFullWithSumFloors', '正文与完整摘要（章）', getSendWindowConfig(s).fullWithSum, { min: 0, max: 10, sub: '保留正文及完整摘要，含最新伏笔与信息差' })}
           ${numRow('sendBodyOnlyFloors', '仅发送正文（章）', getSendWindowConfig(s).bodyOnly, { min: 0, max: 50, sub: '顺延发送完整正文，自动剥离摘要' })}
           ${numRow('sendSummaryOnlyFloors', '仅发送精简摘要（章）', getSendWindowConfig(s).summaryOnly, { min: 0, max: 50, sub: '顺延剥离正文及旧伏笔，仅保留精简摘要' })}
-          ${swRow('autoHideSummarized', '自动隐藏已入篇章节', s.autoHideSummarized, '超出窗口的已入篇章节自动隐藏，关闭即恢复显示')}
-          ${s.autoHideSummarized ? numRow('autoHideExtraFloors', '自动隐藏缓冲（章）', getSendWindowConfig(s).hideExtra, { min: 0, max: 50, sub: '窗口外额外保留不隐藏的章数，0 为立即生效' }) : ''}
+          <div class="cn-ios-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="cn-ios-lbl">手动显示楼层（按酒馆 #楼号）</span>
+              ${(getChatData().manualShownFloors?.length || 0) > 0 ? `<span class="cn-ios-sub" style="margin:0;">已手动锁定 ${getChatData().manualShownFloors.length} 楼</span>` : ''}
+            </div>
+            <div class="cn-inline-form" style="padding:0;gap:6px;">
+              <input type="text" class="cn-set-inp cn-manual-show-inp" placeholder="如 2 或 1-10（对应酒馆 #楼号）" style="flex:1;text-align:left;">
+              <button type="button" class="cn-btn cn-btn-xs" data-cn-act="manual-show-floors">显示</button>
+              <button type="button" class="cn-btn cn-btn-xs" data-cn-act="manual-show-reset">恢复自动</button>
+            </div>
+            <span class="cn-ios-sub">异常排查兜底：指定楼号强制恢复显示且不受入篇隐藏影响，「恢复自动」可还原</span>
+          </div>
         </div>
         <div class="cn-ios-foot">${(() => {
             const w = getSendWindowConfig(s);
+            const l2Need = Math.max(2, Number(s.l2Threshold ?? 10));
+            const l2Skip = Math.max(0, Number(s.l2SkipNewest ?? 2));
+            const triggerAt = l2Need + l2Skip;
+            const bodyZone = w.fullWithSum + w.bodyOnly;
             const parts = [];
             let cur = 0;
             const fmtRng = (a, b) => a === b ? `${a} 章` : `${a}–${b} 章`;
             if (w.fullWithSum > 0) { parts.push(`${fmtRng(1, w.fullWithSum)}正文+摘要`); cur = w.fullWithSum; }
             if (w.bodyOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.bodyOnly)}仅正文`); cur += w.bodyOnly; }
             if (w.summaryOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.summaryOnly)}精简摘要`); cur += w.summaryOnly; }
-            if (s.autoHideSummarized && w.hideExtra > 0) { parts.push(`${fmtRng(cur + 1, cur + w.hideExtra)}缓冲保留`); cur += w.hideExtra; }
-            const tail = s.autoHideSummarized
-                ? (cur > 0 ? `${cur} 章外已入篇隐藏转召回。` : `已入篇章节自动隐藏转召回。`)
-                : `更早章节不自动隐藏，手动隐藏后转召回。`;
-            return `生效规则（由近及远）：${parts.join(' → ')}${parts.length ? ' → ' : ''}${tail}`;
+            const winText = parts.length ? parts.join(' → ') : '全部走精简摘要';
+            const flow = `运行动线（按章）：未归档可见章按「${winText}」发送；累计满 ${triggerAt} 章时（跳过最新 ${l2Skip} 章），前 ${l2Need} 章入篇并立即隐藏转召回，场上保留最新 ${l2Skip} 章进入下一轮。`;
+            const hint = l2Skip < bodyZone
+                ? `<div style="margin-top:4px;opacity:.85;">提示：分篇跳过（${l2Skip} 章）小于正文区（${bodyZone} 章），归档瞬间场上仅剩 ${l2Skip} 章，需随新章推进重新填满；若希望归档后立刻保留完整正文区，可将「分篇跳过最新」调至 ${bodyZone}。</div>`
+                : '';
+            return `${flow}${hint}`;
         })()}</div>
       </section>
 
@@ -3933,9 +3992,9 @@ function renderSettingsTab() {
         <div class="cn-ios-group">
           ${swRow('autoSummarize', '自动总结', s.autoSummarize)}
           ${swRow('confirmBeforeSave', '先入草稿确认', s.confirmBeforeSave)}
-          ${numRow('l2Threshold', '分篇阈值', s.l2Threshold ?? 10, { min: 2, max: 50 })}
-          ${numRow('l2SkipNewest', '分篇跳过最新 AI 楼', s.l2SkipNewest ?? 2, { min: 0, max: 20 })}
-          ${numRow('l3Threshold', '分卷阈值', s.l3Threshold ?? 4, { min: 2, max: 20 })}
+          ${numRow('l2Threshold', '分篇阈值（章）', s.l2Threshold ?? 10, { min: 2, max: 50, sub: '每累计满多少章合并生成 1 篇' })}
+          ${numRow('l2SkipNewest', '分篇跳过最新（章）', s.l2SkipNewest ?? 2, { min: 0, max: 20, sub: '最新几章暂不入篇，防重刷并决定归档后场上保留章数' })}
+          ${numRow('l3Threshold', '分卷阈值（篇）', s.l3Threshold ?? 4, { min: 2, max: 20 })}
           ${swRow('autoL3Compress', '分卷超限自动压缩', s.autoL3Compress !== false)}
           ${numRow('l3TargetTokens', '分卷压缩上限 (Tokens)', s.l3TargetTokens ?? 4000, { min: 600, max: 20000, step: 200 })}
         </div>
@@ -4310,7 +4369,7 @@ function bindUIEvents() {
             else s[k] = el.value;
             if (k === 'summaryPageSize') { summaryPage = 1; }
             saveSettings();
-            if (['autoHideSummarized', 'sendFullWithSumFloors', 'sendBodyOnlyFloors', 'sendSummaryOnlyFloors', 'autoHideExtraFloors', 'keepRecentFloors', 'l3TargetTokens', 'autoL3Compress'].includes(k)) {
+            if (['autoHideSummarized', 'sendFullWithSumFloors', 'sendBodyOnlyFloors', 'sendSummaryOnlyFloors', 'autoHideExtraFloors', 'keepRecentFloors', 'l2Threshold', 'l2SkipNewest', 'l3TargetTokens', 'autoL3Compress'].includes(k)) {
                 await syncLocalHiddenFloors();
             }
             await syncExtensionPrompts();
@@ -4486,6 +4545,25 @@ function bindUIEvents() {
                 const n = await unhideRecentHiddenFloors(showN);
                 renderDrawer();
                 toast(n > 0 ? `已恢复显示最近 ${n} 条隐藏消息` : '当前没有隐藏楼层', 'info');
+                return;
+            }
+            if (act === 'manual-show-floors') {
+                const inp = document.querySelector('#cn-drawer .cn-manual-show-inp');
+                const spec = String(inp?.value || '').trim();
+                if (!spec) { toast('请输入楼号或范围（如 2 或 1-10）', 'info'); return; }
+                const { matched, restored } = await manualShowFloorsBySpec(spec);
+                if (!matched) { toast('未匹配到有效楼号，请检查输入格式', 'warn'); return; }
+                if (inp) inp.value = '';
+                renderChatDecorations();
+                renderDrawer();
+                toast(restored > 0 ? `已恢复显示 ${restored} 楼并加入手动锁定` : `已将 ${matched} 楼加入手动显示锁定`, 'success');
+                return;
+            }
+            if (act === 'manual-show-reset') {
+                const prev = await resetManualShownFloors();
+                renderChatDecorations();
+                renderDrawer();
+                toast(prev > 0 ? `已清除 ${prev} 条手动锁定并恢复入篇自动隐藏` : '当前没有手动锁定楼层', 'info');
                 return;
             }
             if (act === 'unhide-all') {
