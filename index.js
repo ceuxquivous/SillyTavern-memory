@@ -3953,18 +3953,6 @@ function renderSettingsTab() {
           ${numRow('sendFullWithSumFloors', '正文与完整摘要（章）', getSendWindowConfig(s).fullWithSum, { min: 0, max: 10, sub: '保留正文及完整摘要，含最新伏笔与信息差' })}
           ${numRow('sendBodyOnlyFloors', '仅发送正文（章）', getSendWindowConfig(s).bodyOnly, { min: 0, max: 50, sub: '顺延发送完整正文，自动剥离摘要' })}
           ${numRow('sendSummaryOnlyFloors', '仅发送精简摘要（章）', getSendWindowConfig(s).summaryOnly, { min: 0, max: 50, sub: '顺延剥离正文及旧伏笔，仅保留精简摘要' })}
-          <div class="cn-ios-row" style="flex-direction:column;align-items:stretch;gap:6px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span class="cn-ios-lbl">手动显示楼层（按酒馆 #楼号）</span>
-              ${(getChatData().manualShownFloors?.length || 0) > 0 ? `<span class="cn-ios-sub" style="margin:0;">已手动锁定 ${getChatData().manualShownFloors.length} 楼</span>` : ''}
-            </div>
-            <div class="cn-inline-form" style="padding:0;gap:6px;">
-              <input type="text" class="cn-set-inp cn-manual-show-inp" placeholder="如 2 或 1-10（对应酒馆 #楼号）" style="flex:1;text-align:left;">
-              <button type="button" class="cn-btn cn-btn-xs" data-cn-act="manual-show-floors">显示</button>
-              <button type="button" class="cn-btn cn-btn-xs" data-cn-act="manual-show-reset">恢复自动</button>
-            </div>
-            <span class="cn-ios-sub">异常排查兜底：指定楼号强制恢复显示且不受入篇隐藏影响，「恢复自动」可还原</span>
-          </div>
         </div>
         <div class="cn-ios-foot">${(() => {
             const w = getSendWindowConfig(s);
@@ -3974,14 +3962,14 @@ function renderSettingsTab() {
             const bodyZone = w.fullWithSum + w.bodyOnly;
             const parts = [];
             let cur = 0;
-            const fmtRng = (a, b) => a === b ? `${a} 章` : `${a}–${b} 章`;
-            if (w.fullWithSum > 0) { parts.push(`${fmtRng(1, w.fullWithSum)}正文+摘要`); cur = w.fullWithSum; }
-            if (w.bodyOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.bodyOnly)}仅正文`); cur += w.bodyOnly; }
-            if (w.summaryOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.summaryOnly)}精简摘要`); cur += w.summaryOnly; }
-            const winText = parts.length ? parts.join(' → ') : '全部走精简摘要';
-            const flow = `运行动线（按章）：未归档可见章按「${winText}」发送；累计满 ${triggerAt} 章时（跳过最新 ${l2Skip} 章），前 ${l2Need} 章入篇并立即隐藏转召回，场上保留最新 ${l2Skip} 章进入下一轮。`;
+            const fmtRng = (a, b) => a === b ? `${a}` : `${a}–${b}`;
+            if (w.fullWithSum > 0) { parts.push(`${fmtRng(1, w.fullWithSum)} 正文+摘要`); cur = w.fullWithSum; }
+            if (w.bodyOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.bodyOnly)} 仅正文`); cur += w.bodyOnly; }
+            if (w.summaryOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.summaryOnly)} 精简摘要`); cur += w.summaryOnly; }
+            const winText = parts.length ? parts.join(' → ') : '仅精简摘要';
+            const flow = `动线（按章）：${winText}；满 ${triggerAt} 章时前 ${l2Need} 章入篇即隐藏，留 ${l2Skip} 章循环。`;
             const hint = l2Skip < bodyZone
-                ? `<div style="margin-top:4px;opacity:.85;">提示：分篇跳过（${l2Skip} 章）小于正文区（${bodyZone} 章），归档瞬间场上仅剩 ${l2Skip} 章，需随新章推进重新填满；若希望归档后立刻保留完整正文区，可将「分篇跳过最新」调至 ${bodyZone}。</div>`
+                ? `<div style="margin-top:3px;opacity:.85;">建议：分篇跳过（${l2Skip}）小于正文区（${bodyZone}），可调至 ${bodyZone} 保持归档连贯。</div>`
                 : '';
             return `${flow}${hint}`;
         })()}</div>
@@ -4114,6 +4102,22 @@ function renderSettingsTab() {
               <div class="cn-actions cn-ios-pad" style="padding-top:0;">
                 <input type="text" class="cn-vec-test-q" placeholder="测试召回词…">
                 <button type="button" class="cn-btn cn-btn-xs" data-cn-act="vec-test">测试</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="cn-ios-fold" data-cn-det="set_manual_show" ${openDetailsSet.has('set_manual_show') ? 'open' : ''}>
+            <summary class="cn-ios-fold-hd"><span>手动显示楼层</span><span class="cn-ios-fold-val">${(getChatData().manualShownFloors?.length || 0) > 0 ? `已锁 ${getChatData().manualShownFloors.length} 楼` : '自动'}${SVG_CHEV_R}</span></summary>
+            <div class="cn-ios-fold-body">
+              <div class="cn-ios-pad cn-ios-stack">
+                <label class="cn-field">
+                  <span>按酒馆 #楼号强制显示（如 2 或 1-10）</span>
+                  <input type="text" class="cn-manual-show-inp" placeholder="输入楼号或区间，不受入篇隐藏影响">
+                </label>
+                <div class="cn-actions" style="padding:0;">
+                  <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="manual-show-floors">强制显示</button>
+                  <button type="button" class="cn-btn cn-btn-xs" data-cn-act="manual-show-reset">恢复自动</button>
+                </div>
               </div>
             </div>
           </details>
