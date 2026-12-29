@@ -1403,12 +1403,26 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
 
     const hideLoneGeneric = sections.length === 1 && LONE_GENERIC_LABELS.has(String(sections[0].label || '').toLowerCase());
 
+    const rawLoc = String(fields.scene || fields.loc || '').trim();
+    const locTxt = (rawLoc && rawLoc !== '无') ? rawLoc : '';
+    let locPlaced = false;
+
     const parts = [];
     for (const sec of sections) {
         const bodyHtml = renderSectionContentHtml(sec.label, sec.body);
         if (!bodyHtml) continue;
         const showLabel = sec.label && !hideLoneGeneric;
-        parts.push(`<div class="cn-jn-sec">${showLabel ? `<div class="cn-jn-lbl">${esc(sec.label)}</div>` : ''}${bodyHtml}</div>`);
+        let headHtml = '';
+        if (showLabel && locTxt && !locPlaced) {
+            locPlaced = true;
+            headHtml = `<div class="cn-jn-sec-hd"><div class="cn-jn-lbl">${esc(sec.label)}</div><span class="cn-jn-loc">${esc(locTxt)}</span></div>`;
+        } else if (showLabel) {
+            headHtml = `<div class="cn-jn-lbl">${esc(sec.label)}</div>`;
+        }
+        parts.push(`<div class="cn-jn-sec">${headHtml}${bodyHtml}</div>`);
+    }
+    if (locTxt && !locPlaced) {
+        parts.unshift(`<div class="cn-jn-loc cn-jn-loc-solo">${esc(locTxt)}</div>`);
     }
 
     if (!parts.length) return `<div class="cn-jn-txt">${esc(rawStr || '暂无正文摘要')}</div>`;
@@ -3237,7 +3251,6 @@ function renderInlineCollapseBarHtml(fields, rawInner, { detKey = '', fallbackCh
     ${fullTime ? `<span class="cn-inline-bar-right"><span class="cn-inline-bar-time">${esc(fullTime)}</span></span>` : ''}
   </button>
   <div class="cn-fm-body cn-inline-bar-body"${isOpen ? '' : ' hidden'}>
-    ${fullLoc ? `<div class="cn-l1-loc-line">${esc(fullLoc)}</div>` : ''}
     ${renderJournalSummaryBody(fields, rawInner)}
   </div>
 </div>`;
@@ -3444,7 +3457,6 @@ function renderJournalL1Row(f, isFolded = false, { hideAbsorbedPill = false } = 
         ${fullTime ? `<div class="cn-tier-time">${esc(fullTime)}</div>` : ''}
       </summary>
       <div class="cn-jn-expand">
-        ${fullLoc ? `<div class="cn-l1-loc-line">${esc(fullLoc)}</div>` : ''}
         ${f.fields ? renderJournalSummaryBody(f.fields, f.summaryInner || f.summaryRaw) : `<div class="cn-muted">暂无摘要。</div>`}
       </div>
     </details>`;

@@ -3746,3 +3746,34 @@ body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn:hover {
 .cn-inline-wrap .cn-ig-k {
   font-weight: 400 !important;
 }
+
+/* ── v11: Place 地点 right-aligned beside 剧情 heading (zero extra divider line) ── */
+#cn-drawer .cn-jn-sec-hd,
+.cn-inline-wrap .cn-jn-sec-hd {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  margin: 0 0 2px 0 !important;
+}
+
+#cn-drawer .cn-jn-sec-hd .cn-jn-lbl,
+.cn-inline-wrap .cn-jn-sec-hd .cn-jn-lbl {
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+}
+
+#cn-drawer .cn-jn-loc,
+.cn-inline-wrap .cn-jn-loc {
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  color: color-mix(in srgb, currentColor 54%, transparent) !important;
+  text-align: right !important;
+  min-width: 0 !important;
+}
+
+#cn-drawer .cn-jn-loc-solo,
+.cn-inline-wrap .cn-jn-loc-solo {
+  text-align: left !important;
+}
