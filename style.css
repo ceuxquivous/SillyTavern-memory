@@ -3425,3 +3425,6 @@
   min-width: 24px !important;
   white-space: nowrap !important;
 }
+
+.cn-topbar-btn::before { content: none !important; }
+.cn-topbar-btn svg { width: 18px; height: 18px; display: block; flex-shrink: 0; }

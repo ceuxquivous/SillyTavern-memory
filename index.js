@@ -3994,8 +3994,8 @@ function renderSettingsTab() {
         <div class="cn-ios-group">
           ${swRow('autoSummarize', '自动总结', s.autoSummarize)}
           ${swRow('confirmBeforeSave', '先入草稿确认', s.confirmBeforeSave)}
-          ${numRow('l2Threshold', '分篇阈值（章）', s.l2Threshold ?? 10, { min: 2, max: 50, sub: '每累计满多少章合并生成 1 篇' })}
-          ${numRow('l2SkipNewest', '分篇跳过最新（章）', s.l2SkipNewest ?? 4, { min: 0, max: 20, sub: '最新几章暂不入篇，防重刷并决定归档后场上保留章数' })}
+          ${numRow('l2Threshold', '分篇阈值（章）', s.l2Threshold ?? 10, { min: 2, max: 50 })}
+          ${numRow('l2SkipNewest', '分篇跳过最新（章）', s.l2SkipNewest ?? 4, { min: 0, max: 20 })}
           ${numRow('l3Threshold', '分卷阈值（篇）', s.l3Threshold ?? 4, { min: 2, max: 20 })}
           ${swRow('autoL3Compress', '分卷超限自动压缩', s.autoL3Compress !== false)}
           ${numRow('l3TargetTokens', '分卷压缩上限 (Tokens)', s.l3TargetTokens ?? 4000, { min: 600, max: 20000, step: 200 })}
@@ -5020,8 +5020,9 @@ function syncTopBarButton() {
     if (!bar) return;
     btn = document.createElement('div');
     btn.id = 'cn-topbar-btn';
-    btn.className = 'drawer-icon fa-solid fa-feather-pointed interactable cn-topbar-btn';
+    btn.className = 'drawer-icon interactable cn-topbar-btn';
     btn.title = '古法总结';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>';
     btn.addEventListener('click', toggleDrawer);
     bar.appendChild(btn);
 }
