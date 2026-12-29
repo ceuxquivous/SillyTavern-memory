@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.0';
+const VERSION = '10.1.2';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -25,8 +25,8 @@ const DEFAULT_PROMPTS = {
 兑现或失效｜#编号 第N章｜兑现或失效的结果
 （每条1句话，最多8条，兑现或失效后下轮删除。伏笔可长期悬置或自然失效，绝不为填栏硬编阴谋或刻意回收，无则写“无”）
 信息差：
-具体事实或秘密｜知情者及来源｜不知情者｜误解或猜测
-（直接填内容并用｜分隔，不要照抄字段名；只记重要认知错位，未见实证不自动解除。平缓期无则写“无”，严禁硬造误会）
+事实或秘密｜知道的人及来源｜不知道的人｜误解或猜测
+（只记重要认知错位，未见实证不自动解除。平缓期无则写“无”，严禁硬造误会）
 </摘要>`,
 
     headerIntro: `以下为已发生的前情档案（含分卷、分篇与按需召回的隐藏历史），记录了故事的时间脉络、人物关系、伏笔信息差与重要记忆锚点，供自然承接并保持长线叙事连贯。`,
@@ -132,11 +132,12 @@ const DEFAULT_SETTINGS = {
     headerDepth: 999,
 
     // 四段式楼层发送窗口与自动隐藏（每段均可自定义）
-    sendFullWithSumFloors: 1,     // 段1：最新 N 楼发「正文 + 完整摘要」（格式参考 + 最新滚动伏笔/信息差）
-    sendBodyOnlyFloors: 5,        // 段2：紧接其后 N 楼仅发「正文」（自动剥离旧摘要）
-    sendSummaryOnlyFloors: 6,     // 段3：再往前 N 楼仅发「精简摘要」（剥离正文及过时伏笔/信息差）
+    sendFullWithSumFloors: 1,     // 段1：最近 N 章发「正文 + 完整摘要」（格式参考 + 最新滚动伏笔/信息差）
+    sendBodyOnlyFloors: 4,        // 段2：其后 N 章仅发「正文」（自动剥离旧摘要）
+    sendSummaryOnlyFloors: 5,     // 段3：再往前 N 章仅发「精简摘要」（剥离正文及过时伏笔/信息差）
+    autoHideExtraFloors: 0,       // 段4缓冲：再往前额外保留几章不隐藏（0=紧接以上三段之后隐藏）
     keepRecentFloors: 6,          // 兼容旧配置回退值
-    autoHideSummarized: true,     // 段4：超出以上窗口且已入篇的更早旧楼自动隐藏并转入向量召回
+    autoHideSummarized: true,     // 入篇后自动隐藏更早旧章并转入向量召回
     recallSummaryScope: 'plot_only', // 向量召回摘要范围：'plot_only'(剧情及以上) | 'plot_anchor'(剧情+锚点) | 'full'(完整摘要)
     maxMemoryTokens: 6000,
     summaryPageSize: 10,
@@ -1336,17 +1337,22 @@ function renderPipeItemsHtml(lines, mode) {
         const parts = ln.split(/\s*[｜|]\s*/).map(x => x.trim()).filter(Boolean);
 
         if (mode === 'infogap') {
-            // Auto-strip echoed template prefix like "事实或秘密｜..."
-            const p = (parts.length >= 5 && /^(?:事实或秘密|具体事实或秘密|事实|秘密)$/.test(parts[0]))
-                ? parts.slice(1)
-                : parts;
-            if (p.length >= 2) {
-                const [fact, know, unknow, guess] = p;
-                const sub = [];
-                if (know && know !== '无') sub.push(`<div class="cn-ig-row"><span class="cn-ig-k">知情</span><span class="cn-ig-v">${fmtRich(know)}</span></div>`);
-                if (unknow && unknow !== '无') sub.push(`<div class="cn-ig-row"><span class="cn-ig-k">未知</span><span class="cn-ig-v">${fmtRich(unknow)}</span></div>`);
-                if (guess && guess !== '无') sub.push(`<div class="cn-ig-row"><span class="cn-ig-k">认知</span><span class="cn-ig-v">${fmtRich(guess)}</span></div>`);
-                rows.push(`<div class="cn-st-item cn-ig-item"><div class="cn-ig-fact">${fmtRich(fact)}</div>${sub.length ? `<div class="cn-ig-meta">${sub.join('')}</div>` : ''}</div>`);
+            if (parts.length >= 2) {
+                // Zero hardcoded labels: adapt purely to whatever segments/labels the model outputs
+                let eyebrow = '';
+                let segs = parts;
+                if (parts.length >= 3 && parts[0].length <= 8 && !/[，。！？；：:]/.test(parts[0])) {
+                    eyebrow = parts[0];
+                    segs = parts.slice(1);
+                }
+                const fmtSeg = (seg) => {
+                    const m = /^([^：:]{1,8})[：:]\s*([\s\S]+)$/.exec(seg);
+                    if (m) return `<div class="cn-ig-row"><span class="cn-ig-k">${esc(m[1].trim())}</span><span class="cn-ig-v">${fmtRich(m[2].trim())}</span></div>`;
+                    return `<div class="cn-ig-line">${fmtRich(seg)}</div>`;
+                };
+                const mainFact = segs[0] || '';
+                const detailLines = segs.slice(1).filter(x => x && x !== '无').map(fmtSeg);
+                rows.push(`<div class="cn-st-item cn-ig-item">${eyebrow ? `<div class="cn-ig-eyebrow">${esc(eyebrow)}</div>` : ''}<div class="cn-ig-fact">${fmtRich(mainFact)}</div>${detailLines.length ? `<div class="cn-ig-meta">${detailLines.join('')}</div>` : ''}</div>`);
                 continue;
             }
         } else if (mode === 'seed') {
@@ -1564,11 +1570,12 @@ function splitQuerySentences(chat) {
 
 function getSendWindowConfig(s = getSettings()) {
     const fullWithSum = Math.max(0, Number(s.sendFullWithSumFloors ?? 1));
-    const fallbackBodyOnly = Math.max(0, Number(s.keepRecentFloors ?? 6) - fullWithSum);
+    const fallbackBodyOnly = Math.max(0, Number(s.keepRecentFloors ?? 5) - fullWithSum);
     const bodyOnly = Math.max(0, Number(s.sendBodyOnlyFloors ?? fallbackBodyOnly));
-    const summaryOnly = Math.max(0, Number(s.sendSummaryOnlyFloors ?? 6));
-    const totalProtected = Math.max(1, fullWithSum + bodyOnly + summaryOnly);
-    return { fullWithSum, bodyOnly, summaryOnly, totalProtected };
+    const summaryOnly = Math.max(0, Number(s.sendSummaryOnlyFloors ?? 5));
+    const hideExtra = Math.max(0, Number(s.autoHideExtraFloors ?? 0));
+    const totalProtected = Math.max(1, fullWithSum + bodyOnly + summaryOnly + hideExtra);
+    return { fullWithSum, bodyOnly, summaryOnly, hideExtra, totalProtected };
 }
 
 /**
@@ -3194,10 +3201,6 @@ function renderInlineCollapseBarHtml(fields, rawInner, { detKey = '', fallbackCh
     const outerKey = detKey ? `fm_${detKey}` : '';
     const isOpen = outerKey ? openDetailsSet.has(outerKey) : false;
 
-    const metaRows = [];
-    if (fullTime) metaRows.push(`<div class="cn-inline-meta-time">${esc(fullTime)}</div>`);
-    if (fullLoc) metaRows.push(`<div class="cn-inline-meta-loc">${esc(fullLoc)}</div>`);
-
     return `<div class="cn-fm-det cn-inline-bar${isOpen ? ' open' : ''}"${outerKey ? ` data-cn-det="${outerKey}"` : ''}>
   <button type="button" class="cn-inline-bar-hd" data-cn-act="fm-toggle" aria-expanded="${isOpen}">
     <span class="cn-inline-bar-left">
@@ -3207,7 +3210,7 @@ function renderInlineCollapseBarHtml(fields, rawInner, { detKey = '', fallbackCh
     ${fullTime ? `<span class="cn-inline-bar-right"><span class="cn-inline-bar-time">${esc(fullTime)}</span></span>` : ''}
   </button>
   <div class="cn-fm-body cn-inline-bar-body"${isOpen ? '' : ' hidden'}>
-    ${metaRows.length ? `<div class="cn-inline-bar-meta">${metaRows.join('')}</div>` : ''}
+    ${fullLoc ? `<div class="cn-l1-loc-line">${esc(fullLoc)}</div>` : ''}
     ${renderJournalSummaryBody(fields, rawInner)}
   </div>
 </div>`;
@@ -3401,19 +3404,20 @@ function renderTokenAndRecallCards(info, d) {
 function renderJournalL1Row(f, isFolded = false, { hideAbsorbedPill = false } = {}) {
     const serial = (f.fields?.serial && f.fields.serial !== '无') ? f.fields.serial : (f.summarySeq ? `第${f.summarySeq}章` : `第${f.index}楼`);
     const floorTitle = (f.fields?.title && f.fields.title !== '无' ? f.fields.title : '');
-    const metaLine = formatCardMetaLine(f.fields);
+    const fullTime = (f.fields?.time && f.fields.time !== '无') ? cleanDisplayTime(f.fields.time) : '';
+    const fullLoc = (f.fields?.loc && f.fields.loc !== '无') ? String(f.fields.loc).trim() : '';
     const isAbsorbed = Boolean(isFolded || f.absorbedTier);
     const showAbsorbedPill = isAbsorbed && !hideAbsorbedPill;
-    const statusTags = `${showAbsorbedPill ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}${floorTitle ? `<span class="cn-jn-floor">${f.index}楼</span>` : ''}`;
+    const rightMeta = `${fullTime ? `<span class="cn-l1-hd-time">${esc(fullTime)}</span>` : ''}${showAbsorbedPill ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}`;
     return `<details class="cn-jn-row${isAbsorbed ? ' folded' : ''}${f.isHidden ? ' is-hidden' : ''}" data-cn-det="l1_${f.index}" ${openDetailsSet.has(`l1_${f.index}`) ? 'open' : ''}>
       <summary class="cn-jn-l1-sum">
         <div class="cn-fm-ed-row cn-jn-l1-r1">
           <span class="cn-fm-ed-hero"><span class="cn-tier-pill l1 cn-hero-ser">${esc(serial)}</span><span class="cn-fm-ed-title">${esc(floorTitle || `第 ${f.index} 楼`)}</span></span>
-          ${statusTags ? `<span class="cn-jn-l1-badges">${statusTags}</span>` : ''}
+          ${rightMeta ? `<span class="cn-jn-l1-badges">${rightMeta}</span>` : ''}
         </div>
-        ${metaLine ? `<div class="cn-l1-meta-line">${esc(metaLine)}</div>` : ''}
       </summary>
       <div class="cn-jn-expand">
+        ${fullLoc ? `<div class="cn-l1-loc-line">${esc(fullLoc)}</div>` : ''}
         ${f.fields ? renderJournalSummaryBody(f.fields, f.summaryInner || f.summaryRaw) : `<div class="cn-muted">暂无摘要。</div>`}
       </div>
     </details>`;
@@ -3936,18 +3940,27 @@ function renderSettingsTab() {
       </section>
 
       <section class="cn-ios-sec">
-        <div class="cn-ios-hd"><span>楼层发送窗口与隐藏</span></div>
+        <div class="cn-ios-hd"><span>发送窗口与隐藏（按章计 · 精准识别 AI 层）</span></div>
         <div class="cn-ios-group">
-          ${numRow('sendFullWithSumFloors', '正文 + 摘要楼数', getSendWindowConfig(s).fullWithSum, { min: 0, max: 10, sub: '最新楼层：保留完整正文与完整摘要（含最新伏笔/信息差）' })}
-          ${numRow('sendBodyOnlyFloors', '仅发正文楼数', getSendWindowConfig(s).bodyOnly, { min: 0, max: 50, sub: '紧接其后：只发完整正文，自动剥离旧摘要' })}
-          ${numRow('sendSummaryOnlyFloors', '仅发摘要楼数', getSendWindowConfig(s).summaryOnly, { min: 0, max: 50, sub: '中程过渡：剥离长正文，只发精简摘要（不含过时伏笔/信息差）' })}
-          ${swRow('autoHideSummarized', '入篇后自动隐藏更早旧楼', s.autoHideSummarized)}
+          ${numRow('sendFullWithSumFloors', '最近几章发正文 + 摘要', getSendWindowConfig(s).fullWithSum, { min: 0, max: 10, sub: '保留完整正文与完整摘要（含最新伏笔与信息差）' })}
+          ${numRow('sendBodyOnlyFloors', '其后几章仅发正文', getSendWindowConfig(s).bodyOnly, { min: 0, max: 50, sub: '紧接其后：只发完整正文，自动剥离旧摘要' })}
+          ${numRow('sendSummaryOnlyFloors', '再往前几章仅发摘要', getSendWindowConfig(s).summaryOnly, { min: 0, max: 50, sub: '中程过渡：剥离长正文，仅发精简摘要（不含过时伏笔/信息差）' })}
+          ${swRow('autoHideSummarized', '入篇后自动隐藏更早旧章', s.autoHideSummarized, '你的发言会随对应章同步发送或隐藏')}
+          ${s.autoHideSummarized ? numRow('autoHideExtraFloors', '再往前多留几章不隐藏', getSendWindowConfig(s).hideExtra, { min: 0, max: 50, sub: '填 0 表示紧接以上三段之后立刻自动隐藏' }) : ''}
         </div>
         <div class="cn-ios-foot">${(() => {
             const w = getSendWindowConfig(s);
-            return `发送顺序（从新到旧）：最新 ${w.fullWithSum} 楼发正文+摘要 → 往前 ${w.bodyOnly} 楼仅发正文 → 再往前 ${w.summaryOnly} 楼仅发精简摘要` + (s.autoHideSummarized
-                ? ` → 更早且已入篇的旧楼自动隐藏并转入向量召回。`
-                : ` → 更早楼层不自动隐藏，手动隐藏后转入向量召回。`);
+            const parts = [];
+            let cur = 0;
+            const fmtRng = (a, b) => a === b ? `第 ${a} 章` : `第 ${a}–${b} 章`;
+            if (w.fullWithSum > 0) { parts.push(`${fmtRng(1, w.fullWithSum)}发正文+摘要`); cur = w.fullWithSum; }
+            if (w.bodyOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.bodyOnly)}仅发正文`); cur += w.bodyOnly; }
+            if (w.summaryOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.summaryOnly)}仅发精简摘要`); cur += w.summaryOnly; }
+            const hideAfter = cur + w.hideExtra;
+            const tail = s.autoHideSummarized
+                ? `第 ${hideAfter} 章之后且已入篇的整轮自动隐藏并转入向量召回。`
+                : `更早章节不自动隐藏，手动隐藏后转入向量召回。`;
+            return `当前生效（从最新往回数，1 章 = 你发言 + AI 回复）：${parts.join(' → ')}${parts.length ? ' → ' : ''}${tail}`;
         })()}</div>
       </section>
 
