@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.0.0';
+const VERSION = '10.0.1';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -2997,25 +2997,50 @@ function hideRawSummaryInDom(mesText) {
     for (const el of mesText.querySelectorAll('摘要')) {
         el.classList.add('cn-raw-sum-hidden');
     }
-    // 2. Escaped literal "<摘要>...</摘要>" spanning child blocks (e.g. <p>)
-    let inBlock = false;
-    const children = Array.from(mesText.children);
-    for (const child of children) {
-        if (child.classList.contains('cn-inline-wrap') || child.classList.contains('cn-raw-sum-hidden')) continue;
-        const txt = child.textContent || '';
-        const hasOpen = /<摘要(?=[\s>])[^>]*>/i.test(txt);
-        const hasClose = /<\/摘要\s*>/i.test(txt);
-        if (hasOpen) {
-            if (hasClose && txt.trim().startsWith('<摘要')) {
-                child.classList.add('cn-raw-sum-hidden');
-            } else if (!hasClose && txt.trim().startsWith('<摘要')) {
-                child.classList.add('cn-raw-sum-hidden');
-                inBlock = true;
+    // 2. Escaped literal "&lt;摘要&gt;...&lt;/摘要&gt;" (single/multi-paragraph, with leading full-width spaces or inline text)
+    const rawHtml = mesText.innerHTML || '';
+    if (!/&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;|<摘要(?=[\s>])/i.test(rawHtml)) return;
+
+    const openEscRe = /&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;/i;
+    const closeEscRe = /&lt;\/摘要\s*&gt;/i;
+    const fullEscRe = /[\u3000\s]*&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;[\s\S]*?&lt;\/摘要\s*&gt;[\u3000\s]*/gi;
+    const tailEscRe = /[\u3000\s]*&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;[\s\S]*$/i;
+    const headEscRe = /^[\s\S]*?&lt;\/摘要\s*&gt;[\u3000\s]*/i;
+
+    const blocks = Array.from(mesText.querySelectorAll('p, div, pre, blockquote'))
+        .filter(el => !el.closest('.cn-inline-wrap') && !el.classList.contains('cn-inline-wrap') && !el.classList.contains('cn-raw-sum-hidden'));
+
+    let inEscBlock = false;
+    for (const el of blocks) {
+        if (el.tagName === 'DIV' && el.querySelector('p, div, pre, blockquote')) continue;
+        const h = el.innerHTML || '';
+        const hasOpen = openEscRe.test(h);
+        const hasClose = closeEscRe.test(h);
+        if (hasOpen && hasClose) {
+            const cleaned = h.replace(fullEscRe, '').replace(/^(?:<br\s*\/?>|\s)+|(?:<br\s*\/?>|\s)+$/gi, '').trim();
+            if (!cleaned) el.classList.add('cn-raw-sum-hidden');
+            else el.innerHTML = cleaned;
+        } else if (hasOpen && !hasClose) {
+            const cleaned = h.replace(tailEscRe, '').replace(/(?:<br\s*\/?>|\s)+$/gi, '').trim();
+            if (!cleaned) el.classList.add('cn-raw-sum-hidden');
+            else el.innerHTML = cleaned;
+            inEscBlock = true;
+        } else if (inEscBlock) {
+            if (hasClose) {
+                const cleaned = h.replace(headEscRe, '').replace(/^(?:<br\s*\/?>|\s)+/gi, '').trim();
+                if (!cleaned) el.classList.add('cn-raw-sum-hidden');
+                else el.innerHTML = cleaned;
+                inEscBlock = false;
+            } else {
+                el.classList.add('cn-raw-sum-hidden');
             }
-        } else if (inBlock) {
-            child.classList.add('cn-raw-sum-hidden');
-            if (hasClose) inBlock = false;
         }
+    }
+    // 3. Fallback for unclosed or bare-text &lt;摘要&gt; directly inside mesText
+    if (openEscRe.test(mesText.innerHTML || '')) {
+        mesText.innerHTML = (mesText.innerHTML || '')
+            .replace(fullEscRe, '')
+            .replace(tailEscRe, (m) => (/(?:章节|时间|地点|剧情)[:：]/.test(m) ? '' : m));
     }
 }
 
