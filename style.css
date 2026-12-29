@@ -3242,34 +3242,50 @@
   text-overflow: ellipsis !important;
 }
 
+.cn-inline-wrap {
+  text-indent: 0 !important;
+  text-align: left !important;
+  letter-spacing: normal !important;
+}
+
 .cn-inline-wrap .cn-fm-body.cn-inline-bar-body {
-  padding: 10px 13px 13px !important;
+  padding: 11px 13px 13px !important;
   gap: 0 !important;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
   font-size: 13px !important;
-  line-height: 1.66 !important;
+  line-height: 1.65 !important;
+  text-indent: 0 !important;
+  text-align: left !important;
 }
 
-/* Time & Location on separate lines with subtle font hierarchy */
-
-/* Remove abrupt vertical bar on section headings inside inline card */
+/* ── Unified summary typography hierarchy (inline card & drawer): 大标题 14.5px > 小标题 13.5px > 正文 13px ── */
+#cn-drawer .cn-jn,
 .cn-inline-wrap .cn-jn {
-  gap: 11px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
 }
 
+#cn-drawer .cn-jn-sec,
 .cn-inline-wrap .cn-jn-sec {
-  gap: 4px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  padding-top: 0 !important;
 }
 
+/* 大标题：剧情 / 锚点 / 伏笔 / 信息差 */
+#cn-drawer .cn-jn-lbl,
 .cn-inline-wrap .cn-jn-lbl {
   font-style: normal !important;
-  font-weight: 600 !important;
-  font-size: 11px !important;
-  line-height: 1.35 !important;
-  letter-spacing: 0.06em !important;
-  color: color-mix(in srgb, currentColor 54%, transparent) !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.02em !important;
+  color: inherit !important;
+  opacity: 0.96 !important;
   background: transparent !important;
   border: 0 !important;
   border-left: 0 !important;
@@ -3278,9 +3294,23 @@
   margin: 0 0 2px 0 !important;
 }
 
-.cn-inline-wrap .cn-jn-plot {
+#cn-drawer .cn-jn-lbl {
+  color: var(--cn-fg) !important;
+}
+
+/* 统一正文：剧情正文 / 锚点·伏笔正文 / 信息差内容 / 通用文本 */
+#cn-drawer .cn-jn-plot,
+.cn-inline-wrap .cn-jn-plot,
+#cn-drawer .cn-jn-txt,
+.cn-inline-wrap .cn-jn-txt,
+#cn-drawer .cn-jn-li-txt,
+.cn-inline-wrap .cn-jn-li-txt {
   font-size: 13px !important;
-  line-height: 1.7 !important;
+  font-weight: 400 !important;
+  line-height: 1.65 !important;
+  color: inherit !important;
+  opacity: 0.9 !important;
+  text-indent: 0 !important;
 }
 
 /* Clean structured item rows for 锚点 / 伏笔 / 信息差 (shared by inline card & drawer) */
@@ -3297,7 +3327,7 @@
   flex-direction: column !important;
   gap: 3px !important;
   padding: 6px 0 !important;
-  border-bottom: 0.5px solid color-mix(in srgb, currentColor 7%, transparent) !important;
+  border-bottom: 0.5px solid color-mix(in srgb, currentColor 8%, transparent) !important;
 }
 
 #cn-drawer .cn-st-item:first-child,
@@ -3317,43 +3347,46 @@
   flex-wrap: wrap !important;
   align-items: baseline !important;
   gap: 6px !important;
-  line-height: 1.4 !important;
+  line-height: 1.45 !important;
 }
 
+/* 小标题：角色名 / 伏笔状态（新增·推进·回收） / 信息差标题 */
 #cn-drawer .cn-st-tag,
-.cn-inline-wrap .cn-st-tag {
-  font-size: 12.2px !important;
+.cn-inline-wrap .cn-st-tag,
+#cn-drawer .cn-ig-fact,
+.cn-inline-wrap .cn-ig-fact {
+  font-size: 13.5px !important;
   font-weight: 600 !important;
+  line-height: 1.45 !important;
   color: inherit !important;
+  opacity: 0.94 !important;
 }
 
+/* 次级编号：#1 第1章 */
 #cn-drawer .cn-st-sub,
 .cn-inline-wrap .cn-st-sub {
-  font-size: 11.2px !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
   opacity: 0.56 !important;
 }
 
+/* 锚点 / 伏笔正文（与剧情正文完全统一） */
 #cn-drawer .cn-st-desc,
 .cn-inline-wrap .cn-st-desc {
-  font-size: 12.8px !important;
-  line-height: 1.64 !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.65 !important;
   color: inherit !important;
+  opacity: 0.9 !important;
 }
 
-/* Info-gap (信息差) one-field-per-line layout */
-#cn-drawer .cn-ig-fact,
-.cn-inline-wrap .cn-ig-fact {
-  font-size: 12.8px !important;
-  font-weight: 500 !important;
-  line-height: 1.6 !important;
-  color: inherit !important;
-}
-
+/* 信息差：小标题下方的 知情 / 未知 / 误解或猜测 行 */
 #cn-drawer .cn-ig-meta,
 .cn-inline-wrap .cn-ig-meta {
   display: flex !important;
   flex-direction: column !important;
-  gap: 2px !important;
+  gap: 3px !important;
   margin-top: 2px !important;
 }
 
@@ -3362,32 +3395,29 @@
   display: flex !important;
   align-items: baseline !important;
   gap: 6px !important;
-  font-size: 11.8px !important;
-  line-height: 1.55 !important;
+  font-size: 13px !important;
+  line-height: 1.65 !important;
 }
 
 #cn-drawer .cn-ig-k,
 .cn-inline-wrap .cn-ig-k {
   flex: 0 0 auto !important;
-  font-size: 11px !important;
+  min-width: 24px !important;
+  white-space: nowrap !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
-  opacity: 0.52 !important;
+  line-height: 1.65 !important;
+  opacity: 0.56 !important;
 }
 
 #cn-drawer .cn-ig-v,
 .cn-inline-wrap .cn-ig-v {
   flex: 1 1 auto !important;
   min-width: 0 !important;
-  opacity: 0.84 !important;
-}
-
-/* ── v10.1.1: Unified header (章节 标题 + 右上角时间), 地点 small grey line, subordinate 信息差 note, zero vertical bars ── */
-#cn-drawer .cn-jn-lbl {
-  border-left: 0 !important;
-  padding-left: 0 !important;
-  font-size: 11.2px !important;
-  letter-spacing: 0.05em !important;
-  color: color-mix(in srgb, var(--cn-fg) 54%, transparent) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.65 !important;
+  opacity: 0.9 !important;
 }
 
 #cn-drawer .cn-l1-hd-time {
@@ -3414,17 +3444,43 @@
   max-width: 195px !important;
 }
 
-/* ── v10.1.2: Pure typographic 信息差 layout (zero hardcoded labels) ── */
-
-/* ── v10.1.3: Align 误解或猜测 cleanly beneath 未知 value column ── */
-
-/* ── v10.1.4: Align 误解或猜测 cleanly alongside 知情 / 未知 ── */
-#cn-drawer .cn-ig-k,
-.cn-inline-wrap .cn-ig-k {
-  flex: 0 0 auto !important;
-  min-width: 24px !important;
-  white-space: nowrap !important;
+/* ── Adaptive Top-Bar Icon (follows active SillyTavern theme & 长佩日/夜模式) ── */
+#top-settings-holder .cn-topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--cp-nav-ink, var(--SmartThemeBodyColor, inherit));
+  opacity: 0.85;
+  text-shadow: none;
+  transition: opacity 0.16s ease, color 0.16s ease;
 }
 
-.cn-topbar-btn::before { content: none !important; }
-.cn-topbar-btn svg { width: 18px; height: 18px; display: block; flex-shrink: 0; }
+#top-settings-holder .cn-topbar-btn:hover {
+  opacity: 1;
+  color: var(--cp-nav-active, var(--SmartThemeQuoteColor, var(--cn-acc, currentColor)));
+}
+
+body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  color: var(--cp-nav-ink, #39785c) !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn:hover {
+  color: var(--cp-nav-active, #08875b) !important;
+}
+
+.cn-topbar-btn::before {
+  content: none !important;
+}
+
+.cn-topbar-btn svg {
+  width: var(--cp-glyph-size, 18px);
+  height: var(--cp-glyph-size, 18px);
+  display: block;
+  flex-shrink: 0;
+}
