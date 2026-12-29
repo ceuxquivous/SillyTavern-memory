@@ -14,7 +14,7 @@ const DEFAULT_PROMPTS = {
     l1Prompt: `[古法总结 · 摘要规则]
 每轮正文结束后，在末尾输出 <摘要> 块，仅记录本轮已发生内容，严格按以下纯中文字段分行输出：
 <摘要>
-章节：第N章 标题（从第1章依次递增，章节号与2-4字标题之间空一格，不加标点）
+章节：第N章（从第1章依次递增，不需要自拟标题）
 时间：具体日期与起止时刻（跟随世界观历法，务必拟定确切时间。现代如“2026年5月12日 星期二 14:10-14:45”，古代如“景和七年二月十九 酉时二刻-戌时初”，承接上轮自然顺延）
 地点：一句话描述当前地点
 剧情：浓缩总结本轮正文，2-3句话即可。按时间顺序流水账记录，不升华、不评价。
@@ -111,7 +111,7 @@ const DEFAULT_PROMPTS = {
 - 仅输出 <摘要>...</摘要>，严格按以下纯中文字段分行输出：
 
 <摘要>
-章节：第N章 标题（章节号与2-4字标题之间空一格，不加标点）
+章节：第N章（不需要自拟标题）
 时间：具体日期与起止时刻
 地点：一句话描述当前地点
 剧情：浓缩总结本轮正文，2-3句话即可。按时间顺序流水账记录，不升华、不评价。
@@ -208,19 +208,19 @@ function getSettings() {
     const root = (ctx.extensionSettings ||= {});
     if (!root[EXT_NAME]) {
         root[EXT_NAME] = structuredClone(DEFAULT_SETTINGS);
-        root[EXT_NAME].promptsVersion = 43;
+        root[EXT_NAME].promptsVersion = 44;
     } else {
         const s = root[EXT_NAME];
         for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needPromptSync = Number(s.promptsVersion || 0) < 43;
+        const needPromptSync = Number(s.promptsVersion || 0) < 44;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needPromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needPromptSync) {
-            s.promptsVersion = 43;
+            s.promptsVersion = 44;
         }
     }
     return root[EXT_NAME];
@@ -3213,7 +3213,6 @@ function renderInlineCollapseBarHtml(fields, rawInner, { detKey = '', fallbackCh
   <button type="button" class="cn-inline-bar-hd" data-cn-act="fm-toggle" aria-expanded="${isOpen}">
     <span class="cn-inline-bar-left">
       <span class="cn-inline-bar-chap">${esc(chap)}</span>
-      ${title ? `<span class="cn-inline-bar-title">${esc(title)}</span>` : ''}
     </span>
     ${fullTime ? `<span class="cn-inline-bar-right"><span class="cn-inline-bar-time">${esc(fullTime)}</span></span>` : ''}
   </button>
@@ -3356,11 +3355,11 @@ function renderTokenAndRecallCards(info, d) {
           const rows = rawRecItems.map((it, idx) => {
               const fl = floorByIdx.get(it.floor);
               const ser = fl?.fields?.serial || '';
-              const tit = fl?.fields?.title || fl?.fields?.scene || '';
+              const flTime = (fl?.fields?.time && fl.fields.time !== '无') ? cleanDisplayTime(fl.fields.time) : '';
               const isArchive = it.mode === 'archive';
               const isBody = it.mode === 'body';
-              const badgeTxt = isArchive ? '封存' : (fl?.summarySeq ? `#${fl.summarySeq}` : (ser || `${it.floor}楼`));
-              const titleTxt = isArchive ? (it.range || '已封存分卷') : (tit || `第 ${it.floor} 楼`);
+              const badgeTxt = isArchive ? '封存' : (ser || (fl?.summarySeq ? `第${fl.summarySeq}章` : `${it.floor} 楼`));
+              const titleTxt = isArchive ? (it.range || '已封存分卷') : (flTime || `${it.floor} 楼`);
               const rawFull = isArchive
                   ? (it.text || it.fullText || it.preview || '')
                   : (isBody
@@ -3411,18 +3410,18 @@ function renderTokenAndRecallCards(info, d) {
 
 function renderJournalL1Row(f, isFolded = false, { hideAbsorbedPill = false } = {}) {
     const serial = (f.fields?.serial && f.fields.serial !== '无') ? f.fields.serial : (f.summarySeq ? `第${f.summarySeq}章` : `第${f.index}楼`);
-    const floorTitle = (f.fields?.title && f.fields.title !== '无' ? f.fields.title : '');
     const fullTime = (f.fields?.time && f.fields.time !== '无') ? cleanDisplayTime(f.fields.time) : '';
     const fullLoc = (f.fields?.loc && f.fields.loc !== '无') ? String(f.fields.loc).trim() : '';
     const isAbsorbed = Boolean(isFolded || f.absorbedTier);
     const showAbsorbedPill = isAbsorbed && !hideAbsorbedPill;
-    const rightMeta = `${fullTime ? `<span class="cn-l1-hd-time">${esc(fullTime)}</span>` : ''}${showAbsorbedPill ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}`;
+    const statusPills = `${showAbsorbedPill ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}`;
     return `<details class="cn-jn-row${isAbsorbed ? ' folded' : ''}${f.isHidden ? ' is-hidden' : ''}" data-cn-det="l1_${f.index}" ${openDetailsSet.has(`l1_${f.index}`) ? 'open' : ''}>
       <summary class="cn-jn-l1-sum">
         <div class="cn-fm-ed-row cn-jn-l1-r1">
-          <span class="cn-fm-ed-hero"><span class="cn-tier-pill l1 cn-hero-ser">${esc(serial)}</span><span class="cn-fm-ed-title">${esc(floorTitle || `第 ${f.index} 楼`)}</span></span>
-          ${rightMeta ? `<span class="cn-jn-l1-badges">${rightMeta}</span>` : ''}
+          <span class="cn-fm-ed-hero"><span class="cn-tier-pill l1 cn-hero-ser">${esc(serial)}</span>${statusPills}</span>
+          <span class="cn-jn-floor">${f.index} 楼</span>
         </div>
+        ${fullTime ? `<div class="cn-tier-time">${esc(fullTime)}</div>` : ''}
       </summary>
       <div class="cn-jn-expand">
         ${fullLoc ? `<div class="cn-l1-loc-line">${esc(fullLoc)}</div>` : ''}
@@ -3476,9 +3475,10 @@ function renderTierEntry(level, item, { seqIndex = 1, childItems = [], childLabe
       <details data-cn-det="${bodyKey}" ${bodyOpen ? 'open' : ''}>
         <summary class="cn-jn-l1-sum">
           <div class="cn-fm-ed-row cn-jn-l1-r1">
-            <span class="cn-fm-ed-hero"><span class="cn-tier-pill ${level.toLowerCase()} cn-hero-ser">${esc(seqLabel)}</span>${heroText && heroText !== seqLabel ? `<span class="cn-fm-ed-title">${esc(heroText)}</span>` : ''}${statusBadge}</span>
+            <span class="cn-fm-ed-hero"><span class="cn-tier-pill ${level.toLowerCase()} cn-hero-ser">${esc(seqLabel)}</span>${statusBadge}</span>
             ${rangeTxt ? `<span class="cn-jn-floor">${esc(rangeTxt)}</span>` : ''}
           </div>
+          ${heroText && heroText !== seqLabel ? `<div class="cn-tier-time">${esc(heroText)}</div>` : ''}
         </summary>
         <div class="cn-jn-expand">${renderJournalSummaryBody(fields, item.content)}</div>
         <div class="cn-tier-foot">

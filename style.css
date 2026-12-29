@@ -3485,44 +3485,89 @@ body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn:hover {
   flex-shrink: 0;
 }
 
-/* ── Unified Drawer List Row Typography (本轮召回 / 章 / 篇 / 卷 完全对齐) ── */
-#cn-drawer .cn-rec-group .cn-rec-title,
-#cn-drawer .cn-jn-row .cn-fm-ed-title {
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  line-height: 1.4 !important;
-  color: var(--cn-fg) !important;
-  opacity: 0.94 !important;
-  letter-spacing: 0.01em !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-  min-width: 0 !important;
+/* ── v8: iPhone 17 Pro (402px) Compact Mobile Scale & Unified 章/篇/卷/召回 Typography ── */
+:root,
+#cn-drawer {
+  --cn-fs: 1 !important;
+}
+
+/* Compact section spacing */
+#cn-drawer .cn-ios-sec,
+#cn-drawer .cn-mem-sec {
+  margin-bottom: 12px !important;
+}
+
+#cn-drawer .cn-ios-hd,
+#cn-drawer .cn-ios-hd > span,
+#cn-drawer .cn-mem-sec > .cn-sec-hd,
+#cn-drawer .cn-mem-sec > .cn-sec-hd > span {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+}
+
+/* Tight, uniform card rows for 本轮召回 & 章/篇/卷 */
+#cn-drawer .cn-mem-group > .cn-jn-row {
+  padding: 8px 12px !important;
+}
+
+#cn-drawer .cn-rec-group .cn-rec-btn {
+  padding: 8px 12px !important;
+}
+
+#cn-drawer .cn-jn-row > summary,
+#cn-drawer .cn-tier-row > details > summary {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  list-style: none !important;
+  cursor: pointer !important;
+}
+
+#cn-drawer .cn-jn-row > summary::-webkit-details-marker,
+#cn-drawer .cn-tier-row > details > summary::-webkit-details-marker {
+  display: none !important;
+}
+
+#cn-drawer .cn-jn-row .cn-fm-ed-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 #cn-drawer .cn-jn-row .cn-fm-ed-hero {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 8px !important;
+  gap: 6px !important;
   min-width: 0 !important;
   flex: 1 1 auto !important;
-  overflow: hidden !important;
 }
 
+/* Uniform badge pills across 本轮召回 / 章 / 篇 / 卷 */
 #cn-drawer .cn-tier-pill,
 #cn-drawer .cn-rec-ser {
   font-size: 11px !important;
   font-weight: 600 !important;
   line-height: 1 !important;
+  padding: 3px 7px !important;
+  border-radius: 5px !important;
   flex-shrink: 0 !important;
+  min-width: auto !important;
 }
 
-#cn-drawer .cn-l1-hd-time,
-#cn-drawer .cn-jn-floor {
+/* Uniform right-side metadata (楼层 & 摘要/正文 >) */
+#cn-drawer .cn-jn-floor,
+#cn-drawer .cn-l1-hd-time {
   font-size: 11.5px !important;
   font-weight: 400 !important;
-  line-height: 1.35 !important;
-  color: color-mix(in srgb, var(--cn-fg) 54%, transparent) !important;
+  line-height: 1.3 !important;
+  color: color-mix(in srgb, var(--cn-fg) 52%, transparent) !important;
   opacity: 1 !important;
   flex-shrink: 0 !important;
   white-space: nowrap !important;
@@ -3531,20 +3576,96 @@ body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn:hover {
 #cn-drawer .cn-rec-meta-txt {
   font-size: 11.5px !important;
   font-weight: 500 !important;
-  line-height: 1.35 !important;
+  line-height: 1.3 !important;
+  flex-shrink: 0 !important;
 }
 
-#cn-drawer .cn-tier-row > details > summary {
-  list-style: none !important;
-  cursor: pointer !important;
+/* Uniform main text: 章/篇/卷 时间行 === 本轮召回主文本 (13px 常规体，绝不一大一小) */
+#cn-drawer .cn-tier-time,
+#cn-drawer .cn-rec-group .cn-rec-title {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.86 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
-#cn-drawer .cn-tier-row > details > summary::-webkit-details-marker {
-  display: none !important;
+#cn-drawer .cn-rec-group .cn-rec-title {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  min-width: 0 !important;
+}
+
+/* Compact expanded area & tier footer (only visible when opened) */
+#cn-drawer .cn-jn-expand {
+  padding: 8px 0 2px !important;
 }
 
 #cn-drawer .cn-tier-row > details[open] .cn-tier-foot {
-  margin-top: 10px !important;
-  padding-top: 8px !important;
+  margin-top: 8px !important;
+  padding-top: 7px !important;
   border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
+}
+
+/* Mobile-tuned summary body hierarchy (抽屉内 & 聊天内卡片完全一致): 大标题 14px > 小标题 13px > 正文 12.5px */
+#cn-drawer .cn-jn,
+.cn-inline-wrap .cn-jn {
+  gap: 11px !important;
+}
+
+#cn-drawer .cn-jn-sec,
+.cn-inline-wrap .cn-jn-sec {
+  gap: 4px !important;
+}
+
+#cn-drawer .cn-jn-lbl,
+.cn-inline-wrap .cn-jn-lbl {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.38 !important;
+}
+
+#cn-drawer .cn-st-tag,
+.cn-inline-wrap .cn-st-tag,
+#cn-drawer .cn-ig-fact,
+.cn-inline-wrap .cn-ig-fact {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.42 !important;
+}
+
+#cn-drawer .cn-jn-plot,
+.cn-inline-wrap .cn-jn-plot,
+#cn-drawer .cn-st-desc,
+.cn-inline-wrap .cn-st-desc,
+#cn-drawer .cn-ig-row,
+.cn-inline-wrap .cn-ig-row,
+#cn-drawer .cn-ig-v,
+.cn-inline-wrap .cn-ig-v,
+#cn-drawer .cn-jn-txt,
+.cn-inline-wrap .cn-jn-txt,
+#cn-drawer .cn-jn-li-txt,
+.cn-inline-wrap .cn-jn-li-txt {
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.62 !important;
+}
+
+#cn-drawer .cn-ig-k,
+.cn-inline-wrap .cn-ig-k {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.62 !important;
+}
+
+.cn-inline-wrap .cn-inline-bar-hd {
+  padding: 6px 11px !important;
+}
+
+.cn-inline-wrap .cn-inline-bar-time {
+  font-size: 11.5px !important;
+  max-width: 240px !important;
 }
