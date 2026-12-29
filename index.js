@@ -127,7 +127,6 @@ const DEFAULT_SETTINGS = {
 
     // 内置摘要与楼内显示
     builtinSummaryEnabled: true,  // 自动注入内置 <摘要> 规则（深度 1）
-    stripSummaryOnSend: true,     // 可见旧楼自动剥离历史摘要（保留末楼作格式与滚动状态参考）
 
     headerDepth: 999,
 
@@ -153,8 +152,6 @@ const DEFAULT_SETTINGS = {
 
     // 外观与排版
     fontMode: 'theme',
-    fontScale: 1.08,
-    fontWeight: 'bold',
 
     // 副接口与预设
     apiMode: 'main',
@@ -422,6 +419,30 @@ function getRequestHeaders() {
     return { 'Content-Type': 'application/json' };
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 45000) {
+    const controller = new AbortController();
+    const externalSignal = options.signal;
+    let timedOut = false;
+    const onExternalAbort = () => controller.abort();
+    if (externalSignal) {
+        if (externalSignal.aborted) controller.abort();
+        else externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+    const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+    }, timeoutMs);
+    try {
+        return await fetch(url, { ...options, signal: controller.signal });
+    } catch (err) {
+        if (timedOut) throw new Error(`请求超时（${Math.round(timeoutMs / 1000)}s）`);
+        throw err;
+    } finally {
+        clearTimeout(timer);
+        if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+}
+
 function normalizeBaseUrl(url) {
     let u = String(url || '').trim().replace(/\/+$/, '');
     u = u.replace(/\/chat\/completions$/i, '').replace(/\/embeddings$/i, '').replace(/\/models$/i, '');
@@ -464,7 +485,7 @@ async function fetchModelsList({ baseUrl, apiKey }) {
     for (const u of urls) {
         try {
             const reqUrl = (key && /\/v1beta\/models/i.test(u)) ? `${u}?key=${encodeURIComponent(key)}` : u;
-            const res = await fetch(reqUrl, { method: 'GET', headers });
+            const res = await fetchWithTimeout(reqUrl, { method: 'GET', headers }, 15000);
             const data = await res.json().catch(() => ({}));
             if (res.ok) {
                 const ids = extractIds(data);
@@ -481,7 +502,7 @@ async function fetchModelsList({ baseUrl, apiKey }) {
     const v1Base = hasVer ? base : `${base}/v1`;
     for (const candidateBase of [...new Set([v1Base, base])]) {
         try {
-            const res = await fetch('/api/backends/chat-completions/status', {
+            const res = await fetchWithTimeout('/api/backends/chat-completions/status', {
                 method: 'POST',
                 headers: getRequestHeaders(),
                 body: JSON.stringify({
@@ -491,7 +512,7 @@ async function fetchModelsList({ baseUrl, apiKey }) {
                     proxy_password: key,
                     custom_include_headers: key ? `Authorization: Bearer ${key}` : '',
                 }),
-            });
+            }, 15000);
             const data = await res.json().catch(() => ({}));
             if (res.ok) {
                 const ids = extractIds(data);
@@ -621,12 +642,12 @@ async function callLLM({ systemPrompt, userPrompt, maxTokens, expectTag = '', si
                     reverse_proxy: base,
                     proxy_password: key,
                 };
-                const res = await fetch('/api/backends/chat-completions/generate', {
+                const res = await fetchWithTimeout('/api/backends/chat-completions/generate', {
                     method: 'POST',
                     headers,
                     body: JSON.stringify(proxyBody),
                     signal: signal || undefined,
-                });
+                }, 120000);
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok || data.error) throw new Error(String(data?.error?.message || data?.error || `HTTP ${res.status}`));
                 const txt = data?.choices?.[0]?.message?.content || data?.content?.[0]?.text || '';
@@ -636,12 +657,12 @@ async function callLLM({ systemPrompt, userPrompt, maxTokens, expectTag = '', si
             const headers = { 'Content-Type': 'application/json' };
             if (key) headers.Authorization = `Bearer ${key}`;
             const chatBase = /\/v\d+(?:beta)?$/i.test(base) ? base : `${base}/v1`;
-            const res = await fetch(`${chatBase}/chat/completions`, {
+            const res = await fetchWithTimeout(`${chatBase}/chat/completions`, {
                 method: 'POST',
                 headers,
                 body: JSON.stringify(p),
                 signal: signal || undefined,
-            });
+            }, 120000);
             if (!res.ok) {
                 const errData = await res.json().catch(() => ({}));
                 throw new Error(String(errData?.error?.message || errData?.error || `HTTP ${res.status}`));
@@ -717,7 +738,7 @@ async function callEmbeddings(texts) {
     if (dim > 0) payload.dimensions = dim;
 
     const send = async (p) => {
-        const res = await fetch(`${base}/embeddings`, { method: 'POST', headers, body: JSON.stringify(p) });
+        const res = await fetchWithTimeout(`${base}/embeddings`, { method: 'POST', headers, body: JSON.stringify(p) }, 30000);
         const data = await res.json().catch(() => ({}));
         if (!res.ok || data.error) throw new Error(String(data?.error?.message || data?.error || `HTTP ${res.status}`));
         const items = Array.isArray(data.data) ? data.data : [];
@@ -741,11 +762,11 @@ async function callRerank({ query, documents, topN = 4 }) {
     const key = (s.rerankApiKey || s.embedApiKey || s.vectorKey || '').trim();
     const model = (s.rerankModel || 'BAAI/bge-reranker-v2-m3').trim();
     if (!base || !model || !key) throw new Error('未配置重排接口密钥或模型');
-    const res = await fetch(`${base}/rerank`, {
+    const res = await fetchWithTimeout(`${base}/rerank`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
         body: JSON.stringify({ model, query, documents, top_n: topN }),
-    });
+    }, 30000);
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.error) throw new Error(String(data?.error?.message || data?.error || `Rerank HTTP ${res.status}`));
     return Array.isArray(data.results) ? data.results : [];
@@ -1133,87 +1154,6 @@ function stripDisplayXml(text) {
         .trim();
 }
 
-function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
-    let raw = cleanDisplayTime(rawTime || '');
-    if (raw && !/\d{3,4}[.\-/年]\d{1,2}/.test(raw) && fallbackDatePrefix) {
-        raw = `${fallbackDatePrefix} ${raw}`;
-    } else if (!raw && fallbackDatePrefix) {
-        raw = fallbackDatePrefix;
-    }
-    if (!raw) return { dateLine: '', clockText: '', daySpan: 0, startDate: null, endDate: null };
-
-    const dateRe = /(\d{3,4})[.\-/年](\d{1,2})[.\-/月](\d{1,2})日?/g;
-    const dates = [];
-    let dm;
-    while ((dm = dateRe.exec(raw))) {
-        const dObj = parseDate(`${dm[1]}-${dm[2]}-${dm[3]}`);
-        if (dObj) dates.push({ d: dObj, idx: dm.index, end: dm.index + dm[0].length });
-    }
-
-    const clocks = [...raw.matchAll(/\b(\d{1,2}:\d{2})\b/g)].map(m => m[1]);
-    const shichenRe = /[子丑寅卯辰巳午未申酉戌亥](?:时(?:初|正)?(?:[一二三四五六七八]刻)?|(?:初|正)(?:[一二三]刻)?)/g;
-    const shichens = [...raw.matchAll(shichenRe)].map(m => m[0]);
-    const slotMatches = [...raw.matchAll(/(拂晓|黎明|凌晨|清晨|早晨|上午|午间|中午|午后|下午|傍晚|黄昏|晚间|晚上|夜晚|深夜|半夜)/g)].map(m => m[1]);
-    const explicitPlusM = /[+＋]\s*(\d+)\s*d?/i.exec(raw);
-
-    let startDate = dates.length ? dates[0].d : null;
-    let endDate = dates.length >= 2 ? dates[dates.length - 1].d : startDate;
-    let daySpan = 0;
-    if (startDate && endDate && endDate.n > startDate.n) {
-        daySpan = endDate.n - startDate.n;
-    } else if (explicitPlusM) {
-        daySpan = Math.max(0, Number(explicitPlusM[1]) || 0);
-        if (startDate && daySpan > 0) endDate = dayNumToDate(startDate.n + daySpan);
-    }
-
-    const landingDate = endDate || startDate;
-    const landingSlot = slotMatches.length ? slotMatches[slotMatches.length - 1] : '';
-    let dateLine = '';
-    if (landingDate) {
-        const wk = weekday(landingDate);
-        const parts = [`${landingDate.y}年${landingDate.m}月${landingDate.d}日`];
-        if (wk) parts.push(`周${wk}`);
-        if (landingSlot) parts.push(landingSlot);
-        dateLine = parts.join(' · ');
-    } else {
-        dateLine = raw
-            .replace(/[（(]?\s*\d{1,2}:\d{2}\s*[-–—~→至到]\s*\d{1,2}:\d{2}\s*(?:[+＋]\d+d?)?\s*[）)]?/gi, '')
-            .replace(/\b\d{1,2}:\d{2}\b/g, '')
-            .replace(/[（(]?\s*[子丑寅卯辰巳午未申酉戌亥](?:时(?:初|正)?(?:[一二三四五六七八]刻)?|(?:初|正)(?:[一二三]刻)?)\s*[-–—~→至到]\s*[子丑寅卯辰巳午未申酉戌亥](?:时(?:初|正)?(?:[一二三四五六七八]刻)?|(?:初|正)(?:[一二三]刻)?)\s*(?:[+＋]\d+d?)?\s*[）)]?/g, '')
-            .replace(shichenRe, '')
-            .replace(/星期([一二三四五六日天])/g, '周$1')
-            .replace(/\s{2,}/g, ' ')
-            .replace(/^\s*[·•]+\s*|\s*[·•]+\s*$/g, '')
-            .trim();
-    }
-
-    let clockText = '';
-    if (clocks.length >= 2) {
-        clockText = `${clocks[0]} → ${clocks[clocks.length - 1]}`;
-    } else if (shichens.length >= 2) {
-        clockText = `${shichens[0]} → ${shichens[shichens.length - 1]}`;
-        if (daySpan === 0) {
-            const branches = '子丑寅卯辰巳午未申酉戌亥';
-            const i1 = branches.indexOf(shichens[0][0]);
-            const i2 = branches.indexOf(shichens[shichens.length - 1][0]);
-            if (i1 >= 0 && i2 >= 0 && i1 > i2) daySpan = 1;
-        }
-    } else if (clocks.length === 1) {
-        clockText = clocks[0];
-    } else if (shichens.length === 1) {
-        clockText = shichens[0];
-    }
-
-    return { dateLine, clockText, daySpan, startDate, endDate };
-}
-
-function renderClockBadgeHtml(clockText, daySpan) {
-    if (!clockText && !daySpan) return '';
-    const sup = daySpan > 0 ? `<sup class="cn-day-plus">+${daySpan}</sup>` : '';
-    if (!clockText && daySpan > 0) return `<span class="cn-fm-ed-dur">跨${daySpan}天${sup}</span>`;
-    return `<span class="cn-fm-ed-dur">${esc(clockText)}${sup}</span>`;
-}
-
 // ── Mobile-Friendly MOM Card Renderers ──
 const fmtRich = s => esc(s).replace(/\*\*([^*\n]{1,40})\*\*/g, '<strong class="cn-loc-em">$1</strong>');
 
@@ -1487,32 +1427,6 @@ function formatCardMetaLine(fields) {
     return parts.join(' · ');
 }
 
-function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fallbackSerial = '', floorTitle = '' } = {}) {
-    if (!fields) return '';
-    const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
-    const serial = !isEmpty(fields.serial) ? fields.serial : (fallbackSerial || '');
-    const title = !isEmpty(fields.title) ? fields.title : (floorTitle || '');
-    const metaLine = formatCardMetaLine(fields);
-    const outerKey = detKey ? `fm_${detKey}` : '';
-    const isOpen = outerKey && openSet ? openSet.has(outerKey) : !compact;
-
-    const headHtml = `<div class="cn-fm-ed-hero">
-      ${serial ? `<span class="cn-tier-pill l1 cn-hero-ser">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
-      <span class="cn-fm-ed-title">${esc(title || '摘要')}</span>
-    </div>${metaLine ? `<div class="cn-l1-meta-line">${esc(metaLine)}</div>` : ''}`;
-
-    return `<div class="cn-fm-card">
-  <div class="cn-fm-det${isOpen ? ' open' : ''}"${outerKey ? ` data-cn-det="${outerKey}"` : ''}>
-    <button type="button" class="cn-fm-sum" data-cn-act="fm-toggle" aria-expanded="${isOpen}">
-      ${headHtml}
-    </button>
-    <div class="cn-fm-body"${isOpen ? '' : ' hidden'}>
-      ${renderJournalSummaryBody(fields)}
-    </div>
-  </div>
-</div>`;
-}
-
 // ═══ src/vector.js ═══
 // ── Local lightweight lexical/bigram fallback scorer (works with zero API cost) ──
 function tokenize(text) {
@@ -1574,13 +1488,26 @@ function splitQuerySentences(chat) {
 }
 
 function getSendWindowConfig(s = getSettings()) {
-    const fullWithSum = Math.max(0, Number(s.sendFullWithSumFloors ?? 1));
-    const fallbackBodyOnly = Math.max(0, Number(s.keepRecentFloors ?? 5) - fullWithSum);
-    const bodyOnly = Math.max(0, Number(s.sendBodyOnlyFloors ?? fallbackBodyOnly));
-    const summaryOnly = Math.max(0, Number(s.sendSummaryOnlyFloors ?? 5));
-    const hideExtra = Math.max(0, Number(s.autoHideExtraFloors ?? 0));
+    const toNonNeg = (v, def) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : def;
+    };
+    const fullWithSum = toNonNeg(s.sendFullWithSumFloors, 1);
+    const fallbackBodyOnly = Math.max(0, toNonNeg(s.keepRecentFloors, 5) - fullWithSum);
+    const bodyOnly = s.sendBodyOnlyFloors == null ? fallbackBodyOnly : toNonNeg(s.sendBodyOnlyFloors, fallbackBodyOnly);
+    const summaryOnly = toNonNeg(s.sendSummaryOnlyFloors, 5);
+    const hideExtra = toNonNeg(s.autoHideExtraFloors, 0);
     const totalProtected = Math.max(1, fullWithSum + bodyOnly + summaryOnly + hideExtra);
     return { fullWithSum, bodyOnly, summaryOnly, hideExtra, totalProtected };
+}
+
+function partitionSendWindow(recentAiIndices, win) {
+    return {
+        fullWithSumSet: new Set(recentAiIndices.slice(0, win.fullWithSum)),
+        bodyOnlySet: new Set(recentAiIndices.slice(win.fullWithSum, win.fullWithSum + win.bodyOnly)),
+        summaryOnlySet: new Set(recentAiIndices.slice(win.fullWithSum + win.bodyOnly, win.fullWithSum + win.bodyOnly + win.summaryOnly)),
+        protectedSet: new Set(recentAiIndices.slice(0, win.totalProtected)),
+    };
 }
 
 /**
@@ -1896,30 +1823,31 @@ function computeContextTokenStats() {
     const chat = ctx?.chat || [];
     const { absorbedL1Floors } = getActiveMemoryHierarchy(d);
 
-    const visAiIdx = [];
-    for (let i = 0; i < chat.length; i++) {
-        if (chat[i] && !chat[i].is_user && !chat[i].is_system) visAiIdx.push(i);
+    const recentVisAiIdx = [];
+    for (let i = chat.length - 1; i >= 0; i--) {
+        if (chat[i] && !chat[i].is_user && !chat[i].is_system) recentVisAiIdx.push(i);
     }
     const win = getSendWindowConfig(s);
-    const totalVisAi = visAiIdx.length;
-    const fullWithSumSet = new Set(win.fullWithSum > 0 ? visAiIdx.slice(-win.fullWithSum) : []);
-    const bodyEnd = Math.max(0, totalVisAi - win.fullWithSum);
-    const bodyStart = Math.max(0, bodyEnd - win.bodyOnly);
-    const bodyOnlySet = new Set(visAiIdx.slice(bodyStart, bodyEnd));
-    const sumEnd = bodyStart;
-    const sumStart = Math.max(0, sumEnd - win.summaryOnly);
-    const summaryOnlySet = new Set(visAiIdx.slice(sumStart, sumEnd));
-    const protectedSet = new Set(visAiIdx.slice(-win.totalProtected));
+    const { fullWithSumSet, bodyOnlySet, summaryOnlySet, protectedSet } = partitionSendWindow(recentVisAiIdx, win);
     const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
+
+    const skippedIdx = new Set();
+    for (let i = 0; i < chat.length; i++) {
+        const m = chat[i];
+        if (!m || m.is_system || m.is_user) continue;
+        const skippedAbsorbed = s.autoHideSummarized && absorbedL1Floors.has(i) && !protectedSet.has(i) && hasHigherMemory;
+        if (skippedAbsorbed) {
+            skippedIdx.add(i);
+            for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) skippedIdx.add(u);
+        }
+    }
 
     let contextTokens = 0;
     let l1Tokens = 0;
     for (let i = 0; i < chat.length; i++) {
         const m = chat[i];
-        if (!m || m.is_system) continue;
+        if (!m || m.is_system || skippedIdx.has(i)) continue;
         if (!m.is_user) {
-            const skippedAbsorbed = s.autoHideSummarized && absorbedL1Floors.has(i) && !protectedSet.has(i) && hasHigherMemory;
-            if (skippedAbsorbed) continue;
             let sentMes = String(m.mes || '');
             const hit = extractFloorSummary(sentMes);
             const rawSum = hit ? hit.raw : (d.storedSummaries?.[i]?.text || '');
@@ -1928,8 +1856,8 @@ function computeContextTokenStats() {
             } else if (bodyOnlySet.has(i)) {
                 // 段2：仅正文
                 if (hit) sentMes = stripSummaryFromText(sentMes);
-            } else if (summaryOnlySet.has(i) || (!protectedSet.has(i) && rawSum)) {
-                // 段3：仅精简摘要（不含过时伏笔/信息差）
+            } else if (summaryOnlySet.has(i) || rawSum) {
+                // 段3及缓冲/更早章节：仅精简摘要（不含过时伏笔/信息差）
                 const trimmed = extractRecallableSummary(hit ? hit.inner : rawSum, 'plot_anchor');
                 if (trimmed) sentMes = `<摘要>\n${trimmed}\n</摘要>`;
                 else if (hit) sentMes = stripSummaryFromText(sentMes);
@@ -2206,10 +2134,12 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
         if (chat[i] && !chat[i].is_user) recentAiIndices.push(i);
     }
     const win = getSendWindowConfig(s);
-    const fullWithSumPos = new Set(recentAiIndices.slice(0, win.fullWithSum));
-    const bodyOnlyPos = new Set(recentAiIndices.slice(win.fullWithSum, win.fullWithSum + win.bodyOnly));
-    const summaryOnlyPos = new Set(recentAiIndices.slice(win.fullWithSum + win.bodyOnly, win.fullWithSum + win.bodyOnly + win.summaryOnly));
-    const protectedPos = new Set(recentAiIndices.slice(0, win.totalProtected));
+    const {
+        fullWithSumSet: fullWithSumPos,
+        bodyOnlySet: bodyOnlyPos,
+        summaryOnlySet: summaryOnlyPos,
+        protectedSet: protectedPos,
+    } = partitionSendWindow(recentAiIndices, win);
 
     const visibleOriginalFloors = new Set();
     const toRemove = new Set();
@@ -2237,8 +2167,8 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
             } else if (bodyOnlyPos.has(i)) {
                 // 段2：仅发送「完整正文」（自动剥离旧摘要）
                 msg.mes = (hit ? stripSummaryFromText(mes) : mes).trim();
-            } else if (summaryOnlyPos.has(i) || (!protectedPos.has(i) && (hit || fallbackStored))) {
-                // 段3：仅发送「精简摘要」（剥离正文与过时伏笔/信息差，保留章节/时间/地点/剧情/锚点）
+            } else if (summaryOnlyPos.has(i) || hit || fallbackStored) {
+                // 段3及缓冲/更早章节：仅发送「精简摘要」（剥离正文与过时伏笔/信息差，保留章节/时间/地点/剧情/锚点）
                 const trimmed = extractRecallableSummary(hit ? hit.inner : fallbackStored, 'plot_anchor');
                 msg.mes = trimmed ? `<摘要>\n${trimmed}\n</摘要>` : (hit ? stripSummaryFromText(mes) : mes).trim();
             } else {
@@ -2587,39 +2517,68 @@ async function syncLocalHiddenFloors({ reload = false } = {}) {
     const ctx = getCtx();
     const s = getSettings();
     const d = getChatData();
-    if (!ctx || !s.enabled || !s.autoHideSummarized) return 0;
+    if (!ctx || !s.enabled) return 0;
     const chat = ctx.chat || [];
     if (!chat.length) return 0;
+
+    const pluginHiddenSet = new Set(d.pluginHiddenFloors || []);
+    let changedCount = 0;
+
+    const setFloorHidden = (idx, hide) => {
+        if (!chat[idx] || Boolean(chat[idx].is_system) === hide) return;
+        chat[idx].is_system = hide;
+        if (hide) pluginHiddenSet.add(idx);
+        else pluginHiddenSet.delete(idx);
+        changedCount++;
+        try {
+            const el = document.querySelector(`#chat .mes[mesid="${idx}"]`);
+            if (el) el.setAttribute('is_system', hide ? 'true' : 'false');
+        } catch (_) { /* ignore */ }
+    };
+
+    // 关闭自动隐藏时，立即恢复此前由插件自动隐藏的全部楼层（不影响手动隐藏）
+    if (!s.autoHideSummarized) {
+        for (const idx of [...pluginHiddenSet]) {
+            if (chat[idx]?.is_system) setFloorHidden(idx, false);
+            else pluginHiddenSet.delete(idx);
+        }
+        if (changedCount > 0 || (d.pluginHiddenFloors?.length || 0) > 0) {
+            d.pluginHiddenFloors = [];
+            await saveChatData();
+            try { await ctx.saveChat?.(); } catch (_) { /* ignore */ }
+            if (reload) {
+                try { if (typeof ctx.reloadCurrentChat === 'function') await ctx.reloadCurrentChat(); } catch (_) { /* ignore */ }
+            }
+        }
+        return changedCount;
+    }
 
     const { absorbedL1Floors } = getActiveMemoryHierarchy(d);
     const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
     if (!hasHigherMemory) return 0;
 
-    const visAiIdx = [];
+    // 纳入当前可见及此前由插件自动隐藏的 AI 楼层，使调大窗口时也能自动恢复
+    const managedAiIdx = [];
     for (let i = 0; i < chat.length; i++) {
-        if (chat[i] && !chat[i].is_user && !chat[i].is_system) visAiIdx.push(i);
+        if (chat[i] && !chat[i].is_user && (!chat[i].is_system || pluginHiddenSet.has(i))) {
+            managedAiIdx.push(i);
+        }
     }
-    if (!visAiIdx.length) return 0;
+    if (!managedAiIdx.length) return 0;
 
     const win = getSendWindowConfig(s);
-    const protectedSet = new Set(visAiIdx.slice(-win.totalProtected));
-    const pluginHiddenSet = new Set(d.pluginHiddenFloors || []);
+    const protectedSet = new Set(managedAiIdx.slice(-win.totalProtected));
 
-    let hiddenCount = 0;
-    const markHidden = (idx) => {
-        if (!chat[idx] || chat[idx].is_system) return;
-        chat[idx].is_system = true;
-        pluginHiddenSet.add(idx);
-        hiddenCount++;
-        try {
-            const el = document.querySelector(`#chat .mes[mesid="${idx}"]`);
-            if (el) el.setAttribute('is_system', 'true');
-        } catch (_) { /* ignore */ }
-    };
-
-    for (const idx of visAiIdx) {
-        if (absorbedL1Floors.has(idx) && !protectedSet.has(idx)) {
-            markHidden(idx);
+    for (const idx of managedAiIdx) {
+        if (protectedSet.has(idx)) {
+            if (pluginHiddenSet.has(idx)) {
+                setFloorHidden(idx, false);
+                for (let u = idx - 1; u >= 0 && chat[u]?.is_user; u--) {
+                    if (pluginHiddenSet.has(u)) setFloorHidden(u, false);
+                }
+            }
+        } else if (absorbedL1Floors.has(idx)) {
+            setFloorHidden(idx, true);
         }
     }
 
@@ -2632,11 +2591,11 @@ async function syncLocalHiddenFloors({ reload = false } = {}) {
     }
     if (maxHiddenAiIdx > 0) {
         for (let u = 0; u < maxHiddenAiIdx; u++) {
-            if (chat[u]?.is_user && !chat[u].is_system) markHidden(u);
+            if (chat[u]?.is_user && !chat[u].is_system) setFloorHidden(u, true);
         }
     }
 
-    if (hiddenCount > 0) {
+    if (changedCount > 0) {
         d.pluginHiddenFloors = [...pluginHiddenSet].sort((a, b) => a - b);
         await saveChatData();
         try { await ctx.saveChat?.(); } catch (_) { /* ignore */ }
@@ -2644,7 +2603,7 @@ async function syncLocalHiddenFloors({ reload = false } = {}) {
             try { if (typeof ctx.reloadCurrentChat === 'function') await ctx.reloadCurrentChat(); } catch (_) { /* ignore */ }
         }
     }
-    return hiddenCount;
+    return changedCount;
 }
 
 async function applyHideSummarizedFloors({ mode, count } = {}) {
@@ -3945,27 +3904,27 @@ function renderSettingsTab() {
       </section>
 
       <section class="cn-ios-sec">
-        <div class="cn-ios-hd"><span>发送窗口与隐藏（按章计 · 精准识别 AI 层）</span></div>
+        <div class="cn-ios-hd"><span>发送窗口与隐藏（由近及远顺延）</span></div>
         <div class="cn-ios-group">
-          ${numRow('sendFullWithSumFloors', '最近几章发正文 + 摘要', getSendWindowConfig(s).fullWithSum, { min: 0, max: 10, sub: '保留完整正文与完整摘要（含最新伏笔与信息差）' })}
-          ${numRow('sendBodyOnlyFloors', '其后几章仅发正文', getSendWindowConfig(s).bodyOnly, { min: 0, max: 50, sub: '紧接其后：只发完整正文，自动剥离旧摘要' })}
-          ${numRow('sendSummaryOnlyFloors', '再往前几章仅发摘要', getSendWindowConfig(s).summaryOnly, { min: 0, max: 50, sub: '中程过渡：剥离长正文，仅发精简摘要（不含过时伏笔/信息差）' })}
-          ${swRow('autoHideSummarized', '入篇后自动隐藏更早旧章', s.autoHideSummarized, '你的发言会随对应章同步发送或隐藏')}
-          ${s.autoHideSummarized ? numRow('autoHideExtraFloors', '再往前多留几章不隐藏', getSendWindowConfig(s).hideExtra, { min: 0, max: 50, sub: '填 0 表示紧接以上三段之后立刻自动隐藏' }) : ''}
+          ${numRow('sendFullWithSumFloors', '正文与完整摘要（章）', getSendWindowConfig(s).fullWithSum, { min: 0, max: 10, sub: '保留正文及完整摘要，含最新伏笔与信息差' })}
+          ${numRow('sendBodyOnlyFloors', '仅发送正文（章）', getSendWindowConfig(s).bodyOnly, { min: 0, max: 50, sub: '顺延发送完整正文，自动剥离摘要' })}
+          ${numRow('sendSummaryOnlyFloors', '仅发送精简摘要（章）', getSendWindowConfig(s).summaryOnly, { min: 0, max: 50, sub: '顺延剥离正文及旧伏笔，仅保留精简摘要' })}
+          ${swRow('autoHideSummarized', '自动隐藏已入篇章节', s.autoHideSummarized, '超出窗口的已入篇章节自动隐藏，关闭即恢复显示')}
+          ${s.autoHideSummarized ? numRow('autoHideExtraFloors', '自动隐藏缓冲（章）', getSendWindowConfig(s).hideExtra, { min: 0, max: 50, sub: '窗口外额外保留不隐藏的章数，0 为立即生效' }) : ''}
         </div>
         <div class="cn-ios-foot">${(() => {
             const w = getSendWindowConfig(s);
             const parts = [];
             let cur = 0;
-            const fmtRng = (a, b) => a === b ? `第 ${a} 章` : `第 ${a}–${b} 章`;
-            if (w.fullWithSum > 0) { parts.push(`${fmtRng(1, w.fullWithSum)}发正文+摘要`); cur = w.fullWithSum; }
-            if (w.bodyOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.bodyOnly)}仅发正文`); cur += w.bodyOnly; }
-            if (w.summaryOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.summaryOnly)}仅发精简摘要`); cur += w.summaryOnly; }
-            const hideAfter = cur + w.hideExtra;
+            const fmtRng = (a, b) => a === b ? `${a} 章` : `${a}–${b} 章`;
+            if (w.fullWithSum > 0) { parts.push(`${fmtRng(1, w.fullWithSum)}正文+摘要`); cur = w.fullWithSum; }
+            if (w.bodyOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.bodyOnly)}仅正文`); cur += w.bodyOnly; }
+            if (w.summaryOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.summaryOnly)}精简摘要`); cur += w.summaryOnly; }
+            if (s.autoHideSummarized && w.hideExtra > 0) { parts.push(`${fmtRng(cur + 1, cur + w.hideExtra)}缓冲保留`); cur += w.hideExtra; }
             const tail = s.autoHideSummarized
-                ? `第 ${hideAfter} 章之后且已入篇的整轮自动隐藏并转入向量召回。`
-                : `更早章节不自动隐藏，手动隐藏后转入向量召回。`;
-            return `当前生效（从最新往回数，1 章 = 你发言 + AI 回复）：${parts.join(' → ')}${parts.length ? ' → ' : ''}${tail}`;
+                ? (cur > 0 ? `${cur} 章外已入篇隐藏转召回。` : `已入篇章节自动隐藏转召回。`)
+                : `更早章节不自动隐藏，手动隐藏后转召回。`;
+            return `生效规则（由近及远）：${parts.join(' → ')}${parts.length ? ' → ' : ''}${tail}`;
         })()}</div>
       </section>
 
@@ -4351,7 +4310,7 @@ function bindUIEvents() {
             else s[k] = el.value;
             if (k === 'summaryPageSize') { summaryPage = 1; }
             saveSettings();
-            if (['autoHideSummarized', 'keepRecentFloors', 'l3TargetTokens', 'autoL3Compress'].includes(k)) {
+            if (['autoHideSummarized', 'sendFullWithSumFloors', 'sendBodyOnlyFloors', 'sendSummaryOnlyFloors', 'autoHideExtraFloors', 'keepRecentFloors', 'l3TargetTokens', 'autoL3Compress'].includes(k)) {
                 await syncLocalHiddenFloors();
             }
             await syncExtensionPrompts();
