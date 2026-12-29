@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.0.1';
+const VERSION = '10.1.0';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -25,8 +25,8 @@ const DEFAULT_PROMPTS = {
 兑现或失效｜#编号 第N章｜兑现或失效的结果
 （每条1句话，最多8条，兑现或失效后下轮删除。伏笔可长期悬置或自然失效，绝不为填栏硬编阴谋或刻意回收，无则写“无”）
 信息差：
-事实或秘密｜知道的人及来源｜不知道的人｜误解或猜测
-（只记重要认知错位，未见实证不自动解除。平缓期无则写“无”，严禁硬造误会）
+具体事实或秘密｜知情者及来源｜不知情者｜误解或猜测
+（直接填内容并用｜分隔，不要照抄字段名；只记重要认知错位，未见实证不自动解除。平缓期无则写“无”，严禁硬造误会）
 </摘要>`,
 
     headerIntro: `以下为已发生的前情档案（含分卷、分篇与按需召回的隐藏历史），记录了故事的时间脉络、人物关系、伏笔信息差与重要记忆锚点，供自然承接并保持长线叙事连贯。`,
@@ -127,14 +127,17 @@ const DEFAULT_SETTINGS = {
 
     // 内置摘要与楼内显示
     builtinSummaryEnabled: true,  // 自动注入内置 <摘要> 规则（深度 1）
-    inlineSummaryMode: 'collapse', // 'collapse' 单行折叠条 | 'hidden' 完全隐藏
     stripSummaryOnSend: true,     // 可见旧楼自动剥离历史摘要（保留末楼作格式与滚动状态参考）
 
     headerDepth: 999,
 
-    // 二元楼层发送与隐藏（可见发整楼 / 已隐藏走总结+向量召回）
-    keepRecentFloors: 6,          // 至少保留最新 N 个 AI 楼层可见
-    autoHideSummarized: true,     // 大总结入库后自动隐藏已总结旧楼
+    // 四段式楼层发送窗口与自动隐藏（每段均可自定义）
+    sendFullWithSumFloors: 1,     // 段1：最新 N 楼发「正文 + 完整摘要」（格式参考 + 最新滚动伏笔/信息差）
+    sendBodyOnlyFloors: 5,        // 段2：紧接其后 N 楼仅发「正文」（自动剥离旧摘要）
+    sendSummaryOnlyFloors: 6,     // 段3：再往前 N 楼仅发「精简摘要」（剥离正文及过时伏笔/信息差）
+    keepRecentFloors: 6,          // 兼容旧配置回退值
+    autoHideSummarized: true,     // 段4：超出以上窗口且已入篇的更早旧楼自动隐藏并转入向量召回
+    recallSummaryScope: 'plot_only', // 向量召回摘要范围：'plot_only'(剧情及以上) | 'plot_anchor'(剧情+锚点) | 'full'(完整摘要)
     maxMemoryTokens: 6000,
     summaryPageSize: 10,
 
@@ -1324,6 +1327,49 @@ function renderEchoHtml(text) {
     return `<div class="cn-echo-list">${rows.join('')}</div>`;
 }
 
+function renderPipeItemsHtml(lines, mode) {
+    const cleanBullet = l => l.replace(/^(?:[-•·*]\s+|\d+[.、]\s*)/, '').trim();
+    const rows = [];
+    for (const rawLine of lines) {
+        const ln = cleanBullet(rawLine);
+        if (!ln || ln === '无') continue;
+        const parts = ln.split(/\s*[｜|]\s*/).map(x => x.trim()).filter(Boolean);
+
+        if (mode === 'infogap') {
+            // Auto-strip echoed template prefix like "事实或秘密｜..."
+            const p = (parts.length >= 5 && /^(?:事实或秘密|具体事实或秘密|事实|秘密)$/.test(parts[0]))
+                ? parts.slice(1)
+                : parts;
+            if (p.length >= 2) {
+                const [fact, know, unknow, guess] = p;
+                const sub = [];
+                if (know && know !== '无') sub.push(`<div class="cn-ig-row"><span class="cn-ig-k">知情</span><span class="cn-ig-v">${fmtRich(know)}</span></div>`);
+                if (unknow && unknow !== '无') sub.push(`<div class="cn-ig-row"><span class="cn-ig-k">未知</span><span class="cn-ig-v">${fmtRich(unknow)}</span></div>`);
+                if (guess && guess !== '无') sub.push(`<div class="cn-ig-row"><span class="cn-ig-k">认知</span><span class="cn-ig-v">${fmtRich(guess)}</span></div>`);
+                rows.push(`<div class="cn-st-item cn-ig-item"><div class="cn-ig-fact">${fmtRich(fact)}</div>${sub.length ? `<div class="cn-ig-meta">${sub.join('')}</div>` : ''}</div>`);
+                continue;
+            }
+        } else if (mode === 'seed') {
+            if (parts.length >= 3) {
+                const [act, ref, ...rest] = parts;
+                rows.push(`<div class="cn-st-item"><div class="cn-st-head"><span class="cn-st-tag">${esc(act)}</span><span class="cn-st-sub">${esc(ref)}</span></div><div class="cn-st-desc">${fmtRich(rest.join('，'))}</div></div>`);
+                continue;
+            } else if (parts.length === 2) {
+                rows.push(`<div class="cn-st-item"><div class="cn-st-head"><span class="cn-st-tag">${esc(parts[0])}</span></div><div class="cn-st-desc">${fmtRich(parts[1])}</div></div>`);
+                continue;
+            }
+        } else if (mode === 'anchor') {
+            if (parts.length >= 2) {
+                const [name, ...rest] = parts;
+                rows.push(`<div class="cn-st-item"><div class="cn-st-head"><span class="cn-st-tag">${esc(name)}</span></div><div class="cn-st-desc">${fmtRich(rest.join('，'))}</div></div>`);
+                continue;
+            }
+        }
+        rows.push(`<div class="cn-st-item"><div class="cn-st-desc">${fmtRich(ln)}</div></div>`);
+    }
+    return rows.length ? `<div class="cn-st-list">${rows.join('')}</div>` : '';
+}
+
 function renderSectionContentHtml(label, body) {
     const raw = String(body || '').trim();
     if (!raw || raw === '无') return '';
@@ -1335,6 +1381,21 @@ function renderSectionContentHtml(label, body) {
     }
 
     const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const hasPipe = lines.some(l => /[｜|]/.test(l));
+
+    // 1b. Dedicated clean single-item-per-block renderers for 信息差 / 伏笔 / 锚点 (handles 1+ lines, zero raw ｜)
+    if (hasPipe && /^信息差|信息差·|秘密|enigma/i.test(lbl)) {
+        const html = renderPipeItemsHtml(lines, 'infogap');
+        if (html) return html;
+    }
+    if (hasPipe && /^(?:伏笔|未定伏笔|伏笔与悬念|未解悬念|seeds?)$/i.test(lbl)) {
+        const html = renderPipeItemsHtml(lines, 'seed');
+        if (html) return html;
+    }
+    if (hasPipe && /^(?:锚点|重要记忆锚点|记忆锚点|anchors?)$/i.test(lbl)) {
+        const html = renderPipeItemsHtml(lines, 'anchor');
+        if (html) return html;
+    }
 
     // 2. Timeline section (by heading or "时间｜地点｜事件" / "时间，**地点**：" shape)
     const tlMatchCount = lines.filter(l =>
@@ -1501,6 +1562,56 @@ function splitQuerySentences(chat) {
     return queries;
 }
 
+function getSendWindowConfig(s = getSettings()) {
+    const fullWithSum = Math.max(0, Number(s.sendFullWithSumFloors ?? 1));
+    const fallbackBodyOnly = Math.max(0, Number(s.keepRecentFloors ?? 6) - fullWithSum);
+    const bodyOnly = Math.max(0, Number(s.sendBodyOnlyFloors ?? fallbackBodyOnly));
+    const summaryOnly = Math.max(0, Number(s.sendSummaryOnlyFloors ?? 6));
+    const totalProtected = Math.max(1, fullWithSum + bodyOnly + summaryOnly);
+    return { fullWithSum, bodyOnly, summaryOnly, totalProtected };
+}
+
+/**
+ * Trim a raw <摘要> block by scope so transitional summary-only floors and vector recall
+ * never leak outdated 伏笔 / 信息差 into context.
+ * scope: 'plot_only' (章节/时间/地点/剧情) | 'plot_anchor' (+锚点) | 'full' (all)
+ */
+function extractRecallableSummary(rawSum, scope = 'plot_only') {
+    const clean = stripDisplayXml(String(rawSum || '')).trim();
+    if (!clean) return '';
+    if (scope === 'full') return clean;
+
+    const lines = clean.split(/\r?\n/);
+    const keepRe = scope === 'plot_anchor'
+        ? /^(?:章节|时间|地点|剧情|锚点|重要记忆锚点|记忆锚点|摘要|概要|事件时间线|时间线|剧情摘要|核心事件)\s*[:：]/i
+        : /^(?:章节|时间|地点|剧情|摘要|概要|事件时间线|时间线|剧情摘要|核心事件)\s*[:：]/i;
+    const stopRe = scope === 'plot_anchor'
+        ? /^(?:伏笔|未定伏笔|伏笔与悬念|未解悬念|信息差|信息差·盲区|秘密|关键伏笔与信息差|关键原句|原句|台词|金句|seeds?|enigma|foreshadowing)\s*[:：]?$/i
+        : /^(?:锚点|重要记忆锚点|记忆锚点|伏笔|未定伏笔|伏笔与悬念|未解悬念|信息差|信息差·盲区|秘密|关键伏笔与信息差|关键原句|原句|台词|金句|anchors?|seeds?|enigma|foreshadowing)\s*[:：]?/i;
+
+    const out = [];
+    let skipping = false;
+    for (const line of lines) {
+        const t = line.trim();
+        if (!t) {
+            if (!skipping && out.length) out.push('');
+            continue;
+        }
+        if (keepRe.test(t)) {
+            skipping = false;
+            out.push(line);
+            continue;
+        }
+        if (stopRe.test(t) || /^(?:新增|推进|兑现|失效|兑现或失效)\s*[｜|]/.test(t)) {
+            skipping = true;
+            continue;
+        }
+        if (!skipping) out.push(line);
+    }
+    const res = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    return res || clean;
+}
+
 async function buildOrUpdateVectorIndex({ onProgress } = {}) {
     const ctx = getCtx();
     const s = getSettings();
@@ -1519,11 +1630,13 @@ async function buildOrUpdateVectorIndex({ onProgress } = {}) {
         const m = chat[i];
         if (!m || m.is_user) continue;
         const hit = extractFloorSummary(m.mes);
-        const summaryText = hit ? hit.inner : stripDisplayXml(d.storedSummaries[i]?.text || '');
+        const rawSumInner = hit ? hit.inner : stripDisplayXml(d.storedSummaries[i]?.text || '');
+        const recScope = s.recallSummaryScope || 'plot_only';
+        const summaryText = rawSumInner ? extractRecallableSummary(rawSumInner, recScope) : '';
         const bodyText = extractBodyWithoutTags(m.mes);
         if (!summaryText && !bodyText) continue;
 
-        const hash = sig(summaryText + '||' + bodyText);
+        const hash = sig(recScope + '||' + summaryText + '||' + bodyText);
         const existing = idx.entries[i];
         if (existing && existing.hash === hash && (s.vectorMode !== 'openai' || (existing.sumVec || !summaryText) && (existing.bodyVec || !bodyText))) {
             continue;
@@ -1666,7 +1779,7 @@ async function recallRelevantMemories({ chat, excludeFloors = new Set(), hiddenO
             }
         }
         if (sumCount < maxSums && cand.entry.summaryText) {
-            const cleanSum = stripDisplayXml(cand.entry.summaryText);
+            const cleanSum = extractRecallableSummary(cand.entry.summaryText, s.recallSummaryScope || 'plot_only');
             const chunk = `【第 ${cand.floor} 楼历史摘要回溯（过往事件）】\n${cleanSum}`;
             if (charUsed + chunk.length <= maxChars) {
                 picked.push({ floor: cand.floor, mode: 'summary', score: cand.score, text: chunk }); seenFloors.add(cand.floor);
@@ -1775,9 +1888,16 @@ function computeContextTokenStats() {
     for (let i = 0; i < chat.length; i++) {
         if (chat[i] && !chat[i].is_user && !chat[i].is_system) visAiIdx.push(i);
     }
-    const latestVisAi = visAiIdx.length ? visAiIdx[visAiIdx.length - 1] : -1;
-    const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 6));
-    const protectedSet = new Set(visAiIdx.slice(-keepRecentCount));
+    const win = getSendWindowConfig(s);
+    const totalVisAi = visAiIdx.length;
+    const fullWithSumSet = new Set(win.fullWithSum > 0 ? visAiIdx.slice(-win.fullWithSum) : []);
+    const bodyEnd = Math.max(0, totalVisAi - win.fullWithSum);
+    const bodyStart = Math.max(0, bodyEnd - win.bodyOnly);
+    const bodyOnlySet = new Set(visAiIdx.slice(bodyStart, bodyEnd));
+    const sumEnd = bodyStart;
+    const sumStart = Math.max(0, sumEnd - win.summaryOnly);
+    const summaryOnlySet = new Set(visAiIdx.slice(sumStart, sumEnd));
+    const protectedSet = new Set(visAiIdx.slice(-win.totalProtected));
     const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
 
     let contextTokens = 0;
@@ -1791,7 +1911,17 @@ function computeContextTokenStats() {
             let sentMes = String(m.mes || '');
             const hit = extractFloorSummary(sentMes);
             const rawSum = hit ? hit.raw : (d.storedSummaries?.[i]?.text || '');
-            if (s.stripSummaryOnSend !== false && i !== latestVisAi && hit) {
+            if (fullWithSumSet.has(i)) {
+                // 段1：正文 + 完整摘要
+            } else if (bodyOnlySet.has(i)) {
+                // 段2：仅正文
+                if (hit) sentMes = stripSummaryFromText(sentMes);
+            } else if (summaryOnlySet.has(i) || (!protectedSet.has(i) && rawSum)) {
+                // 段3：仅精简摘要（不含过时伏笔/信息差）
+                const trimmed = extractRecallableSummary(hit ? hit.inner : rawSum, 'plot_anchor');
+                if (trimmed) sentMes = `<摘要>\n${trimmed}\n</摘要>`;
+                else if (hit) sentMes = stripSummaryFromText(sentMes);
+            } else if (hit) {
                 sentMes = stripSummaryFromText(sentMes);
             }
             contextTokens += estimateTokens(sentMes.trim());
@@ -2063,9 +2193,11 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
     for (let i = chat.length - 1; i >= 0; i--) {
         if (chat[i] && !chat[i].is_user) recentAiIndices.push(i);
     }
-    const latestAiPos = recentAiIndices.length ? recentAiIndices[0] : -1;
-    const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 6));
-    const protectedPos = new Set(recentAiIndices.slice(0, keepRecentCount));
+    const win = getSendWindowConfig(s);
+    const fullWithSumPos = new Set(recentAiIndices.slice(0, win.fullWithSum));
+    const bodyOnlyPos = new Set(recentAiIndices.slice(win.fullWithSum, win.fullWithSum + win.bodyOnly));
+    const summaryOnlyPos = new Set(recentAiIndices.slice(win.fullWithSum + win.bodyOnly, win.fullWithSum + win.bodyOnly + win.summaryOnly));
+    const protectedPos = new Set(recentAiIndices.slice(0, win.totalProtected));
 
     const visibleOriginalFloors = new Set();
     const toRemove = new Set();
@@ -2084,13 +2216,22 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
             }
             visibleOriginalFloors.add(origIdx);
 
-            // Visible floors always send full body; optionally strip redundant summary tag on older visible floors (preserving newest 1 AI floor as preset format reference)
             let mes = String(msg.mes || '');
             const hit = extractFloorSummary(mes);
-            if (s.stripSummaryOnSend !== false && i !== latestAiPos && hit) {
-                mes = stripSummaryFromText(mes);
+            const fallbackStored = d.storedSummaries?.[origIdx]?.text || '';
+            if (fullWithSumPos.has(i)) {
+                // 段1：发送「完整正文 + 完整摘要」（格式参考 + 最新滚动伏笔/信息差）
+                msg.mes = mes.trim();
+            } else if (bodyOnlyPos.has(i)) {
+                // 段2：仅发送「完整正文」（自动剥离旧摘要）
+                msg.mes = (hit ? stripSummaryFromText(mes) : mes).trim();
+            } else if (summaryOnlyPos.has(i) || (!protectedPos.has(i) && (hit || fallbackStored))) {
+                // 段3：仅发送「精简摘要」（剥离正文与过时伏笔/信息差，保留章节/时间/地点/剧情/锚点）
+                const trimmed = extractRecallableSummary(hit ? hit.inner : fallbackStored, 'plot_anchor');
+                msg.mes = trimmed ? `<摘要>\n${trimmed}\n</摘要>` : (hit ? stripSummaryFromText(mes) : mes).trim();
+            } else {
+                msg.mes = (hit ? stripSummaryFromText(mes) : mes).trim();
             }
-            msg.mes = mes.trim();
         }
     }
 
@@ -2448,8 +2589,8 @@ async function syncLocalHiddenFloors({ reload = false } = {}) {
     }
     if (!visAiIdx.length) return 0;
 
-    const keepRecentCount = Math.max(1, Number(s.keepRecentFloors ?? 6));
-    const protectedSet = new Set(visAiIdx.slice(-keepRecentCount));
+    const win = getSendWindowConfig(s);
+    const protectedSet = new Set(visAiIdx.slice(-win.totalProtected));
     const pluginHiddenSet = new Set(d.pluginHiddenFloors || []);
 
     let hiddenCount = 0;
@@ -3048,10 +3189,14 @@ function renderInlineCollapseBarHtml(fields, rawInner, { detKey = '', fallbackCh
     const isEmpty = v => !v || !String(v).trim() || String(v).trim() === '无';
     const chap = !isEmpty(fields?.serial) ? fields.serial : (fallbackChap || '摘要');
     const title = !isEmpty(fields?.title) ? fields.title : '';
-    const metaLine = formatCardMetaLine(fields);
-    const shortTime = cleanDisplayTime(fields?.time || '') || '';
+    const fullTime = !isEmpty(fields?.time) ? cleanDisplayTime(fields.time) : '';
+    const fullLoc = !isEmpty(fields?.loc) ? String(fields.loc).trim() : '';
     const outerKey = detKey ? `fm_${detKey}` : '';
     const isOpen = outerKey ? openDetailsSet.has(outerKey) : false;
+
+    const metaRows = [];
+    if (fullTime) metaRows.push(`<div class="cn-inline-meta-time">${esc(fullTime)}</div>`);
+    if (fullLoc) metaRows.push(`<div class="cn-inline-meta-loc">${esc(fullLoc)}</div>`);
 
     return `<div class="cn-fm-det cn-inline-bar${isOpen ? ' open' : ''}"${outerKey ? ` data-cn-det="${outerKey}"` : ''}>
   <button type="button" class="cn-inline-bar-hd" data-cn-act="fm-toggle" aria-expanded="${isOpen}">
@@ -3059,13 +3204,10 @@ function renderInlineCollapseBarHtml(fields, rawInner, { detKey = '', fallbackCh
       <span class="cn-inline-bar-chap">${esc(chap)}</span>
       ${title ? `<span class="cn-inline-bar-title">${esc(title)}</span>` : ''}
     </span>
-    <span class="cn-inline-bar-right">
-      ${shortTime ? `<span class="cn-inline-bar-time">${esc(shortTime)}</span>` : ''}
-      <span class="cn-inline-bar-chev" aria-hidden="true">▾</span>
-    </span>
+    ${fullTime ? `<span class="cn-inline-bar-right"><span class="cn-inline-bar-time">${esc(fullTime)}</span></span>` : ''}
   </button>
   <div class="cn-fm-body cn-inline-bar-body"${isOpen ? '' : ' hidden'}>
-    ${metaLine ? `<div class="cn-l1-meta-line cn-inline-bar-meta">${esc(metaLine)}</div>` : ''}
+    ${metaRows.length ? `<div class="cn-inline-bar-meta">${metaRows.join('')}</div>` : ''}
     ${renderJournalSummaryBody(fields, rawInner)}
   </div>
 </div>`;
@@ -3078,7 +3220,6 @@ function renderChatDecorations() {
     const d = getChatData();
     if (!ctx || !s.enabled) return;
     const chat = ctx.chat || [];
-    const displayMode = s.inlineSummaryMode || 'collapse'; // 'collapse' | 'hidden'
 
     const mesNodes = document.querySelectorAll('#chat .mes');
     for (const mes of mesNodes) {
@@ -3089,7 +3230,7 @@ function renderChatDecorations() {
 
         const raw = String(chat[idx].mes || '');
         const stored = d.storedSummaries?.[idx];
-        const msgSig = sig(raw) + `|mode:${displayMode}|st:${stored?.text ? sig(stored.text) : ''}`;
+        const msgSig = sig(raw) + `|v1002|st:${stored?.text ? sig(stored.text) : ''}`;
         if (mesText.dataset.cnRenderedSig === msgSig) continue;
 
         for (const el of mesText.querySelectorAll('.cn-inline-wrap')) {
@@ -3099,27 +3240,25 @@ function renderChatDecorations() {
         const hit = extractFloorSummary(raw);
         if (hit) hideRawSummaryInDom(mesText);
 
-        if (displayMode !== 'hidden') {
-            const summaryFields = hit ? hit.fields : (stored?.text ? parseFlexibleSummary(stripDisplayXml(stored.text)) : null);
-            const rawInner = hit ? hit.inner : (stored?.text || '');
-            const hasSumBody = Boolean(summaryFields && (
-                (Array.isArray(summaryFields.sections) && summaryFields.sections.length > 0) ||
-                (summaryFields.summary && summaryFields.summary.trim() !== '无')
-            ));
-            if (hasSumBody && !mesText.querySelector('.meow-fm-ghost')) {
-                let chapSeq = 0;
-                for (let k = 0; k <= idx; k++) {
-                    if (chat[k] && !chat[k].is_user && (k > 0 || extractFloorSummary(chat[k].mes))) chapSeq++;
-                }
-                const fallbackChap = `第${Math.max(1, chapSeq)}章`;
-                const wrap = document.createElement('div');
-                wrap.className = 'cn-inline-wrap';
-                wrap.innerHTML = renderInlineCollapseBarHtml(summaryFields, rawInner, {
-                    detKey: String(idx),
-                    fallbackChap,
-                });
-                mesText.appendChild(wrap);
+        const summaryFields = hit ? hit.fields : (stored?.text ? parseFlexibleSummary(stripDisplayXml(stored.text)) : null);
+        const rawInner = hit ? hit.inner : (stored?.text || '');
+        const hasSumBody = Boolean(summaryFields && (
+            (Array.isArray(summaryFields.sections) && summaryFields.sections.length > 0) ||
+            (summaryFields.summary && summaryFields.summary.trim() !== '无')
+        ));
+        if (hasSumBody && !mesText.querySelector('.meow-fm-ghost')) {
+            let chapSeq = 0;
+            for (let k = 0; k <= idx; k++) {
+                if (chat[k] && !chat[k].is_user && (k > 0 || extractFloorSummary(chat[k].mes))) chapSeq++;
             }
+            const fallbackChap = `第${Math.max(1, chapSeq)}章`;
+            const wrap = document.createElement('div');
+            wrap.className = 'cn-inline-wrap';
+            wrap.innerHTML = renderInlineCollapseBarHtml(summaryFields, rawInner, {
+                detKey: String(idx),
+                fallbackChap,
+            });
+            mesText.appendChild(wrap);
         }
         mesText.dataset.cnRenderedSig = msgSig;
     }
@@ -3636,9 +3775,9 @@ function renderMemoryTab() {
         </div>
         <div class="cn-tier-grid4 cn-tier-single">
           <button type="button" class="${!showDrafts && tierFilter === 'overview' ? 'on' : ''}" data-cn-act="tier-f:overview">全部</button>
-          <button type="button" class="${!showDrafts && tierFilter === 'L1' ? 'on' : ''}" data-cn-act="tier-f:L1">摘要</button>
-          <button type="button" class="${!showDrafts && tierFilter === 'L2' ? 'on' : ''}" data-cn-act="tier-f:L2">分篇</button>
-          <button type="button" class="${!showDrafts && tierFilter === 'L3' ? 'on' : ''}" data-cn-act="tier-f:L3">分卷</button>
+          <button type="button" class="${!showDrafts && tierFilter === 'L1' ? 'on' : ''}" data-cn-act="tier-f:L1">章</button>
+          <button type="button" class="${!showDrafts && tierFilter === 'L2' ? 'on' : ''}" data-cn-act="tier-f:L2">篇</button>
+          <button type="button" class="${!showDrafts && tierFilter === 'L3' ? 'on' : ''}" data-cn-act="tier-f:L3">卷</button>
         </div>
       </div>`;
 
@@ -3679,11 +3818,11 @@ function renderMemoryTab() {
         return `${bgBar}${editModal}${sheetModal}${tierBar}
           ${renderTokenAndRecallCards(info, d)}
           <section class="cn-mem-sec">
-            <div class="cn-sec-hd"><span>摘要 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L1">全部 (${l1Active.length + l1Folded.length}) ${SVG_CHEV_R}</button></div>
+            <div class="cn-sec-hd"><span>章 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L1">全部 (${l1Active.length + l1Folded.length}) ${SVG_CHEV_R}</button></div>
             <div class="cn-ios-group cn-mem-group cn-jn-rows">${latestL1.length ? latestL1.map(f => renderJournalL1Row(f, Boolean(f.absorbedTier))).join('') : '<div class="cn-ldg-empty">暂无摘要</div>'}</div>
           </section>
-          ${latestL2 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>分篇 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L2">全部 (${d.l2.length}) ${SVG_CHEV_R}</button></div><div class="cn-ios-group cn-mem-group">${buildL2(latestL2, Boolean(latestL2.mergedIntoL3))}</div></section>` : ''}
-          ${latestL3 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>分卷 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L3">全部 (${d.l3.length}) ${SVG_CHEV_R}</button></div><div class="cn-ios-group cn-mem-group">${buildL3(latestL3, Boolean(latestL3.archived))}</div></section>` : ''}`;
+          ${latestL2 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>篇 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L2">全部 (${d.l2.length}) ${SVG_CHEV_R}</button></div><div class="cn-ios-group cn-mem-group">${buildL2(latestL2, Boolean(latestL2.mergedIntoL3))}</div></section>` : ''}
+          ${latestL3 ? `<section class="cn-mem-sec"><div class="cn-sec-hd"><span>卷 · 最新</span><button type="button" class="cn-del-link cn-acc-txt" data-cn-act="tier-f:L3">全部 (${d.l3.length}) ${SVG_CHEV_R}</button></div><div class="cn-ios-group cn-mem-group">${buildL3(latestL3, Boolean(latestL3.archived))}</div></section>` : ''}`;
     }
 
     if (tierFilter === 'L1') {
@@ -3790,26 +3929,26 @@ function renderSettingsTab() {
       </section>
 
       <section class="cn-ios-sec">
-        <div class="cn-ios-hd"><span>内置摘要与楼内显示</span><span class="cn-ios-hd-meta">${s.builtinSummaryEnabled !== false ? '已启用' : '已关闭'}</span></div>
+        <div class="cn-ios-hd"><span>内置摘要</span><span class="cn-ios-hd-meta">${s.builtinSummaryEnabled !== false ? '已启用' : '已关闭'}</span></div>
         <div class="cn-ios-group">
           ${swRow('builtinSummaryEnabled', '启用插件内置摘要', s.builtinSummaryEnabled !== false, '自动注入 <摘要> 规则，关闭预设自带摘要即可')}
-          ${selRow('inlineSummaryMode', '楼内摘要样式', `
-            <option value="collapse" ${(s.inlineSummaryMode || 'collapse') === 'collapse' ? 'selected' : ''}>单行折叠条</option>
-            <option value="hidden" ${s.inlineSummaryMode === 'hidden' ? 'selected' : ''}>完全隐藏（仅面板查看）</option>
-          `)}
-          ${swRow('stripSummaryOnSend', '发给 AI 时去重旧摘要', s.stripSummaryOnSend !== false, '仅保留最新 1 楼摘要作为格式与伏笔状态参考')}
         </div>
       </section>
 
       <section class="cn-ios-sec">
-        <div class="cn-ios-hd"><span>楼层发送与隐藏</span></div>
+        <div class="cn-ios-hd"><span>楼层发送窗口与隐藏</span></div>
         <div class="cn-ios-group">
-          ${numRow('keepRecentFloors', '保留最新 AI 楼层', s.keepRecentFloors ?? 6, { min: 1, max: 50 })}
-          ${swRow('autoHideSummarized', '分篇后自动隐藏旧楼', s.autoHideSummarized)}
+          ${numRow('sendFullWithSumFloors', '正文 + 摘要楼数', getSendWindowConfig(s).fullWithSum, { min: 0, max: 10, sub: '最新楼层：保留完整正文与完整摘要（含最新伏笔/信息差）' })}
+          ${numRow('sendBodyOnlyFloors', '仅发正文楼数', getSendWindowConfig(s).bodyOnly, { min: 0, max: 50, sub: '紧接其后：只发完整正文，自动剥离旧摘要' })}
+          ${numRow('sendSummaryOnlyFloors', '仅发摘要楼数', getSendWindowConfig(s).summaryOnly, { min: 0, max: 50, sub: '中程过渡：剥离长正文，只发精简摘要（不含过时伏笔/信息差）' })}
+          ${swRow('autoHideSummarized', '入篇后自动隐藏更早旧楼', s.autoHideSummarized)}
         </div>
-        <div class="cn-ios-foot">${s.autoHideSummarized
-          ? `当前规则：保留最新 ${Math.max(1, Number(s.keepRecentFloors ?? 6))} 层 AI 完整正文，更早且已进分篇的旧楼将自动隐藏并转入向量召回。`
-          : `当前规则：不自动隐藏旧楼；按酒馆当前可见楼层发送完整正文，已手动隐藏的楼层转入向量召回。`}</div>
+        <div class="cn-ios-foot">${(() => {
+            const w = getSendWindowConfig(s);
+            return `发送顺序（从新到旧）：最新 ${w.fullWithSum} 楼发正文+摘要 → 往前 ${w.bodyOnly} 楼仅发正文 → 再往前 ${w.summaryOnly} 楼仅发精简摘要` + (s.autoHideSummarized
+                ? ` → 更早且已入篇的旧楼自动隐藏并转入向量召回。`
+                : ` → 更早楼层不自动隐藏，手动隐藏后转入向量召回。`);
+        })()}</div>
       </section>
 
       <section class="cn-ios-sec">
@@ -3919,6 +4058,11 @@ function renderSettingsTab() {
                   <option value="recent_2" ${(s.vectorQueryMode || 'recent_2') === 'recent_2' ? 'selected' : ''}>最近两轮</option>
                   <option value="recent_1" ${s.vectorQueryMode === 'recent_1' ? 'selected' : ''}>仅最新一轮</option>
                   <option value="user_only" ${s.vectorQueryMode === 'user_only' ? 'selected' : ''}>仅用户发言</option>
+                `)}
+                ${selRow('recallSummaryScope', '召回摘要范围', `
+                  <option value="plot_only" ${(s.recallSummaryScope || 'plot_only') === 'plot_only' ? 'selected' : ''}>仅剧情及以上（不含伏笔/信息差）</option>
+                  <option value="plot_anchor" ${s.recallSummaryScope === 'plot_anchor' ? 'selected' : ''}>剧情 + 锚点（不含伏笔/信息差）</option>
+                  <option value="full" ${s.recallSummaryScope === 'full' ? 'selected' : ''}>完整摘要</option>
                 `)}
                 ${numRow('recallTopSummaries', '召回摘要条数', s.recallTopSummaries ?? 4, { min: 0, max: 12 })}
                 ${numRow('recallTopBodies', '召回正文条数', s.recallTopBodies ?? 2, { min: 0, max: 8 })}

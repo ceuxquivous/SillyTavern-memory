@@ -4019,118 +4019,257 @@ button.cn-fm-sum {
   margin-right: 5px !important;
 }
 
-/* ═══ v9.3.1: Visual 3-State Tag Selector List ═══ */
-#cn-drawer #cn-drawer #cn-drawer #cn-drawer #cn-drawer #cn-drawer #cn-drawer #cn-drawer #cn-drawer #cn-drawer #cn-drawer #cn-drawer #cn-drawer
-
-/* ── v10.0.0 Built-in <摘要> DOM hide & ultra-minimal 1-line collapse bar ── */
+/* ── v10.0.2 Built-in <摘要> DOM hide & unified ultra-minimal collapse card ── */
 .cn-raw-sum-hidden {
-    display: none !important;
+  display: none !important;
 }
 
 .cn-inline-wrap {
-    margin: 10px 0 2px;
-    font-family: var(--cn-font, inherit);
+  margin: 10px 0 2px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-family: var(--cn-font, inherit);
 }
 
-.cn-inline-bar {
-    border: 0.5px solid color-mix(in srgb, currentColor 14%, transparent);
-    border-radius: 10px;
-    background: color-mix(in srgb, currentColor 3.5%, transparent);
-    overflow: hidden;
-    transition: background 0.16s ease, border-color 0.16s ease;
+.cn-inline-wrap .cn-inline-bar {
+  border: 0.5px solid color-mix(in srgb, currentColor 13%, transparent) !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, currentColor 3.5%, transparent) !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  transition: border-color 0.16s ease !important;
 }
 
-.cn-inline-bar.open {
-    border-color: color-mix(in srgb, currentColor 20%, transparent);
-    background: color-mix(in srgb, currentColor 5%, transparent);
+.cn-inline-wrap .cn-inline-bar.open {
+  border-color: color-mix(in srgb, currentColor 18%, transparent) !important;
+  background: color-mix(in srgb, currentColor 3.5%, transparent) !important;
 }
 
-.cn-inline-bar-hd {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 11px;
-    margin: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: 12.5px;
-    line-height: 1.35;
-    text-align: left;
-    cursor: pointer;
-    opacity: 0.72;
-    -webkit-tap-highlight-color: transparent;
+.cn-inline-wrap .cn-inline-bar-hd {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 7px 12px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: inherit !important;
+  font: inherit !important;
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  opacity: 0.78 !important;
+  -webkit-tap-highlight-color: transparent !important;
 }
 
-.cn-inline-bar.open .cn-inline-bar-hd {
-    opacity: 0.92;
-    border-bottom: 0.5px solid color-mix(in srgb, currentColor 10%, transparent);
+.cn-inline-wrap .cn-inline-bar.open .cn-inline-bar-hd {
+  opacity: 0.94 !important;
+  border-bottom: 0.5px solid color-mix(in srgb, currentColor 9%, transparent) !important;
 }
 
-.cn-inline-bar-left {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-    overflow: hidden;
+.cn-inline-wrap .cn-inline-bar-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
 }
 
-.cn-inline-bar-chap {
-    flex-shrink: 0;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 1px 6px;
-    border-radius: 5px;
-    background: color-mix(in srgb, currentColor 9%, transparent);
-    letter-spacing: 0.02em;
+.cn-inline-wrap .cn-inline-bar-chap {
+  flex-shrink: 0 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 1px 6px !important;
+  border-radius: 5px !important;
+  background: color-mix(in srgb, currentColor 8%, transparent) !important;
+  letter-spacing: 0.02em !important;
 }
 
-.cn-inline-bar-title {
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.cn-inline-wrap .cn-inline-bar-title {
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 
-.cn-inline-bar-right {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-    font-size: 11.5px;
-    opacity: 0.78;
+.cn-inline-wrap .cn-inline-bar-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+  font-size: 11px !important;
+  opacity: 0.68 !important;
 }
 
-.cn-inline-bar-time {
-    max-width: 150px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.cn-inline-wrap .cn-inline-bar-time {
+  max-width: 155px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 
-.cn-inline-bar-chev {
-    display: inline-block;
-    font-size: 11px;
-    transition: transform 0.16s ease;
+.cn-inline-wrap .cn-fm-body.cn-inline-bar-body {
+  padding: 10px 13px 13px !important;
+  gap: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  line-height: 1.66 !important;
 }
 
-.cn-inline-bar.open .cn-inline-bar-chev {
-    transform: rotate(180deg);
+/* Time & Location on separate lines with subtle font hierarchy */
+.cn-inline-wrap .cn-inline-bar-meta {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  margin: 0 0 10px !important;
+  padding-bottom: 8px !important;
+  border-bottom: 0.5px solid color-mix(in srgb, currentColor 8%, transparent) !important;
 }
 
-.cn-inline-bar-body {
-    padding: 9px 12px 11px;
-    font-size: 13px;
-    line-height: 1.6;
+.cn-inline-wrap .cn-inline-meta-time {
+  font-size: 11.5px !important;
+  line-height: 1.45 !important;
+  opacity: 0.72 !important;
 }
 
-.cn-inline-bar-meta {
-    margin: 0 0 8px;
-    padding-bottom: 6px;
-    border-bottom: 0.5px solid color-mix(in srgb, currentColor 10%, transparent);
-    font-size: 12px;
-    opacity: 0.72;
+.cn-inline-wrap .cn-inline-meta-loc {
+  font-size: 11.2px !important;
+  line-height: 1.45 !important;
+  opacity: 0.56 !important;
+}
+
+/* Remove abrupt vertical bar on section headings inside inline card */
+.cn-inline-wrap .cn-jn {
+  gap: 11px !important;
+}
+
+.cn-inline-wrap .cn-jn-sec {
+  gap: 4px !important;
+}
+
+.cn-inline-wrap .cn-jn-lbl {
+  font-style: normal !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.06em !important;
+  color: color-mix(in srgb, currentColor 54%, transparent) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 0 2px 0 !important;
+}
+
+.cn-inline-wrap .cn-jn-plot {
+  font-size: 13px !important;
+  line-height: 1.7 !important;
+}
+
+/* Clean structured item rows for 锚点 / 伏笔 / 信息差 (shared by inline card & drawer) */
+#cn-drawer .cn-st-list,
+.cn-inline-wrap .cn-st-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+#cn-drawer .cn-st-item,
+.cn-inline-wrap .cn-st-item {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  padding: 6px 0 !important;
+  border-bottom: 0.5px solid color-mix(in srgb, currentColor 7%, transparent) !important;
+}
+
+#cn-drawer .cn-st-item:first-child,
+.cn-inline-wrap .cn-st-item:first-child {
+  padding-top: 1px !important;
+}
+
+#cn-drawer .cn-st-item:last-child,
+.cn-inline-wrap .cn-st-item:last-child {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+#cn-drawer .cn-st-head,
+.cn-inline-wrap .cn-st-head {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  line-height: 1.4 !important;
+}
+
+#cn-drawer .cn-st-tag,
+.cn-inline-wrap .cn-st-tag {
+  font-size: 12.2px !important;
+  font-weight: 600 !important;
+  color: inherit !important;
+}
+
+#cn-drawer .cn-st-sub,
+.cn-inline-wrap .cn-st-sub {
+  font-size: 11.2px !important;
+  opacity: 0.56 !important;
+}
+
+#cn-drawer .cn-st-desc,
+.cn-inline-wrap .cn-st-desc {
+  font-size: 12.8px !important;
+  line-height: 1.64 !important;
+  color: inherit !important;
+}
+
+/* Info-gap (信息差) one-field-per-line layout */
+#cn-drawer .cn-ig-fact,
+.cn-inline-wrap .cn-ig-fact {
+  font-size: 12.8px !important;
+  font-weight: 500 !important;
+  line-height: 1.6 !important;
+  color: inherit !important;
+}
+
+#cn-drawer .cn-ig-meta,
+.cn-inline-wrap .cn-ig-meta {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  margin-top: 2px !important;
+}
+
+#cn-drawer .cn-ig-row,
+.cn-inline-wrap .cn-ig-row {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  font-size: 11.8px !important;
+  line-height: 1.55 !important;
+}
+
+#cn-drawer .cn-ig-k,
+.cn-inline-wrap .cn-ig-k {
+  flex: 0 0 auto !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  opacity: 0.52 !important;
+}
+
+#cn-drawer .cn-ig-v,
+.cn-inline-wrap .cn-ig-v {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  opacity: 0.84 !important;
 }
