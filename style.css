@@ -3669,3 +3669,80 @@ body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn:hover {
   font-size: 11.5px !important;
   max-width: 240px !important;
 }
+
+/* ── v9: Restrained Font Weights (strip unnecessary bold) + Slim Direct-Click Tier Footer ── */
+:root,
+#cn-drawer {
+  --cn-fw-body: 400 !important;
+  --cn-fw-med: 400 !important;
+  --cn-fw-title: 600 !important;
+}
+
+/* Action links (包含 N 份分篇 / 封存 / 编辑 / 删除 / 全部) -> clean regular 400, subtle opacity */
+#cn-drawer .cn-del-link,
+#cn-drawer .cn-tier-foot button,
+#cn-drawer .cn-entry-r3-r button,
+#cn-drawer .cn-mem-sec > .cn-sec-hd button,
+#cn-drawer .cn-ios-hd button {
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
+  opacity: 0.72 !important;
+}
+
+#cn-drawer .cn-del-link:hover,
+#cn-drawer .cn-tier-foot button:hover,
+#cn-drawer .cn-entry-r3-r button:hover {
+  opacity: 1 !important;
+}
+
+/* Slim footer spacing right under compact 2-line tier header */
+#cn-drawer .cn-tier-foot {
+  margin-top: 6px !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+
+#cn-drawer .cn-tier-row > details[open] + .cn-tier-foot {
+  margin-top: 8px !important;
+  padding-top: 6px !important;
+  border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
+}
+
+/* Badges & tabs -> light 500 instead of heavy 600/700 */
+#cn-drawer .cn-tier-pill,
+#cn-drawer .cn-rec-ser,
+.cn-inline-wrap .cn-inline-bar-chap {
+  font-weight: 500 !important;
+}
+
+#cn-drawer .cn-ios-hd,
+#cn-drawer .cn-ios-hd > span,
+#cn-drawer .cn-mem-sec > .cn-sec-hd,
+#cn-drawer .cn-mem-sec > .cn-sec-hd > span,
+#cn-drawer .cn-rec-meta-txt,
+#cn-drawer .cn-tabs > button {
+  font-weight: 400 !important;
+}
+
+#cn-drawer .cn-tabs > button.on {
+  font-weight: 500 !important;
+}
+
+/* Summary card hierarchy: only 大标题(600) and 小标题(500) carry weight; 正文 & 信息差标签 purely 400 */
+#cn-drawer .cn-jn-lbl,
+.cn-inline-wrap .cn-jn-lbl {
+  font-weight: 600 !important;
+}
+
+#cn-drawer .cn-st-tag,
+.cn-inline-wrap .cn-st-tag,
+#cn-drawer .cn-ig-fact,
+.cn-inline-wrap .cn-ig-fact {
+  font-weight: 500 !important;
+}
+
+#cn-drawer .cn-ig-k,
+.cn-inline-wrap .cn-ig-k {
+  font-weight: 400 !important;
+}

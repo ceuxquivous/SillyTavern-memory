@@ -3481,17 +3481,17 @@ function renderTierEntry(level, item, { seqIndex = 1, childItems = [], childLabe
           ${heroText && heroText !== seqLabel ? `<div class="cn-tier-time">${esc(heroText)}</div>` : ''}
         </summary>
         <div class="cn-jn-expand">${renderJournalSummaryBody(fields, item.content)}</div>
-        <div class="cn-tier-foot">
-          <button type="button" class="cn-del-link cn-acc-txt" data-cn-act="toggle-child:${item.id}">${childOpen ? '▾' : '▸'} 包含 ${childCount} ${childLabel}</button>
-          <div class="cn-entry-r3-r">
-            ${level === 'L3' ? `<button type="button" class="cn-del-link cn-acc-txt" data-cn-act="archive-l3:${item.id}">${isArchived ? '恢复常驻' : '封存'}</button>` : ''}
-            ${childCount === 0 ? `<button type="button" class="cn-del-link cn-acc-txt" data-cn-act="relink-layer:${level}:${item.id}">关联</button>` : ''}
-            <button type="button" class="cn-del-link" data-cn-act="edit-layer:${level}:${item.id}">编辑</button>
-            <button type="button" class="cn-del-link" data-cn-act="del-layer:${level}:${item.id}">删除</button>
-          </div>
-        </div>
-        ${childOpen ? `<div class="cn-jn-children">${nestPager}${childrenHtml || '<div class="cn-muted">无下级记录</div>'}</div>` : ''}
       </details>
+      <div class="cn-tier-foot">
+        <button type="button" class="cn-del-link cn-acc-txt" data-cn-act="toggle-child:${item.id}">${childOpen ? '▾' : '▸'} 包含 ${childCount} ${childLabel}</button>
+        <div class="cn-entry-r3-r">
+          ${level === 'L3' ? `<button type="button" class="cn-del-link cn-acc-txt" data-cn-act="archive-l3:${item.id}">${isArchived ? '恢复常驻' : '封存'}</button>` : ''}
+          ${childCount === 0 ? `<button type="button" class="cn-del-link cn-acc-txt" data-cn-act="relink-layer:${level}:${item.id}">关联</button>` : ''}
+          <button type="button" class="cn-del-link" data-cn-act="edit-layer:${level}:${item.id}">编辑</button>
+          <button type="button" class="cn-del-link" data-cn-act="del-layer:${level}:${item.id}">删除</button>
+        </div>
+      </div>
+      ${childOpen ? `<div class="cn-jn-children">${nestPager}${childrenHtml || '<div class="cn-muted">无下级记录</div>'}</div>` : ''}
     </div>`;
 }
 
