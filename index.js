@@ -21,7 +21,7 @@ const DEFAULT_PROMPTS = {
 - 剧情：浓缩总结正文内容，提炼为简洁的记忆，2-3句话即可。流水账记录，不升华、不评价。
 - 锚点：只写档案外可能会对故事产生影响的人或物，例如生成的NPC，或者角色有了变化；没有的时候写“无”。
 - 伏笔：伏笔是摘要中的长期线索索引，用来保存故事里尚未解决的线索、承诺与悬问。它只负责记忆，不负责推动剧情。索引不一定必须回收。剧情始终跟随正文的发展和输入信号。伏笔可以长期悬置，也可以随情势变化自然失效；只在剧情自然触及时兑现，决不为了回收伏笔而刻意安排情节。每条1句话，最多8条，兑现或失效后下轮删除。
-- 信息差：持续维护故事中的重要信息差，未见实证不自动解除。
+- 信息差：持续维护故事中的重要信息差，未见实证不自动解除。没有则写“无”
 
 【输出格式】
 <摘要>
@@ -35,7 +35,7 @@ const DEFAULT_PROMPTS = {
 推进｜#编号 第N章｜该线索本轮的新进展
 兑现或失效｜#编号 第N章｜它是怎么兑现/失效的
 信息差：
-事实或秘密｜知道的人及来源｜不知道的人｜误解或猜测
+内容｜知道的人及来源｜不知道的人｜误解或猜测
 </摘要>`,
 
     headerIntro: `以下为已发生的前情档案（含分卷、分篇与按需召回的隐藏历史），记录了故事的时间脉络、人物关系、伏笔信息差与重要记忆锚点，供自然承接并保持长线叙事连贯。`,
@@ -217,19 +217,19 @@ function getSettings() {
     const root = (ctx.extensionSettings ||= {});
     if (!root[EXT_NAME]) {
         root[EXT_NAME] = structuredClone(DEFAULT_SETTINGS);
-        root[EXT_NAME].promptsVersion = 45;
+        root[EXT_NAME].promptsVersion = 47;
     } else {
         const s = root[EXT_NAME];
         for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needPromptSync = Number(s.promptsVersion || 0) < 45;
+        const needPromptSync = Number(s.promptsVersion || 0) < 47;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needPromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needPromptSync) {
-            s.promptsVersion = 45;
+            s.promptsVersion = 47;
         }
     }
     return root[EXT_NAME];
@@ -1549,7 +1549,7 @@ function extractRecallableSummary(rawSum, scope = 'plot_only') {
         ? /^(?:章节|时间|地点|剧情|锚点|重要记忆锚点|记忆锚点|摘要|概要|事件时间线|时间线|剧情摘要|核心事件)\s*[:：]/i
         : /^(?:章节|时间|地点|剧情|摘要|概要|事件时间线|时间线|剧情摘要|核心事件)\s*[:：]/i;
     const stopRe = scope === 'plot_anchor'
-        ? /^(?:伏笔|未定伏笔|伏笔与悬念|未解悬念|信息差|信息差·盲区|秘密|关键伏笔与信息差|关键原句|原句|台词|金句|seeds?|enigma|foreshadowing)\s*[:：]?$/i
+        ? /^(?:伏笔|未定伏笔|伏笔与悬念|未解悬念|信息差|信息差·盲区|秘密|关键伏笔与信息差|关键原句|原句|台词|金句|seeds?|enigma|foreshadowing)\s*[:：]?/i
         : /^(?:锚点|重要记忆锚点|记忆锚点|伏笔|未定伏笔|伏笔与悬念|未解悬念|信息差|信息差·盲区|秘密|关键伏笔与信息差|关键原句|原句|台词|金句|anchors?|seeds?|enigma|foreshadowing)\s*[:：]?/i;
 
     const out = [];
@@ -2027,7 +2027,7 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
 
     const maxCtx = getModelContextLimit();
     const userBudget = Math.max(800, Number(s.maxMemoryTokens ?? 6000));
-    const safeCeiling = Math.min(userBudget, Math.floor(maxCtx * 0.2));
+    const safeCeiling = Math.min(userBudget, Math.floor(maxCtx * 0.6));
 
     const hier = getActiveMemoryHierarchy(d);
     let l3Items = [...hier.activeL3];
@@ -2095,9 +2095,55 @@ async function syncExtensionPrompts({ until, recallText = null } = {}) {
         return;
     }
 
-    const l1Rule = s.builtinSummaryEnabled !== false
+    const baseL1Rule = s.builtinSummaryEnabled !== false
         ? String(s.prompts?.l1Prompt ?? DEFAULT_PROMPTS.l1Prompt ?? '').trim()
         : '';
+    let l1Rule = baseL1Rule;
+    if (baseL1Rule) {
+        const fullChat = ctx.chat || [];
+        const dNow = getChatData();
+        const limit = typeof until === 'number' ? Math.min(until, fullChat.length) : fullChat.length;
+        let maxChap = 0;
+        let lastChap = 0;
+        let sumCount = 0;
+        let maxSeed = 0;
+        const scanSeedSection = (rawText) => {
+            const parsed = parseStructuredBlock(rawText);
+            for (const sec of (parsed.sections || [])) {
+                if (!/伏笔|悬念|seed/i.test(String(sec.label || ''))) continue;
+                for (const sm of String(sec.body || '').matchAll(/#\s*(\d+)/g)) {
+                    const sn = parseInt(sm[1], 10);
+                    if (Number.isFinite(sn) && sn > maxSeed) maxSeed = sn;
+                }
+            }
+        };
+        for (let fi = 0; fi < limit; fi++) {
+            const m = fullChat[fi];
+            if (!m || m.is_user) continue;
+            const hit = extractFloorSummary(m.mes || '');
+            const inner = hit ? hit.inner : (dNow.storedSummaries?.[fi]?.text || '');
+            if (!inner) continue;
+            sumCount++;
+            const cm = /(?:章节|章号)\s*[:：]\s*第\s*(\d+)\s*[章回]/.exec(inner);
+            if (cm) {
+                const n = parseInt(cm[1], 10);
+                if (Number.isFinite(n) && n > 0) {
+                    lastChap = n;
+                    if (n > maxChap) maxChap = n;
+                }
+            }
+            scanSeedSection(inner);
+        }
+        for (const item of [...(dNow.l2 || []), ...(dNow.l3 || [])]) {
+            scanSeedSection(String(item?.content || ''));
+        }
+        const curChap = Math.max(maxChap, lastChap, sumCount);
+        const nextChap = curChap + 1;
+        const chapPart = curChap > 0 ? `章节已至第${curChap}章，本轮为第${nextChap}章` : `本轮为第1章`;
+        const seedPart = maxSeed > 0 ? `伏笔已至 #${maxSeed}，新增从 #${maxSeed + 1} 起递增` : `当前暂无伏笔，新增从 #1 起递增`;
+        const autoLine = `[当前进度：${chapPart}；${seedPart}]`;
+        l1Rule = `${baseL1Rule}\n\n${autoLine}`;
+    }
     ctx.setExtensionPrompt(PROMPT_KEY_OUTPUT, l1Rule, 1, 1, false, 0);
 
     const dRec = getChatData().lastRecall || null;
@@ -2163,16 +2209,50 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
     const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
     const manualShownSet = new Set(d.manualShownFloors || []);
 
+    // 将 coreChat 每一项精确映射回 fullChat 原始楼号（SillyTavern 传入拦截器前已过滤 is_system 隐藏楼层，
+    // 直接拿数组下标 i 当原始楼号会撞上 absorbedL1Floors 导致把最新可见楼层全部误删！）
+    const fullRefMap = new Map();
+    for (let f = 0; f < fullChat.length; f++) {
+        if (fullChat[f]) fullRefMap.set(fullChat[f], f);
+    }
+    let scanCursor = 0;
+    const origIdxList = chat.map((msg) => {
+        if (!msg) return -1;
+        if (typeof msg.index === 'number' && fullChat[msg.index]) return msg.index;
+        if (fullRefMap.has(msg)) {
+            const found = fullRefMap.get(msg);
+            if (found >= scanCursor) scanCursor = found + 1;
+            return found;
+        }
+        const mUser = Boolean(msg.is_user);
+        const mDate = msg.send_date ?? '';
+        const mMes = String(msg.mes || '');
+        for (let f = scanCursor; f < fullChat.length; f++) {
+            const fm = fullChat[f];
+            if (!fm || Boolean(fm.is_user) !== mUser) continue;
+            if ((fm.send_date ?? '') === mDate && String(fm.mes || '') === mMes) {
+                scanCursor = f + 1;
+                return f;
+            }
+        }
+        for (let f = 0; f < fullChat.length; f++) {
+            const fm = fullChat[f];
+            if (!fm || Boolean(fm.is_user) !== mUser) continue;
+            if ((fm.send_date ?? '') === mDate && String(fm.mes || '') === mMes) return f;
+        }
+        return -1;
+    });
+
     // 最高优先：已入篇且未在手动白名单中的章节直接隐藏并转入向量召回
     for (let i = 0; i < chat.length; i++) {
         const msg = chat[i];
         if (!msg || msg.is_user) continue;
-        const origIdx = typeof msg.index === 'number' ? msg.index : i;
-        if (hasHigherMemory && absorbedL1Floors.has(origIdx) && !manualShownSet.has(origIdx)) {
+        const origIdx = origIdxList[i];
+        if (origIdx >= 0 && hasHigherMemory && absorbedL1Floors.has(origIdx) && !manualShownSet.has(origIdx)) {
             toRemove.add(i);
             for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
-                const uOrig = typeof chat[u].index === 'number' ? chat[u].index : u;
-                if (!manualShownSet.has(uOrig)) toRemove.add(u);
+                const uOrig = origIdxList[u];
+                if (uOrig < 0 || !manualShownSet.has(uOrig)) toRemove.add(u);
             }
         }
     }
@@ -2192,16 +2272,18 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
     for (let i = 0; i < chat.length; i++) {
         const msg = chat[i];
         if (!msg || toRemove.has(i)) continue;
-        const origIdx = typeof msg.index === 'number' ? msg.index : i;
+        const origIdx = origIdxList[i];
         if (!msg.is_user) {
-            visibleOriginalFloors.add(origIdx);
+            if (origIdx >= 0) visibleOriginalFloors.add(origIdx);
 
             let mes = String(msg.mes || '');
             const hit = extractFloorSummary(mes);
-            const fallbackStored = d.storedSummaries?.[origIdx]?.text || '';
+            const fallbackStored = origIdx >= 0 ? (d.storedSummaries?.[origIdx]?.text || '') : '';
             if (fullWithSumPos.has(i)) {
                 // 段1：发送「完整正文 + 完整摘要」（格式参考 + 最新滚动伏笔/信息差）
-                msg.mes = mes.trim();
+                msg.mes = (!hit && fallbackStored)
+                    ? `${mes.trim()}\n\n<摘要>\n${fallbackStored.trim()}\n</摘要>`
+                    : mes.trim();
             } else if (bodyOnlyPos.has(i)) {
                 // 段2：仅发送「完整正文」（自动剥离旧摘要）
                 msg.mes = (hit ? stripSummaryFromText(mes) : mes).trim();
