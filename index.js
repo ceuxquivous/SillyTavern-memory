@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.3';
+const VERSION = '10.1.4';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -1353,17 +1353,9 @@ function renderPipeItemsHtml(lines, mode) {
 
                 const sub = [];
                 if (know && know !== '无') sub.push(fmtCol(know, '知情'));
-                if (unknow && unknow !== '无') {
-                    sub.push(fmtCol(unknow, '未知'));
-                    if (guessList.length) {
-                        for (const g of guessList) {
-                            sub.push(`<div class="cn-ig-note cn-ig-sub">${fmtRich(g)}</div>`);
-                        }
-                    }
-                } else if (guessList.length) {
-                    for (const g of guessList) {
-                        sub.push(`<div class="cn-ig-note">${fmtRich(g)}</div>`);
-                    }
+                if (unknow && unknow !== '无') sub.push(fmtCol(unknow, '未知'));
+                for (const g of guessList) {
+                    sub.push(fmtCol(g, '误解或猜测'));
                 }
                 rows.push(`<div class="cn-st-item cn-ig-item"><div class="cn-ig-fact">${fmtRich(mainFact)}</div>${sub.length ? `<div class="cn-ig-meta">${sub.join('')}</div>` : ''}</div>`);
                 continue;

@@ -4341,3 +4341,11 @@ button.cn-fm-sum {
   line-height: 1.56 !important;
   color: color-mix(in srgb, currentColor 68%, transparent) !important;
 }
+
+/* ── v10.1.4: Align 误解或猜测 cleanly alongside 知情 / 未知 ── */
+#cn-drawer .cn-ig-k,
+.cn-inline-wrap .cn-ig-k {
+  flex: 0 0 auto !important;
+  min-width: 24px !important;
+  white-space: nowrap !important;
+}
