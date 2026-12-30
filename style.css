@@ -4310,3 +4310,33 @@ body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn:hover {
   align-items: stretch !important;
   gap: 7px !important;
 }
+/* ── v29: Full-width in-chat summary timestamp (no 240px clamp, clean wrap only when truly exceeding card width) ── */
+.cn-inline-wrap .cn-inline-bar-hd {
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.cn-inline-wrap .cn-inline-bar-left {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+.cn-inline-wrap .cn-inline-bar-right {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  justify-content: flex-end !important;
+  flex-shrink: 1 !important;
+}
+
+.cn-inline-wrap .cn-inline-bar-time {
+  max-width: none !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  text-align: right !important;
+  font-size: 11px !important;
+  line-height: 1.38 !important;
+  letter-spacing: -0.015em !important;
+  word-break: keep-all !important;
+  overflow-wrap: anywhere !important;
+}
