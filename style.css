@@ -987,12 +987,6 @@
 
 /* v4.0.8: 自动复用状态栏 title/sub 的摘要标题美学（全主题自适应） */
 
-.cn-fm-ed-title {
-  font-size: 13.5px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.03em !important;
-  color: var(--cn-fg) !important;
-}
 
 /* v4.0.10: 彻底防止 No.001 序号在窄屏下断行成 No.00 / 1 */
 .cn-tier-pill,
@@ -1006,13 +1000,6 @@
 
 /* v4.1.0: 手写稿一体化摘要卡片排版（大标题 + 右侧事件经历时间 + 日期时段 + 地点·天气） */
 
-.cn-fm-ed-title {
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.03em !important;
-  color: var(--cn-fg) !important;
-  line-height: 1.35 !important;
-}
 
 /* v4.2.0: IMG_9633 强调色大标题主次分明 + 左右对齐时间/天气 + 跨天角标 + 热力日历 */
 .cn-fm-ed-hero {
@@ -1033,13 +1020,6 @@
   padding: 0 !important;
   border: 0 !important;
   letter-spacing: 0.02em !important;
-}
-.cn-fm-ed-title {
-  font-size: 14.5px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.03em !important;
-  color: var(--cn-acc) !important;
-  line-height: 1.35 !important;
 }
 .cn-fm-ed-row {
   display: flex !important;
@@ -4348,4 +4328,69 @@ body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn:hover {
   line-height: 1.38 !important;
   letter-spacing: -0.015em !important;
   color: color-mix(in srgb, currentColor 64%, transparent) !important;
+}
+/* ── v31: Unified 3-Tier Summary Hierarchy Across 章 / 篇 / 卷 (大标题 14px 600 > 小标题 12.5px 500 > 正文 12.5px 400) ── */
+#cn-drawer .cn-jn-lbl,
+.cn-inline-wrap .cn-jn-lbl {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.38 !important;
+  color: var(--cn-fg) !important;
+}
+
+#cn-drawer .cn-st-tag,
+.cn-inline-wrap .cn-st-tag,
+#cn-drawer .cn-ig-fact,
+.cn-inline-wrap .cn-ig-fact,
+#cn-drawer .cn-kv-k,
+.cn-inline-wrap .cn-kv-k,
+#cn-drawer .cn-mom-tl-time,
+.cn-inline-wrap .cn-mom-tl-time {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.42 !important;
+  color: color-mix(in srgb, var(--cn-fg) 86%, transparent) !important;
+}
+
+#cn-drawer .cn-st-sub,
+.cn-inline-wrap .cn-st-sub,
+#cn-drawer .cn-mom-tl-loc,
+.cn-inline-wrap .cn-mom-tl-loc,
+#cn-drawer .cn-ig-k,
+.cn-inline-wrap .cn-ig-k {
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+  color: color-mix(in srgb, var(--cn-fg) 54%, transparent) !important;
+}
+
+#cn-drawer .cn-jn-plot,
+.cn-inline-wrap .cn-jn-plot,
+#cn-drawer .cn-st-desc,
+.cn-inline-wrap .cn-st-desc,
+#cn-drawer .cn-mom-tl-desc,
+.cn-inline-wrap .cn-mom-tl-desc,
+#cn-drawer .cn-kv-v,
+.cn-inline-wrap .cn-kv-v,
+#cn-drawer .cn-ig-v,
+.cn-inline-wrap .cn-ig-v,
+#cn-drawer .cn-jn-txt,
+.cn-inline-wrap .cn-jn-txt,
+#cn-drawer .cn-jn-li-txt,
+.cn-inline-wrap .cn-jn-li-txt {
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.62 !important;
+  color: color-mix(in srgb, var(--cn-fg) 88%, transparent) !important;
+}
+
+#cn-drawer .cn-st-head,
+.cn-inline-wrap .cn-st-head,
+#cn-drawer .cn-mom-tl-meta,
+.cn-inline-wrap .cn-mom-tl-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  margin-bottom: 2px !important;
 }

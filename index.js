@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.13';
+const VERSION = '10.1.14';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -792,8 +792,6 @@ function normalizeVec(v) {
 const L2_RE = /<chronos_L2>([\s\S]*?)<\/chronos_L2\s*>/i;
 const L3_RE = /<chronos_L3>([\s\S]*?)<\/chronos_L3\s*>/i;
 
-const WEEK = '日一二三四五六';
-
 const HTML_IGNORE_TAGS = new Set([
     'content', 'p', 'div', 'span', 'br', 'hr', 'b', 'i', 'u', 's', 'em', 'strong', 'small', 'sub', 'sup',
     'a', 'img', 'ul', 'ol', 'li', 'table', 'thead', 'tbody', 'tr', 'td', 'th', 'blockquote', 'pre', 'code',
@@ -810,39 +808,6 @@ const sig = s => {
     for (const ch of String(s || '')) h = ((h << 5) + h + ch.codePointAt(0)) | 0;
     return (h >>> 0).toString(36) + '.' + String(s || '').length;
 };
-
-function dayNum(y, m, d) {
-    if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
-    const t = new Date(Date.UTC(2000, 0, 1));
-    t.setUTCFullYear(y, m - 1, d);
-    if (t.getUTCMonth() !== m - 1) return null;
-    return Math.round(t.getTime() / 86400000);
-}
-
-function dayNumToDate(n) {
-    const t = new Date(n * 86400000);
-    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), n };
-}
-
-function parseDate(raw, fallbackYear) {
-    const s = String(raw || '').trim().replace(/[\s　]+/g, '');
-    let m = /^(-?\d{1,5})[-./年](\d{1,2})[-./月](\d{1,2})日?/.exec(s);
-    if (m) {
-        const y = +m[1], mo = +m[2], d = +m[3];
-        const n = dayNum(y, mo, d);
-        return n == null ? null : { y, m: mo, d, n };
-    }
-    m = /^(\d{1,2})[-./月](\d{1,2})日?/.exec(s);
-    if (m && fallbackYear != null) {
-        const mo = +m[1], d = +m[2];
-        const n = dayNum(fallbackYear, mo, d);
-        return n == null ? null : { y: fallbackYear, m: mo, d, n };
-    }
-    return null;
-}
-
-const pad = n => String(n).padStart(2, '0');
-const weekday = d => WEEK[((d.n % 7) + 7 + 4) % 7];
 
 // ── Built-in Unified <摘要> Extractor & Sanitizer ──
 const BUILTIN_SUMMARY_RE = /<摘要(?=[\s>])[^>]*>([\s\S]*?)<\/摘要\s*>/i;
@@ -1343,26 +1308,23 @@ function renderSectionContentHtml(label, body) {
     const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const hasPipe = lines.some(l => /[｜|]/.test(l));
 
-    // 1b. Dedicated clean single-item-per-block renderers for 信息差 / 伏笔 / 锚点 (handles 1+ lines, zero raw ｜)
+    // 1b. Dedicated clean single-item-per-block renderers for 信息差 / 伏笔 / 锚点 / 人物与关系 (handles 1+ lines, zero raw ｜)
     if (hasPipe && /^信息差|信息差·|秘密|enigma/i.test(lbl)) {
         const html = renderPipeItemsHtml(lines, 'infogap');
         if (html) return html;
     }
-    if (hasPipe && /^(?:伏笔|未定伏笔|伏笔与悬念|未解悬念|seeds?)$/i.test(lbl)) {
+    if (hasPipe && /^(?:关键伏笔与信息差|伏笔与信息差|伏笔|未定伏笔|伏笔与悬念|未解悬念|seeds?)$/i.test(lbl)) {
         const html = renderPipeItemsHtml(lines, 'seed');
         if (html) return html;
     }
-    if (hasPipe && /^(?:锚点|重要记忆锚点|记忆锚点|anchors?)$/i.test(lbl)) {
+    if (hasPipe && /^(?:锚点|重要记忆锚点|记忆锚点|人物与关系|人物|角色|anchors?|characters?)$/i.test(lbl)) {
         const html = renderPipeItemsHtml(lines, 'anchor');
         if (html) return html;
     }
 
-    // 2. Timeline section (by heading or "时间｜地点｜事件" / "时间，**地点**：" shape)
-    const tlMatchCount = lines.filter(l =>
-        l.split(/[｜|]/).filter(x => x.trim()).length >= 3
-        || /^[^，,：:]{1,28}[，,]\s*\*\*[^*]{1,24}\*\*\s*[：:]/.test(l)
-    ).length;
-    if (/时间线|大事记|timeline/i.test(lbl) || (lines.length >= 2 && tlMatchCount >= Math.ceil(lines.length * 0.5))) {
+    // 2. Timeline section (strictly for timeline headings or prose timeline shape)
+    const proseTlCount = lines.filter(l => /^[^，,：:]{1,28}[，,]\s*\*\*[^*]{1,24}\*\*\s*[：:]/.test(l)).length;
+    if (/时间线|大事记|timeline/i.test(lbl) || (lines.length >= 2 && proseTlCount >= Math.ceil(lines.length * 0.5))) {
         const tlHtml = renderTimelineRowsHtml(raw);
         if (tlHtml) return tlHtml;
     }
@@ -1435,19 +1397,6 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
 
     if (!parts.length) return `<div class="cn-jn-txt">${esc(rawStr || '暂无正文摘要')}</div>`;
     return `<div class="cn-jn">${parts.join('')}</div>`;
-}
-
-function formatCardMetaLine(fields) {
-    if (!fields) return '';
-    const clean = v => (v && String(v).trim()) ? String(v).trim() : '';
-    const t = cleanDisplayTime(clean(fields.time)) || clean(fields.time);
-    const sc = clean(fields.scene);
-    const w = clean(fields.weather);
-    const parts = [];
-    if (t) parts.push(t);
-    if (sc && (!t || !t.includes(sc))) parts.push(sc);
-    if (w && !parts.some(p => p.includes(w))) parts.push(w);
-    return parts.join(' · ');
 }
 
 // ═══ src/vector.js ═══
