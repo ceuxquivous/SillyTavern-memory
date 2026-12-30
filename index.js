@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.9';
+const VERSION = '10.1.11';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -11,31 +11,25 @@ const SUMMARY_TAG = '摘要';
 const BODY_NOISE_TAG_RE = /<(?:thinking|think|thought|cot|scratchpad|reflection|reasoning|antthinking|story-record|completion_check|我的续写|status|timebar|selfbar|npcbar|month_cal|disclaimer|system_note|ooc|section|片尾|branches|snow|forum|rumor_forum|jianshouji|beiwanglu|top_blueprint|disco|里世界|网文元素|时间线|成就表?)(?=[\s>])[^>]*>[\s\S]*?<\/(?:thinking|think|thought|cot|scratchpad|reflection|reasoning|antthinking|story-record|completion_check|我的续写|status|timebar|selfbar|npcbar|month_cal|disclaimer|system_note|ooc|section|片尾|branches|snow|forum|rumor_forum|jianshouji|beiwanglu|top_blueprint|disco|里世界|网文元素|时间线|成就表?)\s*>/gi;
 
 const DEFAULT_PROMPTS = {
-    l1Prompt: `[古法总结 · 摘要规则]
-每轮正文结束后，在末尾输出 <摘要> 块，仅记录本轮已发生内容，严格按以下格式输出。
-
-【各字段说明】
-- 章节：从第1章依次递增。
-- 时间：具体日期与起止时刻（跟随世界观历法拟定确切时间。现代如“2026年5月12日 星期二 14:10-14:45”，古代如“景和七年二月十九 酉时二刻-戌时初”，承接上轮自然顺延）。
-- 地点：一句话描述当前地点。
-- 剧情：浓缩总结正文内容，提炼为简洁的记忆，2-3句话即可。流水账记录，不升华、不评价。
-- 锚点：只写档案外可能会对故事产生影响的人或物，例如生成的NPC，或者角色有了变化；没有的时候写“无”。
-- 伏笔：伏笔是摘要中的长期线索索引，用来保存故事里尚未解决的线索、承诺与悬问。它只负责记忆，不负责推动剧情。索引不一定必须回收。剧情始终跟随正文的发展和输入信号。伏笔可以长期悬置，也可以随情势变化自然失效；只在剧情自然触及时兑现，决不为了回收伏笔而刻意安排情节。仅延续上轮<摘要>中未兑现的旧伏笔，无进展原样保留其#编号与From章，严禁从分篇/分卷中翻旧账另起编号。
-- 信息差：每轮保留并持续维护故事中的重要信息差，未见实证不自动解除。没有则写“无”
-
-【输出格式】
+    l1Prompt: `## 摘要
+摘要是留给记忆系统的档案，所有记录围绕正文内容，其他内容不录入。每轮正文结束后，务必在末尾遵循以下格式输出：
 <摘要>
-章节：第N章
-时间：具体日期与起止时刻
+章节：第N章（从第1章依次递增）
+时间：具体日期与起止时刻（跟随世界观历法，务必拟定确切时间，禁用模糊时间段，承接上轮自然顺延；现代如“2026年5月12日 星期二 14:10-14:45”，古代如“景和七年二月十九 酉时二刻-戌时正”）
 地点：一句话描述当前地点
-剧情：2-3句话浓缩总结正文内容
-锚点：需要记录的变化名称｜2-3句话概述该人或事的锚点，以便之后召回
+剧情：浓缩总结正文内容，提炼为简洁的记忆，2-3句话即可。流水账记录，不升华、不评价。
+锚点：
+需要记录的变化名称｜2-3句话概述该人或事的锚点，以便之后召回
+（只写档案外可能会对故事产生影响的人或物，例如生成的NPC，或者角色有了变化；没有的时候写“无”）
 伏笔：
+伏笔是摘要中的长期线索索引，用来保存故事里尚未解决的线索、承诺与悬问。它只负责记忆，不负责推动剧情。索引不一定必须回收。剧情始终跟随正文的发展和输入信号。伏笔可以长期悬置，也可以随情势变化自然失效；只在剧情自然触及时兑现，决不为了回收伏笔而刻意安排情节。
 新增｜#编号From第N章｜本轮埋下的线索、承诺或悬问
 推进｜#编号From第N章｜这条线索本轮有了什么进展
 兑现或失效｜#编号From第N章｜它是怎么兑现/失效的
-（每条只写1句话，最多8条；未兑现的旧伏笔无进展原样保留，失效或兑现后下轮删除；无则写“无”）
+（每条只写1句话，最多8条；仅延续上轮摘要中未兑现的旧伏笔，无进展原样保留，失效或兑现后下轮删除；严禁从前情分篇/分卷另起编号；没有的时候写“无”）
 信息差：
+持续维护故事中的重要信息差，只记录重要的，未见实证不自动解除；没有的时候写“无”。
+记录格式：
 内容｜知道的人及来源｜不知道的人｜误解或猜测（无则写“无”）
 </摘要>`,
 
@@ -222,19 +216,19 @@ function getSettings() {
     const root = (ctx.extensionSettings ||= {});
     if (!root[EXT_NAME]) {
         root[EXT_NAME] = structuredClone(DEFAULT_SETTINGS);
-        root[EXT_NAME].promptsVersion = 51;
+        root[EXT_NAME].promptsVersion = 53;
     } else {
         const s = root[EXT_NAME];
         for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needPromptSync = Number(s.promptsVersion || 0) < 51;
+        const needPromptSync = Number(s.promptsVersion || 0) < 53;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needPromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needPromptSync) {
-            s.promptsVersion = 51;
+            s.promptsVersion = 53;
         }
     }
     return root[EXT_NAME];
@@ -2151,7 +2145,7 @@ async function syncExtensionPrompts({ until, recallText = null } = {}) {
         const autoLine = `[当前进度：${chapPart}；${seedPart}]`;
         l1Rule = `${baseL1Rule}\n\n${autoLine}`;
     }
-    ctx.setExtensionPrompt(PROMPT_KEY_OUTPUT, l1Rule, 1, 1, false, 0);
+    ctx.setExtensionPrompt(PROMPT_KEY_OUTPUT, l1Rule, 1, 0, false, 0);
 
     const dRec = getChatData().lastRecall || null;
     const effectiveRecall = recallText !== null ? recallText : (s.vectorEnabled ? (dRec?.text || '') : '');
