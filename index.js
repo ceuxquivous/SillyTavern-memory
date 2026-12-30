@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.7';
+const VERSION = '10.1.8';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -1104,12 +1104,12 @@ function parseFlexibleSummary(rawInner, settings = null) {
             if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
                 const out = { ...empty, sections: [] };
                 for (const [k, v] of Object.entries(obj)) {
-                    if (v == null || v === '' || v === '无') continue;
+                    if (v == null || v === '') continue;
                     const normMeta = META_KEY_MAP[k.toLowerCase()] || META_KEY_MAP[k];
                     const strVal = Array.isArray(v)
                         ? v.map(x => `- ${typeof x === 'string' ? x : JSON.stringify(x)}`).join('\n')
                         : (typeof v === 'object' ? Object.entries(v).map(([ck, cv]) => `${ck}：${cv}`).join('\n') : String(v).trim());
-                    if (!strVal || strVal === '无') continue;
+                    if (!strVal) continue;
                     if (normMeta) out[normMeta] = strVal;
                     else out.sections.push({ label: normalizeSectionLabel(k), body: strVal });
                 }
@@ -1142,7 +1142,7 @@ function parseFlexibleSummary(rawInner, settings = null) {
         const characters = hashParts[1];
         const summary = hashParts.slice(2).join('\n\n');
         const sections = [{ label: '', body: summary }];
-        if (characters && characters !== '无') sections.push({ label: '人物', body: characters });
+        if (characters) sections.push({ label: '人物', body: characters });
         return { ...empty, title, time, summary, sections };
     }
 
@@ -1177,7 +1177,7 @@ function renderTimelineRowsHtml(text) {
     if (!raw) return '';
     const lines = raw.split(/\r?\n/)
         .map(x => x.trim())
-        .filter(x => x && x !== '无' && !/^\|?[\s:-]+\|[\s|:-]*$/.test(x))
+        .filter(x => x && !/^\|?[\s:-]+\|[\s|:-]*$/.test(x))
         .map(x => x.replace(/^[-•·*]\s*/, '').replace(/^\||\|$/g, '').trim())
         .filter(Boolean);
     if (!lines.length) return '';
@@ -1215,11 +1215,11 @@ function splitInlineKeyValueEntries(raw) {
     const inlineSplitRe = /([。；;！!？?])\s*(?=(?:[-•·*]\s*)?[^，,。；;：:！!？?（）()【】\[\]「」『』“”"'《》\s]{1,12}(?:（[^）]{1,10}）|\([^)]{1,10}\))?\s*[：:](?!\s*[“"「『]|\d))/g;
     for (const line of String(raw || '').split(/\r?\n/)) {
         const cleaned = line.trim();
-        if (!cleaned || cleaned === '无' || /^\|?[\s:-]+\|[\s|:-]*$/.test(cleaned)) continue;
+        if (!cleaned || /^\|?[\s:-]+\|[\s|:-]*$/.test(cleaned)) continue;
         const expanded = cleaned.replace(inlineSplitRe, '$1\n');
         for (const sub of expanded.split('\n')) {
             const item = unquoteYamlVal(sub.replace(/^[-•·*]\s*/, '').replace(/^\||\|$/g, '').trim());
-            if (item && item !== '无') out.push(item);
+            if (item) out.push(item);
         }
     }
     return out;
@@ -1228,7 +1228,7 @@ function splitInlineKeyValueEntries(raw) {
 // 大道至简：手机端极简两列线表（无多余色块胶囊，保留 MOM 表格的对齐扫读直觉）
 function renderKeyValueCardsHtml(text, kind = 'char') {
     const raw = String(text || '').trim();
-    if (!raw || raw === '无') return '';
+    if (!raw) return '';
     const lines = splitInlineKeyValueEntries(raw);
     if (!lines.length) return '';
     return `<div class="cn-kv-table cn-kv-${kind}">${lines.map(ln => {
@@ -1248,8 +1248,8 @@ function renderKeyValueCardsHtml(text, kind = 'char') {
 
 function renderEchoHtml(text) {
     const raw = String(text || '').trim();
-    if (!raw || raw === '无') return '';
-    const lines = raw.split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无');
+    if (!raw) return '';
+    const lines = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
     if (!lines.length) return '';
     const parsed = lines.map(ln => {
         let who = '';
@@ -1288,7 +1288,7 @@ function renderPipeItemsHtml(lines, mode) {
     const rows = [];
     for (const rawLine of lines) {
         const ln = cleanBullet(rawLine);
-        if (!ln || ln === '无') continue;
+        if (!ln) continue;
         const parts = ln.split(/\s*[｜|]\s*/).map(x => x.trim()).filter(Boolean);
 
         if (mode === 'infogap') {
@@ -1304,11 +1304,11 @@ function renderPipeItemsHtml(lines, mode) {
                 const mainFact = segs[0] || '';
                 const know = segs[1];
                 const unknow = segs[2];
-                const guessList = segs.slice(3).filter(x => x && x !== '无');
+                const guessList = segs.slice(3).filter(Boolean);
 
                 const sub = [];
-                if (know && know !== '无') sub.push(fmtCol(know, '知情'));
-                if (unknow && unknow !== '无') sub.push(fmtCol(unknow, '未知'));
+                if (know) sub.push(fmtCol(know, '知情'));
+                if (unknow) sub.push(fmtCol(unknow, '未知'));
                 for (const g of guessList) {
                     sub.push(fmtCol(g, '误解或猜测'));
                 }
@@ -1338,7 +1338,7 @@ function renderPipeItemsHtml(lines, mode) {
 
 function renderSectionContentHtml(label, body) {
     const raw = String(body || '').trim();
-    if (!raw || raw === '无') return '';
+    if (!raw) return '';
     const lbl = String(label || '');
 
     // 1. Quote / Echo section
@@ -1413,12 +1413,12 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
 
     const sections = Array.isArray(fields.sections) && fields.sections.length
         ? fields.sections
-        : (fields.summary && fields.summary.trim() !== '无' ? [{ label: '', body: fields.summary }] : []);
+        : (fields.summary && fields.summary.trim() ? [{ label: '', body: fields.summary }] : []);
 
     const hideLoneGeneric = sections.length === 1 && LONE_GENERIC_LABELS.has(String(sections[0].label || '').toLowerCase());
 
     const rawLoc = String(fields.scene || fields.loc || '').trim();
-    const locTxt = (rawLoc && rawLoc !== '无') ? rawLoc : '';
+    const locTxt = rawLoc || '';
     let locPlaced = false;
 
     const parts = [];
@@ -1445,7 +1445,7 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
 
 function formatCardMetaLine(fields) {
     if (!fields) return '';
-    const clean = v => (v && String(v).trim() && String(v).trim() !== '无') ? String(v).trim() : '';
+    const clean = v => (v && String(v).trim()) ? String(v).trim() : '';
     const t = cleanDisplayTime(clean(fields.time)) || clean(fields.time);
     const sc = clean(fields.scene);
     const w = clean(fields.weather);
@@ -3489,7 +3489,7 @@ function hideRawSummaryInDom(mesText) {
 }
 
 function renderInlineCollapseBarHtml(fields, rawInner, { detKey = '', fallbackChap = '' } = {}) {
-    const isEmpty = v => !v || !String(v).trim() || String(v).trim() === '无';
+    const isEmpty = v => !v || !String(v).trim();
     const chap = !isEmpty(fields?.serial) ? fields.serial : (fallbackChap || '摘要');
     const title = !isEmpty(fields?.title) ? fields.title : '';
     const fullTime = !isEmpty(fields?.time) ? cleanDisplayTime(fields.time) : '';
@@ -3541,7 +3541,7 @@ function renderChatDecorations() {
         const rawInner = hit ? hit.inner : (stored?.text || '');
         const hasSumBody = Boolean(summaryFields && (
             (Array.isArray(summaryFields.sections) && summaryFields.sections.length > 0) ||
-            (summaryFields.summary && summaryFields.summary.trim() !== '无')
+            (summaryFields.summary && summaryFields.summary.trim())
         ));
         if (hasSumBody && !mesText.querySelector('.meow-fm-ghost')) {
             let chapSeq = 0;
@@ -3698,7 +3698,7 @@ function renderTokenAndRecallCards(info, d) {
 function renderJournalL1Row(f, isFolded = false, { hideAbsorbedPill = false } = {}) {
     const serial = (f.fields?.serial && f.fields.serial !== '无') ? f.fields.serial : (f.summarySeq ? `第${f.summarySeq}章` : `第${f.index}楼`);
     const fullTime = (f.fields?.time && f.fields.time !== '无') ? cleanDisplayTime(f.fields.time) : '';
-    const fullLoc = ((f.fields?.scene || f.fields?.loc) && (f.fields?.scene || f.fields?.loc) !== '无') ? String(f.fields?.scene || f.fields?.loc).trim() : '';
+    const fullLoc = (f.fields?.scene || f.fields?.loc) ? String(f.fields?.scene || f.fields?.loc).trim() : '';
     const isAbsorbed = Boolean(isFolded || f.absorbedTier);
     const showAbsorbedPill = isAbsorbed && !hideAbsorbedPill;
     const statusPills = `${showAbsorbedPill ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}`;
