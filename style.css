@@ -4340,3 +4340,12 @@ body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn:hover {
   word-break: keep-all !important;
   overflow-wrap: anywhere !important;
 }
+/* ── v30: Unify 地点 (.cn-jn-loc) typography with 时间 (.cn-inline-bar-time) ── */
+#cn-drawer .cn-jn-loc,
+.cn-inline-wrap .cn-jn-loc {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1.38 !important;
+  letter-spacing: -0.015em !important;
+  color: color-mix(in srgb, currentColor 64%, transparent) !important;
+}

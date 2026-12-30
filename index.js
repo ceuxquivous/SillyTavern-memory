@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.12';
+const VERSION = '10.1.13';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -23,10 +23,10 @@ const DEFAULT_PROMPTS = {
 （只写档案外可能会对故事产生影响的人或物，例如生成的NPC，或者角色有了变化；没有的时候写“无”）
 伏笔：
 伏笔是摘要中的长期线索索引，用来保存故事里尚未解决的线索、承诺与悬问。它只负责记忆，不负责推动剧情。索引不一定必须回收。剧情始终跟随正文的发展和输入信号。伏笔可以长期悬置，也可以随情势变化自然失效；只在剧情自然触及时兑现，决不为了回收伏笔而刻意安排情节。
-新增｜#编号From第N章｜本轮埋下的线索、承诺或悬问
-推进｜#编号From第N章｜这条线索本轮有了什么进展
-兑现或失效｜#编号From第N章｜它是怎么兑现/失效的
-（每条只写1句话，最多8条；仅延续上轮摘要中未兑现的旧伏笔，无进展原样保留，失效或兑现后下轮删除；严禁从前情分篇/分卷另起编号；没有的时候写“无”）
+新增｜#编号 From第N章｜本轮埋下的线索、承诺或悬问
+推进｜#编号 From第N章｜这条线索本轮有了什么进展
+兑现或失效｜#编号 From第N章｜它是怎么兑现/失效的
+（每条只写1句话，最多8条；仅延续上轮摘要中未兑现的旧伏笔，无进展原样保留，失效或兑现后下轮删除；没有的时候写“无”）
 信息差：
 持续维护故事中的重要信息差，只记录重要的，未见实证不自动解除；没有的时候写“无”。
 记录格式：
@@ -216,19 +216,19 @@ function getSettings() {
     const root = (ctx.extensionSettings ||= {});
     if (!root[EXT_NAME]) {
         root[EXT_NAME] = structuredClone(DEFAULT_SETTINGS);
-        root[EXT_NAME].promptsVersion = 53;
+        root[EXT_NAME].promptsVersion = 54;
     } else {
         const s = root[EXT_NAME];
         for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needPromptSync = Number(s.promptsVersion || 0) < 53;
+        const needPromptSync = Number(s.promptsVersion || 0) < 54;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needPromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needPromptSync) {
-            s.promptsVersion = 53;
+            s.promptsVersion = 54;
         }
     }
     return root[EXT_NAME];
