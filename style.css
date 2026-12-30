@@ -3777,3 +3777,399 @@ body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn:hover {
 .cn-inline-wrap .cn-jn-loc-solo {
   text-align: left !important;
 }
+/* ── v21: Native iOS Popover Menu (···) & Opaque Modal Sheets (402px iPhone 17 Pro) ── */
+#cn-drawer .cn-mem-top {
+  position: relative !important;
+  z-index: 25 !important;
+}
+
+#cn-drawer .cn-mem-top-hd {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 0 2px 6px !important;
+  min-height: 28px !important;
+  position: relative !important;
+}
+
+#cn-drawer .cn-mem-top-hd > span {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+#cn-drawer .cn-ldg-more-wrap {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-shrink: 0 !important;
+}
+
+#cn-drawer .cn-ldg-more {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--cn-fg) !important;
+  opacity: 0.68 !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease, opacity 0.15s ease !important;
+}
+
+#cn-drawer .cn-ldg-more:hover,
+#cn-drawer .cn-ldg-more.on {
+  opacity: 1 !important;
+  background: color-mix(in srgb, var(--cn-fg) 8%, transparent) !important;
+  color: var(--cn-acc) !important;
+}
+
+#cn-drawer .cn-menu-dot {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  min-width: 14px !important;
+  height: 14px !important;
+  padding: 0 3.5px !important;
+  border-radius: 999px !important;
+  background: var(--cn-acc) !important;
+  color: #ffffff !important;
+  font-size: 9.5px !important;
+  font-weight: 600 !important;
+  line-height: 14px !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+}
+
+/* Floating iOS Popover Menu */
+#cn-drawer .cn-ios-pop {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  right: 0 !important;
+  z-index: 80 !important;
+  width: 176px !important;
+  padding: 4px 0 !important;
+  border-radius: 13px !important;
+  background: #ffffff !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+#cn-drawer.cn-dark .cn-ios-pop {
+  background: #2c2c2e !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.32) !important;
+}
+
+#cn-drawer .cn-ios-pop > button {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  padding: 0 13px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--cn-fg) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
+  opacity: 1 !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: background 0.12s ease !important;
+}
+
+#cn-drawer .cn-ios-pop > button:not(:last-child)::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 36px !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 0.5px !important;
+  background: color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+}
+
+#cn-drawer .cn-ios-pop > button:hover,
+#cn-drawer .cn-ios-pop > button:active {
+  background: color-mix(in srgb, var(--cn-fg) 6%, transparent) !important;
+  color: var(--cn-fg) !important;
+}
+
+#cn-drawer .cn-ios-pop > button svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0 !important;
+  opacity: 0.72 !important;
+  color: var(--cn-fg) !important;
+}
+
+/* Opaque Fixed Modal Sheet Backdrop & Panel (Zero Bleed-Through) */
+#cn-drawer .cn-sheet-backdrop {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: min(440px, 100vw) !important;
+  z-index: 10020 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 18px 14px !important;
+  box-sizing: border-box !important;
+  background: rgba(0, 0, 0, 0.34) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+#cn-drawer.cn-dark .cn-sheet-backdrop {
+  background: rgba(0, 0, 0, 0.58) !important;
+}
+
+#cn-drawer .cn-sheet-modal {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  max-width: 392px !important;
+  max-height: min(84dvh, 680px) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.22), 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+}
+
+#cn-drawer.cn-dark .cn-sheet-modal {
+  background: #1c1c1e !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.38) !important;
+}
+
+#cn-drawer .cn-sheet-modal > .cn-sheet-panel {
+  background: #ffffff !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 16px !important;
+  padding: 15px 16px 16px !important;
+  margin: 0 !important;
+  gap: 12px !important;
+  box-shadow: none !important;
+}
+
+#cn-drawer.cn-dark .cn-sheet-modal > .cn-sheet-panel {
+  background: #1c1c1e !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+#cn-drawer .cn-sheet-panel > .cn-sheet-hd,
+#cn-drawer .cn-sheet-panel > .cn-sec-hd {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 0 0 10px !important;
+  margin: 0 !important;
+  border-bottom: 0.5px solid color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  color: var(--cn-fg) !important;
+}
+
+#cn-drawer .cn-sheet-panel .cn-ios-hd-btn {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--cn-acc) !important;
+  opacity: 1 !important;
+  padding: 2px 4px !important;
+  border: 0 !important;
+  background: transparent !important;
+  cursor: pointer !important;
+}
+
+#cn-drawer .cn-sheet-panel .cn-sheet-sub {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  color: color-mix(in srgb, var(--cn-fg) 56%, transparent) !important;
+  margin: 0 !important;
+}
+
+#cn-drawer .cn-sheet-panel .cn-sheet-rows,
+#cn-drawer .cn-sheet-panel .cn-co-box,
+#cn-drawer .cn-sheet-panel .cn-sheet-note {
+  background: #f5f5f7 !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.05) !important;
+  border-radius: 12px !important;
+}
+
+#cn-drawer.cn-dark .cn-sheet-panel .cn-sheet-rows,
+#cn-drawer.cn-dark .cn-sheet-panel .cn-co-box,
+#cn-drawer.cn-dark .cn-sheet-panel .cn-sheet-note {
+  background: #2c2c2e !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+#cn-drawer .cn-sheet-panel .cn-co-box {
+  padding: 12px !important;
+  gap: 10px !important;
+}
+
+#cn-drawer .cn-sheet-panel .cn-co-box > .cn-sec-hd {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  padding: 0 !important;
+  border-bottom: 0 !important;
+}
+
+#cn-drawer .cn-sheet-panel .cn-co-name,
+#cn-drawer .cn-sheet-panel .cn-preset-sel,
+#cn-drawer .cn-sheet-panel .cn-ed-title,
+#cn-drawer .cn-sheet-panel .cn-ed-range,
+#cn-drawer .cn-sheet-panel .cn-ed-time,
+#cn-drawer .cn-sheet-panel .cn-field input[type="text"],
+#cn-drawer .cn-sheet-panel .cn-field select,
+#cn-drawer .cn-sheet-panel textarea.cn-prompt {
+  background: #ffffff !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.12) !important;
+  border-radius: 9px !important;
+  color: var(--cn-fg) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+
+#cn-drawer.cn-dark .cn-sheet-panel .cn-co-name,
+#cn-drawer.cn-dark .cn-sheet-panel .cn-preset-sel,
+#cn-drawer.cn-dark .cn-sheet-panel .cn-ed-title,
+#cn-drawer.cn-dark .cn-sheet-panel .cn-ed-range,
+#cn-drawer.cn-dark .cn-sheet-panel .cn-ed-time,
+#cn-drawer.cn-dark .cn-sheet-panel .cn-field input[type="text"],
+#cn-drawer.cn-dark .cn-sheet-panel .cn-field select,
+#cn-drawer.cn-dark .cn-sheet-panel textarea.cn-prompt {
+  background: #1c1c1e !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+#cn-drawer .cn-co-scroll {
+  max-height: 190px !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding-right: 2px !important;
+}
+
+#cn-drawer .cn-co-grp {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+}
+
+#cn-drawer .cn-co-grp-hd {
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  color: color-mix(in srgb, var(--cn-fg) 52%, transparent) !important;
+  padding: 2px 4px !important;
+}
+
+#cn-drawer .cn-co-item {
+  padding: 5px 6px !important;
+  border-radius: 8px !important;
+  font-size: 12.5px !important;
+}
+
+#cn-drawer .cn-co-item b {
+  font-weight: 500 !important;
+}
+
+/* Sheet Buttons: Balanced iOS Pill Height & Restrained Weight */
+#cn-drawer .cn-sheet-panel .cn-btn {
+  min-height: 34px !important;
+  padding: 0 13px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+#cn-drawer .cn-sheet-panel .cn-btn.primary {
+  background: var(--cn-fg) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+#cn-drawer.cn-dark .cn-sheet-panel .cn-btn.primary {
+  background: #f2f2f7 !important;
+  color: #1c1c1e !important;
+}
+
+#cn-drawer .cn-sheet-panel .cn-btn:not(.primary) {
+  background: color-mix(in srgb, var(--cn-fg) 7%, transparent) !important;
+  border-color: transparent !important;
+  color: var(--cn-fg) !important;
+}
+
+#cn-drawer .cn-sheet-panel .cn-btn.danger {
+  color: #d93025 !important;
+  background: rgba(217, 48, 37, 0.1) !important;
+}
+
+/* Single-Chevron Disclosure Row (.cn-fold-lite) */
+#cn-drawer .cn-fold-lite {
+  border-top: 0.5px solid color-mix(in srgb, var(--cn-fg) 9%, transparent) !important;
+  padding-top: 10px !important;
+  margin-top: 2px !important;
+}
+
+#cn-drawer .cn-fold-lite > summary.cn-fold-lite-hd {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 4px 2px !important;
+  list-style: none !important;
+  cursor: pointer !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--cn-fg) !important;
+  user-select: none !important;
+}
+
+#cn-drawer .cn-fold-lite > summary.cn-fold-lite-hd::-webkit-details-marker {
+  display: none !important;
+}
+
+#cn-drawer .cn-fold-lite[open] > summary.cn-fold-lite-hd .cn-svg-chev {
+  transform: rotate(90deg) !important;
+  color: var(--cn-acc) !important;
+}
+
+/* Drafts Card Polish */
+#cn-drawer .cn-draft-card {
+  padding: 12px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  margin-bottom: 10px !important;
+}
+
+#cn-drawer .cn-draft-hd {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+#cn-drawer .cn-draft-meta {
+  font-size: 11.5px !important;
+  color: color-mix(in srgb, var(--cn-fg) 54%, transparent) !important;
+}

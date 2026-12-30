@@ -3781,9 +3781,9 @@ function renderImportCarryOverSheet(s, d, info, hier) {
       </div>` : '';
 
     return `<section class="cn-card cn-sheet-panel">
-      <div class="cn-sec-hd">
-        <span>手动录入记忆 · 跨档继承</span>
-        <button type="button" class="cn-del-link" data-cn-act="desk-panel:close">收起</button>
+      <div class="cn-sheet-hd">
+        <span>导入与跨档继承</span>
+        <button type="button" class="cn-ios-hd-btn" data-cn-act="desk-panel:close">完成</button>
       </div>
       <div class="cn-jn-sec">
         <div class="cn-sheet-sub">跨档继承（自选记忆打包）</div>
@@ -3829,9 +3829,9 @@ function renderEditLayerSheet(d) {
     const item = (d[key] || []).find(x => x.id === editingLayer.id);
     if (!item) return '';
     return `<section class="cn-card cn-sheet-panel">
-      <div class="cn-sec-hd">
-        <span>编辑 ${editingLayer.level === 'L3' ? '分卷' : '分篇'}记忆</span>
-        <button type="button" class="cn-del-link" data-cn-act="edit-cancel">取消</button>
+      <div class="cn-sheet-hd">
+        <span>编辑${editingLayer.level === 'L3' ? '分卷' : '分篇'}记忆</span>
+        <button type="button" class="cn-ios-hd-btn" data-cn-act="edit-cancel">取消</button>
       </div>
       <div class="cn-grid2">
         <input type="text" class="cn-ed-title" value="${esc(item.title)}" placeholder="标题">
@@ -3900,7 +3900,10 @@ function renderMemoryTab() {
           </div>`
         : '';
 
-    const editModal = editingLayer ? renderEditLayerSheet(d) : '';
+    const editInner = editingLayer ? renderEditLayerSheet(d) : '';
+    const editModal = editInner
+        ? `<div class="cn-sheet-backdrop" data-cn-act="edit-cancel"><div class="cn-sheet-modal" data-cn-stop="1">${editInner}</div></div>`
+        : '';
 
     const tierBar = `
       <div class="cn-mem-top">
@@ -3925,7 +3928,7 @@ function renderMemoryTab() {
       </div>`;
 
     const sheetInner = deskPanel === 'visibility' ? renderVisibilitySheet(info, s)
-        : deskPanel === 'import' ? renderImportCarryOverSheet(d, hier, s)
+        : deskPanel === 'import' ? renderImportCarryOverSheet(s, d, info, hier)
             : deskPanel === 'manual' ? renderManualSummarizeSheet(info, hier, s)
                 : '';
     const sheetModal = sheetInner
@@ -4555,8 +4558,14 @@ function bindUIEvents() {
         if (ev.target?.closest?.('.cn-inline-wrap summary')) {
             lockChatScroll(200);
         }
+        if (memMenuOpen && !ev.target?.closest?.('.cn-ldg-more-wrap')) {
+            memMenuOpen = false;
+            renderDrawer();
+        }
         const btn = ev.target?.closest?.('[data-cn-act]');
         if (!btn) return;
+        const stopEl = ev.target?.closest?.('[data-cn-stop]');
+        if (stopEl && btn.contains(stopEl) && btn !== stopEl) return;
         const act = btn.dataset.cnAct;
         const d = getChatData();
         const s = getSettings();
