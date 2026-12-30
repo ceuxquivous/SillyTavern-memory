@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.15';
+const VERSION = '10.1.16';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -5296,21 +5296,51 @@ function bindUIEvents() {
     });
 }
 
+function makeQuickReplyButton(id, extraClass) {
+    const btn = document.createElement('div');
+    btn.id = id;
+    btn.className = extraClass;
+    btn.setAttribute('role', 'button');
+    btn.setAttribute('tabindex', '0');
+    btn.title = '打开古法总结';
+    btn.innerHTML = '<svg class="cn-qr-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg><span>古法总结</span>';
+    btn.addEventListener('click', (e) => { e.stopPropagation(); toggleDrawer(); });
+    return btn;
+}
+
+function findThemeQrEmptyPlaceholder() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
+    let node;
+    while ((node = walker.nextNode())) {
+        if (node.id === 'cn-drawer' || node.id === 'chat') continue;
+        if (node.childElementCount > 0) continue;
+        const txt = (node.textContent || '').trim();
+        if (txt === '没有可用的快速回复' || txt === 'No quick replies available') {
+            return node;
+        }
+    }
+    return null;
+}
+
 function syncQuickReplyButton() {
     const s = getSettings();
-    const existing = document.getElementById('cn-qr-btn');
     if (!s.showQuickReplyButton) {
-        existing?.remove();
+        document.getElementById('cn-qr-btn')?.remove();
+        document.getElementById('cn-qr-pill-btn')?.remove();
         document.getElementById('cn-qr-group')?.remove();
         document.getElementById('cn-qr-fallback')?.remove();
+        document.querySelectorAll('[data-cn-hidden-qr-empty="1"]').forEach(el => {
+            el.style.display = '';
+            el.removeAttribute('data-cn-hidden-qr-empty');
+        });
         return;
     }
 
+    // 1. Mount into native SillyTavern #qr--bar (if present)
     const qrBar = document.getElementById('qr--bar');
-    let target = null;
     if (qrBar) {
         document.getElementById('cn-qr-fallback')?.remove();
-        target = qrBar.querySelector('.qr--buttons:not(#cn-qr-group)');
+        let target = qrBar.querySelector('.qr--buttons:not(#cn-qr-group)');
         if (target) {
             document.getElementById('cn-qr-group')?.remove();
         } else {
@@ -5322,52 +5352,85 @@ function syncQuickReplyButton() {
                 qrBar.appendChild(target);
             }
         }
-    } else {
-        const sendForm = document.getElementById('send_form');
-        if (!sendForm || !sendForm.parentElement) return;
-        target = document.getElementById('cn-qr-fallback');
-        if (!target) {
-            target = document.createElement('div');
-            target.id = 'cn-qr-fallback';
-            target.className = 'qr--buttons cn-qr-fallback';
-            sendForm.parentElement.insertBefore(target, sendForm);
+        let btn = document.getElementById('cn-qr-btn');
+        if (!btn) {
+            btn = makeQuickReplyButton('cn-qr-btn', 'qr--button menu_button interactable cn-qr-btn');
+        }
+        if (btn.parentElement !== target) target.appendChild(btn);
+    }
+
+    // 2. Also mount into custom theme floating QR popover (e.g., 长佩阅读页 showing '没有可用的快速回复')
+    const emptyHint = findThemeQrEmptyPlaceholder();
+    if (emptyHint && emptyHint.parentElement) {
+        const host = emptyHint.parentElement;
+        let pillBtn = document.getElementById('cn-qr-pill-btn');
+        if (!pillBtn) {
+            pillBtn = makeQuickReplyButton('cn-qr-pill-btn', 'qr--button menu_button interactable cn-qr-btn cn-qr-pill-btn');
+        }
+        if (pillBtn.parentElement !== host) {
+            host.insertBefore(pillBtn, emptyHint);
+        }
+        if (emptyHint.getAttribute('data-cn-hidden-qr-empty') !== '1') {
+            emptyHint.setAttribute('data-cn-hidden-qr-empty', '1');
+            emptyHint.style.display = 'none';
         }
     }
 
-    if (existing) {
-        if (existing.parentElement !== target) target.appendChild(existing);
-        return;
+    // 3. Fallback above #send_form only when neither #qr--bar nor custom reading theme exists
+    if (!qrBar && !emptyHint && !document.body.classList.contains('cp-reading') && !document.body.classList.contains('cp-home')) {
+        const sendForm = document.getElementById('send_form');
+        if (sendForm && sendForm.parentElement) {
+            let fb = document.getElementById('cn-qr-fallback');
+            if (!fb) {
+                fb = document.createElement('div');
+                fb.id = 'cn-qr-fallback';
+                fb.className = 'qr--buttons cn-qr-fallback';
+                sendForm.parentElement.insertBefore(fb, sendForm);
+            }
+            let btn = document.getElementById('cn-qr-btn');
+            if (!btn) btn = makeQuickReplyButton('cn-qr-btn', 'qr--button menu_button interactable cn-qr-btn');
+            if (btn.parentElement !== fb) fb.appendChild(btn);
+        }
     }
-
-    const btn = document.createElement('div');
-    btn.id = 'cn-qr-btn';
-    btn.className = 'qr--button menu_button interactable cn-qr-btn';
-    btn.setAttribute('role', 'button');
-    btn.setAttribute('tabindex', '0');
-    btn.title = '打开古法总结';
-    btn.innerHTML = '<svg class="cn-qr-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg><span>古法总结</span>';
-    btn.addEventListener('click', (e) => { e.stopPropagation(); toggleDrawer(); });
-    target.appendChild(btn);
 }
 
 let _qrObserverInstalled = false;
 function installQuickReplyObserver() {
     if (_qrObserverInstalled || typeof MutationObserver === 'undefined') return;
-    const host = document.getElementById('form_sheld') || document.getElementById('qr--bar');
-    if (!host) return;
     _qrObserverInstalled = true;
     let timer = null;
-    const ob = new MutationObserver(() => {
+    const scheduleQrSync = (delay = 80) => {
+        clearTimeout(timer);
+        timer = setTimeout(syncQuickReplyButton, delay);
+    };
+
+    // Startup retries for late-mounting Quick Reply bar or themes
+    setTimeout(syncQuickReplyButton, 400);
+    setTimeout(syncQuickReplyButton, 1500);
+
+    // Lightweight body observer (ignores #chat and #cn-drawer mutations)
+    const ob = new MutationObserver((records) => {
         const s = getSettings();
         if (!s.showQuickReplyButton) return;
-        const btn = document.getElementById('cn-qr-btn');
-        const qrBar = document.getElementById('qr--bar');
-        const needsSync = !btn || !btn.isConnected || (qrBar && !qrBar.contains(btn));
-        if (!needsSync) return;
-        clearTimeout(timer);
-        timer = setTimeout(syncQuickReplyButton, 80);
+        let relevant = false;
+        for (const r of records) {
+            const t = r.target;
+            if (!t || t.nodeType !== 1) continue;
+            if (t.id === 'chat' || t.id === 'cn-drawer' || t.closest?.('#chat, #cn-drawer')) continue;
+            relevant = true;
+            break;
+        }
+        if (relevant) scheduleQrSync(60);
     });
-    ob.observe(host, { childList: true, subtree: true });
+    ob.observe(document.body, { childList: true, subtree: true });
+
+    // Also catch click-to-open floating QR popovers
+    document.addEventListener('click', (e) => {
+        const s = getSettings();
+        if (!s.showQuickReplyButton) return;
+        if (e.target?.closest?.('#cn-drawer, #cn-qr-btn, #cn-qr-pill-btn')) return;
+        scheduleQrSync(120);
+    }, { passive: true });
 }
 
 function mountWandMenuEntry() {
