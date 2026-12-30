@@ -4173,3 +4173,140 @@ body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn:hover {
   font-size: 11.5px !important;
   color: color-mix(in srgb, var(--cn-fg) 54%, transparent) !important;
 }
+/* ── v22: Streamlined Carry-Over Selectable Rows & 1-Click New Chat ── */
+#cn-drawer .cn-co-quick {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+#cn-drawer.cn-drawer label.cn-chk.cn-co-item {
+  width: 100% !important;
+  min-height: 38px !important;
+  padding: 7px 11px !important;
+  border-radius: 10px !important;
+  justify-content: space-between !important;
+  text-align: left !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  opacity: 0.78 !important;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08) !important;
+}
+
+#cn-drawer.cn-dark.cn-drawer label.cn-chk.cn-co-item {
+  background: #1c1c1e !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1) !important;
+}
+
+#cn-drawer.cn-drawer label.cn-chk.cn-co-item:has(> input[type="checkbox"]:checked) {
+  background: #ffffff !important;
+  color: var(--cn-fg) !important;
+  opacity: 1 !important;
+  font-weight: 500 !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-acc) 55%, transparent) !important;
+}
+
+#cn-drawer.cn-dark.cn-drawer label.cn-chk.cn-co-item:has(> input[type="checkbox"]:checked) {
+  background: #1c1c1e !important;
+  color: var(--cn-fg) !important;
+}
+
+#cn-drawer .cn-co-item-l {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+#cn-drawer .cn-co-item-l b {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--cn-fg) !important;
+}
+
+#cn-drawer .cn-co-item-r {
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  color: color-mix(in srgb, var(--cn-fg) 50%, transparent) !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+#cn-drawer .cn-co-dot {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  border: 1.5px solid color-mix(in srgb, var(--cn-fg) 26%, transparent) !important;
+  background: transparent !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  transition: all 0.14s ease !important;
+}
+
+#cn-drawer.cn-drawer label.cn-chk:has(> input[type="checkbox"]:checked) .cn-co-dot {
+  border-color: var(--cn-acc) !important;
+  background: var(--cn-acc) !important;
+}
+
+#cn-drawer.cn-drawer label.cn-chk:has(> input[type="checkbox"]:checked) .cn-co-dot::after {
+  content: "" !important;
+  width: 4px !important;
+  height: 7.5px !important;
+  border-right: 1.6px solid #ffffff !important;
+  border-bottom: 1.6px solid #ffffff !important;
+  transform: rotate(40deg) translate(-0.5px, -0.5px) !important;
+}
+
+#cn-drawer .cn-co-l1-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding: 6px 8px !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  font-size: 12.5px !important;
+  color: color-mix(in srgb, var(--cn-fg) 76%, transparent) !important;
+}
+
+#cn-drawer.cn-dark .cn-co-l1-row {
+  background: #1c1c1e !important;
+}
+
+#cn-drawer.cn-drawer label.cn-chk.cn-co-opt-row {
+  width: 100% !important;
+  min-height: 30px !important;
+  padding: 4px 4px !important;
+  border-radius: 8px !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  opacity: 0.85 !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  color: var(--cn-fg) !important;
+}
+
+#cn-drawer.cn-drawer label.cn-chk.cn-co-opt-row:has(> input[type="checkbox"]:checked) {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--cn-fg) !important;
+  opacity: 1 !important;
+  font-weight: 400 !important;
+}
+
+#cn-drawer .cn-actions.cn-actions-col {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 7px !important;
+}

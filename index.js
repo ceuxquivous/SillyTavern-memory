@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.5';
+const VERSION = '10.1.6';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -48,6 +48,8 @@ const DEFAULT_PROMPTS = {
 - 时代与历法自适应：时间、称谓与行文完全沿用原故事的世界观与历法；原文未写明的具体时间或地点绝不编造。
 - 第三人称全知视角客观纪实，涉及用户统一写“{{user}}”；直陈事实，不评价、不升华、不回避敏感内容；人名保持前后统一。
 - 说法注明来源；计划、承诺与已发生结果分开写；秘密写清知情方与不知情方；每项内容只出现一次。
+- 不设字数限制，以事实准确、细节完整、因果清晰为最高标准，尽量详实记录。
+- 若上方提供了「上一篇前情参考」，仅用于衔接时间线、人物称谓、关系状态与伏笔延续，切勿重复改写或合并输出上一篇的内容，只整理输出本批新增章节。
 - 仅输出 <chronos_L2>...</chronos_L2>，不需要自拟标题。
 
 【输出格式（MOM 精简结构）】
@@ -71,6 +73,8 @@ const DEFAULT_PROMPTS = {
 - 时代与历法自适应，保持人名统一，未知绝不编造。
 - 合并同类项：将多轮拉扯凝练为阶段性转折与关系定调；已解决的旧悬念、已失效的临时状态直接核销删除；人设原有设定不重复记录。
 - 第三人称全知视角客观纪实，涉及用户统一写“{{user}}”；不评价、不升华、不回避敏感内容；每项内容只出现一次。
+- 不设字数限制，以事实准确、细节完整、因果清晰为最高标准，尽量详实保留关键转折、人物弧光与未解线索。
+- 若上方提供了「上一卷前情参考」，仅用于衔接时间线、人物关系与未解伏笔，切勿重复改写或合并输出上一卷的内容，只归并输出本批分篇。
 - 仅输出 <chronos_L3>...</chronos_L3>，不需要自拟标题。
 
 【输出格式（MOM 精简结构）】
@@ -217,19 +221,19 @@ function getSettings() {
     const root = (ctx.extensionSettings ||= {});
     if (!root[EXT_NAME]) {
         root[EXT_NAME] = structuredClone(DEFAULT_SETTINGS);
-        root[EXT_NAME].promptsVersion = 48;
+        root[EXT_NAME].promptsVersion = 49;
     } else {
         const s = root[EXT_NAME];
         for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needPromptSync = Number(s.promptsVersion || 0) < 48;
+        const needPromptSync = Number(s.promptsVersion || 0) < 49;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needPromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needPromptSync) {
-            s.promptsVersion = 48;
+            s.promptsVersion = 49;
         }
     }
     return root[EXT_NAME];
@@ -2299,8 +2303,20 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
             } else if (bodyOnlyPos.has(i)) {
                 // 段2：仅发送「完整正文」（自动剥离旧摘要）
                 msg.mes = (hit ? stripSummaryFromText(mes) : mes).trim();
-            } else if (summaryOnlyPos.has(i) || hit || fallbackStored) {
-                // 段3及缓冲/更早章节：仅发送「精简摘要」（剥离正文与过时伏笔/信息差，保留章节/时间/地点/剧情/锚点）
+            } else if (summaryOnlyPos.has(i)) {
+                // 段3：仅发送「精简摘要」（剥离正文与过时伏笔/信息差，保留章节/时间/地点/剧情/锚点）
+                const trimmed = extractRecallableSummary(hit ? hit.inner : fallbackStored, 'plot_anchor');
+                msg.mes = trimmed ? `<摘要>\n${trimmed}\n</摘要>` : (hit ? stripSummaryFromText(mes) : mes).trim();
+            } else if (origIdx > 0 && !latestAiGuard.has(i) && !manualShownSet.has(origIdx)) {
+                // 超出发送窗口 W 的未入篇旧楼层：统一隐藏不发送（并交由向量召回池按需召回）
+                visibleOriginalFloors.delete(origIdx);
+                toRemove.add(i);
+                for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
+                    const uOrig = origIdxList[u];
+                    if (uOrig < 0 || !manualShownSet.has(uOrig)) toRemove.add(u);
+                }
+            } else if (hit || fallbackStored) {
+                // 手动白名单或开场白：保留精简摘要或正文
                 const trimmed = extractRecallableSummary(hit ? hit.inner : fallbackStored, 'plot_anchor');
                 msg.mes = trimmed ? `<摘要>\n${trimmed}\n</摘要>` : (hit ? stripSummaryFromText(mes) : mes).trim();
             } else {
@@ -2364,21 +2380,27 @@ async function generateLayer2({ floorIndices, directFromBody = false, signal = n
     for (const idx of sorted) {
         const m = chat[idx];
         if (!m || m.is_user) continue;
-        const prevUser = idx > 0 && chat[idx - 1]?.is_user ? extractBodyWithoutTags(chat[idx - 1].mes) : '';
-        if (directFromBody) {
-            const body = extractBodyWithoutTags(m.mes);
-            materials.push(`### 第 ${idx} 楼\n${prevUser ? `[{{user}}]: ${prevUser.slice(0, 400)}\n` : ''}[剧情正文]:\n${body}`);
-        } else {
-            const hit = extractFloorSummary(m.mes);
-            const sum = hit ? hit.inner : stripDisplayXml(d.storedSummaries?.[idx]?.text || '');
-            if (sum) materials.push(`### 第 ${idx} 楼\n${sum}`);
-            else materials.push(`### 第 ${idx} 楼（无摘要，取正文）\n${extractBodyWithoutTags(m.mes).slice(0, 1200)}`);
-        }
+        const body = extractBodyWithoutTags(m.mes);
+        const hit = extractFloorSummary(m.mes);
+        const sum = hit ? hit.inner : stripDisplayXml(d.storedSummaries?.[idx]?.text || '');
+        const parts = [`### 第 ${idx} 楼`];
+        if (body) parts.push(`[正文]\n${body}`);
+        if (sum && !directFromBody) parts.push(`[摘要]\n${sum}`);
+        else if (sum && directFromBody) parts.push(`[摘要]\n${sum}`);
+        if (parts.length > 1) materials.push(parts.join('\n\n'));
     }
     if (!materials.length) throw new Error('所选范围内没有可用的助手楼层内容');
 
+    const prevL2 = [...(d.l2 || [])]
+        .filter(x => x && typeof x.floorEnd === 'number' && x.floorEnd < sorted[0])
+        .sort((a, b) => (a.floorEnd || 0) - (b.floorEnd || 0))
+        .pop() || null;
+    const prevBlock = prevL2
+        ? `【上一篇前情参考（${prevL2.range || ''}，仅供衔接时间线、人物称谓、因果与伏笔延续，切勿重复改写或合并输出）】\n${stripDisplayXml(prevL2.content)}\n\n`
+        : '';
+
     const seqNum = (d.l2?.length || 0) + 1;
-    const userPrompt = `以下为第 ${sorted[0]} 楼至第 ${sorted[sorted.length - 1]} 楼（共 ${materials.length} 轮）的单楼记录，请整理为第 ${seqNum} 篇 <chronos_L2>（不需要自拟标题）：\n\n${materials.join('\n\n')}`;
+    const userPrompt = `${prevBlock}以下为本批第 ${sorted[0]} 楼至第 ${sorted[sorted.length - 1]} 楼（共 ${materials.length} 章）的 AI 完整正文与摘要，请详实准确地整理为第 ${seqNum} 篇 <chronos_L2>（不需要自拟标题，不设字数上限）：\n\n${materials.join('\n\n')}`;
     const rawOut = await callLLM({ systemPrompt: s.prompts.l2Prompt, userPrompt, expectTag: 'chronos_L2', signal });
     const match = L2_RE.exec(rawOut);
     const content = match ? match[0] : `<chronos_L2>\n${rawOut}\n</chronos_L2>`;
@@ -2425,8 +2447,16 @@ async function generateLayer3({ l2Ids, signal = null }) {
     const targets = (d.l2 || []).filter(x => l2Ids.includes(x.id)).sort((a, b) => (a.floorStart || 0) - (b.floorStart || 0));
     if (!targets.length) throw new Error('没有可合并的分篇');
 
+    const prevL3 = [...(d.l3 || [])]
+        .filter(x => x && typeof x.floorEnd === 'number' && x.floorEnd < (targets[0].floorStart || 0))
+        .sort((a, b) => (a.floorEnd || 0) - (b.floorEnd || 0))
+        .pop() || null;
+    const prevL3Block = prevL3
+        ? `【上一卷前情参考（${prevL3.range || ''}，仅供衔接时间线、人物关系与未解伏笔，切勿重复改写或合并输出）】\n${stripDisplayXml(prevL3.content)}\n\n`
+        : '';
+
     const seqNum = (d.l3?.length || 0) + 1;
-    const userPrompt = `以下为 ${targets.length} 份待归并的「分篇」（涵盖第 ${targets[0].floorStart} 至 ${targets[targets.length - 1].floorEnd} 楼），请合并为第 ${seqNum} 卷 <chronos_L3>（不需要自拟标题）：\n\n${targets.map((t, i) => `### 第 ${i + 1} 篇（${t.range}）\n${t.content}`).join('\n\n')}`;
+    const userPrompt = `${prevL3Block}以下为本批 ${targets.length} 份待归并的「分篇」（涵盖第 ${targets[0].floorStart} 至 ${targets[targets.length - 1].floorEnd} 楼），请详实准确地合并为第 ${seqNum} 卷 <chronos_L3>（不需要自拟标题，不设字数上限）：\n\n${targets.map((t, i) => `### 第 ${i + 1} 篇（${t.range}）\n${t.content}`).join('\n\n')}`;
     const rawOut = await callLLM({ systemPrompt: s.prompts.l3Prompt, userPrompt, expectTag: 'chronos_L3', signal });
     const match = L3_RE.exec(rawOut);
     const content = match ? match[0] : `<chronos_L3>\n${rawOut}\n</chronos_L3>`;
@@ -2737,18 +2767,31 @@ async function syncLocalHiddenFloors({ reload = false } = {}) {
         if (chat[idx]?.is_system) setFloorHidden(idx, false);
     }
 
-    // 最高优先：已入篇章节（且不在手动白名单）立即自动隐藏，并同步隐藏其配对用户发言
+    // 统一隐藏规则：已入篇章节 OR 超出发送窗口 W 的未入篇旧章节，一律自动隐藏进入向量召回池（手动白名单与开场白除外）
+    const win = getSendWindowConfig(s);
+    const winLimit = Math.max(1, win.fullWithSum + win.bodyOnly + win.summaryOnly);
+    const unabsorbedAi = [];
+    for (let i = chat.length - 1; i >= 1; i--) {
+        const m = chat[i];
+        if (!m || m.is_user) continue;
+        const isAbs = hasHigherMemory && absorbedL1Floors.has(i);
+        if (!isAbs) unabsorbedAi.push(i);
+    }
+    const inWindowSet = new Set(unabsorbedAi.slice(0, winLimit));
+
     for (let i = 0; i < chat.length; i++) {
         const msg = chat[i];
         if (!msg || msg.is_user) continue;
-        const shouldAutoHide = hasHigherMemory && absorbedL1Floors.has(i) && !manualShownSet.has(i);
+        const isAbsorbed = hasHigherMemory && absorbedL1Floors.has(i);
+        const isBeyondWindow = i > 0 && !isAbsorbed && !inWindowSet.has(i);
+        const shouldAutoHide = (isAbsorbed || isBeyondWindow) && !manualShownSet.has(i);
         if (shouldAutoHide) {
             setFloorHidden(i, true);
             for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
                 if (!manualShownSet.has(u)) setFloorHidden(u, true);
             }
         } else if (pluginHiddenSet.has(i)) {
-            // 若对应分篇被删除，自动恢复此前由插件隐藏的章节及配对用户发言
+            // 若对应分篇被删除或窗口调大，自动恢复此前由插件隐藏的章节及配对用户发言
             setFloorHidden(i, false);
             for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
                 if (pluginHiddenSet.has(u)) setFloorHidden(u, false);
@@ -3019,6 +3062,94 @@ async function updateLayerItemContent(level, id, { title, range, time, content }
     return item;
 }
 
+function formatCarryOverItemLabel(lvl, item, idx) {
+    const unit = lvl === 'l3' ? '卷' : '篇';
+    const seq = `第${idx + 1}${unit}`;
+    const rawTitle = String(item?.title || '').trim();
+    const isInternalId = !rawTitle || /^L\d+_\d+/i.test(rawTitle) || rawTitle === item?.id;
+    return isInternalId ? seq : `${seq} · ${rawTitle}`;
+}
+
+async function triggerSillyTavernNewChat() {
+    const ctx = getCtx();
+    if (typeof ctx?.doNewChat === 'function') {
+        await ctx.doNewChat({ deleteCurrentChat: false });
+        return true;
+    }
+    if (typeof ctx?.executeSlashCommandsWithOptions === 'function') {
+        await ctx.executeSlashCommandsWithOptions('/newchat', { handleExecutionErrors: false });
+        return true;
+    }
+    if (typeof ctx?.executeSlashCommands === 'function') {
+        await ctx.executeSlashCommands('/newchat');
+        return true;
+    }
+    for (const p of ['../../../../script.js', '../../../script.js', '/script.js']) {
+        try {
+            const mod = await import(p);
+            if (typeof mod?.doNewChat === 'function') {
+                await mod.doNewChat({ deleteCurrentChat: false });
+                return true;
+            }
+        } catch {}
+    }
+    const btn = document.getElementById('option_start_new_chat');
+    if (btn) {
+        btn.click();
+        return true;
+    }
+    return false;
+}
+
+async function consumePendingCarryOver() {
+    if (!pendingCarryOverSnap) return false;
+    const ctx = getCtx();
+    const curChatId = ctx?.getCurrentChatId?.() || ctx?.chatId || '';
+    if (pendingCarryOverPrevChat && curChatId && curChatId === pendingCarryOverPrevChat) {
+        return false;
+    }
+    const snap = pendingCarryOverSnap;
+    pendingCarryOverSnap = null;
+    pendingCarryOverPrevChat = '';
+    try {
+        const memCount = (snap.l3?.length || 0) + (snap.l2?.length || 0);
+        const msgList = Array.isArray(snap.carryMessages) ? snap.carryMessages : [];
+        if (memCount > 0) {
+            await applyCarryOverSnapshot(snap, { clearExisting: false });
+        }
+        if (msgList.length > 0 && Array.isArray(ctx?.chat)) {
+            let renderedDirectly = false;
+            for (const origMsg of msgList) {
+                const clone = structuredClone(origMsg);
+                clone.is_system = false;
+                ctx.chat.push(clone);
+                if (typeof ctx.addOneMessage === 'function') {
+                    try {
+                        ctx.addOneMessage(clone, { forceId: ctx.chat.length - 1 });
+                        renderedDirectly = true;
+                    } catch (_) { /* fallback below */ }
+                }
+            }
+            try { await ctx.saveChat?.(); } catch (_) { /* ignore */ }
+            if (!renderedDirectly && typeof ctx.reloadCurrentChat === 'function') {
+                try { await ctx.reloadCurrentChat(); } catch (_) { /* ignore */ }
+            }
+            await syncExtensionPrompts();
+        }
+        renderChatDecorations();
+        renderDrawer();
+        const parts = [];
+        if (memCount > 0) parts.push(`${memCount} 条记忆`);
+        if (msgList.length > 0) parts.push(`${msgList.length} 楼原文`);
+        toast(`已开启新聊天并自动载入 ${parts.join(' + ')}`, 'success');
+        return true;
+    } catch (e) {
+        console.warn('[古法总结] 自动载入新聊天记忆失败:', e);
+        toast(`自动载入记忆失败：${e?.message || e}`, 'error');
+        return false;
+    }
+}
+
 function buildCarryOverSnapshot(name = '', opts = {}) {
     const ctx = getCtx();
     const d = getChatData();
@@ -3033,11 +3164,27 @@ function buildCarryOverSnapshot(name = '', opts = {}) {
     const l3 = pickByIds(d.l3, hier.activeL3, opts.l3Ids);
     const l2 = pickByIds(d.l2, hier.activeL2, opts.l2Ids);
 
+    const carryMsgCount = Math.max(0, Math.floor(Number(opts.carryMsgCount || 0)));
+    const rawChat = Array.isArray(ctx?.chat) ? ctx.chat : [];
+    const carryMessages = [];
+    const carriedOrigIndices = new Set();
+    if (carryMsgCount > 0 && rawChat.length > 1) {
+        const startIdx = Math.max(1, rawChat.length - carryMsgCount);
+        for (let i = startIdx; i < rawChat.length; i++) {
+            const m = rawChat[i];
+            if (!m) continue;
+            const cloned = structuredClone(m);
+            cloned.is_system = false;
+            carryMessages.push(cloned);
+            carriedOrigIndices.add(i);
+        }
+    }
+
     const carryL1Count = Math.max(0, Number(opts.carryL1Count || 0));
     if (carryL1Count > 0) {
         const info = inspectChatFloors();
         const recentL1 = info.floors
-            .filter(f => f.role === 'assistant' && f.hasSummary && !f.absorbedTier)
+            .filter(f => f.role === 'assistant' && f.hasSummary && !f.absorbedTier && !carriedOrigIndices.has(f.index))
             .slice(-carryL1Count);
         if (recentL1.length) {
             const firstSer = recentL1[0].summarySeq ? `#${recentL1[0].summarySeq}` : `#${recentL1[0].index}`;
@@ -3062,6 +3209,7 @@ function buildCarryOverSnapshot(name = '', opts = {}) {
         createdAt: Date.now(),
         l3,
         l2,
+        carryMessages,
     };
 }
 
@@ -3225,6 +3373,8 @@ const SVG_CALIB = '<svg class="cn-svg" viewBox="0 0 14 14" fill="currentColor" a
 let activeRecallIdx = -1;
 let coPanelMode = ''; // '' | 'export' | 'import'
 let coSelectedSnapId = '';
+let pendingCarryOverSnap = null;
+let pendingCarryOverPrevChat = '';
 const nestedPageMap = {};
 const openDetailsSet = new Set();
 let manualTier = 'L2';          // 'L2' | 'L3' | 'L3_COMPRESS'
@@ -3720,39 +3870,21 @@ function renderImportCarryOverSheet(s, d, info, hier) {
         l2: new Set((hier?.activeL2 || []).map(x => x.id)),
     };
     const unmergedL1Count = (info?.floors || []).filter(f => f.role === 'assistant' && f.hasSummary && !f.absorbedTier).length;
+    const maxCarryMsgs = Math.max(0, (info?.totalFloors || 1) - 1);
+    const hasAnyMemory = Boolean((d?.l3?.length || 0) + (d?.l2?.length || 0) + unmergedL1Count + maxCarryMsgs);
 
     const renderTierCheckboxes = (lvl, items, defaultSet) => {
         if (!items?.length) return '';
         return `<div class="cn-co-grp">
           <div class="cn-co-grp-hd">${lvl === 'l3' ? '分卷' : '分篇'}（${items.length} 条）</div>
-          ${items.map(it => `
+          ${items.map((it, idx) => `
             <label class="cn-chk cn-co-item">
               <input type="checkbox" class="cn-co-exp-chk" data-lvl="${lvl}" value="${esc(it.id)}" ${defaultSet.has(it.id) ? 'checked' : ''}>
-              <span><b>${esc(it.title || it.id)}</b>${it.range ? ` <small class="cn-muted">${esc(it.range)}</small>` : ''}</span>
+              <span class="cn-co-item-l"><i class="cn-co-dot" aria-hidden="true"></i><b>${esc(formatCarryOverItemLabel(lvl, it, idx))}</b></span>
+              ${it.range ? `<small class="cn-co-item-r">${esc(it.range)}</small>` : ''}
             </label>`).join('')}
         </div>`;
     };
-
-    const exportBuilderHtml = coPanelMode === 'export' ? `
-      <div class="cn-co-box">
-        <div class="cn-sec-hd"><span>自定义打包当前记忆</span><button type="button" class="cn-del-link" data-cn-act="co-mode:">取消</button></div>
-        <input type="text" class="cn-co-name" placeholder="继承包名称（留空默认角色与日期）">
-        <div class="cn-co-scroll">
-          ${renderTierCheckboxes('l3', d?.l3, activeIds.l3)}
-          ${renderTierCheckboxes('l2', d?.l2, activeIds.l2)}
-          ${!(d?.l3?.length || d?.l2?.length) ? '<div class="cn-muted">当前暂无分篇或分卷，可选择下方携带近期摘要。</div>' : ''}
-        </div>
-        ${unmergedL1Count ? `
-          <label class="cn-chk">
-            <span>额外携带最近</span>
-            <input type="number" class="cn-mini-num cn-co-l1-n" min="0" max="${unmergedL1Count}" value="0">
-            <span>条未收纳摘要（共 ${unmergedL1Count} 条）</span>
-          </label>` : ''}
-        <div class="cn-actions cn-actions-even">
-          <button type="button" class="cn-btn primary cn-btn-xs" style="flex:1;" data-cn-act="co-export-confirm">保存继承包</button>
-          <button type="button" class="cn-btn cn-btn-xs" data-cn-act="co-mode:">取消</button>
-        </div>
-      </div>` : '';
 
     const importBuilderHtml = coPanelMode === 'import' && activeSnap ? `
       <div class="cn-co-box">
@@ -3763,17 +3895,16 @@ function renderImportCarryOverSheet(s, d, info, hier) {
               if (!arr.length) return '';
               return `<div class="cn-co-grp">
                 <div class="cn-co-grp-hd">${lvl === 'l3' ? '分卷' : '分篇'}（${arr.length} 条）</div>
-                ${arr.map(it => `
+                ${arr.map((it, idx) => `
                   <label class="cn-chk cn-co-item">
                     <input type="checkbox" class="cn-co-imp-chk" value="${lvl}:${esc(it.id)}" checked>
-                    <span><b>${esc(it.title || it.id)}</b>${it.range ? ` <small class="cn-muted">${esc(it.range)}</small>` : ''}</span>
+                    <span class="cn-co-item-l"><i class="cn-co-dot" aria-hidden="true"></i><b>${esc(formatCarryOverItemLabel(lvl, it, idx))}</b></span>
+                    ${it.range ? `<small class="cn-co-item-r">${esc(it.range)}</small>` : ''}
                   </label>`).join('')}
               </div>`;
           }).join('')}
         </div>
-        
-        
-        <label class="cn-chk"><input type="checkbox" class="cn-co-imp-clear"> 载入前先清空当前档位已有记忆</label>
+        <label class="cn-chk cn-co-opt-row"><input type="checkbox" class="cn-co-imp-clear"><i class="cn-co-dot" aria-hidden="true"></i><span>载入前先清空当前档位已有记忆</span></label>
         <div class="cn-actions cn-actions-even">
           <button type="button" class="cn-btn primary cn-btn-xs" style="flex:1;" data-cn-act="co-import-confirm">确认载入当前档位</button>
           <button type="button" class="cn-btn cn-btn-xs" data-cn-act="co-mode:">取消</button>
@@ -3785,23 +3916,46 @@ function renderImportCarryOverSheet(s, d, info, hier) {
         <span>导入与跨档继承</span>
         <button type="button" class="cn-ios-hd-btn" data-cn-act="desk-panel:close">完成</button>
       </div>
-      <div class="cn-jn-sec">
-        <div class="cn-sheet-sub">跨档继承（自选记忆打包）</div>
-        <div class="cn-actions">
-          <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="co-mode:export">+ 自定义打包当前记忆</button>
+      <div class="cn-co-box">
+        <div class="cn-sec-hd">
+          <span>选择要携带的记忆</span>
+          ${hasAnyMemory ? `<span class="cn-co-quick"><button type="button" class="cn-del-link" data-cn-act="co-sel-all">全选</button><button type="button" class="cn-del-link" data-cn-act="co-sel-none">清空</button></span>` : ''}
         </div>
-        ${exportBuilderHtml}
-        ${saved.length ? `
-          <div class="cn-inline-form" style="margin-top:4px;">
-            <select class="cn-preset-sel cn-co-sel" style="flex:1;">
-              ${saved.map(x => `<option value="${esc(x.id)}" ${activeSnap?.id === x.id ? 'selected' : ''}>${esc(x.name)}（分卷:${x.l3?.length||0} 分篇:${x.l2?.length||0}）</option>`).join('')}
-            </select>
-            <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="co-mode:import">自选载入</button>
-            <button type="button" class="cn-btn danger cn-btn-xs" data-cn-act="co-del">删</button>
+        <div class="cn-co-scroll">
+          ${renderTierCheckboxes('l3', d?.l3, activeIds.l3)}
+          ${renderTierCheckboxes('l2', d?.l2, activeIds.l2)}
+          ${!(d?.l3?.length || d?.l2?.length) ? '<div class="cn-muted">当前暂无分篇或分卷，可携带下方近期摘要。</div>' : ''}
+        </div>
+        ${maxCarryMsgs ? `
+          <div class="cn-co-l1-row">
+            <span>携带最近</span>
+            <input type="number" class="cn-mini-num cn-co-msg-n" min="0" max="${maxCarryMsgs}" value="0">
+            <span>楼原文（含双方发言，共 ${maxCarryMsgs} 楼）</span>
           </div>` : ''}
-        ${importBuilderHtml}
+        ${unmergedL1Count ? `
+          <div class="cn-co-l1-row">
+            <span>额外携带最近</span>
+            <input type="number" class="cn-mini-num cn-co-l1-n" min="0" max="${unmergedL1Count}" value="0">
+            <span>条未收纳摘要（共 ${unmergedL1Count} 条）</span>
+          </div>` : ''}
+        <div class="cn-actions cn-actions-col">
+          <button type="button" class="cn-btn primary cn-btn-xs" style="width:100%;" data-cn-act="co-new-chat">携带所选记忆开启新聊天</button>
+          <button type="button" class="cn-btn cn-btn-xs" style="width:100%;" data-cn-act="co-export-confirm">仅保存为继承包（可跨角色载入）</button>
+        </div>
       </div>
-      <details class="cn-fold-lite" style="margin-top:4px;">
+      ${saved.length ? `
+        <div class="cn-jn-sec">
+          <div class="cn-sheet-sub">已保存的继承包</div>
+          <div class="cn-inline-form">
+            <select class="cn-preset-sel cn-co-sel" style="flex:1;">
+              ${saved.map(x => `<option value="${esc(x.id)}" ${activeSnap?.id === x.id ? 'selected' : ''}>${esc(x.name)}（${x.l3?.length||0}卷 ${x.l2?.length||0}篇）</option>`).join('')}
+            </select>
+            <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="co-mode:import">载入</button>
+            <button type="button" class="cn-btn danger cn-btn-xs" data-cn-act="co-del">删</button>
+          </div>
+          ${importBuilderHtml}
+        </div>` : ''}
+      <details class="cn-fold-lite">
         <summary class="cn-fold-lite-hd"><span>导入外部总结文本</span>${SVG_CHEV_R}</summary>
         <div class="cn-field" style="margin-top:8px;">
           <div class="cn-grid2">
@@ -3810,12 +3964,12 @@ function renderImportCarryOverSheet(s, d, info, hier) {
               <option value="L2">存入分篇</option>
             </select>
             <input type="text" class="cn-imp-title" placeholder="标题（选填）">
-            <input type="text" class="cn-imp-range" placeholder="范围（如 No.001–185）">
+            <input type="text" class="cn-imp-range" placeholder="范围（如 第1–185楼）">
             <input type="text" class="cn-imp-time" placeholder="时间段（选填）">
           </div>
-          <textarea class="cn-prompt cn-imp-content" rows="5" placeholder="直接粘贴你之前用 MOM 分卷或其他插件生成的总结内容…"></textarea>
+          <textarea class="cn-prompt cn-imp-content" rows="5" placeholder="直接粘贴之前生成的分卷或总结内容…"></textarea>
           <div class="cn-actions">
-            <label class="cn-chk"><input type="checkbox" class="cn-imp-autolink" checked> 自动收纳对应范围的旧摘要</label>
+            <label class="cn-chk cn-co-opt-row"><input type="checkbox" class="cn-imp-autolink" checked><i class="cn-co-dot" aria-hidden="true"></i><span>自动收纳对应范围旧摘要</span></label>
             <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="imp-save">保存并注入</button>
           </div>
         </div>
@@ -4824,6 +4978,53 @@ function bindUIEvents() {
                 coPanelMode = coPanelMode === mode ? '' : mode;
                 renderDrawer(); return;
             }
+            if (act === 'co-sel-all' || act === 'co-sel-none') {
+                const val = act === 'co-sel-all';
+                document.querySelectorAll('#cn-drawer .cn-co-exp-chk').forEach(el => { el.checked = val; });
+                return;
+            }
+            if (act === 'co-new-chat') {
+                const checked = [...document.querySelectorAll('#cn-drawer .cn-co-exp-chk:checked')];
+                const byLvl = { l2: [], l3: [] };
+                for (const el of checked) {
+                    const lv = el.dataset.lvl;
+                    if (byLvl[lv]) byLvl[lv].push(el.value);
+                }
+                const carryL1Count = Math.max(0, Number(document.querySelector('#cn-drawer .cn-co-l1-n')?.value || 0));
+                const carryMsgCount = Math.max(0, Number(document.querySelector('#cn-drawer .cn-co-msg-n')?.value || 0));
+                const snap = buildCarryOverSnapshot('', {
+                    l2Ids: byLvl.l2,
+                    l3Ids: byLvl.l3,
+                    carryL1Count,
+                    carryMsgCount,
+                });
+                const totalPicked = snap.l2.length + snap.l3.length + (snap.carryMessages?.length || 0);
+                if (!totalPicked) {
+                    toast('请至少勾选一条记忆，或填写要携带的原文楼层 / 未收纳摘要数', 'warning');
+                    return;
+                }
+                const ctx = getCtx();
+                pendingCarryOverPrevChat = ctx?.getCurrentChatId?.() || ctx?.chatId || '';
+                pendingCarryOverSnap = snap;
+                coPanelMode = '';
+                deskPanel = '';
+                renderDrawer();
+                const ok = await triggerSillyTavernNewChat();
+                if (!ok) {
+                    pendingCarryOverSnap = null;
+                    pendingCarryOverPrevChat = '';
+                    s.savedCarryOvers ||= [];
+                    s.savedCarryOvers.unshift(snap);
+                    if (s.savedCarryOvers.length > 20) s.savedCarryOvers.length = 20;
+                    saveSettings();
+                    renderDrawer();
+                    toast('未能自动新建聊天，已保存为继承包，请手动开新聊天后点载入', 'warning');
+                    return;
+                }
+                // Fallback if CHAT_CHANGED already fired synchronously or before listener
+                setTimeout(() => { consumePendingCarryOver().catch(() => {}); }, 600);
+                return;
+            }
             if (act === 'co-export-confirm') {
                 const name = document.querySelector('#cn-drawer .cn-co-name')?.value?.trim() || '';
                 const checked = [...document.querySelectorAll('#cn-drawer .cn-co-exp-chk:checked')];
@@ -5332,11 +5533,14 @@ function initChronosNote() {
         }
         if (ev.CHAT_CHANGED) {
             src.on(ev.CHAT_CHANGED, () => {
-                setTimeout(() => {
-                    syncExtensionPrompts().catch(() => {});
-                    renderChatDecorations();
-                    renderDrawer();
-                }, 220);
+                setTimeout(async () => {
+                    const applied = await consumePendingCarryOver();
+                    if (!applied) {
+                        syncExtensionPrompts().catch(() => {});
+                        renderChatDecorations();
+                        renderDrawer();
+                    }
+                }, 260);
             });
         }
     }
