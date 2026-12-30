@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.4';
+const VERSION = '10.1.5';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -2218,7 +2218,6 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
     let scanCursor = 0;
     const origIdxList = chat.map((msg) => {
         if (!msg) return -1;
-        if (typeof msg.index === 'number' && fullChat[msg.index]) return msg.index;
         if (fullRefMap.has(msg)) {
             const found = fullRefMap.get(msg);
             if (found >= scanCursor) scanCursor = found + 1;
@@ -2227,6 +2226,10 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
         const mUser = Boolean(msg.is_user);
         const mDate = msg.send_date ?? '';
         const mMes = String(msg.mes || '');
+        if (typeof msg.index === 'number' && fullChat[msg.index]) {
+            const cand = fullChat[msg.index];
+            if (Boolean(cand.is_user) === mUser && String(cand.mes || '') === mMes) return msg.index;
+        }
         for (let f = scanCursor; f < fullChat.length; f++) {
             const fm = fullChat[f];
             if (!fm || Boolean(fm.is_user) !== mUser) continue;
@@ -2243,10 +2246,18 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
         return -1;
     });
 
+    const win = getSendWindowConfig(s);
+    // 兜底保护：无论归档状态如何，至少保留最近 1 章（不含开场白）不被拦截器误删，防止退化成只剩开场白
+    const allNonSysAi = [];
+    for (let i = 0; i < chat.length; i++) {
+        if (chat[i] && !chat[i].is_user && !chat[i].is_system) allNonSysAi.push(i);
+    }
+    const latestAiGuard = new Set(allNonSysAi.length > 1 ? allNonSysAi.slice(-1) : []);
+
     // 最高优先：已入篇且未在手动白名单中的章节直接隐藏并转入向量召回
     for (let i = 0; i < chat.length; i++) {
         const msg = chat[i];
-        if (!msg || msg.is_user) continue;
+        if (!msg || msg.is_user || latestAiGuard.has(i)) continue;
         const origIdx = origIdxList[i];
         if (origIdx >= 0 && hasHigherMemory && absorbedL1Floors.has(origIdx) && !manualShownSet.has(origIdx)) {
             toRemove.add(i);
@@ -2260,9 +2271,8 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
     // 第二优先：发送窗口仅作用于当前未隐藏的可见章节
     const recentAiIndices = [];
     for (let i = chat.length - 1; i >= 0; i--) {
-        if (chat[i] && !chat[i].is_user && !toRemove.has(i)) recentAiIndices.push(i);
+        if (chat[i] && !chat[i].is_user && !chat[i].is_system && !toRemove.has(i)) recentAiIndices.push(i);
     }
-    const win = getSendWindowConfig(s);
     const {
         fullWithSumSet: fullWithSumPos,
         bodyOnlySet: bodyOnlyPos,
