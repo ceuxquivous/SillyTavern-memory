@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.6';
+const VERSION = '10.1.7';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -20,7 +20,7 @@ const DEFAULT_PROMPTS = {
 - 地点：一句话描述当前地点。
 - 剧情：浓缩总结正文内容，提炼为简洁的记忆，2-3句话即可。流水账记录，不升华、不评价。
 - 锚点：只写档案外可能会对故事产生影响的人或物，例如生成的NPC，或者角色有了变化；没有的时候写“无”。
-- 伏笔：伏笔是摘要中的长期线索索引，用来保存故事里尚未解决的线索、承诺与悬问。它只负责记忆，不负责推动剧情。索引不一定必须回收。剧情始终跟随正文的发展和输入信号。伏笔可以长期悬置，也可以随情势变化自然失效；只在剧情自然触及时兑现，决不为了回收伏笔而刻意安排情节。每条1句话，最多8条；未兑现的旧伏笔每轮原样保留，有进展改标推进，兑现或失效后下轮删除。
+- 伏笔：伏笔是摘要中的长期线索索引，用来保存故事里尚未解决的线索、承诺与悬问。它只负责记忆，不负责推动剧情。索引不一定必须回收。剧情始终跟随正文的发展和输入信号。伏笔可以长期悬置，也可以随情势变化自然失效；只在剧情自然触及时兑现，决不为了回收伏笔而刻意安排情节。每条1句话，最多8条；未兑现且本轮无进展的旧伏笔改标“悬置”保留，有进展改标“推进”，兑现或失效后下轮删除。
 - 信息差：每轮保留并持续维护故事中的重要信息差，未见实证不自动解除。没有则写“无”
 
 【输出格式】
@@ -31,6 +31,7 @@ const DEFAULT_PROMPTS = {
 剧情：2-3句话浓缩总结正文内容
 锚点：需要记录的变化名称｜2-3句话概述该人或事的锚点，以便之后召回
 伏笔：
+悬置｜#编号 第N章｜尚未推进的旧线索（本轮无进展时保留）
 新增｜#编号 第N章｜本轮埋下的线索、承诺或悬问
 推进｜#编号 第N章｜该线索本轮的新进展
 兑现或失效｜#编号 第N章｜它是怎么兑现/失效的
@@ -221,19 +222,19 @@ function getSettings() {
     const root = (ctx.extensionSettings ||= {});
     if (!root[EXT_NAME]) {
         root[EXT_NAME] = structuredClone(DEFAULT_SETTINGS);
-        root[EXT_NAME].promptsVersion = 49;
+        root[EXT_NAME].promptsVersion = 50;
     } else {
         const s = root[EXT_NAME];
         for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needPromptSync = Number(s.promptsVersion || 0) < 49;
+        const needPromptSync = Number(s.promptsVersion || 0) < 50;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needPromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needPromptSync) {
-            s.promptsVersion = 49;
+            s.promptsVersion = 50;
         }
     }
     return root[EXT_NAME];
@@ -1569,7 +1570,7 @@ function extractRecallableSummary(rawSum, scope = 'plot_only') {
             out.push(line);
             continue;
         }
-        if (stopRe.test(t) || /^(?:新增|推进|兑现|失效|兑现或失效)\s*[｜|]/.test(t)) {
+        if (stopRe.test(t) || /^(?:悬置|新增|推进|兑现|失效|兑现或失效)\s*[｜|]/.test(t)) {
             skipping = true;
             continue;
         }

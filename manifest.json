@@ -6,7 +6,7 @@
   "js": "index.js",
   "css": "style.css",
   "author": "ChronosNote",
-  "version": "10.1.6",
+  "version": "10.1.7",
   "homePage": "",
   "auto_update": false,
   "generate_interceptor": "chronosNoteInterceptor"
