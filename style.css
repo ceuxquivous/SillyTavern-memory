@@ -45,10 +45,11 @@
 /* Borderless Compact In-Chat Timeline */
 
 /* ==========================================================================
-   2. Top Bar & Drawer (Inherits 100% SillyTavern Font & Theme)
+   2. Quick Reply Entry & Drawer (Inherits 100% SillyTavern Font & Theme)
    ========================================================================== */
-.cn-topbar-btn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0.85; transition: opacity 0.16s ease, color 0.16s ease; }
-.cn-topbar-btn:hover { opacity: 1; color: var(--cn-acc); }
+.cn-qr-btn { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; }
+.cn-qr-btn .cn-qr-icon { width: 13px; height: 13px; display: block; flex-shrink: 0; }
+.cn-qr-fallback { display: flex; flex-wrap: wrap; gap: 5px; padding: 3px 6px; }
 .cn-wand-entry { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 
 .cn-drawer[hidden] { display: none !important; }
@@ -3422,47 +3423,6 @@
 
 .cn-inline-wrap .cn-inline-bar-time {
   max-width: 195px !important;
-}
-
-/* ── Adaptive Top-Bar Icon (follows active SillyTavern theme & 长佩日/夜模式) ── */
-#top-settings-holder .cn-topbar-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--cp-nav-ink, var(--SmartThemeBodyColor, inherit));
-  opacity: 0.85;
-  text-shadow: none;
-  transition: opacity 0.16s ease, color 0.16s ease;
-}
-
-#top-settings-holder .cn-topbar-btn:hover {
-  opacity: 1;
-  color: var(--cp-nav-active, var(--SmartThemeQuoteColor, var(--cn-acc, currentColor)));
-}
-
-body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 100%;
-  color: var(--cp-nav-ink, #39785c) !important;
-  opacity: 1 !important;
-  text-shadow: none !important;
-}
-
-body:is(.cp-home, .cp-reading) #top-settings-holder > .cn-topbar-btn:hover {
-  color: var(--cp-nav-active, #08875b) !important;
-}
-
-.cn-topbar-btn::before {
-  content: none !important;
-}
-
-.cn-topbar-btn svg {
-  width: var(--cp-glyph-size, 18px);
-  height: var(--cp-glyph-size, 18px);
-  display: block;
-  flex-shrink: 0;
 }
 
 /* ── v8: iPhone 17 Pro (402px) Compact Mobile Scale & Unified 章/篇/卷/召回 Typography ── */

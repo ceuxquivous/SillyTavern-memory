@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.14';
+const VERSION = '10.1.15';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -131,7 +131,7 @@ const DEFAULT_PROMPTS = {
 
 const DEFAULT_SETTINGS = {
     enabled: true,
-    showTopBarButton: true,
+    showQuickReplyButton: true,
 
     // 内置摘要与楼内显示
     builtinSummaryEnabled: true,  // 自动注入内置 <摘要> 规则（深度 1）
@@ -4164,7 +4164,7 @@ function renderSettingsTab() {
         <div class="cn-ios-hd"><span>常用开关与外观</span></div>
         <div class="cn-ios-group">
           ${swRow('enabled', '启用插件', s.enabled)}
-          ${swRow('showTopBarButton', '顶栏快捷入口', s.showTopBarButton)}
+          ${swRow('showQuickReplyButton', '快速回复区入口', s.showQuickReplyButton)}
           ${selRow('fontMode', '字体设置', `
             <option value="theme" ${(s.fontMode || 'theme') === 'theme' ? 'selected' : ''}>跟随酒馆</option>
             <option value="apple" ${s.fontMode === 'apple' ? 'selected' : ''}>系统默认</option>
@@ -4624,7 +4624,7 @@ function bindUIEvents() {
             }
             await syncExtensionPrompts();
             renderChatDecorations();
-            syncTopBarButton();
+            syncQuickReplyButton();
             renderDrawer();
         } else if (el.dataset.cnPrompt) {
             s.prompts[el.dataset.cnPrompt] = el.value;
@@ -5296,20 +5296,78 @@ function bindUIEvents() {
     });
 }
 
-function syncTopBarButton() {
+function syncQuickReplyButton() {
     const s = getSettings();
-    let btn = document.getElementById('cn-topbar-btn');
-    if (!s.showTopBarButton) { btn?.remove(); return; }
-    if (btn) return;
-    const bar = document.getElementById('top-settings-holder');
-    if (!bar) return;
-    btn = document.createElement('div');
-    btn.id = 'cn-topbar-btn';
-    btn.className = 'drawer-icon interactable cn-topbar-btn';
-    btn.title = '古法总结';
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>';
-    btn.addEventListener('click', toggleDrawer);
-    bar.appendChild(btn);
+    const existing = document.getElementById('cn-qr-btn');
+    if (!s.showQuickReplyButton) {
+        existing?.remove();
+        document.getElementById('cn-qr-group')?.remove();
+        document.getElementById('cn-qr-fallback')?.remove();
+        return;
+    }
+
+    const qrBar = document.getElementById('qr--bar');
+    let target = null;
+    if (qrBar) {
+        document.getElementById('cn-qr-fallback')?.remove();
+        target = qrBar.querySelector('.qr--buttons:not(#cn-qr-group)');
+        if (target) {
+            document.getElementById('cn-qr-group')?.remove();
+        } else {
+            target = document.getElementById('cn-qr-group');
+            if (!target) {
+                target = document.createElement('div');
+                target.id = 'cn-qr-group';
+                target.className = 'qr--buttons cn-qr-group';
+                qrBar.appendChild(target);
+            }
+        }
+    } else {
+        const sendForm = document.getElementById('send_form');
+        if (!sendForm || !sendForm.parentElement) return;
+        target = document.getElementById('cn-qr-fallback');
+        if (!target) {
+            target = document.createElement('div');
+            target.id = 'cn-qr-fallback';
+            target.className = 'qr--buttons cn-qr-fallback';
+            sendForm.parentElement.insertBefore(target, sendForm);
+        }
+    }
+
+    if (existing) {
+        if (existing.parentElement !== target) target.appendChild(existing);
+        return;
+    }
+
+    const btn = document.createElement('div');
+    btn.id = 'cn-qr-btn';
+    btn.className = 'qr--button menu_button interactable cn-qr-btn';
+    btn.setAttribute('role', 'button');
+    btn.setAttribute('tabindex', '0');
+    btn.title = '打开古法总结';
+    btn.innerHTML = '<svg class="cn-qr-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg><span>古法总结</span>';
+    btn.addEventListener('click', (e) => { e.stopPropagation(); toggleDrawer(); });
+    target.appendChild(btn);
+}
+
+let _qrObserverInstalled = false;
+function installQuickReplyObserver() {
+    if (_qrObserverInstalled || typeof MutationObserver === 'undefined') return;
+    const host = document.getElementById('form_sheld') || document.getElementById('qr--bar');
+    if (!host) return;
+    _qrObserverInstalled = true;
+    let timer = null;
+    const ob = new MutationObserver(() => {
+        const s = getSettings();
+        if (!s.showQuickReplyButton) return;
+        const btn = document.getElementById('cn-qr-btn');
+        const qrBar = document.getElementById('qr--bar');
+        const needsSync = !btn || !btn.isConnected || (qrBar && !qrBar.contains(btn));
+        if (!needsSync) return;
+        clearTimeout(timer);
+        timer = setTimeout(syncQuickReplyButton, 80);
+    });
+    ob.observe(host, { childList: true, subtree: true });
 }
 
 function mountWandMenuEntry() {
@@ -5434,7 +5492,8 @@ function initChronosNote() {
     installUsageObserver();
     bindUIEvents();
     mountWandMenuEntry();
-    syncTopBarButton();
+    syncQuickReplyButton();
+    installQuickReplyObserver();
     syncExtensionPrompts().catch(() => {});
     scheduleRender();
 
@@ -5478,6 +5537,7 @@ function initChronosNote() {
         if (ev.CHAT_CHANGED) {
             src.on(ev.CHAT_CHANGED, () => {
                 setTimeout(async () => {
+                    syncQuickReplyButton();
                     const applied = await consumePendingCarryOver();
                     if (!applied) {
                         syncExtensionPrompts().catch(() => {});
