@@ -4482,3 +4482,11 @@ button.cn-fm-sum {
   font-size: 12.8px !important;
   line-height: 1.66 !important;
 }
+
+/* ── v10.1.8: Zero-space hidden raw summary (never leaves blank lines) ── */
+.cn-raw-sum-hidden {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 0 !important;
+}

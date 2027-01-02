@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.7';
+const VERSION = '10.1.8';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -2261,18 +2261,22 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
             let mes = String(msg.mes || '');
             const hit = extractFloorSummary(mes);
             const fallbackStored = d.storedSummaries?.[origIdx]?.text || '';
+            let outMes = mes.trim();
             if (fullWithSumPos.has(i)) {
                 // 段1：发送「完整正文 + 完整摘要」（格式参考 + 最新滚动伏笔/信息差）
-                msg.mes = mes.trim();
+                outMes = mes.trim();
             } else if (bodyOnlyPos.has(i)) {
                 // 段2：仅发送「完整正文」（自动剥离旧摘要）
-                msg.mes = (hit ? stripSummaryFromText(mes) : mes).trim();
+                outMes = (hit ? stripSummaryFromText(mes) : mes).trim();
             } else if (summaryOnlyPos.has(i) || (!protectedPos.has(i) && (hit || fallbackStored))) {
                 // 段3：仅发送「精简摘要」（剥离正文与过时伏笔/信息差，保留章节/时间/地点/剧情/锚点）
                 const trimmed = extractRecallableSummary(hit ? hit.inner : fallbackStored, 'plot_anchor');
-                msg.mes = trimmed ? `<摘要>\n${trimmed}\n</摘要>` : (hit ? stripSummaryFromText(mes) : mes).trim();
+                outMes = trimmed ? `<摘要>\n${trimmed}\n</摘要>` : (hit ? stripSummaryFromText(mes) : mes).trim();
             } else {
-                msg.mes = (hit ? stripSummaryFromText(mes) : mes).trim();
+                outMes = (hit ? stripSummaryFromText(mes) : mes).trim();
+            }
+            if (outMes !== msg.mes) {
+                chat[i] = { ...msg, mes: outMes };
             }
         }
     }
@@ -3178,14 +3182,13 @@ function applyTypographyVars() {
 
 function hideRawSummaryInDom(mesText) {
     if (!mesText) return;
-    // 1. Direct <摘要> custom element rendered by browser HTML parser
+    // 1. Direct <摘要> custom element rendered by browser HTML parser (never touch status-bar / iframe containers)
     for (const el of mesText.querySelectorAll('摘要')) {
+        if (el.closest('.cn-inline-wrap, iframe, script, style, .TH-render')) continue;
         el.classList.add('cn-raw-sum-hidden');
     }
-    // 2. Escaped literal "&lt;摘要&gt;...&lt;/摘要&gt;" (single/multi-paragraph, with leading full-width spaces or inline text)
-    const rawHtml = mesText.innerHTML || '';
-    if (!/&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;|<摘要(?=[\s>])/i.test(rawHtml)) return;
 
+    // 2. Hide escaped literal "<摘要>...</摘要>" strictly on leaf text blocks without ever reassigning mesText.innerHTML
     const openEscRe = /&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;/i;
     const closeEscRe = /&lt;\/摘要\s*&gt;/i;
     const fullEscRe = /[\u3000\s]*&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;[\s\S]*?&lt;\/摘要\s*&gt;[\u3000\s]*/gi;
@@ -3193,26 +3196,30 @@ function hideRawSummaryInDom(mesText) {
     const headEscRe = /^[\s\S]*?&lt;\/摘要\s*&gt;[\u3000\s]*/i;
 
     const blocks = Array.from(mesText.querySelectorAll('p, div, pre, blockquote'))
-        .filter(el => !el.closest('.cn-inline-wrap') && !el.classList.contains('cn-inline-wrap') && !el.classList.contains('cn-raw-sum-hidden'));
+        .filter(el => !el.closest('.cn-inline-wrap, iframe, script, style, .TH-render, [data-th-render]')
+            && !el.classList.contains('cn-inline-wrap')
+            && !el.classList.contains('cn-raw-sum-hidden'));
 
     let inEscBlock = false;
     for (const el of blocks) {
+        // Never touch container divs or anything holding iframes/scripts/styles/custom widgets
+        if (el.querySelector('iframe, script, style, canvas, svg, .TH-render, [data-th-render]')) continue;
         if (el.tagName === 'DIV' && el.querySelector('p, div, pre, blockquote')) continue;
         const h = el.innerHTML || '';
         const hasOpen = openEscRe.test(h);
         const hasClose = closeEscRe.test(h);
         if (hasOpen && hasClose) {
-            const cleaned = h.replace(fullEscRe, '').replace(/^(?:<br\s*\/?>|\s)+|(?:<br\s*\/?>|\s)+$/gi, '').trim();
+            const cleaned = h.replace(fullEscRe, '').replace(/^(?:<br\s*\/?>|[\u3000\s])+|(?:<br\s*\/?>|[\u3000\s])+$/gi, '').trim();
             if (!cleaned) el.classList.add('cn-raw-sum-hidden');
             else el.innerHTML = cleaned;
         } else if (hasOpen && !hasClose) {
-            const cleaned = h.replace(tailEscRe, '').replace(/(?:<br\s*\/?>|\s)+$/gi, '').trim();
+            const cleaned = h.replace(tailEscRe, '').replace(/(?:<br\s*\/?>|[\u3000\s])+$/gi, '').trim();
             if (!cleaned) el.classList.add('cn-raw-sum-hidden');
             else el.innerHTML = cleaned;
             inEscBlock = true;
         } else if (inEscBlock) {
             if (hasClose) {
-                const cleaned = h.replace(headEscRe, '').replace(/^(?:<br\s*\/?>|\s)+/gi, '').trim();
+                const cleaned = h.replace(headEscRe, '').replace(/^(?:<br\s*\/?>|[\u3000\s])+/gi, '').trim();
                 if (!cleaned) el.classList.add('cn-raw-sum-hidden');
                 else el.innerHTML = cleaned;
                 inEscBlock = false;
@@ -3221,11 +3228,17 @@ function hideRawSummaryInDom(mesText) {
             }
         }
     }
-    // 3. Fallback for unclosed or bare-text &lt;摘要&gt; directly inside mesText
-    if (openEscRe.test(mesText.innerHTML || '')) {
-        mesText.innerHTML = (mesText.innerHTML || '')
-            .replace(fullEscRe, '')
-            .replace(tailEscRe, (m) => (/(?:章节|时间|地点|剧情)[:：]/.test(m) ? '' : m));
+
+    // 3. Direct bare TextNode children of mesText only (NEVER rewrite mesText.innerHTML so status bars & iframes stay 100% intact)
+    const openTxtRe = /<摘要(?=[\s>])[^>]*>/i;
+    const fullTxtRe = /[\u3000\s]*<摘要(?=[\s>])[^>]*>[\s\S]*?<\/摘要\s*>[\u3000\s]*/gi;
+    const tailTxtRe = /[\u3000\s]*<摘要(?=[\s>])[^>]*>[\s\S]*$/i;
+    for (const node of Array.from(mesText.childNodes)) {
+        if (node.nodeType !== 3) continue;
+        const val = node.nodeValue || '';
+        if (!openTxtRe.test(val)) continue;
+        const next = val.replace(fullTxtRe, '').replace(tailTxtRe, (m) => (/(?:章节|时间|地点|剧情)[:：]/.test(m) ? '' : m));
+        if (next !== val) node.nodeValue = next;
     }
 }
 
