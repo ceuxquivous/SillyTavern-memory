@@ -3,7 +3,7 @@
 
 // ═══ src/constants.js ═══
 const EXT_NAME = 'chronos_note';
-const VERSION = '10.1.16';
+const VERSION = '10.1.7';
 const PROMPT_KEY_HEADER = 'chronos_note_header';
 const PROMPT_KEY_OUTPUT = 'chronos_note_output';
 const SUMMARY_TAG = '摘要';
@@ -11,26 +11,22 @@ const SUMMARY_TAG = '摘要';
 const BODY_NOISE_TAG_RE = /<(?:thinking|think|thought|cot|scratchpad|reflection|reasoning|antthinking|story-record|completion_check|我的续写|status|timebar|selfbar|npcbar|month_cal|disclaimer|system_note|ooc|section|片尾|branches|snow|forum|rumor_forum|jianshouji|beiwanglu|top_blueprint|disco|里世界|网文元素|时间线|成就表?)(?=[\s>])[^>]*>[\s\S]*?<\/(?:thinking|think|thought|cot|scratchpad|reflection|reasoning|antthinking|story-record|completion_check|我的续写|status|timebar|selfbar|npcbar|month_cal|disclaimer|system_note|ooc|section|片尾|branches|snow|forum|rumor_forum|jianshouji|beiwanglu|top_blueprint|disco|里世界|网文元素|时间线|成就表?)\s*>/gi;
 
 const DEFAULT_PROMPTS = {
-    l1Prompt: `## 摘要
-摘要是留给记忆系统的档案，所有记录围绕正文内容，其他内容不录入。每轮正文结束后，务必在末尾遵循以下格式输出：
+    l1Prompt: `[古法总结 · 摘要规则]
+每轮正文结束后，在末尾输出 <摘要> 块，仅记录本轮已发生内容，严格按以下纯中文字段分行输出：
 <摘要>
-章节：第N章（从第1章依次递增）
-时间：具体日期与起止时刻（跟随世界观历法，务必拟定确切时间，禁用模糊时间段，承接上轮自然顺延；现代如“2026年5月12日 星期二 14:10-14:45”，古代如“景和七年二月十九 酉时二刻-戌时正”）
+章节：第N章 标题（从第1章依次递增，章节号与2-4字标题之间空一格，不加标点）
+时间：具体日期与起止时刻（跟随世界观历法，务必拟定确切时间。现代如“2026年5月12日 星期二 14:10-14:45”，古代如“景和七年二月十九 酉时二刻-戌时初”，承接上轮自然顺延）
 地点：一句话描述当前地点
-剧情：浓缩总结正文内容，提炼为简洁的记忆，2-3句话即可。流水账记录，不升华、不评价。
-锚点：
-需要记录的变化名称｜2-3句话概述该人或事的锚点，以便之后召回
-（只写档案外可能会对故事产生影响的人或物，例如生成的NPC，或者角色有了变化；没有的时候写“无”）
+剧情：浓缩总结本轮正文，2-3句话即可。按时间顺序流水账记录，不升华、不评价。
+锚点：变化名称｜2-3句话概述该人或事的锚点，以便之后召回（仅记新出场关键人物、重要物件或角色/局势的显著变化。无则写“无”）
 伏笔：
-伏笔是摘要中的长期线索索引，用来保存故事里尚未解决的线索、承诺与悬问。它只负责记忆，不负责推动剧情。索引不一定必须回收。剧情始终跟随正文的发展和输入信号。伏笔可以长期悬置，也可以随情势变化自然失效；只在剧情自然触及时兑现，决不为了回收伏笔而刻意安排情节。
-新增｜#编号 From第N章｜本轮埋下的线索、承诺或悬问
-推进｜#编号 From第N章｜这条线索本轮有了什么进展
-兑现或失效｜#编号 From第N章｜它是怎么兑现/失效的
-（每条只写1句话，最多8条；仅延续上轮摘要中未兑现的旧伏笔，无进展原样保留，失效或兑现后下轮删除；没有的时候写“无”）
+新增｜#编号 第N章｜本轮埋下的线索、约定或悬问
+推进｜#编号 第N章｜该线索本轮的新进展
+兑现或失效｜#编号 第N章｜兑现或失效的结果
+（每条1句话，最多8条，兑现或失效后下轮删除。伏笔可长期悬置或自然失效，绝不为填栏硬编阴谋或刻意回收，无则写“无”）
 信息差：
-持续维护故事中的重要信息差，只记录重要的，未见实证不自动解除；没有的时候写“无”。
-记录格式：
-内容｜知道的人及来源｜不知道的人｜误解或猜测（无则写“无”）
+事实或秘密｜知道的人及来源｜不知道的人｜误解或猜测
+（只记重要认知错位，未见实证不自动解除。平缓期无则写“无”，严禁硬造误会）
 </摘要>`,
 
     headerIntro: `以下为已发生的前情档案（含分卷、分篇与按需召回的隐藏历史），记录了故事的时间脉络、人物关系、伏笔信息差与重要记忆锚点，供自然承接并保持长线叙事连贯。`,
@@ -43,8 +39,6 @@ const DEFAULT_PROMPTS = {
 - 时代与历法自适应：时间、称谓与行文完全沿用原故事的世界观与历法；原文未写明的具体时间或地点绝不编造。
 - 第三人称全知视角客观纪实，涉及用户统一写“{{user}}”；直陈事实，不评价、不升华、不回避敏感内容；人名保持前后统一。
 - 说法注明来源；计划、承诺与已发生结果分开写；秘密写清知情方与不知情方；每项内容只出现一次。
-- 不设字数限制，以事实准确、细节完整、因果清晰为最高标准，尽量详实记录。
-- 若上方提供了「上一篇前情参考」，仅用于衔接时间线、人物称谓、关系状态与伏笔延续，切勿重复改写或合并输出上一篇的内容，只整理输出本批新增章节。
 - 仅输出 <chronos_L2>...</chronos_L2>，不需要自拟标题。
 
 【输出格式（MOM 精简结构）】
@@ -68,8 +62,6 @@ const DEFAULT_PROMPTS = {
 - 时代与历法自适应，保持人名统一，未知绝不编造。
 - 合并同类项：将多轮拉扯凝练为阶段性转折与关系定调；已解决的旧悬念、已失效的临时状态直接核销删除；人设原有设定不重复记录。
 - 第三人称全知视角客观纪实，涉及用户统一写“{{user}}”；不评价、不升华、不回避敏感内容；每项内容只出现一次。
-- 不设字数限制，以事实准确、细节完整、因果清晰为最高标准，尽量详实保留关键转折、人物弧光与未解线索。
-- 若上方提供了「上一卷前情参考」，仅用于衔接时间线、人物关系与未解伏笔，切勿重复改写或合并输出上一卷的内容，只归并输出本批分篇。
 - 仅输出 <chronos_L3>...</chronos_L3>，不需要自拟标题。
 
 【输出格式（MOM 精简结构）】
@@ -119,7 +111,7 @@ const DEFAULT_PROMPTS = {
 - 仅输出 <摘要>...</摘要>，严格按以下纯中文字段分行输出：
 
 <摘要>
-章节：第N章（不需要自拟标题）
+章节：第N章 标题（章节号与2-4字标题之间空一格，不加标点）
 时间：具体日期与起止时刻
 地点：一句话描述当前地点
 剧情：浓缩总结本轮正文，2-3句话即可。按时间顺序流水账记录，不升华、不评价。
@@ -131,17 +123,18 @@ const DEFAULT_PROMPTS = {
 
 const DEFAULT_SETTINGS = {
     enabled: true,
-    showQuickReplyButton: true,
+    showTopBarButton: true,
 
     // 内置摘要与楼内显示
     builtinSummaryEnabled: true,  // 自动注入内置 <摘要> 规则（深度 1）
+    stripSummaryOnSend: true,     // 可见旧楼自动剥离历史摘要（保留末楼作格式与滚动状态参考）
 
     headerDepth: 999,
 
-    // 三段式发送窗口与内置入篇即隐藏（黄金均衡默认：1 + 3 + 6，配合分篇阈值 10 / 跳过 4）
-    sendFullWithSumFloors: 1,     // 段1：近 N 章发「正文 + 完整摘要」（格式参考 + 最新滚动伏笔/信息差）
-    sendBodyOnlyFloors: 3,        // 段2：顺延 N 章仅发「正文」（自动剥离旧摘要）
-    sendSummaryOnlyFloors: 6,     // 段3：再 N 章仅发「精简摘要」（剥离正文及过时伏笔/信息差）
+    // 四段式楼层发送窗口与自动隐藏（每段均可自定义）
+    sendFullWithSumFloors: 1,     // 段1：最近 N 章发「正文 + 完整摘要」（格式参考 + 最新滚动伏笔/信息差）
+    sendBodyOnlyFloors: 4,        // 段2：其后 N 章仅发「正文」（自动剥离旧摘要）
+    sendSummaryOnlyFloors: 5,     // 段3：再往前 N 章仅发「精简摘要」（剥离正文及过时伏笔/信息差）
     autoHideExtraFloors: 0,       // 段4缓冲：再往前额外保留几章不隐藏（0=紧接以上三段之后隐藏）
     keepRecentFloors: 6,          // 兼容旧配置回退值
     autoHideSummarized: true,     // 入篇后自动隐藏更早旧章并转入向量召回
@@ -152,7 +145,7 @@ const DEFAULT_SETTINGS = {
     // 三层总结与高层自动压缩
     autoSummarize: false,
     l2Threshold: 10,              // 累计 N 条未归档摘要 → 触发 L2 大总结
-    l2SkipNewest: 4,              // 跳过最新 N 章暂不入篇（默认对齐正文区 1+3=4 章，防重刷且归档不断层）
+    l2SkipNewest: 2,              // 跳过最新 N 个 AI 楼层防重刷
     l3Threshold: 4,               // 累计 N 条未归档大总结 → 触发 L3 高层归并
     autoL3Compress: true,         // 活跃 L3 超出目标 Token 时自动递归压缩
     l3TargetTokens: 4000,         // L3 高层目标 Token 上限
@@ -160,6 +153,8 @@ const DEFAULT_SETTINGS = {
 
     // 外观与排版
     fontMode: 'theme',
+    fontScale: 1.08,
+    fontWeight: 'bold',
 
     // 副接口与预设
     apiMode: 'main',
@@ -216,19 +211,19 @@ function getSettings() {
     const root = (ctx.extensionSettings ||= {});
     if (!root[EXT_NAME]) {
         root[EXT_NAME] = structuredClone(DEFAULT_SETTINGS);
-        root[EXT_NAME].promptsVersion = 54;
+        root[EXT_NAME].promptsVersion = 43;
     } else {
         const s = root[EXT_NAME];
         for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
             if (s[k] === undefined) s[k] = structuredClone(v);
         }
         s.prompts ||= {};
-        const needPromptSync = Number(s.promptsVersion || 0) < 54;
+        const needPromptSync = Number(s.promptsVersion || 0) < 43;
         for (const [pk, pv] of Object.entries(DEFAULT_PROMPTS)) {
             if (needPromptSync || s.prompts[pk] === undefined) s.prompts[pk] = pv;
         }
         if (needPromptSync) {
-            s.promptsVersion = 54;
+            s.promptsVersion = 43;
         }
     }
     return root[EXT_NAME];
@@ -250,7 +245,6 @@ function createEmptyChatData() {
         l3: [],
         // Track floor indices hidden by this plugin (so undo/restore never clobbers user's manual /hide)
         pluginHiddenFloors: [],
-        manualShownFloors: [],
         // Pending drafts awaiting user confirmation [{ id, level: 'L2'|'L3'|'L4'|'L5', payload, createdAt }]
         drafts: [],
         // Undo snapshots (last 10 mutations)
@@ -428,30 +422,6 @@ function getRequestHeaders() {
     return { 'Content-Type': 'application/json' };
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 45000) {
-    const controller = new AbortController();
-    const externalSignal = options.signal;
-    let timedOut = false;
-    const onExternalAbort = () => controller.abort();
-    if (externalSignal) {
-        if (externalSignal.aborted) controller.abort();
-        else externalSignal.addEventListener('abort', onExternalAbort, { once: true });
-    }
-    const timer = setTimeout(() => {
-        timedOut = true;
-        controller.abort();
-    }, timeoutMs);
-    try {
-        return await fetch(url, { ...options, signal: controller.signal });
-    } catch (err) {
-        if (timedOut) throw new Error(`请求超时（${Math.round(timeoutMs / 1000)}s）`);
-        throw err;
-    } finally {
-        clearTimeout(timer);
-        if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
-    }
-}
-
 function normalizeBaseUrl(url) {
     let u = String(url || '').trim().replace(/\/+$/, '');
     u = u.replace(/\/chat\/completions$/i, '').replace(/\/embeddings$/i, '').replace(/\/models$/i, '');
@@ -494,7 +464,7 @@ async function fetchModelsList({ baseUrl, apiKey }) {
     for (const u of urls) {
         try {
             const reqUrl = (key && /\/v1beta\/models/i.test(u)) ? `${u}?key=${encodeURIComponent(key)}` : u;
-            const res = await fetchWithTimeout(reqUrl, { method: 'GET', headers }, 15000);
+            const res = await fetch(reqUrl, { method: 'GET', headers });
             const data = await res.json().catch(() => ({}));
             if (res.ok) {
                 const ids = extractIds(data);
@@ -511,7 +481,7 @@ async function fetchModelsList({ baseUrl, apiKey }) {
     const v1Base = hasVer ? base : `${base}/v1`;
     for (const candidateBase of [...new Set([v1Base, base])]) {
         try {
-            const res = await fetchWithTimeout('/api/backends/chat-completions/status', {
+            const res = await fetch('/api/backends/chat-completions/status', {
                 method: 'POST',
                 headers: getRequestHeaders(),
                 body: JSON.stringify({
@@ -521,7 +491,7 @@ async function fetchModelsList({ baseUrl, apiKey }) {
                     proxy_password: key,
                     custom_include_headers: key ? `Authorization: Bearer ${key}` : '',
                 }),
-            }, 15000);
+            });
             const data = await res.json().catch(() => ({}));
             if (res.ok) {
                 const ids = extractIds(data);
@@ -651,12 +621,12 @@ async function callLLM({ systemPrompt, userPrompt, maxTokens, expectTag = '', si
                     reverse_proxy: base,
                     proxy_password: key,
                 };
-                const res = await fetchWithTimeout('/api/backends/chat-completions/generate', {
+                const res = await fetch('/api/backends/chat-completions/generate', {
                     method: 'POST',
                     headers,
                     body: JSON.stringify(proxyBody),
                     signal: signal || undefined,
-                }, 120000);
+                });
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok || data.error) throw new Error(String(data?.error?.message || data?.error || `HTTP ${res.status}`));
                 const txt = data?.choices?.[0]?.message?.content || data?.content?.[0]?.text || '';
@@ -666,12 +636,12 @@ async function callLLM({ systemPrompt, userPrompt, maxTokens, expectTag = '', si
             const headers = { 'Content-Type': 'application/json' };
             if (key) headers.Authorization = `Bearer ${key}`;
             const chatBase = /\/v\d+(?:beta)?$/i.test(base) ? base : `${base}/v1`;
-            const res = await fetchWithTimeout(`${chatBase}/chat/completions`, {
+            const res = await fetch(`${chatBase}/chat/completions`, {
                 method: 'POST',
                 headers,
                 body: JSON.stringify(p),
                 signal: signal || undefined,
-            }, 120000);
+            });
             if (!res.ok) {
                 const errData = await res.json().catch(() => ({}));
                 throw new Error(String(errData?.error?.message || errData?.error || `HTTP ${res.status}`));
@@ -747,7 +717,7 @@ async function callEmbeddings(texts) {
     if (dim > 0) payload.dimensions = dim;
 
     const send = async (p) => {
-        const res = await fetchWithTimeout(`${base}/embeddings`, { method: 'POST', headers, body: JSON.stringify(p) }, 30000);
+        const res = await fetch(`${base}/embeddings`, { method: 'POST', headers, body: JSON.stringify(p) });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || data.error) throw new Error(String(data?.error?.message || data?.error || `HTTP ${res.status}`));
         const items = Array.isArray(data.data) ? data.data : [];
@@ -771,11 +741,11 @@ async function callRerank({ query, documents, topN = 4 }) {
     const key = (s.rerankApiKey || s.embedApiKey || s.vectorKey || '').trim();
     const model = (s.rerankModel || 'BAAI/bge-reranker-v2-m3').trim();
     if (!base || !model || !key) throw new Error('未配置重排接口密钥或模型');
-    const res = await fetchWithTimeout(`${base}/rerank`, {
+    const res = await fetch(`${base}/rerank`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
         body: JSON.stringify({ model, query, documents, top_n: topN }),
-    }, 30000);
+    });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.error) throw new Error(String(data?.error?.message || data?.error || `Rerank HTTP ${res.status}`));
     return Array.isArray(data.results) ? data.results : [];
@@ -791,6 +761,8 @@ function normalizeVec(v) {
 // ═══ src/parser.js ═══
 const L2_RE = /<chronos_L2>([\s\S]*?)<\/chronos_L2\s*>/i;
 const L3_RE = /<chronos_L3>([\s\S]*?)<\/chronos_L3\s*>/i;
+
+const WEEK = '日一二三四五六';
 
 const HTML_IGNORE_TAGS = new Set([
     'content', 'p', 'div', 'span', 'br', 'hr', 'b', 'i', 'u', 's', 'em', 'strong', 'small', 'sub', 'sup',
@@ -808,6 +780,39 @@ const sig = s => {
     for (const ch of String(s || '')) h = ((h << 5) + h + ch.codePointAt(0)) | 0;
     return (h >>> 0).toString(36) + '.' + String(s || '').length;
 };
+
+function dayNum(y, m, d) {
+    if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+    const t = new Date(Date.UTC(2000, 0, 1));
+    t.setUTCFullYear(y, m - 1, d);
+    if (t.getUTCMonth() !== m - 1) return null;
+    return Math.round(t.getTime() / 86400000);
+}
+
+function dayNumToDate(n) {
+    const t = new Date(n * 86400000);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), n };
+}
+
+function parseDate(raw, fallbackYear) {
+    const s = String(raw || '').trim().replace(/[\s　]+/g, '');
+    let m = /^(-?\d{1,5})[-./年](\d{1,2})[-./月](\d{1,2})日?/.exec(s);
+    if (m) {
+        const y = +m[1], mo = +m[2], d = +m[3];
+        const n = dayNum(y, mo, d);
+        return n == null ? null : { y, m: mo, d, n };
+    }
+    m = /^(\d{1,2})[-./月](\d{1,2})日?/.exec(s);
+    if (m && fallbackYear != null) {
+        const mo = +m[1], d = +m[2];
+        const n = dayNum(fallbackYear, mo, d);
+        return n == null ? null : { y: fallbackYear, m: mo, d, n };
+    }
+    return null;
+}
+
+const pad = n => String(n).padStart(2, '0');
+const weekday = d => WEEK[((d.n % 7) + 7 + 4) % 7];
 
 // ── Built-in Unified <摘要> Extractor & Sanitizer ──
 const BUILTIN_SUMMARY_RE = /<摘要(?=[\s>])[^>]*>([\s\S]*?)<\/摘要\s*>/i;
@@ -1023,7 +1028,7 @@ function parseStructuredBlock(rawInner) {
     }
     fields.sections = fields.sections
         .map(s => ({ label: s.label.trim(), body: s.body.trim() }))
-        .filter(s => s.body);
+        .filter(s => s.body && s.body !== '无');
 
     // Keep fields.summary populated for preview text & compatibility
     fields.summary = fields.sections.length ? fields.sections[0].body : '';
@@ -1063,12 +1068,12 @@ function parseFlexibleSummary(rawInner, settings = null) {
             if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
                 const out = { ...empty, sections: [] };
                 for (const [k, v] of Object.entries(obj)) {
-                    if (v == null || v === '') continue;
+                    if (v == null || v === '' || v === '无') continue;
                     const normMeta = META_KEY_MAP[k.toLowerCase()] || META_KEY_MAP[k];
                     const strVal = Array.isArray(v)
                         ? v.map(x => `- ${typeof x === 'string' ? x : JSON.stringify(x)}`).join('\n')
                         : (typeof v === 'object' ? Object.entries(v).map(([ck, cv]) => `${ck}：${cv}`).join('\n') : String(v).trim());
-                    if (!strVal) continue;
+                    if (!strVal || strVal === '无') continue;
                     if (normMeta) out[normMeta] = strVal;
                     else out.sections.push({ label: normalizeSectionLabel(k), body: strVal });
                 }
@@ -1101,7 +1106,7 @@ function parseFlexibleSummary(rawInner, settings = null) {
         const characters = hashParts[1];
         const summary = hashParts.slice(2).join('\n\n');
         const sections = [{ label: '', body: summary }];
-        if (characters) sections.push({ label: '人物', body: characters });
+        if (characters && characters !== '无') sections.push({ label: '人物', body: characters });
         return { ...empty, title, time, summary, sections };
     }
 
@@ -1128,15 +1133,96 @@ function stripDisplayXml(text) {
         .trim();
 }
 
+function splitSummaryTimeParts(rawTime, fallbackDatePrefix = '') {
+    let raw = cleanDisplayTime(rawTime || '');
+    if (raw && !/\d{3,4}[.\-/年]\d{1,2}/.test(raw) && fallbackDatePrefix) {
+        raw = `${fallbackDatePrefix} ${raw}`;
+    } else if (!raw && fallbackDatePrefix) {
+        raw = fallbackDatePrefix;
+    }
+    if (!raw) return { dateLine: '', clockText: '', daySpan: 0, startDate: null, endDate: null };
+
+    const dateRe = /(\d{3,4})[.\-/年](\d{1,2})[.\-/月](\d{1,2})日?/g;
+    const dates = [];
+    let dm;
+    while ((dm = dateRe.exec(raw))) {
+        const dObj = parseDate(`${dm[1]}-${dm[2]}-${dm[3]}`);
+        if (dObj) dates.push({ d: dObj, idx: dm.index, end: dm.index + dm[0].length });
+    }
+
+    const clocks = [...raw.matchAll(/\b(\d{1,2}:\d{2})\b/g)].map(m => m[1]);
+    const shichenRe = /[子丑寅卯辰巳午未申酉戌亥](?:时(?:初|正)?(?:[一二三四五六七八]刻)?|(?:初|正)(?:[一二三]刻)?)/g;
+    const shichens = [...raw.matchAll(shichenRe)].map(m => m[0]);
+    const slotMatches = [...raw.matchAll(/(拂晓|黎明|凌晨|清晨|早晨|上午|午间|中午|午后|下午|傍晚|黄昏|晚间|晚上|夜晚|深夜|半夜)/g)].map(m => m[1]);
+    const explicitPlusM = /[+＋]\s*(\d+)\s*d?/i.exec(raw);
+
+    let startDate = dates.length ? dates[0].d : null;
+    let endDate = dates.length >= 2 ? dates[dates.length - 1].d : startDate;
+    let daySpan = 0;
+    if (startDate && endDate && endDate.n > startDate.n) {
+        daySpan = endDate.n - startDate.n;
+    } else if (explicitPlusM) {
+        daySpan = Math.max(0, Number(explicitPlusM[1]) || 0);
+        if (startDate && daySpan > 0) endDate = dayNumToDate(startDate.n + daySpan);
+    }
+
+    const landingDate = endDate || startDate;
+    const landingSlot = slotMatches.length ? slotMatches[slotMatches.length - 1] : '';
+    let dateLine = '';
+    if (landingDate) {
+        const wk = weekday(landingDate);
+        const parts = [`${landingDate.y}年${landingDate.m}月${landingDate.d}日`];
+        if (wk) parts.push(`周${wk}`);
+        if (landingSlot) parts.push(landingSlot);
+        dateLine = parts.join(' · ');
+    } else {
+        dateLine = raw
+            .replace(/[（(]?\s*\d{1,2}:\d{2}\s*[-–—~→至到]\s*\d{1,2}:\d{2}\s*(?:[+＋]\d+d?)?\s*[）)]?/gi, '')
+            .replace(/\b\d{1,2}:\d{2}\b/g, '')
+            .replace(/[（(]?\s*[子丑寅卯辰巳午未申酉戌亥](?:时(?:初|正)?(?:[一二三四五六七八]刻)?|(?:初|正)(?:[一二三]刻)?)\s*[-–—~→至到]\s*[子丑寅卯辰巳午未申酉戌亥](?:时(?:初|正)?(?:[一二三四五六七八]刻)?|(?:初|正)(?:[一二三]刻)?)\s*(?:[+＋]\d+d?)?\s*[）)]?/g, '')
+            .replace(shichenRe, '')
+            .replace(/星期([一二三四五六日天])/g, '周$1')
+            .replace(/\s{2,}/g, ' ')
+            .replace(/^\s*[·•]+\s*|\s*[·•]+\s*$/g, '')
+            .trim();
+    }
+
+    let clockText = '';
+    if (clocks.length >= 2) {
+        clockText = `${clocks[0]} → ${clocks[clocks.length - 1]}`;
+    } else if (shichens.length >= 2) {
+        clockText = `${shichens[0]} → ${shichens[shichens.length - 1]}`;
+        if (daySpan === 0) {
+            const branches = '子丑寅卯辰巳午未申酉戌亥';
+            const i1 = branches.indexOf(shichens[0][0]);
+            const i2 = branches.indexOf(shichens[shichens.length - 1][0]);
+            if (i1 >= 0 && i2 >= 0 && i1 > i2) daySpan = 1;
+        }
+    } else if (clocks.length === 1) {
+        clockText = clocks[0];
+    } else if (shichens.length === 1) {
+        clockText = shichens[0];
+    }
+
+    return { dateLine, clockText, daySpan, startDate, endDate };
+}
+
+function renderClockBadgeHtml(clockText, daySpan) {
+    if (!clockText && !daySpan) return '';
+    const sup = daySpan > 0 ? `<sup class="cn-day-plus">+${daySpan}</sup>` : '';
+    if (!clockText && daySpan > 0) return `<span class="cn-fm-ed-dur">跨${daySpan}天${sup}</span>`;
+    return `<span class="cn-fm-ed-dur">${esc(clockText)}${sup}</span>`;
+}
+
 // ── Mobile-Friendly MOM Card Renderers ──
 const fmtRich = s => esc(s).replace(/\*\*([^*\n]{1,40})\*\*/g, '<strong class="cn-loc-em">$1</strong>');
 
 function renderTimelineRowsHtml(text) {
     const raw = String(text || '').trim();
-    if (!raw) return '';
+    if (!raw || raw === '无') return '';
     const lines = raw.split(/\r?\n/)
         .map(x => x.trim())
-        .filter(x => x && !/^\|?[\s:-]+\|[\s|:-]*$/.test(x))
+        .filter(x => x && x !== '无' && !/^\|?[\s:-]+\|[\s|:-]*$/.test(x))
         .map(x => x.replace(/^[-•·*]\s*/, '').replace(/^\||\|$/g, '').trim())
         .filter(Boolean);
     if (!lines.length) return '';
@@ -1174,11 +1260,11 @@ function splitInlineKeyValueEntries(raw) {
     const inlineSplitRe = /([。；;！!？?])\s*(?=(?:[-•·*]\s*)?[^，,。；;：:！!？?（）()【】\[\]「」『』“”"'《》\s]{1,12}(?:（[^）]{1,10}）|\([^)]{1,10}\))?\s*[：:](?!\s*[“"「『]|\d))/g;
     for (const line of String(raw || '').split(/\r?\n/)) {
         const cleaned = line.trim();
-        if (!cleaned || /^\|?[\s:-]+\|[\s|:-]*$/.test(cleaned)) continue;
+        if (!cleaned || cleaned === '无' || /^\|?[\s:-]+\|[\s|:-]*$/.test(cleaned)) continue;
         const expanded = cleaned.replace(inlineSplitRe, '$1\n');
         for (const sub of expanded.split('\n')) {
             const item = unquoteYamlVal(sub.replace(/^[-•·*]\s*/, '').replace(/^\||\|$/g, '').trim());
-            if (item) out.push(item);
+            if (item && item !== '无') out.push(item);
         }
     }
     return out;
@@ -1187,7 +1273,7 @@ function splitInlineKeyValueEntries(raw) {
 // 大道至简：手机端极简两列线表（无多余色块胶囊，保留 MOM 表格的对齐扫读直觉）
 function renderKeyValueCardsHtml(text, kind = 'char') {
     const raw = String(text || '').trim();
-    if (!raw) return '';
+    if (!raw || raw === '无') return '';
     const lines = splitInlineKeyValueEntries(raw);
     if (!lines.length) return '';
     return `<div class="cn-kv-table cn-kv-${kind}">${lines.map(ln => {
@@ -1207,8 +1293,8 @@ function renderKeyValueCardsHtml(text, kind = 'char') {
 
 function renderEchoHtml(text) {
     const raw = String(text || '').trim();
-    if (!raw) return '';
-    const lines = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    if (!raw || raw === '无') return '';
+    const lines = raw.split(/\r?\n/).map(x => x.trim()).filter(x => x && x !== '无');
     if (!lines.length) return '';
     const parsed = lines.map(ln => {
         let who = '';
@@ -1247,7 +1333,7 @@ function renderPipeItemsHtml(lines, mode) {
     const rows = [];
     for (const rawLine of lines) {
         const ln = cleanBullet(rawLine);
-        if (!ln) continue;
+        if (!ln || ln === '无') continue;
         const parts = ln.split(/\s*[｜|]\s*/).map(x => x.trim()).filter(Boolean);
 
         if (mode === 'infogap') {
@@ -1263,11 +1349,11 @@ function renderPipeItemsHtml(lines, mode) {
                 const mainFact = segs[0] || '';
                 const know = segs[1];
                 const unknow = segs[2];
-                const guessList = segs.slice(3).filter(Boolean);
+                const guessList = segs.slice(3).filter(x => x && x !== '无');
 
                 const sub = [];
-                if (know) sub.push(fmtCol(know, '知情'));
-                if (unknow) sub.push(fmtCol(unknow, '未知'));
+                if (know && know !== '无') sub.push(fmtCol(know, '知情'));
+                if (unknow && unknow !== '无') sub.push(fmtCol(unknow, '未知'));
                 for (const g of guessList) {
                     sub.push(fmtCol(g, '误解或猜测'));
                 }
@@ -1297,7 +1383,7 @@ function renderPipeItemsHtml(lines, mode) {
 
 function renderSectionContentHtml(label, body) {
     const raw = String(body || '').trim();
-    if (!raw) return '';
+    if (!raw || raw === '无') return '';
     const lbl = String(label || '');
 
     // 1. Quote / Echo section
@@ -1308,23 +1394,26 @@ function renderSectionContentHtml(label, body) {
     const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const hasPipe = lines.some(l => /[｜|]/.test(l));
 
-    // 1b. Dedicated clean single-item-per-block renderers for 信息差 / 伏笔 / 锚点 / 人物与关系 (handles 1+ lines, zero raw ｜)
+    // 1b. Dedicated clean single-item-per-block renderers for 信息差 / 伏笔 / 锚点 (handles 1+ lines, zero raw ｜)
     if (hasPipe && /^信息差|信息差·|秘密|enigma/i.test(lbl)) {
         const html = renderPipeItemsHtml(lines, 'infogap');
         if (html) return html;
     }
-    if (hasPipe && /^(?:关键伏笔与信息差|伏笔与信息差|伏笔|未定伏笔|伏笔与悬念|未解悬念|seeds?)$/i.test(lbl)) {
+    if (hasPipe && /^(?:伏笔|未定伏笔|伏笔与悬念|未解悬念|seeds?)$/i.test(lbl)) {
         const html = renderPipeItemsHtml(lines, 'seed');
         if (html) return html;
     }
-    if (hasPipe && /^(?:锚点|重要记忆锚点|记忆锚点|人物与关系|人物|角色|anchors?|characters?)$/i.test(lbl)) {
+    if (hasPipe && /^(?:锚点|重要记忆锚点|记忆锚点|anchors?)$/i.test(lbl)) {
         const html = renderPipeItemsHtml(lines, 'anchor');
         if (html) return html;
     }
 
-    // 2. Timeline section (strictly for timeline headings or prose timeline shape)
-    const proseTlCount = lines.filter(l => /^[^，,：:]{1,28}[，,]\s*\*\*[^*]{1,24}\*\*\s*[：:]/.test(l)).length;
-    if (/时间线|大事记|timeline/i.test(lbl) || (lines.length >= 2 && proseTlCount >= Math.ceil(lines.length * 0.5))) {
+    // 2. Timeline section (by heading or "时间｜地点｜事件" / "时间，**地点**：" shape)
+    const tlMatchCount = lines.filter(l =>
+        l.split(/[｜|]/).filter(x => x.trim()).length >= 3
+        || /^[^，,：:]{1,28}[，,]\s*\*\*[^*]{1,24}\*\*\s*[：:]/.test(l)
+    ).length;
+    if (/时间线|大事记|timeline/i.test(lbl) || (lines.length >= 2 && tlMatchCount >= Math.ceil(lines.length * 0.5))) {
         const tlHtml = renderTimelineRowsHtml(raw);
         if (tlHtml) return tlHtml;
     }
@@ -1369,34 +1458,59 @@ function renderJournalSummaryBody(fields, rawFallback = '') {
 
     const sections = Array.isArray(fields.sections) && fields.sections.length
         ? fields.sections
-        : (fields.summary && fields.summary.trim() ? [{ label: '', body: fields.summary }] : []);
+        : (fields.summary && fields.summary.trim() !== '无' ? [{ label: '', body: fields.summary }] : []);
 
     const hideLoneGeneric = sections.length === 1 && LONE_GENERIC_LABELS.has(String(sections[0].label || '').toLowerCase());
-
-    const rawLoc = String(fields.scene || fields.loc || '').trim();
-    const locTxt = rawLoc || '';
-    let locPlaced = false;
 
     const parts = [];
     for (const sec of sections) {
         const bodyHtml = renderSectionContentHtml(sec.label, sec.body);
         if (!bodyHtml) continue;
         const showLabel = sec.label && !hideLoneGeneric;
-        let headHtml = '';
-        if (showLabel && locTxt && !locPlaced) {
-            locPlaced = true;
-            headHtml = `<div class="cn-jn-sec-hd"><div class="cn-jn-lbl">${esc(sec.label)}</div><span class="cn-jn-loc">${esc(locTxt)}</span></div>`;
-        } else if (showLabel) {
-            headHtml = `<div class="cn-jn-lbl">${esc(sec.label)}</div>`;
-        }
-        parts.push(`<div class="cn-jn-sec">${headHtml}${bodyHtml}</div>`);
-    }
-    if (locTxt && !locPlaced) {
-        parts.unshift(`<div class="cn-jn-loc cn-jn-loc-solo">${esc(locTxt)}</div>`);
+        parts.push(`<div class="cn-jn-sec">${showLabel ? `<div class="cn-jn-lbl">${esc(sec.label)}</div>` : ''}${bodyHtml}</div>`);
     }
 
     if (!parts.length) return `<div class="cn-jn-txt">${esc(rawStr || '暂无正文摘要')}</div>`;
     return `<div class="cn-jn">${parts.join('')}</div>`;
+}
+
+function formatCardMetaLine(fields) {
+    if (!fields) return '';
+    const clean = v => (v && String(v).trim() && String(v).trim() !== '无') ? String(v).trim() : '';
+    const t = cleanDisplayTime(clean(fields.time)) || clean(fields.time);
+    const sc = clean(fields.scene);
+    const w = clean(fields.weather);
+    const parts = [];
+    if (t) parts.push(t);
+    if (sc && (!t || !t.includes(sc))) parts.push(sc);
+    if (w && !parts.some(p => p.includes(w))) parts.push(w);
+    return parts.join(' · ');
+}
+
+function renderSummaryCardHtml(fields, { compact = false, badge = '', detKey = '', openSet = null, fallbackSerial = '', floorTitle = '' } = {}) {
+    if (!fields) return '';
+    const isEmpty = v => !v || v.trim() === '' || v.trim() === '无';
+    const serial = !isEmpty(fields.serial) ? fields.serial : (fallbackSerial || '');
+    const title = !isEmpty(fields.title) ? fields.title : (floorTitle || '');
+    const metaLine = formatCardMetaLine(fields);
+    const outerKey = detKey ? `fm_${detKey}` : '';
+    const isOpen = outerKey && openSet ? openSet.has(outerKey) : !compact;
+
+    const headHtml = `<div class="cn-fm-ed-hero">
+      ${serial ? `<span class="cn-tier-pill l1 cn-hero-ser">${badge ? `<i>${esc(badge)}</i>` : ''}${esc(serial)}</span>` : ''}
+      <span class="cn-fm-ed-title">${esc(title || '摘要')}</span>
+    </div>${metaLine ? `<div class="cn-l1-meta-line">${esc(metaLine)}</div>` : ''}`;
+
+    return `<div class="cn-fm-card">
+  <div class="cn-fm-det${isOpen ? ' open' : ''}"${outerKey ? ` data-cn-det="${outerKey}"` : ''}>
+    <button type="button" class="cn-fm-sum" data-cn-act="fm-toggle" aria-expanded="${isOpen}">
+      ${headHtml}
+    </button>
+    <div class="cn-fm-body"${isOpen ? '' : ' hidden'}>
+      ${renderJournalSummaryBody(fields)}
+    </div>
+  </div>
+</div>`;
 }
 
 // ═══ src/vector.js ═══
@@ -1460,26 +1574,13 @@ function splitQuerySentences(chat) {
 }
 
 function getSendWindowConfig(s = getSettings()) {
-    const toNonNeg = (v, def) => {
-        const n = Number(v);
-        return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : def;
-    };
-    const fullWithSum = toNonNeg(s.sendFullWithSumFloors, 1);
-    const fallbackBodyOnly = Math.max(0, toNonNeg(s.keepRecentFloors, 5) - fullWithSum);
-    const bodyOnly = s.sendBodyOnlyFloors == null ? fallbackBodyOnly : toNonNeg(s.sendBodyOnlyFloors, fallbackBodyOnly);
-    const summaryOnly = toNonNeg(s.sendSummaryOnlyFloors, 6);
-    const hideExtra = toNonNeg(s.autoHideExtraFloors, 0);
+    const fullWithSum = Math.max(0, Number(s.sendFullWithSumFloors ?? 1));
+    const fallbackBodyOnly = Math.max(0, Number(s.keepRecentFloors ?? 5) - fullWithSum);
+    const bodyOnly = Math.max(0, Number(s.sendBodyOnlyFloors ?? fallbackBodyOnly));
+    const summaryOnly = Math.max(0, Number(s.sendSummaryOnlyFloors ?? 5));
+    const hideExtra = Math.max(0, Number(s.autoHideExtraFloors ?? 0));
     const totalProtected = Math.max(1, fullWithSum + bodyOnly + summaryOnly + hideExtra);
     return { fullWithSum, bodyOnly, summaryOnly, hideExtra, totalProtected };
-}
-
-function partitionSendWindow(recentAiIndices, win) {
-    return {
-        fullWithSumSet: new Set(recentAiIndices.slice(0, win.fullWithSum)),
-        bodyOnlySet: new Set(recentAiIndices.slice(win.fullWithSum, win.fullWithSum + win.bodyOnly)),
-        summaryOnlySet: new Set(recentAiIndices.slice(win.fullWithSum + win.bodyOnly, win.fullWithSum + win.bodyOnly + win.summaryOnly)),
-        protectedSet: new Set(recentAiIndices.slice(0, win.totalProtected)),
-    };
 }
 
 /**
@@ -1497,7 +1598,7 @@ function extractRecallableSummary(rawSum, scope = 'plot_only') {
         ? /^(?:章节|时间|地点|剧情|锚点|重要记忆锚点|记忆锚点|摘要|概要|事件时间线|时间线|剧情摘要|核心事件)\s*[:：]/i
         : /^(?:章节|时间|地点|剧情|摘要|概要|事件时间线|时间线|剧情摘要|核心事件)\s*[:：]/i;
     const stopRe = scope === 'plot_anchor'
-        ? /^(?:伏笔|未定伏笔|伏笔与悬念|未解悬念|信息差|信息差·盲区|秘密|关键伏笔与信息差|关键原句|原句|台词|金句|seeds?|enigma|foreshadowing)\s*[:：]?/i
+        ? /^(?:伏笔|未定伏笔|伏笔与悬念|未解悬念|信息差|信息差·盲区|秘密|关键伏笔与信息差|关键原句|原句|台词|金句|seeds?|enigma|foreshadowing)\s*[:：]?$/i
         : /^(?:锚点|重要记忆锚点|记忆锚点|伏笔|未定伏笔|伏笔与悬念|未解悬念|信息差|信息差·盲区|秘密|关键伏笔与信息差|关键原句|原句|台词|金句|anchors?|seeds?|enigma|foreshadowing)\s*[:：]?/i;
 
     const out = [];
@@ -1513,7 +1614,7 @@ function extractRecallableSummary(rawSum, scope = 'plot_only') {
             out.push(line);
             continue;
         }
-        if (stopRe.test(t) || /^(?:悬置|新增|推进|兑现|失效|兑现或失效)\s*[｜|]/.test(t)) {
+        if (stopRe.test(t) || /^(?:新增|推进|兑现|失效|兑现或失效)\s*[｜|]/.test(t)) {
             skipping = true;
             continue;
         }
@@ -1795,36 +1896,30 @@ function computeContextTokenStats() {
     const chat = ctx?.chat || [];
     const { absorbedL1Floors } = getActiveMemoryHierarchy(d);
 
-    const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
-    const manualShownSet = new Set(d.manualShownFloors || []);
-
-    // 最高优先：已入篇且未在手动白名单中的章节立即隐藏并转入向量召回
-    const skippedIdx = new Set();
+    const visAiIdx = [];
     for (let i = 0; i < chat.length; i++) {
-        const m = chat[i];
-        if (!m || m.is_system || m.is_user) continue;
-        if (hasHigherMemory && absorbedL1Floors.has(i) && !manualShownSet.has(i)) {
-            skippedIdx.add(i);
-            for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
-                if (!manualShownSet.has(u)) skippedIdx.add(u);
-            }
-        }
-    }
-
-    // 第二优先：发送窗口仅作用于当前未隐藏的可见章节
-    const recentVisAiIdx = [];
-    for (let i = chat.length - 1; i >= 0; i--) {
-        if (chat[i] && !chat[i].is_user && !chat[i].is_system && !skippedIdx.has(i)) recentVisAiIdx.push(i);
+        if (chat[i] && !chat[i].is_user && !chat[i].is_system) visAiIdx.push(i);
     }
     const win = getSendWindowConfig(s);
-    const { fullWithSumSet, bodyOnlySet, summaryOnlySet } = partitionSendWindow(recentVisAiIdx, win);
+    const totalVisAi = visAiIdx.length;
+    const fullWithSumSet = new Set(win.fullWithSum > 0 ? visAiIdx.slice(-win.fullWithSum) : []);
+    const bodyEnd = Math.max(0, totalVisAi - win.fullWithSum);
+    const bodyStart = Math.max(0, bodyEnd - win.bodyOnly);
+    const bodyOnlySet = new Set(visAiIdx.slice(bodyStart, bodyEnd));
+    const sumEnd = bodyStart;
+    const sumStart = Math.max(0, sumEnd - win.summaryOnly);
+    const summaryOnlySet = new Set(visAiIdx.slice(sumStart, sumEnd));
+    const protectedSet = new Set(visAiIdx.slice(-win.totalProtected));
+    const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
 
     let contextTokens = 0;
     let l1Tokens = 0;
     for (let i = 0; i < chat.length; i++) {
         const m = chat[i];
-        if (!m || m.is_system || skippedIdx.has(i)) continue;
+        if (!m || m.is_system) continue;
         if (!m.is_user) {
+            const skippedAbsorbed = s.autoHideSummarized && absorbedL1Floors.has(i) && !protectedSet.has(i) && hasHigherMemory;
+            if (skippedAbsorbed) continue;
             let sentMes = String(m.mes || '');
             const hit = extractFloorSummary(sentMes);
             const rawSum = hit ? hit.raw : (d.storedSummaries?.[i]?.text || '');
@@ -1833,8 +1928,8 @@ function computeContextTokenStats() {
             } else if (bodyOnlySet.has(i)) {
                 // 段2：仅正文
                 if (hit) sentMes = stripSummaryFromText(sentMes);
-            } else if (summaryOnlySet.has(i) || rawSum) {
-                // 段3及缓冲/更早章节：仅精简摘要（不含过时伏笔/信息差）
+            } else if (summaryOnlySet.has(i) || (!protectedSet.has(i) && rawSum)) {
+                // 段3：仅精简摘要（不含过时伏笔/信息差）
                 const trimmed = extractRecallableSummary(hit ? hit.inner : rawSum, 'plot_anchor');
                 if (trimmed) sentMes = `<摘要>\n${trimmed}\n</摘要>`;
                 else if (hit) sentMes = stripSummaryFromText(sentMes);
@@ -1861,7 +1956,19 @@ function getActiveMemoryHierarchy(d = getChatData()) {
     for (const x of l3All) for (const id of x.sourceL2Ids || []) absorbedL2.add(id);
 
     const absorbedL1Floors = new Set();
-    for (const x of l2All) for (const f of x.floors || []) absorbedL1Floors.add(f);
+    for (const x of l2All) {
+        if (x.disabled) continue;
+        for (const f of x.floors || []) absorbedL1Floors.add(f);
+        if (Number.isFinite(x.floorStart) && Number.isFinite(x.floorEnd) && x.floorEnd >= x.floorStart) {
+            for (let f = x.floorStart; f <= x.floorEnd; f++) absorbedL1Floors.add(f);
+        }
+    }
+    for (const x of l3All) {
+        if (x.disabled) continue;
+        if (Number.isFinite(x.floorStart) && Number.isFinite(x.floorEnd) && x.floorEnd >= x.floorStart) {
+            for (let f = x.floorStart; f <= x.floorEnd; f++) absorbedL1Floors.add(f);
+        }
+    }
 
     const activeL3 = l3All.filter(x => !x.disabled && !x.archived);
     const archivedL3 = l3All.filter(x => !x.disabled && x.archived);
@@ -1942,7 +2049,7 @@ function inspectChatFloors() {
     }
 
     const aiFloors = floors.filter(f => f.role === 'assistant');
-    const cutoff = Math.max(0, aiFloors.length - Number(s.l2SkipNewest ?? 4));
+    const cutoff = Math.max(0, aiFloors.length - Number(s.l2SkipNewest ?? 2));
     const eligibleForL2 = aiFloors.slice(0, cutoff).filter(f => f.hasSummary && !f.l2Id);
     const hier = getActiveMemoryHierarchy(d);
     const latestSummaryFloor = [...aiFloors].reverse().find(f => f.hasSummary) || null;
@@ -1975,7 +2082,7 @@ function buildHeaderMemoryPrompt({ until, recallText = '' } = {}) {
 
     const maxCtx = getModelContextLimit();
     const userBudget = Math.max(800, Number(s.maxMemoryTokens ?? 6000));
-    const safeCeiling = Math.min(userBudget, Math.floor(maxCtx * 0.6));
+    const safeCeiling = Math.min(userBudget, Math.floor(maxCtx * 0.2));
 
     const hier = getActiveMemoryHierarchy(d);
     let l3Items = [...hier.activeL3];
@@ -2043,58 +2150,10 @@ async function syncExtensionPrompts({ until, recallText = null } = {}) {
         return;
     }
 
-    const baseL1Rule = s.builtinSummaryEnabled !== false
+    const l1Rule = s.builtinSummaryEnabled !== false
         ? String(s.prompts?.l1Prompt ?? DEFAULT_PROMPTS.l1Prompt ?? '').trim()
         : '';
-    let l1Rule = baseL1Rule;
-    if (baseL1Rule) {
-        const fullChat = ctx.chat || [];
-        const dNow = getChatData();
-        const limit = typeof until === 'number' ? Math.min(until, fullChat.length) : fullChat.length;
-        let maxChap = 0;
-        let lastChap = 0;
-        let sumCount = 0;
-        let maxSeed = 0;
-        const scanSeedSection = (rawText) => {
-            const parsed = parseStructuredBlock(rawText);
-            for (const sec of (parsed.sections || [])) {
-                if (!/伏笔|悬念|seed/i.test(String(sec.label || ''))) continue;
-                for (const sm of String(sec.body || '').matchAll(/#\s*(\d+)/g)) {
-                    const sn = parseInt(sm[1], 10);
-                    if (Number.isFinite(sn) && sn > maxSeed) maxSeed = sn;
-                }
-            }
-        };
-        for (let fi = 0; fi < limit; fi++) {
-            const m = fullChat[fi];
-            if (!m || m.is_user) continue;
-            const hit = extractFloorSummary(m.mes || '');
-            const inner = hit ? hit.inner : (dNow.storedSummaries?.[fi]?.text || '');
-            if (!inner) continue;
-            sumCount++;
-            const cm = /(?:章节|章号)\s*[:：]\s*第\s*(\d+)\s*[章回]/.exec(inner);
-            if (cm) {
-                const n = parseInt(cm[1], 10);
-                if (Number.isFinite(n) && n > 0) {
-                    lastChap = n;
-                    if (n > maxChap) maxChap = n;
-                }
-            }
-            scanSeedSection(inner);
-        }
-        for (const item of [...(dNow.l2 || []), ...(dNow.l3 || [])]) {
-            scanSeedSection(String(item?.content || ''));
-        }
-        const curChap = Math.max(maxChap, lastChap, sumCount);
-        const nextChap = curChap + 1;
-        const chapPart = curChap > 0 ? `章节已至第${curChap}章，本轮为第${nextChap}章` : `本轮为第1章`;
-        const seedPart = maxSeed > 0
-            ? `伏笔已至 #${maxSeed}，新增从 #${maxSeed + 1} 起递增`
-            : `当前暂无伏笔，新增从 #1 起递增`;
-        const autoLine = `[当前进度：${chapPart}；${seedPart}]`;
-        l1Rule = `${baseL1Rule}\n\n${autoLine}`;
-    }
-    ctx.setExtensionPrompt(PROMPT_KEY_OUTPUT, l1Rule, 1, 0, false, 0);
+    ctx.setExtensionPrompt(PROMPT_KEY_OUTPUT, l1Rule, 1, 1, false, 0);
 
     const dRec = getChatData().lastRecall || null;
     const effectiveRecall = recallText !== null ? recallText : (s.vectorEnabled ? (dRec?.text || '') : '');
@@ -2154,113 +2213,62 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
 
     const { absorbedL1Floors } = getActiveMemoryHierarchy(d);
 
+    const recentAiIndices = [];
+    for (let i = chat.length - 1; i >= 0; i--) {
+        if (chat[i] && !chat[i].is_user) recentAiIndices.push(i);
+    }
+    const win = getSendWindowConfig(s);
+    const fullWithSumPos = new Set(recentAiIndices.slice(0, win.fullWithSum));
+    const bodyOnlyPos = new Set(recentAiIndices.slice(win.fullWithSum, win.fullWithSum + win.bodyOnly));
+    const summaryOnlyPos = new Set(recentAiIndices.slice(win.fullWithSum + win.bodyOnly, win.fullWithSum + win.bodyOnly + win.summaryOnly));
+    const protectedPos = new Set(recentAiIndices.slice(0, win.totalProtected));
+
+    // Build exact mapping from visible-only `chat` array back to original `fullChat` indices
+    const visibleFullIndices = [];
+    for (let fi = 0; fi < until; fi++) {
+        if (fullChat[fi] && !fullChat[fi].is_system) visibleFullIndices.push(fi);
+    }
+    const mapToOrigIdx = (i, msg) => {
+        if (typeof msg?.index === 'number') return msg.index;
+        if (visibleFullIndices.length === chat.length) return visibleFullIndices[i];
+        // Fallback: align from tail when lengths differ slightly (e.g. swipe/extra prompt)
+        const tailOffset = chat.length - 1 - i;
+        const candIdx = visibleFullIndices.length - 1 - tailOffset;
+        if (candIdx >= 0 && candIdx < visibleFullIndices.length) {
+            const fi = visibleFullIndices[candIdx];
+            if (Boolean(fullChat[fi]?.is_user) === Boolean(msg?.is_user)) return fi;
+        }
+        return i;
+    };
+
     const visibleOriginalFloors = new Set();
     const toRemove = new Set();
     const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
-    const manualShownSet = new Set(d.manualShownFloors || []);
-
-    // 将 coreChat 每一项精确映射回 fullChat 原始楼号（SillyTavern 传入拦截器前已过滤 is_system 隐藏楼层，
-    // 直接拿数组下标 i 当原始楼号会撞上 absorbedL1Floors 导致把最新可见楼层全部误删！）
-    const fullRefMap = new Map();
-    for (let f = 0; f < fullChat.length; f++) {
-        if (fullChat[f]) fullRefMap.set(fullChat[f], f);
-    }
-    let scanCursor = 0;
-    const origIdxList = chat.map((msg) => {
-        if (!msg) return -1;
-        if (fullRefMap.has(msg)) {
-            const found = fullRefMap.get(msg);
-            if (found >= scanCursor) scanCursor = found + 1;
-            return found;
-        }
-        const mUser = Boolean(msg.is_user);
-        const mDate = msg.send_date ?? '';
-        const mMes = String(msg.mes || '');
-        if (typeof msg.index === 'number' && fullChat[msg.index]) {
-            const cand = fullChat[msg.index];
-            if (Boolean(cand.is_user) === mUser && String(cand.mes || '') === mMes) return msg.index;
-        }
-        for (let f = scanCursor; f < fullChat.length; f++) {
-            const fm = fullChat[f];
-            if (!fm || Boolean(fm.is_user) !== mUser) continue;
-            if ((fm.send_date ?? '') === mDate && String(fm.mes || '') === mMes) {
-                scanCursor = f + 1;
-                return f;
-            }
-        }
-        for (let f = 0; f < fullChat.length; f++) {
-            const fm = fullChat[f];
-            if (!fm || Boolean(fm.is_user) !== mUser) continue;
-            if ((fm.send_date ?? '') === mDate && String(fm.mes || '') === mMes) return f;
-        }
-        return -1;
-    });
-
-    const win = getSendWindowConfig(s);
-    // 兜底保护：无论归档状态如何，至少保留最近 1 章（不含开场白）不被拦截器误删，防止退化成只剩开场白
-    const allNonSysAi = [];
-    for (let i = 0; i < chat.length; i++) {
-        if (chat[i] && !chat[i].is_user && !chat[i].is_system) allNonSysAi.push(i);
-    }
-    const latestAiGuard = new Set(allNonSysAi.length > 1 ? allNonSysAi.slice(-1) : []);
-
-    // 最高优先：已入篇且未在手动白名单中的章节直接隐藏并转入向量召回
-    for (let i = 0; i < chat.length; i++) {
-        const msg = chat[i];
-        if (!msg || msg.is_user || latestAiGuard.has(i)) continue;
-        const origIdx = origIdxList[i];
-        if (origIdx >= 0 && hasHigherMemory && absorbedL1Floors.has(origIdx) && !manualShownSet.has(origIdx)) {
-            toRemove.add(i);
-            for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
-                const uOrig = origIdxList[u];
-                if (uOrig < 0 || !manualShownSet.has(uOrig)) toRemove.add(u);
-            }
-        }
-    }
-
-    // 第二优先：发送窗口仅作用于当前未隐藏的可见章节
-    const recentAiIndices = [];
-    for (let i = chat.length - 1; i >= 0; i--) {
-        if (chat[i] && !chat[i].is_user && !chat[i].is_system && !toRemove.has(i)) recentAiIndices.push(i);
-    }
-    const {
-        fullWithSumSet: fullWithSumPos,
-        bodyOnlySet: bodyOnlyPos,
-        summaryOnlySet: summaryOnlyPos,
-    } = partitionSendWindow(recentAiIndices, win);
 
     for (let i = 0; i < chat.length; i++) {
         const msg = chat[i];
-        if (!msg || toRemove.has(i)) continue;
-        const origIdx = origIdxList[i];
+        if (!msg) continue;
+        const origIdx = mapToOrigIdx(i, msg);
         if (!msg.is_user) {
-            if (origIdx >= 0) visibleOriginalFloors.add(origIdx);
+            const skippedAbsorbed = s.autoHideSummarized && absorbedL1Floors.has(origIdx) && !protectedPos.has(i) && hasHigherMemory;
+            if (skippedAbsorbed) {
+                toRemove.add(i);
+                for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) toRemove.add(u);
+                continue;
+            }
+            visibleOriginalFloors.add(origIdx);
 
             let mes = String(msg.mes || '');
             const hit = extractFloorSummary(mes);
-            const fallbackStored = origIdx >= 0 ? (d.storedSummaries?.[origIdx]?.text || '') : '';
+            const fallbackStored = d.storedSummaries?.[origIdx]?.text || '';
             if (fullWithSumPos.has(i)) {
                 // 段1：发送「完整正文 + 完整摘要」（格式参考 + 最新滚动伏笔/信息差）
-                msg.mes = (!hit && fallbackStored)
-                    ? `${mes.trim()}\n\n<摘要>\n${fallbackStored.trim()}\n</摘要>`
-                    : mes.trim();
+                msg.mes = mes.trim();
             } else if (bodyOnlyPos.has(i)) {
                 // 段2：仅发送「完整正文」（自动剥离旧摘要）
                 msg.mes = (hit ? stripSummaryFromText(mes) : mes).trim();
-            } else if (summaryOnlyPos.has(i)) {
+            } else if (summaryOnlyPos.has(i) || (!protectedPos.has(i) && (hit || fallbackStored))) {
                 // 段3：仅发送「精简摘要」（剥离正文与过时伏笔/信息差，保留章节/时间/地点/剧情/锚点）
-                const trimmed = extractRecallableSummary(hit ? hit.inner : fallbackStored, 'plot_anchor');
-                msg.mes = trimmed ? `<摘要>\n${trimmed}\n</摘要>` : (hit ? stripSummaryFromText(mes) : mes).trim();
-            } else if (origIdx > 0 && !latestAiGuard.has(i) && !manualShownSet.has(origIdx)) {
-                // 超出发送窗口 W 的未入篇旧楼层：统一隐藏不发送（并交由向量召回池按需召回）
-                visibleOriginalFloors.delete(origIdx);
-                toRemove.add(i);
-                for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
-                    const uOrig = origIdxList[u];
-                    if (uOrig < 0 || !manualShownSet.has(uOrig)) toRemove.add(u);
-                }
-            } else if (hit || fallbackStored) {
-                // 手动白名单或开场白：保留精简摘要或正文
                 const trimmed = extractRecallableSummary(hit ? hit.inner : fallbackStored, 'plot_anchor');
                 msg.mes = trimmed ? `<摘要>\n${trimmed}\n</摘要>` : (hit ? stripSummaryFromText(mes) : mes).trim();
             } else {
@@ -2275,7 +2283,9 @@ async function runGenerateInterceptor(chat, _contextSize, _abort, type) {
         }
     }
 
-    try { await syncLocalHiddenFloors(); } catch (_) { /* ignore */ }
+    if (s.autoHideSummarized) {
+        try { await syncLocalHiddenFloors(); } catch (_) { /* ignore */ }
+    }
 
     let recallText = '';
     if (s.vectorEnabled) {
@@ -2324,27 +2334,21 @@ async function generateLayer2({ floorIndices, directFromBody = false, signal = n
     for (const idx of sorted) {
         const m = chat[idx];
         if (!m || m.is_user) continue;
-        const body = extractBodyWithoutTags(m.mes);
-        const hit = extractFloorSummary(m.mes);
-        const sum = hit ? hit.inner : stripDisplayXml(d.storedSummaries?.[idx]?.text || '');
-        const parts = [`### 第 ${idx} 楼`];
-        if (body) parts.push(`[正文]\n${body}`);
-        if (sum && !directFromBody) parts.push(`[摘要]\n${sum}`);
-        else if (sum && directFromBody) parts.push(`[摘要]\n${sum}`);
-        if (parts.length > 1) materials.push(parts.join('\n\n'));
+        const prevUser = idx > 0 && chat[idx - 1]?.is_user ? extractBodyWithoutTags(chat[idx - 1].mes) : '';
+        if (directFromBody) {
+            const body = extractBodyWithoutTags(m.mes);
+            materials.push(`### 第 ${idx} 楼\n${prevUser ? `[{{user}}]: ${prevUser.slice(0, 400)}\n` : ''}[剧情正文]:\n${body}`);
+        } else {
+            const hit = extractFloorSummary(m.mes);
+            const sum = hit ? hit.inner : stripDisplayXml(d.storedSummaries?.[idx]?.text || '');
+            if (sum) materials.push(`### 第 ${idx} 楼\n${sum}`);
+            else materials.push(`### 第 ${idx} 楼（无摘要，取正文）\n${extractBodyWithoutTags(m.mes).slice(0, 1200)}`);
+        }
     }
     if (!materials.length) throw new Error('所选范围内没有可用的助手楼层内容');
 
-    const prevL2 = [...(d.l2 || [])]
-        .filter(x => x && typeof x.floorEnd === 'number' && x.floorEnd < sorted[0])
-        .sort((a, b) => (a.floorEnd || 0) - (b.floorEnd || 0))
-        .pop() || null;
-    const prevBlock = prevL2
-        ? `【上一篇前情参考（${prevL2.range || ''}，仅供衔接时间线、人物称谓、因果与伏笔延续，切勿重复改写或合并输出）】\n${stripDisplayXml(prevL2.content)}\n\n`
-        : '';
-
     const seqNum = (d.l2?.length || 0) + 1;
-    const userPrompt = `${prevBlock}以下为本批第 ${sorted[0]} 楼至第 ${sorted[sorted.length - 1]} 楼（共 ${materials.length} 章）的 AI 完整正文与摘要，请详实准确地整理为第 ${seqNum} 篇 <chronos_L2>（不需要自拟标题，不设字数上限）：\n\n${materials.join('\n\n')}`;
+    const userPrompt = `以下为第 ${sorted[0]} 楼至第 ${sorted[sorted.length - 1]} 楼（共 ${materials.length} 轮）的单楼记录，请整理为第 ${seqNum} 篇 <chronos_L2>（不需要自拟标题）：\n\n${materials.join('\n\n')}`;
     const rawOut = await callLLM({ systemPrompt: s.prompts.l2Prompt, userPrompt, expectTag: 'chronos_L2', signal });
     const match = L2_RE.exec(rawOut);
     const content = match ? match[0] : `<chronos_L2>\n${rawOut}\n</chronos_L2>`;
@@ -2391,16 +2395,8 @@ async function generateLayer3({ l2Ids, signal = null }) {
     const targets = (d.l2 || []).filter(x => l2Ids.includes(x.id)).sort((a, b) => (a.floorStart || 0) - (b.floorStart || 0));
     if (!targets.length) throw new Error('没有可合并的分篇');
 
-    const prevL3 = [...(d.l3 || [])]
-        .filter(x => x && typeof x.floorEnd === 'number' && x.floorEnd < (targets[0].floorStart || 0))
-        .sort((a, b) => (a.floorEnd || 0) - (b.floorEnd || 0))
-        .pop() || null;
-    const prevL3Block = prevL3
-        ? `【上一卷前情参考（${prevL3.range || ''}，仅供衔接时间线、人物关系与未解伏笔，切勿重复改写或合并输出）】\n${stripDisplayXml(prevL3.content)}\n\n`
-        : '';
-
     const seqNum = (d.l3?.length || 0) + 1;
-    const userPrompt = `${prevL3Block}以下为本批 ${targets.length} 份待归并的「分篇」（涵盖第 ${targets[0].floorStart} 至 ${targets[targets.length - 1].floorEnd} 楼），请详实准确地合并为第 ${seqNum} 卷 <chronos_L3>（不需要自拟标题，不设字数上限）：\n\n${targets.map((t, i) => `### 第 ${i + 1} 篇（${t.range}）\n${t.content}`).join('\n\n')}`;
+    const userPrompt = `以下为 ${targets.length} 份待归并的「分篇」（涵盖第 ${targets[0].floorStart} 至 ${targets[targets.length - 1].floorEnd} 楼），请合并为第 ${seqNum} 卷 <chronos_L3>（不需要自拟标题）：\n\n${targets.map((t, i) => `### 第 ${i + 1} 篇（${t.range}）\n${t.content}`).join('\n\n')}`;
     const rawOut = await callLLM({ systemPrompt: s.prompts.l3Prompt, userPrompt, expectTag: 'chronos_L3', signal });
     const match = L3_RE.exec(rawOut);
     const content = match ? match[0] : `<chronos_L3>\n${rawOut}\n</chronos_L3>`;
@@ -2617,133 +2613,60 @@ async function backfillFloors({ floorIndices, writeBackToMessage = false, onProg
 }
 
 // ── Hide / Unhide summarized floors (tracks plugin-hidden floors accurately) ──
-function parseFloorRangeSpec(spec, maxIdx) {
-    const out = new Set();
-    const parts = String(spec || '').split(/[,，、;；\s]+/).map(x => x.trim()).filter(Boolean);
-    for (const part of parts) {
-        const cleaned = part.replace(/#/g, '');
-        const mRange = /^(\d+)\s*[-–—~至到]\s*(\d+)$/.exec(cleaned);
-        if (mRange) {
-            let a = Number(mRange[1]);
-            let b = Number(mRange[2]);
-            if (a > b) [a, b] = [b, a];
-            a = Math.max(0, a);
-            b = Math.min(maxIdx, b);
-            for (let i = a; i <= b; i++) out.add(i);
-        } else if (/^\d+$/.test(cleaned)) {
-            const n = Number(cleaned);
-            if (n >= 0 && n <= maxIdx) out.add(n);
-        }
-    }
-    return [...out].sort((a, b) => a - b);
-}
-
-async function manualShowFloorsBySpec(spec) {
-    const ctx = getCtx();
-    const d = getChatData();
-    const chat = ctx?.chat || [];
-    if (!chat.length) return { matched: 0, restored: 0 };
-    const indices = parseFloorRangeSpec(spec, chat.length - 1);
-    if (!indices.length) return { matched: 0, restored: 0 };
-
-    const manualShownSet = new Set(d.manualShownFloors || []);
-    const pluginHiddenSet = new Set(d.pluginHiddenFloors || []);
-    let restored = 0;
-
-    for (const idx of indices) {
-        if (!chat[idx]) continue;
-        manualShownSet.add(idx);
-        pluginHiddenSet.delete(idx);
-        if (chat[idx].is_system) {
-            chat[idx].is_system = false;
-            restored++;
-            try {
-                const el = document.querySelector(`#chat .mes[mesid="${idx}"]`);
-                if (el) el.setAttribute('is_system', 'false');
-            } catch (_) { /* ignore */ }
-        }
-    }
-
-    d.manualShownFloors = [...manualShownSet].sort((a, b) => a - b);
-    d.pluginHiddenFloors = [...pluginHiddenSet].sort((a, b) => a - b);
-    await saveChatData();
-    try { await ctx.saveChat?.(); } catch (_) { /* ignore */ }
-    return { matched: indices.length, restored };
-}
-
-async function resetManualShownFloors() {
-    const d = getChatData();
-    const prev = (d.manualShownFloors || []).length;
-    d.manualShownFloors = [];
-    await saveChatData();
-    await syncLocalHiddenFloors();
-    return prev;
-}
-
 async function syncLocalHiddenFloors({ reload = false } = {}) {
     const ctx = getCtx();
     const s = getSettings();
     const d = getChatData();
-    if (!ctx || !s.enabled) return 0;
+    if (!ctx || !s.enabled || !s.autoHideSummarized) return 0;
     const chat = ctx.chat || [];
     if (!chat.length) return 0;
 
-    const pluginHiddenSet = new Set(d.pluginHiddenFloors || []);
-    const manualShownSet = new Set(d.manualShownFloors || []);
     const { absorbedL1Floors } = getActiveMemoryHierarchy(d);
     const hasHigherMemory = (d.l2?.length || 0) + (d.l3?.length || 0) > 0;
+    if (!hasHigherMemory) return 0;
 
-    let changedCount = 0;
-    const setFloorHidden = (idx, hide) => {
-        if (!chat[idx] || Boolean(chat[idx].is_system) === hide) return;
-        chat[idx].is_system = hide;
-        if (hide) pluginHiddenSet.add(idx);
-        else pluginHiddenSet.delete(idx);
-        changedCount++;
+    const visAiIdx = [];
+    for (let i = 0; i < chat.length; i++) {
+        if (chat[i] && !chat[i].is_user && !chat[i].is_system) visAiIdx.push(i);
+    }
+    if (!visAiIdx.length) return 0;
+
+    const win = getSendWindowConfig(s);
+    const protectedSet = new Set(visAiIdx.slice(-win.totalProtected));
+    const pluginHiddenSet = new Set(d.pluginHiddenFloors || []);
+
+    let hiddenCount = 0;
+    const markHidden = (idx) => {
+        if (!chat[idx] || chat[idx].is_system) return;
+        chat[idx].is_system = true;
+        pluginHiddenSet.add(idx);
+        hiddenCount++;
         try {
             const el = document.querySelector(`#chat .mes[mesid="${idx}"]`);
-            if (el) el.setAttribute('is_system', hide ? 'true' : 'false');
+            if (el) el.setAttribute('is_system', 'true');
         } catch (_) { /* ignore */ }
     };
 
-    // 手动白名单楼层始终保持可见
-    for (const idx of manualShownSet) {
-        if (chat[idx]?.is_system) setFloorHidden(idx, false);
-    }
-
-    // 统一隐藏规则：已入篇章节 OR 超出发送窗口 W 的未入篇旧章节，一律自动隐藏进入向量召回池（手动白名单与开场白除外）
-    const win = getSendWindowConfig(s);
-    const winLimit = Math.max(1, win.fullWithSum + win.bodyOnly + win.summaryOnly);
-    const unabsorbedAi = [];
-    for (let i = chat.length - 1; i >= 1; i--) {
-        const m = chat[i];
-        if (!m || m.is_user) continue;
-        const isAbs = hasHigherMemory && absorbedL1Floors.has(i);
-        if (!isAbs) unabsorbedAi.push(i);
-    }
-    const inWindowSet = new Set(unabsorbedAi.slice(0, winLimit));
-
-    for (let i = 0; i < chat.length; i++) {
-        const msg = chat[i];
-        if (!msg || msg.is_user) continue;
-        const isAbsorbed = hasHigherMemory && absorbedL1Floors.has(i);
-        const isBeyondWindow = i > 0 && !isAbsorbed && !inWindowSet.has(i);
-        const shouldAutoHide = (isAbsorbed || isBeyondWindow) && !manualShownSet.has(i);
-        if (shouldAutoHide) {
-            setFloorHidden(i, true);
-            for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
-                if (!manualShownSet.has(u)) setFloorHidden(u, true);
-            }
-        } else if (pluginHiddenSet.has(i)) {
-            // 若对应分篇被删除或窗口调大，自动恢复此前由插件隐藏的章节及配对用户发言
-            setFloorHidden(i, false);
-            for (let u = i - 1; u >= 0 && chat[u]?.is_user; u--) {
-                if (pluginHiddenSet.has(u)) setFloorHidden(u, false);
-            }
+    for (const idx of visAiIdx) {
+        if (absorbedL1Floors.has(idx) && !protectedSet.has(idx)) {
+            markHidden(idx);
         }
     }
 
-    if (changedCount > 0) {
+    let maxHiddenAiIdx = -1;
+    for (let i = chat.length - 1; i >= 0; i--) {
+        if (chat[i] && !chat[i].is_user && chat[i].is_system) {
+            maxHiddenAiIdx = i;
+            break;
+        }
+    }
+    if (maxHiddenAiIdx > 0) {
+        for (let u = 0; u < maxHiddenAiIdx; u++) {
+            if (chat[u]?.is_user && !chat[u].is_system) markHidden(u);
+        }
+    }
+
+    if (hiddenCount > 0) {
         d.pluginHiddenFloors = [...pluginHiddenSet].sort((a, b) => a - b);
         await saveChatData();
         try { await ctx.saveChat?.(); } catch (_) { /* ignore */ }
@@ -2751,7 +2674,7 @@ async function syncLocalHiddenFloors({ reload = false } = {}) {
             try { if (typeof ctx.reloadCurrentChat === 'function') await ctx.reloadCurrentChat(); } catch (_) { /* ignore */ }
         }
     }
-    return changedCount;
+    return hiddenCount;
 }
 
 async function applyHideSummarizedFloors({ mode, count } = {}) {
@@ -2760,7 +2683,8 @@ async function applyHideSummarizedFloors({ mode, count } = {}) {
     const d = getChatData();
     const chat = ctx?.chat || [];
     const hideMode = mode || 'keep_recent';
-    const keepN = Math.max(0, Number(count ?? s.keepRecentFloors ?? 6));
+    const win = getSendWindowConfig(s);
+    const keepN = Math.max(0, Number(count ?? win.totalProtected));
     const exactN = Math.max(1, Number(count ?? 10));
 
     const aiIndices = [];
@@ -2771,7 +2695,8 @@ async function applyHideSummarizedFloors({ mode, count } = {}) {
         ? (keepN > 0 ? aiIndices.slice(-keepN) : [])
         : aiIndices.slice(-1));
 
-    const summarized = [...new Set((d.l2 || []).flatMap(item => item.floors || []))].sort((a, b) => a - b);
+    const { absorbedL1Floors } = getActiveMemoryHierarchy(d);
+    const summarized = [...absorbedL1Floors].filter(idx => chat[idx] && !chat[idx].is_user).sort((a, b) => a - b);
     const pluginHiddenSet = new Set(d.pluginHiddenFloors || []);
 
     let hiddenAi = 0;
@@ -3006,94 +2931,6 @@ async function updateLayerItemContent(level, id, { title, range, time, content }
     return item;
 }
 
-function formatCarryOverItemLabel(lvl, item, idx) {
-    const unit = lvl === 'l3' ? '卷' : '篇';
-    const seq = `第${idx + 1}${unit}`;
-    const rawTitle = String(item?.title || '').trim();
-    const isInternalId = !rawTitle || /^L\d+_\d+/i.test(rawTitle) || rawTitle === item?.id;
-    return isInternalId ? seq : `${seq} · ${rawTitle}`;
-}
-
-async function triggerSillyTavernNewChat() {
-    const ctx = getCtx();
-    if (typeof ctx?.doNewChat === 'function') {
-        await ctx.doNewChat({ deleteCurrentChat: false });
-        return true;
-    }
-    if (typeof ctx?.executeSlashCommandsWithOptions === 'function') {
-        await ctx.executeSlashCommandsWithOptions('/newchat', { handleExecutionErrors: false });
-        return true;
-    }
-    if (typeof ctx?.executeSlashCommands === 'function') {
-        await ctx.executeSlashCommands('/newchat');
-        return true;
-    }
-    for (const p of ['../../../../script.js', '../../../script.js', '/script.js']) {
-        try {
-            const mod = await import(p);
-            if (typeof mod?.doNewChat === 'function') {
-                await mod.doNewChat({ deleteCurrentChat: false });
-                return true;
-            }
-        } catch {}
-    }
-    const btn = document.getElementById('option_start_new_chat');
-    if (btn) {
-        btn.click();
-        return true;
-    }
-    return false;
-}
-
-async function consumePendingCarryOver() {
-    if (!pendingCarryOverSnap) return false;
-    const ctx = getCtx();
-    const curChatId = ctx?.getCurrentChatId?.() || ctx?.chatId || '';
-    if (pendingCarryOverPrevChat && curChatId && curChatId === pendingCarryOverPrevChat) {
-        return false;
-    }
-    const snap = pendingCarryOverSnap;
-    pendingCarryOverSnap = null;
-    pendingCarryOverPrevChat = '';
-    try {
-        const memCount = (snap.l3?.length || 0) + (snap.l2?.length || 0);
-        const msgList = Array.isArray(snap.carryMessages) ? snap.carryMessages : [];
-        if (memCount > 0) {
-            await applyCarryOverSnapshot(snap, { clearExisting: false });
-        }
-        if (msgList.length > 0 && Array.isArray(ctx?.chat)) {
-            let renderedDirectly = false;
-            for (const origMsg of msgList) {
-                const clone = structuredClone(origMsg);
-                clone.is_system = false;
-                ctx.chat.push(clone);
-                if (typeof ctx.addOneMessage === 'function') {
-                    try {
-                        ctx.addOneMessage(clone, { forceId: ctx.chat.length - 1 });
-                        renderedDirectly = true;
-                    } catch (_) { /* fallback below */ }
-                }
-            }
-            try { await ctx.saveChat?.(); } catch (_) { /* ignore */ }
-            if (!renderedDirectly && typeof ctx.reloadCurrentChat === 'function') {
-                try { await ctx.reloadCurrentChat(); } catch (_) { /* ignore */ }
-            }
-            await syncExtensionPrompts();
-        }
-        renderChatDecorations();
-        renderDrawer();
-        const parts = [];
-        if (memCount > 0) parts.push(`${memCount} 条记忆`);
-        if (msgList.length > 0) parts.push(`${msgList.length} 楼原文`);
-        toast(`已开启新聊天并自动载入 ${parts.join(' + ')}`, 'success');
-        return true;
-    } catch (e) {
-        console.warn('[古法总结] 自动载入新聊天记忆失败:', e);
-        toast(`自动载入记忆失败：${e?.message || e}`, 'error');
-        return false;
-    }
-}
-
 function buildCarryOverSnapshot(name = '', opts = {}) {
     const ctx = getCtx();
     const d = getChatData();
@@ -3108,27 +2945,11 @@ function buildCarryOverSnapshot(name = '', opts = {}) {
     const l3 = pickByIds(d.l3, hier.activeL3, opts.l3Ids);
     const l2 = pickByIds(d.l2, hier.activeL2, opts.l2Ids);
 
-    const carryMsgCount = Math.max(0, Math.floor(Number(opts.carryMsgCount || 0)));
-    const rawChat = Array.isArray(ctx?.chat) ? ctx.chat : [];
-    const carryMessages = [];
-    const carriedOrigIndices = new Set();
-    if (carryMsgCount > 0 && rawChat.length > 1) {
-        const startIdx = Math.max(1, rawChat.length - carryMsgCount);
-        for (let i = startIdx; i < rawChat.length; i++) {
-            const m = rawChat[i];
-            if (!m) continue;
-            const cloned = structuredClone(m);
-            cloned.is_system = false;
-            carryMessages.push(cloned);
-            carriedOrigIndices.add(i);
-        }
-    }
-
     const carryL1Count = Math.max(0, Number(opts.carryL1Count || 0));
     if (carryL1Count > 0) {
         const info = inspectChatFloors();
         const recentL1 = info.floors
-            .filter(f => f.role === 'assistant' && f.hasSummary && !f.absorbedTier && !carriedOrigIndices.has(f.index))
+            .filter(f => f.role === 'assistant' && f.hasSummary && !f.absorbedTier)
             .slice(-carryL1Count);
         if (recentL1.length) {
             const firstSer = recentL1[0].summarySeq ? `#${recentL1[0].summarySeq}` : `#${recentL1[0].index}`;
@@ -3153,7 +2974,6 @@ function buildCarryOverSnapshot(name = '', opts = {}) {
         createdAt: Date.now(),
         l3,
         l2,
-        carryMessages,
     };
 }
 
@@ -3306,7 +3126,7 @@ let editingLayer = null;        // { level, id } | null
 let tierFilter = 'overview';    // 'overview' | 'L1' | 'L2' | 'L3'
 let tierSubFilter = 'active';   // 'active' | 'folded' | 'missing'
 const SVG_CHEV_R = '<svg class="cn-svg cn-svg-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5"/></svg>';
-const SVG_CHEV_UD = '<svg class="cn-svg cn-svg-ud" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 5L6 2.2L8.8 5M3.2 9L6 11.8L8.8 9"/></svg>';
+const SVG_CHEV_UD = '<svg class="cn-svg cn-svg-ud" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 5L6 2.2L8.8 5M3.2 9L6 11.8L8.8 9"/></svg>';
 const SVG_REFRESH = '<svg class="cn-svg" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.4 7a4.4 4.4 0 1 1-1.15-2.95"/><path d="M11.4 2.6v2.2H9.2"/></svg>';
 const SVG_ACT_SUM = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2l1.3 3.3 3.3 1.3-3.3 1.3L8 11.4l-1.3-3.3-3.3-1.3 3.3-1.3z"/><path d="M12.5 11.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
 const SVG_ACT_IMP = '<svg class="cn-svg cn-tile-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h9.5m-2.5-2.5l2.5 2.5-2.5 2.5"/><path d="M13 10.5H3.5m2.5-2.5l-2.5 2.5 2.5 2.5"/></svg>';
@@ -3317,8 +3137,6 @@ const SVG_CALIB = '<svg class="cn-svg" viewBox="0 0 14 14" fill="currentColor" a
 let activeRecallIdx = -1;
 let coPanelMode = ''; // '' | 'export' | 'import'
 let coSelectedSnapId = '';
-let pendingCarryOverSnap = null;
-let pendingCarryOverPrevChat = '';
 const nestedPageMap = {};
 const openDetailsSet = new Set();
 let manualTier = 'L2';          // 'L2' | 'L3' | 'L3_COMPRESS'
@@ -3364,79 +3182,59 @@ function hideRawSummaryInDom(mesText) {
     for (const el of mesText.querySelectorAll('摘要')) {
         el.classList.add('cn-raw-sum-hidden');
     }
-    // 2. Literal text "<摘要>...</摘要>" inside DOM text nodes (DOM-safe: NEVER overwrite innerHTML,
-    //    so sibling UI nodes like 长佩段评 button.paragraph-count are never detached/duplicated)
-    const rawTxt = mesText.textContent || '';
-    if (!/<摘要(?=[\s>])/.test(rawTxt)) return;
+    // 2. Escaped literal "&lt;摘要&gt;...&lt;/摘要&gt;" (single/multi-paragraph, with leading full-width spaces or inline text)
+    const rawHtml = mesText.innerHTML || '';
+    if (!/&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;|<摘要(?=[\s>])/i.test(rawHtml)) return;
 
-    const openRe = /<摘要(?=[\s>])[^>]*>/i;
-    const closeRe = /<\/摘要\s*>/i;
-    const fullRe = /[　\s]*<摘要(?=[\s>])[^>]*>[\s\S]*?<\/摘要\s*>[　\s]*/gi;
-    const tailRe = /[　\s]*<摘要(?=[\s>])[^>]*>[\s\S]*$/i;
-    const headRe = /^[\s\S]*?<\/摘要\s*>[　\s]*/i;
-
-    const stripTextNodes = (root, replacer) => {
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        const nodes = [];
-        let n;
-        while ((n = walker.nextNode())) {
-            if (n.parentElement?.closest('.cn-inline-wrap, .cn-raw-sum-hidden, button, script, style')) continue;
-            nodes.push(n);
-        }
-        for (const tn of nodes) {
-            const orig = tn.nodeValue || '';
-            const next = replacer(orig);
-            if (next !== orig) tn.nodeValue = next;
-        }
-    };
+    const openEscRe = /&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;/i;
+    const closeEscRe = /&lt;\/摘要\s*&gt;/i;
+    const fullEscRe = /[\u3000\s]*&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;[\s\S]*?&lt;\/摘要\s*&gt;[\u3000\s]*/gi;
+    const tailEscRe = /[\u3000\s]*&lt;摘要(?=[\s&])(?:[^&]|&(?!gt;))*?&gt;[\s\S]*$/i;
+    const headEscRe = /^[\s\S]*?&lt;\/摘要\s*&gt;[\u3000\s]*/i;
 
     const blocks = Array.from(mesText.querySelectorAll('p, div, pre, blockquote'))
         .filter(el => !el.closest('.cn-inline-wrap') && !el.classList.contains('cn-inline-wrap') && !el.classList.contains('cn-raw-sum-hidden'));
 
-    let inBlock = false;
+    let inEscBlock = false;
     for (const el of blocks) {
         if (el.tagName === 'DIV' && el.querySelector('p, div, pre, blockquote')) continue;
-        const t = el.textContent || '';
-        const hasOpen = openRe.test(t);
-        const hasClose = closeRe.test(t);
+        const h = el.innerHTML || '';
+        const hasOpen = openEscRe.test(h);
+        const hasClose = closeEscRe.test(h);
         if (hasOpen && hasClose) {
-            const cleaned = t.replace(fullRe, '').trim();
+            const cleaned = h.replace(fullEscRe, '').replace(/^(?:<br\s*\/?>|\s)+|(?:<br\s*\/?>|\s)+$/gi, '').trim();
             if (!cleaned) el.classList.add('cn-raw-sum-hidden');
-            else stripTextNodes(el, s => s.replace(fullRe, ''));
+            else el.innerHTML = cleaned;
         } else if (hasOpen && !hasClose) {
-            const cleaned = t.replace(tailRe, '').trim();
+            const cleaned = h.replace(tailEscRe, '').replace(/(?:<br\s*\/?>|\s)+$/gi, '').trim();
             if (!cleaned) el.classList.add('cn-raw-sum-hidden');
-            else stripTextNodes(el, s => s.replace(tailRe, ''));
-            inBlock = true;
-        } else if (inBlock) {
+            else el.innerHTML = cleaned;
+            inEscBlock = true;
+        } else if (inEscBlock) {
             if (hasClose) {
-                const cleaned = t.replace(headRe, '').trim();
+                const cleaned = h.replace(headEscRe, '').replace(/^(?:<br\s*\/?>|\s)+/gi, '').trim();
                 if (!cleaned) el.classList.add('cn-raw-sum-hidden');
-                else stripTextNodes(el, s => s.replace(headRe, ''));
-                inBlock = false;
+                else el.innerHTML = cleaned;
+                inEscBlock = false;
             } else {
                 el.classList.add('cn-raw-sum-hidden');
             }
         }
     }
-    // 3. Fallback for bare direct child text nodes inside mesText (zero innerHTML mutation)
-    for (const child of Array.from(mesText.childNodes)) {
-        if (child.nodeType !== Node.TEXT_NODE) continue;
-        const orig = child.nodeValue || '';
-        if (!openRe.test(orig)) continue;
-        const next = orig
-            .replace(fullRe, '')
-            .replace(tailRe, (m) => (/(?:章节|时间|地点|剧情)[:：]/.test(m) ? '' : m));
-        if (next !== orig) child.nodeValue = next;
+    // 3. Fallback for unclosed or bare-text &lt;摘要&gt; directly inside mesText
+    if (openEscRe.test(mesText.innerHTML || '')) {
+        mesText.innerHTML = (mesText.innerHTML || '')
+            .replace(fullEscRe, '')
+            .replace(tailEscRe, (m) => (/(?:章节|时间|地点|剧情)[:：]/.test(m) ? '' : m));
     }
 }
 
 function renderInlineCollapseBarHtml(fields, rawInner, { detKey = '', fallbackChap = '' } = {}) {
-    const isEmpty = v => !v || !String(v).trim();
+    const isEmpty = v => !v || !String(v).trim() || String(v).trim() === '无';
     const chap = !isEmpty(fields?.serial) ? fields.serial : (fallbackChap || '摘要');
     const title = !isEmpty(fields?.title) ? fields.title : '';
     const fullTime = !isEmpty(fields?.time) ? cleanDisplayTime(fields.time) : '';
-    const fullLoc = !isEmpty(fields?.scene || fields?.loc) ? String(fields.scene || fields.loc).trim() : '';
+    const fullLoc = !isEmpty(fields?.loc) ? String(fields.loc).trim() : '';
     const outerKey = detKey ? `fm_${detKey}` : '';
     const isOpen = outerKey ? openDetailsSet.has(outerKey) : false;
 
@@ -3444,10 +3242,12 @@ function renderInlineCollapseBarHtml(fields, rawInner, { detKey = '', fallbackCh
   <button type="button" class="cn-inline-bar-hd" data-cn-act="fm-toggle" aria-expanded="${isOpen}">
     <span class="cn-inline-bar-left">
       <span class="cn-inline-bar-chap">${esc(chap)}</span>
+      ${title ? `<span class="cn-inline-bar-title">${esc(title)}</span>` : ''}
     </span>
     ${fullTime ? `<span class="cn-inline-bar-right"><span class="cn-inline-bar-time">${esc(fullTime)}</span></span>` : ''}
   </button>
   <div class="cn-fm-body cn-inline-bar-body"${isOpen ? '' : ' hidden'}>
+    ${fullLoc ? `<div class="cn-l1-loc-line">${esc(fullLoc)}</div>` : ''}
     ${renderJournalSummaryBody(fields, rawInner)}
   </div>
 </div>`;
@@ -3484,7 +3284,7 @@ function renderChatDecorations() {
         const rawInner = hit ? hit.inner : (stored?.text || '');
         const hasSumBody = Boolean(summaryFields && (
             (Array.isArray(summaryFields.sections) && summaryFields.sections.length > 0) ||
-            (summaryFields.summary && summaryFields.summary.trim())
+            (summaryFields.summary && summaryFields.summary.trim() !== '无')
         ));
         if (hasSumBody && !mesText.querySelector('.meow-fm-ghost')) {
             let chapSeq = 0;
@@ -3585,11 +3385,11 @@ function renderTokenAndRecallCards(info, d) {
           const rows = rawRecItems.map((it, idx) => {
               const fl = floorByIdx.get(it.floor);
               const ser = fl?.fields?.serial || '';
-              const flTime = (fl?.fields?.time && fl.fields.time !== '无') ? cleanDisplayTime(fl.fields.time) : '';
+              const tit = fl?.fields?.title || fl?.fields?.scene || '';
               const isArchive = it.mode === 'archive';
               const isBody = it.mode === 'body';
-              const badgeTxt = isArchive ? '封存' : (ser || (fl?.summarySeq ? `第${fl.summarySeq}章` : `${it.floor} 楼`));
-              const titleTxt = isArchive ? (it.range || '已封存分卷') : (flTime || `${it.floor} 楼`);
+              const badgeTxt = isArchive ? '封存' : (fl?.summarySeq ? `#${fl.summarySeq}` : (ser || `${it.floor}楼`));
+              const titleTxt = isArchive ? (it.range || '已封存分卷') : (tit || `第 ${it.floor} 楼`);
               const rawFull = isArchive
                   ? (it.text || it.fullText || it.preview || '')
                   : (isBody
@@ -3640,20 +3440,21 @@ function renderTokenAndRecallCards(info, d) {
 
 function renderJournalL1Row(f, isFolded = false, { hideAbsorbedPill = false } = {}) {
     const serial = (f.fields?.serial && f.fields.serial !== '无') ? f.fields.serial : (f.summarySeq ? `第${f.summarySeq}章` : `第${f.index}楼`);
+    const floorTitle = (f.fields?.title && f.fields.title !== '无' ? f.fields.title : '');
     const fullTime = (f.fields?.time && f.fields.time !== '无') ? cleanDisplayTime(f.fields.time) : '';
-    const fullLoc = (f.fields?.scene || f.fields?.loc) ? String(f.fields?.scene || f.fields?.loc).trim() : '';
+    const fullLoc = (f.fields?.loc && f.fields.loc !== '无') ? String(f.fields.loc).trim() : '';
     const isAbsorbed = Boolean(isFolded || f.absorbedTier);
     const showAbsorbedPill = isAbsorbed && !hideAbsorbedPill;
-    const statusPills = `${showAbsorbedPill ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}`;
+    const rightMeta = `${fullTime ? `<span class="cn-l1-hd-time">${esc(fullTime)}</span>` : ''}${showAbsorbedPill ? `<span class="cn-status-pill absorbed">已收纳</span>` : ''}${f.isHidden ? `<span class="cn-status-pill hidden-fl">已隐藏</span>` : ''}`;
     return `<details class="cn-jn-row${isAbsorbed ? ' folded' : ''}${f.isHidden ? ' is-hidden' : ''}" data-cn-det="l1_${f.index}" ${openDetailsSet.has(`l1_${f.index}`) ? 'open' : ''}>
       <summary class="cn-jn-l1-sum">
         <div class="cn-fm-ed-row cn-jn-l1-r1">
-          <span class="cn-fm-ed-hero"><span class="cn-tier-pill l1 cn-hero-ser">${esc(serial)}</span>${statusPills}</span>
-          <span class="cn-jn-floor">${f.index} 楼</span>
+          <span class="cn-fm-ed-hero"><span class="cn-tier-pill l1 cn-hero-ser">${esc(serial)}</span><span class="cn-fm-ed-title">${esc(floorTitle || `第 ${f.index} 楼`)}</span></span>
+          ${rightMeta ? `<span class="cn-jn-l1-badges">${rightMeta}</span>` : ''}
         </div>
-        ${fullTime ? `<div class="cn-tier-time">${esc(fullTime)}</div>` : ''}
       </summary>
       <div class="cn-jn-expand">
+        ${fullLoc ? `<div class="cn-l1-loc-line">${esc(fullLoc)}</div>` : ''}
         ${f.fields ? renderJournalSummaryBody(f.fields, f.summaryInner || f.summaryRaw) : `<div class="cn-muted">暂无摘要。</div>`}
       </div>
     </details>`;
@@ -3700,14 +3501,17 @@ function renderTierEntry(level, item, { seqIndex = 1, childItems = [], childLabe
             ? `<span class="cn-status-pill folded">已归并</span>`
             : (isDisabled ? `<span class="cn-status-pill folded">已停用</span>` : ''));
 
+    const previewSrc = (Array.isArray(fields.sections) && fields.sections[0]?.body) || fields.summary || fields.scene || '';
+
     return `<div class="cn-jn-row cn-tier-row ${isFolded || isDisabled || isArchived ? 'folded' : ''}">
       <details data-cn-det="${bodyKey}" ${bodyOpen ? 'open' : ''}>
-        <summary class="cn-jn-l1-sum">
+        <summary>
           <div class="cn-fm-ed-row cn-jn-l1-r1">
-            <span class="cn-fm-ed-hero"><span class="cn-tier-pill ${level.toLowerCase()} cn-hero-ser">${esc(seqLabel)}</span>${statusBadge}</span>
+            <span class="cn-fm-ed-hero"><span class="cn-tier-pill ${level.toLowerCase()}">${esc(seqLabel)}</span>${statusBadge}</span>
             ${rangeTxt ? `<span class="cn-jn-floor">${esc(rangeTxt)}</span>` : ''}
           </div>
           ${heroText && heroText !== seqLabel ? `<div class="cn-tier-time">${esc(heroText)}</div>` : ''}
+          ${previewSrc ? `<div class="cn-jn-preview">${esc(String(previewSrc).replace(/\*\*([^*\n]{1,40})\*\*/g, '$1').replace(/[｜|]/g, ' · ').replace(/\s+/g, ' ').trim())}</div>` : ''}
         </summary>
         <div class="cn-jn-expand">${renderJournalSummaryBody(fields, item.content)}</div>
       </details>
@@ -3814,21 +3618,39 @@ function renderImportCarryOverSheet(s, d, info, hier) {
         l2: new Set((hier?.activeL2 || []).map(x => x.id)),
     };
     const unmergedL1Count = (info?.floors || []).filter(f => f.role === 'assistant' && f.hasSummary && !f.absorbedTier).length;
-    const maxCarryMsgs = Math.max(0, (info?.totalFloors || 1) - 1);
-    const hasAnyMemory = Boolean((d?.l3?.length || 0) + (d?.l2?.length || 0) + unmergedL1Count + maxCarryMsgs);
 
     const renderTierCheckboxes = (lvl, items, defaultSet) => {
         if (!items?.length) return '';
         return `<div class="cn-co-grp">
           <div class="cn-co-grp-hd">${lvl === 'l3' ? '分卷' : '分篇'}（${items.length} 条）</div>
-          ${items.map((it, idx) => `
+          ${items.map(it => `
             <label class="cn-chk cn-co-item">
               <input type="checkbox" class="cn-co-exp-chk" data-lvl="${lvl}" value="${esc(it.id)}" ${defaultSet.has(it.id) ? 'checked' : ''}>
-              <span class="cn-co-item-l"><i class="cn-co-dot" aria-hidden="true"></i><b>${esc(formatCarryOverItemLabel(lvl, it, idx))}</b></span>
-              ${it.range ? `<small class="cn-co-item-r">${esc(it.range)}</small>` : ''}
+              <span><b>${esc(it.title || it.id)}</b>${it.range ? ` <small class="cn-muted">${esc(it.range)}</small>` : ''}</span>
             </label>`).join('')}
         </div>`;
     };
+
+    const exportBuilderHtml = coPanelMode === 'export' ? `
+      <div class="cn-co-box">
+        <div class="cn-sec-hd"><span>自定义打包当前记忆</span><button type="button" class="cn-del-link" data-cn-act="co-mode:">取消</button></div>
+        <input type="text" class="cn-co-name" placeholder="继承包名称（留空默认角色与日期）">
+        <div class="cn-co-scroll">
+          ${renderTierCheckboxes('l3', d?.l3, activeIds.l3)}
+          ${renderTierCheckboxes('l2', d?.l2, activeIds.l2)}
+          ${!(d?.l3?.length || d?.l2?.length) ? '<div class="cn-muted">当前暂无分篇或分卷，可选择下方携带近期摘要。</div>' : ''}
+        </div>
+        ${unmergedL1Count ? `
+          <label class="cn-chk">
+            <span>额外携带最近</span>
+            <input type="number" class="cn-mini-num cn-co-l1-n" min="0" max="${unmergedL1Count}" value="0">
+            <span>条未收纳摘要（共 ${unmergedL1Count} 条）</span>
+          </label>` : ''}
+        <div class="cn-actions cn-actions-even">
+          <button type="button" class="cn-btn primary cn-btn-xs" style="flex:1;" data-cn-act="co-export-confirm">保存继承包</button>
+          <button type="button" class="cn-btn cn-btn-xs" data-cn-act="co-mode:">取消</button>
+        </div>
+      </div>` : '';
 
     const importBuilderHtml = coPanelMode === 'import' && activeSnap ? `
       <div class="cn-co-box">
@@ -3839,16 +3661,17 @@ function renderImportCarryOverSheet(s, d, info, hier) {
               if (!arr.length) return '';
               return `<div class="cn-co-grp">
                 <div class="cn-co-grp-hd">${lvl === 'l3' ? '分卷' : '分篇'}（${arr.length} 条）</div>
-                ${arr.map((it, idx) => `
+                ${arr.map(it => `
                   <label class="cn-chk cn-co-item">
                     <input type="checkbox" class="cn-co-imp-chk" value="${lvl}:${esc(it.id)}" checked>
-                    <span class="cn-co-item-l"><i class="cn-co-dot" aria-hidden="true"></i><b>${esc(formatCarryOverItemLabel(lvl, it, idx))}</b></span>
-                    ${it.range ? `<small class="cn-co-item-r">${esc(it.range)}</small>` : ''}
+                    <span><b>${esc(it.title || it.id)}</b>${it.range ? ` <small class="cn-muted">${esc(it.range)}</small>` : ''}</span>
                   </label>`).join('')}
               </div>`;
           }).join('')}
         </div>
-        <label class="cn-chk cn-co-opt-row"><input type="checkbox" class="cn-co-imp-clear"><i class="cn-co-dot" aria-hidden="true"></i><span>载入前先清空当前档位已有记忆</span></label>
+        
+        
+        <label class="cn-chk"><input type="checkbox" class="cn-co-imp-clear"> 载入前先清空当前档位已有记忆</label>
         <div class="cn-actions cn-actions-even">
           <button type="button" class="cn-btn primary cn-btn-xs" style="flex:1;" data-cn-act="co-import-confirm">确认载入当前档位</button>
           <button type="button" class="cn-btn cn-btn-xs" data-cn-act="co-mode:">取消</button>
@@ -3856,50 +3679,27 @@ function renderImportCarryOverSheet(s, d, info, hier) {
       </div>` : '';
 
     return `<section class="cn-card cn-sheet-panel">
-      <div class="cn-sheet-hd">
-        <span>导入与跨档继承</span>
-        <button type="button" class="cn-ios-hd-btn" data-cn-act="desk-panel:close">完成</button>
+      <div class="cn-sec-hd">
+        <span>手动录入记忆 · 跨档继承</span>
+        <button type="button" class="cn-del-link" data-cn-act="desk-panel:close">收起</button>
       </div>
-      <div class="cn-co-box">
-        <div class="cn-sec-hd">
-          <span>选择要携带的记忆</span>
-          ${hasAnyMemory ? `<span class="cn-co-quick"><button type="button" class="cn-del-link" data-cn-act="co-sel-all">全选</button><button type="button" class="cn-del-link" data-cn-act="co-sel-none">清空</button></span>` : ''}
+      <div class="cn-jn-sec">
+        <div class="cn-sheet-sub">跨档继承（自选记忆打包）</div>
+        <div class="cn-actions">
+          <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="co-mode:export">+ 自定义打包当前记忆</button>
         </div>
-        <div class="cn-co-scroll">
-          ${renderTierCheckboxes('l3', d?.l3, activeIds.l3)}
-          ${renderTierCheckboxes('l2', d?.l2, activeIds.l2)}
-          ${!(d?.l3?.length || d?.l2?.length) ? '<div class="cn-muted">当前暂无分篇或分卷，可携带下方近期摘要。</div>' : ''}
-        </div>
-        ${maxCarryMsgs ? `
-          <div class="cn-co-l1-row">
-            <span>携带最近</span>
-            <input type="number" class="cn-mini-num cn-co-msg-n" min="0" max="${maxCarryMsgs}" value="0">
-            <span>楼原文（含双方发言，共 ${maxCarryMsgs} 楼）</span>
-          </div>` : ''}
-        ${unmergedL1Count ? `
-          <div class="cn-co-l1-row">
-            <span>额外携带最近</span>
-            <input type="number" class="cn-mini-num cn-co-l1-n" min="0" max="${unmergedL1Count}" value="0">
-            <span>条未收纳摘要（共 ${unmergedL1Count} 条）</span>
-          </div>` : ''}
-        <div class="cn-actions cn-actions-col">
-          <button type="button" class="cn-btn primary cn-btn-xs" style="width:100%;" data-cn-act="co-new-chat">携带所选记忆开启新聊天</button>
-          <button type="button" class="cn-btn cn-btn-xs" style="width:100%;" data-cn-act="co-export-confirm">仅保存为继承包（可跨角色载入）</button>
-        </div>
-      </div>
-      ${saved.length ? `
-        <div class="cn-jn-sec">
-          <div class="cn-sheet-sub">已保存的继承包</div>
-          <div class="cn-inline-form">
+        ${exportBuilderHtml}
+        ${saved.length ? `
+          <div class="cn-inline-form" style="margin-top:4px;">
             <select class="cn-preset-sel cn-co-sel" style="flex:1;">
-              ${saved.map(x => `<option value="${esc(x.id)}" ${activeSnap?.id === x.id ? 'selected' : ''}>${esc(x.name)}（${x.l3?.length||0}卷 ${x.l2?.length||0}篇）</option>`).join('')}
+              ${saved.map(x => `<option value="${esc(x.id)}" ${activeSnap?.id === x.id ? 'selected' : ''}>${esc(x.name)}（分卷:${x.l3?.length||0} 分篇:${x.l2?.length||0}）</option>`).join('')}
             </select>
-            <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="co-mode:import">载入</button>
+            <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="co-mode:import">自选载入</button>
             <button type="button" class="cn-btn danger cn-btn-xs" data-cn-act="co-del">删</button>
-          </div>
-          ${importBuilderHtml}
-        </div>` : ''}
-      <details class="cn-fold-lite">
+          </div>` : ''}
+        ${importBuilderHtml}
+      </div>
+      <details class="cn-fold-lite" style="margin-top:4px;">
         <summary class="cn-fold-lite-hd"><span>导入外部总结文本</span>${SVG_CHEV_R}</summary>
         <div class="cn-field" style="margin-top:8px;">
           <div class="cn-grid2">
@@ -3908,12 +3708,12 @@ function renderImportCarryOverSheet(s, d, info, hier) {
               <option value="L2">存入分篇</option>
             </select>
             <input type="text" class="cn-imp-title" placeholder="标题（选填）">
-            <input type="text" class="cn-imp-range" placeholder="范围（如 第1–185楼）">
+            <input type="text" class="cn-imp-range" placeholder="范围（如 No.001–185）">
             <input type="text" class="cn-imp-time" placeholder="时间段（选填）">
           </div>
-          <textarea class="cn-prompt cn-imp-content" rows="5" placeholder="直接粘贴之前生成的分卷或总结内容…"></textarea>
+          <textarea class="cn-prompt cn-imp-content" rows="5" placeholder="直接粘贴你之前用 MOM 分卷或其他插件生成的总结内容…"></textarea>
           <div class="cn-actions">
-            <label class="cn-chk cn-co-opt-row"><input type="checkbox" class="cn-imp-autolink" checked><i class="cn-co-dot" aria-hidden="true"></i><span>自动收纳对应范围旧摘要</span></label>
+            <label class="cn-chk"><input type="checkbox" class="cn-imp-autolink" checked> 自动收纳对应范围的旧摘要</label>
             <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="imp-save">保存并注入</button>
           </div>
         </div>
@@ -3927,9 +3727,9 @@ function renderEditLayerSheet(d) {
     const item = (d[key] || []).find(x => x.id === editingLayer.id);
     if (!item) return '';
     return `<section class="cn-card cn-sheet-panel">
-      <div class="cn-sheet-hd">
-        <span>编辑${editingLayer.level === 'L3' ? '分卷' : '分篇'}记忆</span>
-        <button type="button" class="cn-ios-hd-btn" data-cn-act="edit-cancel">取消</button>
+      <div class="cn-sec-hd">
+        <span>编辑 ${editingLayer.level === 'L3' ? '分卷' : '分篇'}记忆</span>
+        <button type="button" class="cn-del-link" data-cn-act="edit-cancel">取消</button>
       </div>
       <div class="cn-grid2">
         <input type="text" class="cn-ed-title" value="${esc(item.title)}" placeholder="标题">
@@ -3998,10 +3798,7 @@ function renderMemoryTab() {
           </div>`
         : '';
 
-    const editInner = editingLayer ? renderEditLayerSheet(d) : '';
-    const editModal = editInner
-        ? `<div class="cn-sheet-backdrop" data-cn-act="edit-cancel"><div class="cn-sheet-modal" data-cn-stop="1">${editInner}</div></div>`
-        : '';
+    const editModal = editingLayer ? renderEditLayerSheet(d) : '';
 
     const tierBar = `
       <div class="cn-mem-top">
@@ -4026,7 +3823,7 @@ function renderMemoryTab() {
       </div>`;
 
     const sheetInner = deskPanel === 'visibility' ? renderVisibilitySheet(info, s)
-        : deskPanel === 'import' ? renderImportCarryOverSheet(s, d, info, hier)
+        : deskPanel === 'import' ? renderImportCarryOverSheet(d, hier, s)
             : deskPanel === 'manual' ? renderManualSummarizeSheet(info, hier, s)
                 : '';
     const sheetModal = sheetInner
@@ -4164,7 +3961,7 @@ function renderSettingsTab() {
         <div class="cn-ios-hd"><span>常用开关与外观</span></div>
         <div class="cn-ios-group">
           ${swRow('enabled', '启用插件', s.enabled)}
-          ${swRow('showQuickReplyButton', '快速回复区入口', s.showQuickReplyButton)}
+          ${swRow('showTopBarButton', '顶栏快捷入口', s.showTopBarButton)}
           ${selRow('fontMode', '字体设置', `
             <option value="theme" ${(s.fontMode || 'theme') === 'theme' ? 'selected' : ''}>跟随酒馆</option>
             <option value="apple" ${s.fontMode === 'apple' ? 'selected' : ''}>系统默认</option>
@@ -4180,44 +3977,41 @@ function renderSettingsTab() {
       </section>
 
       <section class="cn-ios-sec">
-        <div class="cn-ios-hd"><span>发送窗口与隐藏（按章顺延 · 入篇即隐藏）</span></div>
+        <div class="cn-ios-hd"><span>发送窗口与隐藏（按章计 · 精准识别 AI 层）</span></div>
         <div class="cn-ios-group">
-          ${numRow('sendFullWithSumFloors', '正文与完整摘要（章）', getSendWindowConfig(s).fullWithSum, { min: 0, max: 10, sub: '保留正文及完整摘要，含最新伏笔与信息差' })}
-          ${numRow('sendBodyOnlyFloors', '仅发送正文（章）', getSendWindowConfig(s).bodyOnly, { min: 0, max: 50, sub: '顺延发送完整正文，自动剥离摘要' })}
-          ${numRow('sendSummaryOnlyFloors', '仅发送精简摘要（章）', getSendWindowConfig(s).summaryOnly, { min: 0, max: 50, sub: '顺延剥离正文及旧伏笔，仅保留精简摘要' })}
+          ${numRow('sendFullWithSumFloors', '最近几章发正文 + 摘要', getSendWindowConfig(s).fullWithSum, { min: 0, max: 10, sub: '保留完整正文与完整摘要（含最新伏笔与信息差）' })}
+          ${numRow('sendBodyOnlyFloors', '其后几章仅发正文', getSendWindowConfig(s).bodyOnly, { min: 0, max: 50, sub: '紧接其后：只发完整正文，自动剥离旧摘要' })}
+          ${numRow('sendSummaryOnlyFloors', '再往前几章仅发摘要', getSendWindowConfig(s).summaryOnly, { min: 0, max: 50, sub: '中程过渡：剥离长正文，仅发精简摘要（不含过时伏笔/信息差）' })}
+          ${swRow('autoHideSummarized', '入篇后自动隐藏更早旧章', s.autoHideSummarized, '你的发言会随对应章同步发送或隐藏')}
+          ${s.autoHideSummarized ? numRow('autoHideExtraFloors', '再往前多留几章不隐藏', getSendWindowConfig(s).hideExtra, { min: 0, max: 50, sub: '填 0 表示紧接以上三段之后立刻自动隐藏' }) : ''}
         </div>
         <div class="cn-ios-foot">${(() => {
             const w = getSendWindowConfig(s);
-            const l2Need = Math.max(2, Number(s.l2Threshold ?? 10));
-            const l2Skip = Math.max(0, Number(s.l2SkipNewest ?? 4));
-            const triggerAt = l2Need + l2Skip;
-            const maxVisible = Math.max(0, triggerAt - 1);
-            const bodyZone = w.fullWithSum + w.bodyOnly;
             const parts = [];
-            if (w.fullWithSum > 0) parts.push(`近 ${w.fullWithSum} 章正文+摘要`);
-            if (w.bodyOnly > 0) parts.push(`${parts.length ? '顺延' : '近'} ${w.bodyOnly} 章仅正文`);
-            if (w.summaryOnly > 0) parts.push(`${parts.length ? '再' : '近'} ${w.summaryOnly} 章精简摘要`);
-            const winText = parts.length ? parts.join(' · ') : '仅精简摘要';
-            const flow = `动线：${winText}；满 ${triggerAt} 章时前 ${l2Need} 章入篇即隐藏，留 ${l2Skip} 章续接。`;
-
-            let advice = '';
-            const recMinNeed = Math.max(8, bodyZone * 2);
-            const recMaxNeed = Math.max(12, bodyZone * 3);
-            if (bodyZone === 0) {
-                advice = `建议：正文区为 0 章，模型缺少近期原文参考，建议至少保留 1 章正文+摘要与 2–3 章仅正文。`;
-            } else if (l2Skip < bodyZone) {
-                advice = `建议：分篇跳过（${l2Skip}）小于正文区（${bodyZone}），归档瞬间会少 ${bodyZone - l2Skip} 章原文过渡，建议调至 ${bodyZone} 保持连贯。`;
-            } else if (bodyZone > 6) {
-                advice = `建议：正文区（${bodyZone} 章）偏长，Token 消耗较高，日常建议控制在 3–5 章。`;
-            } else if (w.summaryOnly > 0 && maxVisible <= bodyZone) {
-                advice = `建议：满 ${triggerAt} 章即归档，精简摘要段暂未生效；可调高「分篇阈值」或缩减正文区。`;
-            } else if (l2Need < Math.max(6, bodyZone * 2)) {
-                advice = `建议：分篇阈值（${l2Need}）偏小、分篇较碎，建议设为 ${recMinNeed}–${recMaxNeed} 章兼顾完整度与省流。`;
-            } else {
-                const activeSum = Math.min(w.summaryOnly, Math.max(0, maxVisible - bodyZone));
-                advice = `状态：配置均衡——归档后稳留 ${l2Skip} 章原文${activeSum > 0 ? `，攒篇期间用至多 ${activeSum} 章精简摘要省流` : ''}，零重叠且连贯。`;
+            let cur = 0;
+            const fmtRng = (a, b) => a === b ? `第 ${a} 章` : `第 ${a}–${b} 章`;
+            if (w.fullWithSum > 0) { parts.push(`${fmtRng(1, w.fullWithSum)}发正文+摘要`); cur = w.fullWithSum; }
+            if (w.bodyOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.bodyOnly)}仅发正文`); cur += w.bodyOnly; }
+            if (w.summaryOnly > 0) { parts.push(`${fmtRng(cur + 1, cur + w.summaryOnly)}仅发精简摘要`); cur += w.summaryOnly; }
+            const hideAfter = cur + w.hideExtra;
+            const tail = s.autoHideSummarized
+                ? `第 ${hideAfter} 章之后且已入篇的整轮自动隐藏并转入向量召回。`
+                : `更早章节不自动隐藏，手动隐藏后转入向量召回。`;
+            const chatArr = getCtx()?.chat || [];
+            let totalAi = 0, hidAi = 0, visAi = 0;
+            for (const m of chatArr) {
+                if (m && !m.is_user) {
+                    totalAi++;
+                    if (m.is_system) hidAi++;
+                    else visAi++;
+                }
             }
-            return `${flow}<div style="margin-top:3px;opacity:.88;">${advice}</div>`;
+            const { absorbedL1Floors } = getActiveMemoryHierarchy(getChatData());
+            let absorbedVis = 0;
+            for (let fi = 0; fi < chatArr.length; fi++) {
+                if (chatArr[fi] && !chatArr[fi].is_user && !chatArr[fi].is_system && absorbedL1Floors.has(fi)) absorbedVis++;
+            }
+            return `当前生效（从最新往回数，1 章 = 你发言 + AI 回复）：${parts.join(' → ')}${parts.length ? ' → ' : ''}${tail}<br>当前统计：共 ${totalAi} 章 AI 回复（已隐藏 ${hidAi} 章，当前可见 ${visAi} 章，其中已入篇但未隐藏 ${absorbedVis} 章）。`;
         })()}</div>
       </section>
 
@@ -4226,9 +4020,9 @@ function renderSettingsTab() {
         <div class="cn-ios-group">
           ${swRow('autoSummarize', '自动总结', s.autoSummarize)}
           ${swRow('confirmBeforeSave', '先入草稿确认', s.confirmBeforeSave)}
-          ${numRow('l2Threshold', '分篇阈值（章）', s.l2Threshold ?? 10, { min: 2, max: 50 })}
-          ${numRow('l2SkipNewest', '分篇跳过最新（章）', s.l2SkipNewest ?? 4, { min: 0, max: 20 })}
-          ${numRow('l3Threshold', '分卷阈值（篇）', s.l3Threshold ?? 4, { min: 2, max: 20 })}
+          ${numRow('l2Threshold', '分篇阈值', s.l2Threshold ?? 10, { min: 2, max: 50 })}
+          ${numRow('l2SkipNewest', '分篇跳过最新 AI 楼', s.l2SkipNewest ?? 2, { min: 0, max: 20 })}
+          ${numRow('l3Threshold', '分卷阈值', s.l3Threshold ?? 4, { min: 2, max: 20 })}
           ${swRow('autoL3Compress', '分卷超限自动压缩', s.autoL3Compress !== false)}
           ${numRow('l3TargetTokens', '分卷压缩上限 (Tokens)', s.l3TargetTokens ?? 4000, { min: 600, max: 20000, step: 200 })}
         </div>
@@ -4348,22 +4142,6 @@ function renderSettingsTab() {
               <div class="cn-actions cn-ios-pad" style="padding-top:0;">
                 <input type="text" class="cn-vec-test-q" placeholder="测试召回词…">
                 <button type="button" class="cn-btn cn-btn-xs" data-cn-act="vec-test">测试</button>
-              </div>
-            </div>
-          </details>
-
-          <details class="cn-ios-fold" data-cn-det="set_manual_show" ${openDetailsSet.has('set_manual_show') ? 'open' : ''}>
-            <summary class="cn-ios-fold-hd"><span>手动显示楼层</span><span class="cn-ios-fold-val">${(getChatData().manualShownFloors?.length || 0) > 0 ? `已锁 ${getChatData().manualShownFloors.length} 楼` : '自动'}${SVG_CHEV_R}</span></summary>
-            <div class="cn-ios-fold-body">
-              <div class="cn-ios-pad cn-ios-stack">
-                <label class="cn-field">
-                  <span>按酒馆 #楼号强制显示（如 2 或 1-10）</span>
-                  <input type="text" class="cn-manual-show-inp" placeholder="输入楼号或区间，不受入篇隐藏影响">
-                </label>
-                <div class="cn-actions" style="padding:0;">
-                  <button type="button" class="cn-btn primary cn-btn-xs" data-cn-act="manual-show-floors">强制显示</button>
-                  <button type="button" class="cn-btn cn-btn-xs" data-cn-act="manual-show-reset">恢复自动</button>
-                </div>
               </div>
             </div>
           </details>
@@ -4619,12 +4397,12 @@ function bindUIEvents() {
             else s[k] = el.value;
             if (k === 'summaryPageSize') { summaryPage = 1; }
             saveSettings();
-            if (['autoHideSummarized', 'sendFullWithSumFloors', 'sendBodyOnlyFloors', 'sendSummaryOnlyFloors', 'autoHideExtraFloors', 'keepRecentFloors', 'l2Threshold', 'l2SkipNewest', 'l3TargetTokens', 'autoL3Compress'].includes(k)) {
+            if (['autoHideSummarized', 'sendFullWithSumFloors', 'sendBodyOnlyFloors', 'sendSummaryOnlyFloors', 'autoHideExtraFloors', 'keepRecentFloors', 'l3TargetTokens', 'autoL3Compress'].includes(k)) {
                 await syncLocalHiddenFloors();
             }
             await syncExtensionPrompts();
             renderChatDecorations();
-            syncQuickReplyButton();
+            syncTopBarButton();
             renderDrawer();
         } else if (el.dataset.cnPrompt) {
             s.prompts[el.dataset.cnPrompt] = el.value;
@@ -4656,14 +4434,8 @@ function bindUIEvents() {
         if (ev.target?.closest?.('.cn-inline-wrap summary')) {
             lockChatScroll(200);
         }
-        if (memMenuOpen && !ev.target?.closest?.('.cn-ldg-more-wrap')) {
-            memMenuOpen = false;
-            renderDrawer();
-        }
         const btn = ev.target?.closest?.('[data-cn-act]');
         if (!btn) return;
-        const stopEl = ev.target?.closest?.('[data-cn-stop]');
-        if (stopEl && btn.contains(stopEl) && btn !== stopEl) return;
         const act = btn.dataset.cnAct;
         const d = getChatData();
         const s = getSettings();
@@ -4803,25 +4575,6 @@ function bindUIEvents() {
                 toast(n > 0 ? `已恢复显示最近 ${n} 条隐藏消息` : '当前没有隐藏楼层', 'info');
                 return;
             }
-            if (act === 'manual-show-floors') {
-                const inp = document.querySelector('#cn-drawer .cn-manual-show-inp');
-                const spec = String(inp?.value || '').trim();
-                if (!spec) { toast('请输入楼号或范围（如 2 或 1-10）', 'info'); return; }
-                const { matched, restored } = await manualShowFloorsBySpec(spec);
-                if (!matched) { toast('未匹配到有效楼号，请检查输入格式', 'warn'); return; }
-                if (inp) inp.value = '';
-                renderChatDecorations();
-                renderDrawer();
-                toast(restored > 0 ? `已恢复显示 ${restored} 楼并加入手动锁定` : `已将 ${matched} 楼加入手动显示锁定`, 'success');
-                return;
-            }
-            if (act === 'manual-show-reset') {
-                const prev = await resetManualShownFloors();
-                renderChatDecorations();
-                renderDrawer();
-                toast(prev > 0 ? `已清除 ${prev} 条手动锁定并恢复入篇自动隐藏` : '当前没有手动锁定楼层', 'info');
-                return;
-            }
             if (act === 'unhide-all') {
                 const n = await unhideAllHiddenFloors();
                 renderDrawer();
@@ -4921,53 +4674,6 @@ function bindUIEvents() {
                 }
                 coPanelMode = coPanelMode === mode ? '' : mode;
                 renderDrawer(); return;
-            }
-            if (act === 'co-sel-all' || act === 'co-sel-none') {
-                const val = act === 'co-sel-all';
-                document.querySelectorAll('#cn-drawer .cn-co-exp-chk').forEach(el => { el.checked = val; });
-                return;
-            }
-            if (act === 'co-new-chat') {
-                const checked = [...document.querySelectorAll('#cn-drawer .cn-co-exp-chk:checked')];
-                const byLvl = { l2: [], l3: [] };
-                for (const el of checked) {
-                    const lv = el.dataset.lvl;
-                    if (byLvl[lv]) byLvl[lv].push(el.value);
-                }
-                const carryL1Count = Math.max(0, Number(document.querySelector('#cn-drawer .cn-co-l1-n')?.value || 0));
-                const carryMsgCount = Math.max(0, Number(document.querySelector('#cn-drawer .cn-co-msg-n')?.value || 0));
-                const snap = buildCarryOverSnapshot('', {
-                    l2Ids: byLvl.l2,
-                    l3Ids: byLvl.l3,
-                    carryL1Count,
-                    carryMsgCount,
-                });
-                const totalPicked = snap.l2.length + snap.l3.length + (snap.carryMessages?.length || 0);
-                if (!totalPicked) {
-                    toast('请至少勾选一条记忆，或填写要携带的原文楼层 / 未收纳摘要数', 'warning');
-                    return;
-                }
-                const ctx = getCtx();
-                pendingCarryOverPrevChat = ctx?.getCurrentChatId?.() || ctx?.chatId || '';
-                pendingCarryOverSnap = snap;
-                coPanelMode = '';
-                deskPanel = '';
-                renderDrawer();
-                const ok = await triggerSillyTavernNewChat();
-                if (!ok) {
-                    pendingCarryOverSnap = null;
-                    pendingCarryOverPrevChat = '';
-                    s.savedCarryOvers ||= [];
-                    s.savedCarryOvers.unshift(snap);
-                    if (s.savedCarryOvers.length > 20) s.savedCarryOvers.length = 20;
-                    saveSettings();
-                    renderDrawer();
-                    toast('未能自动新建聊天，已保存为继承包，请手动开新聊天后点载入', 'warning');
-                    return;
-                }
-                // Fallback if CHAT_CHANGED already fired synchronously or before listener
-                setTimeout(() => { consumePendingCarryOver().catch(() => {}); }, 600);
-                return;
             }
             if (act === 'co-export-confirm') {
                 const name = document.querySelector('#cn-drawer .cn-co-name')?.value?.trim() || '';
@@ -5296,141 +5002,19 @@ function bindUIEvents() {
     });
 }
 
-function makeQuickReplyButton(id, extraClass) {
-    const btn = document.createElement('div');
-    btn.id = id;
-    btn.className = extraClass;
-    btn.setAttribute('role', 'button');
-    btn.setAttribute('tabindex', '0');
-    btn.title = '打开古法总结';
-    btn.innerHTML = '<svg class="cn-qr-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg><span>古法总结</span>';
-    btn.addEventListener('click', (e) => { e.stopPropagation(); toggleDrawer(); });
-    return btn;
-}
-
-function findThemeQrEmptyPlaceholder() {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
-    let node;
-    while ((node = walker.nextNode())) {
-        if (node.id === 'cn-drawer' || node.id === 'chat') continue;
-        if (node.childElementCount > 0) continue;
-        const txt = (node.textContent || '').trim();
-        if (txt === '没有可用的快速回复' || txt === 'No quick replies available') {
-            return node;
-        }
-    }
-    return null;
-}
-
-function syncQuickReplyButton() {
+function syncTopBarButton() {
     const s = getSettings();
-    if (!s.showQuickReplyButton) {
-        document.getElementById('cn-qr-btn')?.remove();
-        document.getElementById('cn-qr-pill-btn')?.remove();
-        document.getElementById('cn-qr-group')?.remove();
-        document.getElementById('cn-qr-fallback')?.remove();
-        document.querySelectorAll('[data-cn-hidden-qr-empty="1"]').forEach(el => {
-            el.style.display = '';
-            el.removeAttribute('data-cn-hidden-qr-empty');
-        });
-        return;
-    }
-
-    // 1. Mount into native SillyTavern #qr--bar (if present)
-    const qrBar = document.getElementById('qr--bar');
-    if (qrBar) {
-        document.getElementById('cn-qr-fallback')?.remove();
-        let target = qrBar.querySelector('.qr--buttons:not(#cn-qr-group)');
-        if (target) {
-            document.getElementById('cn-qr-group')?.remove();
-        } else {
-            target = document.getElementById('cn-qr-group');
-            if (!target) {
-                target = document.createElement('div');
-                target.id = 'cn-qr-group';
-                target.className = 'qr--buttons cn-qr-group';
-                qrBar.appendChild(target);
-            }
-        }
-        let btn = document.getElementById('cn-qr-btn');
-        if (!btn) {
-            btn = makeQuickReplyButton('cn-qr-btn', 'qr--button menu_button interactable cn-qr-btn');
-        }
-        if (btn.parentElement !== target) target.appendChild(btn);
-    }
-
-    // 2. Also mount into custom theme floating QR popover (e.g., 长佩阅读页 showing '没有可用的快速回复')
-    const emptyHint = findThemeQrEmptyPlaceholder();
-    if (emptyHint && emptyHint.parentElement) {
-        const host = emptyHint.parentElement;
-        let pillBtn = document.getElementById('cn-qr-pill-btn');
-        if (!pillBtn) {
-            pillBtn = makeQuickReplyButton('cn-qr-pill-btn', 'qr--button menu_button interactable cn-qr-btn cn-qr-pill-btn');
-        }
-        if (pillBtn.parentElement !== host) {
-            host.insertBefore(pillBtn, emptyHint);
-        }
-        if (emptyHint.getAttribute('data-cn-hidden-qr-empty') !== '1') {
-            emptyHint.setAttribute('data-cn-hidden-qr-empty', '1');
-            emptyHint.style.display = 'none';
-        }
-    }
-
-    // 3. Fallback above #send_form only when neither #qr--bar nor custom reading theme exists
-    if (!qrBar && !emptyHint && !document.body.classList.contains('cp-reading') && !document.body.classList.contains('cp-home')) {
-        const sendForm = document.getElementById('send_form');
-        if (sendForm && sendForm.parentElement) {
-            let fb = document.getElementById('cn-qr-fallback');
-            if (!fb) {
-                fb = document.createElement('div');
-                fb.id = 'cn-qr-fallback';
-                fb.className = 'qr--buttons cn-qr-fallback';
-                sendForm.parentElement.insertBefore(fb, sendForm);
-            }
-            let btn = document.getElementById('cn-qr-btn');
-            if (!btn) btn = makeQuickReplyButton('cn-qr-btn', 'qr--button menu_button interactable cn-qr-btn');
-            if (btn.parentElement !== fb) fb.appendChild(btn);
-        }
-    }
-}
-
-let _qrObserverInstalled = false;
-function installQuickReplyObserver() {
-    if (_qrObserverInstalled || typeof MutationObserver === 'undefined') return;
-    _qrObserverInstalled = true;
-    let timer = null;
-    const scheduleQrSync = (delay = 80) => {
-        clearTimeout(timer);
-        timer = setTimeout(syncQuickReplyButton, delay);
-    };
-
-    // Startup retries for late-mounting Quick Reply bar or themes
-    setTimeout(syncQuickReplyButton, 400);
-    setTimeout(syncQuickReplyButton, 1500);
-
-    // Lightweight body observer (ignores #chat and #cn-drawer mutations)
-    const ob = new MutationObserver((records) => {
-        const s = getSettings();
-        if (!s.showQuickReplyButton) return;
-        let relevant = false;
-        for (const r of records) {
-            const t = r.target;
-            if (!t || t.nodeType !== 1) continue;
-            if (t.id === 'chat' || t.id === 'cn-drawer' || t.closest?.('#chat, #cn-drawer')) continue;
-            relevant = true;
-            break;
-        }
-        if (relevant) scheduleQrSync(60);
-    });
-    ob.observe(document.body, { childList: true, subtree: true });
-
-    // Also catch click-to-open floating QR popovers
-    document.addEventListener('click', (e) => {
-        const s = getSettings();
-        if (!s.showQuickReplyButton) return;
-        if (e.target?.closest?.('#cn-drawer, #cn-qr-btn, #cn-qr-pill-btn')) return;
-        scheduleQrSync(120);
-    }, { passive: true });
+    let btn = document.getElementById('cn-topbar-btn');
+    if (!s.showTopBarButton) { btn?.remove(); return; }
+    if (btn) return;
+    const bar = document.getElementById('top-settings-holder');
+    if (!bar) return;
+    btn = document.createElement('div');
+    btn.id = 'cn-topbar-btn';
+    btn.className = 'drawer-icon fa-solid fa-feather-pointed interactable cn-topbar-btn';
+    btn.title = '古法总结';
+    btn.addEventListener('click', toggleDrawer);
+    bar.appendChild(btn);
 }
 
 function mountWandMenuEntry() {
@@ -5555,8 +5139,7 @@ function initChronosNote() {
     installUsageObserver();
     bindUIEvents();
     mountWandMenuEntry();
-    syncQuickReplyButton();
-    installQuickReplyObserver();
+    syncTopBarButton();
     syncExtensionPrompts().catch(() => {});
     scheduleRender();
 
@@ -5599,15 +5182,11 @@ function initChronosNote() {
         }
         if (ev.CHAT_CHANGED) {
             src.on(ev.CHAT_CHANGED, () => {
-                setTimeout(async () => {
-                    syncQuickReplyButton();
-                    const applied = await consumePendingCarryOver();
-                    if (!applied) {
-                        syncExtensionPrompts().catch(() => {});
-                        renderChatDecorations();
-                        renderDrawer();
-                    }
-                }, 260);
+                setTimeout(() => {
+                    syncExtensionPrompts().catch(() => {});
+                    renderChatDecorations();
+                    renderDrawer();
+                }, 220);
             });
         }
     }
